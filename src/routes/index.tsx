@@ -18,7 +18,8 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import heroImage from "@/assets/hero-aldi-new.jpg";
+import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
+import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { WA_CONSULT } from "@/lib/site";
 
@@ -124,7 +125,7 @@ function Index() {
             <div className="relative">
               <div className="absolute -inset-3 border border-gold/25" aria-hidden />
               <img
-                src={heroImage}
+                src={heroCandleImage}
                 alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
                 width={1024}
                 height={1280}
@@ -361,7 +362,7 @@ function Index() {
                 <div className="absolute -inset-2 border border-accent/20 pointer-events-none" aria-hidden />
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
                   <img
-                    src={heroImage}
+                    src={practitionerImage}
                     alt="Aldi Wonk Aksan — Praktisi Pemulihan Trauma & Hipnoterapis Klinis"
                     className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
