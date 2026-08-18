@@ -18,7 +18,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import heroImage from "@/assets/hero-calm.jpg";
+import heroImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { WA_CONSULT } from "@/lib/site";
 
@@ -125,7 +125,7 @@ function Index() {
               <div className="absolute -inset-3 border border-gold/25" aria-hidden />
               <img
                 src={heroImage}
-                alt="Seorang wanita duduk tenang di dekat jendela dalam sesi pemulihan"
+                alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
                 width={1024}
                 height={1280}
                 className="relative w-full object-cover"
@@ -342,72 +342,98 @@ function Index() {
 
       {/* ============ 5. PRACTITIONER ============ */}
       <section className="border-y border-border bg-secondary">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:py-28 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Eyebrow>05 — Praktisi</Eyebrow>
-            <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
-              Aldi Wonk Aksan
-            </h2>
-            <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground">
-              S.Psi · CHt · CI · C.LC — Founder Teman Move On
-            </p>
-            <div className="mt-8 space-y-3">
-              {[
-                ["S.Psi", "Sarjana Psikologi — kerangka ilmiah dalam membaca dinamika trauma."],
-                [
-                  "CHt",
-                  "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur.",
-                ],
-                ["CI", "Certified Instructor — pendidik praktisi hipnoterapi bersertifikasi."],
-                ["C.LC", "Certified Life Coach — pendampingan aksi dan pengambilan keputusan."],
-              ].map(([k, v]) => (
-                <div key={k} className="flex gap-4 border-b border-border pb-3">
-                  <span className="w-14 shrink-0 font-display text-lg text-accent-foreground">
-                    {k}
-                  </span>
-                  <span className="text-sm leading-relaxed text-muted-foreground">{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            {/* Left Column: Photo & Credentials */}
+            <div className="lg:col-span-5 space-y-8">
+              <div>
+                <Eyebrow>05 — Praktisi</Eyebrow>
+                <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+                  Aldi Wonk Aksan
+                </h2>
+                <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground">
+                  S.Psi · CHt · CI · C.LC — Founder Teman Move On
+                </p>
+              </div>
 
-          <div className="lg:col-span-7">
-            <div className="space-y-5 leading-relaxed">
-              <p className="font-display text-2xl leading-snug">
-                “Saya tidak pernah bertanya ‘kenapa kamu bertahan?’. Pertanyaan itu hanya menambah
-                luka. Saya bertanya: apa yang perlu kita lepaskan lebih dulu agar Anda bisa berpikir
-                jernih?”
-              </p>
-              <p className="text-muted-foreground">
-                Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu
-                pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah
-                terlalu lama kuat sendirian. Mereka sudah mencoba berdoa, bercerita ke sahabat,
-                membaca ratusan konten pemulihan — namun tubuh mereka tetap panik setiap kali ponsel
-                pasangan berbunyi.
-              </p>
-              <p className="text-muted-foreground">
-                Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral.
-                Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki
-                hubungan maupun mengakhirinya. Tugas saya adalah memastikan keputusan itu lahir dari
-                kejernihan, bukan dari trauma.
-              </p>
-              <p className="text-muted-foreground">
-                Melalui ekosistem <strong>Teman Move On</strong>, saya memandu proses pemulihan
-                privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki
-                dirinya sendiri — tenang, berdaulat, dan utuh.
-              </p>
-            </div>
-            <div className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-3">
-              {[
-                ["1.000+", "Jam sesi pendampingan"],
-                ["Zero", "Judgment policy"],
-                ["100%", "Kerahasiaan klien"],
-              ].map(([a, b]) => (
-                <div key={a} className="bg-card p-6">
-                  <p className="font-display text-2xl text-accent-foreground">{a}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{b}</p>
+              {/* Professional Photo Frame */}
+              <div className="relative group overflow-hidden border border-border bg-card p-2 shadow-sm">
+                <div className="absolute -inset-2 border border-accent/20 pointer-events-none" aria-hidden />
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
+                  <img
+                    src={heroImage}
+                    alt="Aldi Wonk Aksan — Praktisi Pemulihan Trauma & Hipnoterapis Klinis"
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {/* Credibility Badge Overlay */}
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-5 text-white">
+                    <p className="font-display text-base font-medium tracking-wide">Aldi Wonk Aksan</p>
+                    <p className="text-xs text-white/80 font-mono mt-0.5">Praktisi Pemulihan Trauma & Hipnoterapis Klinis</p>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Credentials List */}
+              <div className="space-y-3 pt-2">
+                {[
+                  ["S.Psi", "Sarjana Psikologi — kerangka ilmiah dalam membaca dinamika trauma."],
+                  [
+                    "CHt",
+                    "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur.",
+                  ],
+                  ["CI", "Certified Instructor — pendidik praktisi hipnoterapi bersertifikasi."],
+                  ["C.LC", "Certified Life Coach — pendampingan aksi dan pengambilan keputusan."],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex gap-4 border-b border-border pb-3">
+                    <span className="w-14 shrink-0 font-display text-lg font-semibold text-accent-foreground">
+                      {k}
+                    </span>
+                    <span className="text-sm leading-relaxed text-muted-foreground">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column: Quote, Narrative & Impact Stats */}
+            <div className="lg:col-span-7 space-y-8">
+              <div className="space-y-6 leading-relaxed">
+                <blockquote className="border-l-2 border-accent pl-6 italic font-display text-2xl leading-snug text-foreground">
+                  “Saya tidak pernah bertanya ‘kenapa kamu bertahan?’. Pertanyaan itu hanya menambah
+                  luka. Saya bertanya: apa yang perlu kita lepaskan lebih dulu agar Anda bisa berpikir
+                  jernih?”
+                </blockquote>
+                <p className="text-muted-foreground">
+                  Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu
+                  pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah
+                  terlalu lama kuat sendirian. Mereka sudah mencoba berdoa, bercerita ke sahabat,
+                  membaca ratusan konten pemulihan — namun tubuh mereka tetap panik setiap kali ponsel
+                  pasangan berbunyi.
+                </p>
+                <p className="text-muted-foreground">
+                  Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral.
+                  Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki
+                  hubungan maupun mengakhirinya. Tugas saya adalah memastikan keputusan itu lahir dari
+                  kejernihan, bukan dari trauma.
+                </p>
+                <p className="text-muted-foreground">
+                  Melalui ekosistem <strong>Teman Move On</strong>, saya memandu proses pemulihan
+                  privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki
+                  dirinya sendiri — tenang, berdaulat, dan utuh.
+                </p>
+              </div>
+
+              <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
+                {[
+                  ["1.000+", "Jam sesi pendampingan"],
+                  ["Zero", "Judgment policy"],
+                  ["100%", "Kerahasiaan klien"],
+                ].map(([a, b]) => (
+                  <div key={a} className="bg-card p-6">
+                    <p className="font-display text-2xl font-bold text-accent-foreground">{a}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{b}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
