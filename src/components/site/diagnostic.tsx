@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { ShieldCheck, Lock, ArrowRight, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { waLink } from "@/lib/site";
+import { saveDiagnosticSubmission } from "@/lib/lead-service";
+import { toast } from "sonner";
 
 export type TestId = "luka-batin" | "pernikahan";
 
@@ -111,6 +113,8 @@ export function DiagnosticDialog({
   const [answers, setAnswers] = useState<number[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   const data = test ? TESTS[test] : null;
   const total = data ? data.questions.length : 0;
@@ -123,6 +127,8 @@ export function DiagnosticDialog({
     setAnswers([]);
     setName("");
     setPhone("");
+    setIsSaving(false);
+    setSavedSuccess(false);
   }
 
   function answer(value: number) {
@@ -139,6 +145,30 @@ export function DiagnosticDialog({
   const waHref = waLink(
     `Halo Kak Aldi, saya baru menyelesaikan ${data.title}.\n\nInisial: ${name || "-"}\nWhatsApp: ${phone || "-"}\nSkor: ${score}/${total * 3}\nHasil: ${band?.level}\n\nSaya ingin mendapatkan pembahasan hasil dan langkah pemulihan saya. Terima kasih.`,
   );
+
+  async function handleCompleteAndOpenWA() {
+    setIsSaving(true);
+    try {
+      await saveDiagnosticSubmission({
+        test_type: test!,
+        initial_name: name.trim() || "-",
+        phone_number: phone.trim() || "-",
+        score,
+        max_score: total * 3,
+        level_title: band?.level || "-",
+        verdict: band?.verdict || "-",
+        answers_json: answers,
+      });
+
+      setSavedSuccess(true);
+      toast.success("Hasil test Anda tersimpan dengan aman");
+    } catch (err) {
+      console.error("Submission error:", err);
+    } finally {
+      setIsSaving(false);
+      window.open(waHref, "_blank");
+    }
+  }
 
   return (
     <Dialog
@@ -221,18 +251,32 @@ export function DiagnosticDialog({
                 Data Anda tidak dipublikasikan, tidak dibagikan ke pihak mana pun, dan hanya
                 digunakan untuk mengirim pembahasan hasil analisis Anda. Anda bebas memakai inisial.
               </p>
-              <Button asChild size="lg" className="w-full">
-                <a href={waHref} target="_blank" rel="noopener noreferrer">
-                  Kirim & Terima Pembahasan Hasil
-                </a>
+              <Button
+                size="lg"
+                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold"
+                disabled={isSaving}
+                onClick={handleCompleteAndOpenWA}
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan & Menyimpan Hasil...
+                  </>
+                ) : savedSuccess ? (
+                  <>
+                    <CheckCircle2 className="size-4 mr-2" /> Data Tersimpan · Buka WhatsApp
+                  </>
+                ) : (
+                  "Kirim & Terima Pembahasan Hasil"
+                )}
               </Button>
               <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-3.5" /> Dijawab langsung oleh praktisi, bukan bot.
+                <ShieldCheck className="size-3.5 text-gold" /> Dijawab langsung oleh praktisi, bukan bot.
               </p>
             </div>
           </div>
         )}
       </DialogContent>
+
     </Dialog>
   );
 }
