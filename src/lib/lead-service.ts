@@ -2,9 +2,19 @@ import { supabase, isSupabaseConfigured } from "./supabase";
 
 export type SubmissionStatus = "new" | "contacted" | "scheduled" | "completed" | "archived";
 
+export type DiagnosticTestType =
+  | "luka-batin"
+  | "suami-pelakor"
+  | "tulus-berubah"
+  | "bertahan-vs-lepas"
+  | "nikah-siri"
+  | "dampak-anak"
+  | "pernikahan"
+  | (string & {});
+
 export interface DiagnosticSubmission {
   id: string;
-  test_type: "luka-batin" | "pernikahan";
+  test_type: DiagnosticTestType;
   initial_name: string;
   phone_number: string;
   score: number;
@@ -51,7 +61,7 @@ function saveLocalSubmissions(data: DiagnosticSubmission[]) {
 }
 
 export async function saveDiagnosticSubmission(payload: {
-  test_type: "luka-batin" | "pernikahan";
+  test_type: DiagnosticTestType;
   initial_name: string;
   phone_number: string;
   score: number;

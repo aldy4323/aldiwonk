@@ -104,7 +104,7 @@ function Index() {
             {/* [Trust Bar] */}
             <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ivory/15 pt-8 sm:grid-cols-4">
               {[
-                ["S.Psi", "Sarjana Psikologi"],
+                ["Trauma Specialist", "Pemulihan trauma & luka batin"],
                 ["CHt · CI", "Hypnotherapist & Instructor"],
                 ["C.LC", "Certified Life Coach"],
                 ["1.000+ Jam", "Pendampingan klinis"],
@@ -116,8 +116,10 @@ function Index() {
               ))}
             </div>
             <p className="mt-6 flex items-center gap-2 text-xs text-ivory/55">
-              <ShieldCheck className="size-4 text-gold" /> Terikat komitmen kerahasiaan
-              (non-disclosure). Cerita Anda berhenti di ruang sesi.
+              <ShieldCheck className="size-4 text-gold shrink-0" />
+              <span>
+                Terikat komitmen kerahasiaan (non-disclosure). Cerita Anda berhenti di ruang sesi.
+              </span>
             </p>
           </div>
 
@@ -265,10 +267,12 @@ function Index() {
           {/* [Micro-copy] */}
           <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-ivory/55">
             <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
-            Privasi Anda prioritas: Anda cukup mengisi <strong>inisial nama</strong> dan{" "}
-            <strong>nomor WhatsApp aktif</strong> untuk menerima pembahasan hasil analisis. Tidak ada
-            data yang dipublikasikan, dijual, atau dibagikan kepada pihak lain — termasuk kepada
-            pasangan Anda.
+            <span>
+              Privasi Anda prioritas: Anda cukup mengisi <strong>inisial nama</strong> dan{" "}
+              <strong>nomor WhatsApp aktif</strong> untuk menerima pembahasan hasil analisis. Tidak ada
+              data yang dipublikasikan, dijual, atau dibagikan kepada pihak lain — termasuk kepada
+              pasangan Anda.
+            </span>
           </p>
         </div>
       </section>
@@ -353,7 +357,7 @@ function Index() {
                   Aldi Wonk Aksan
                 </h2>
                 <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground">
-                  S.Psi · CHt · CI · C.LC — Founder Teman Move On
+                  CHt · CI · C.LC — Trauma Recovery Specialist & Founder Teman Move On
                 </p>
               </div>
 
@@ -377,7 +381,7 @@ function Index() {
               {/* Credentials List */}
               <div className="space-y-3 pt-2">
                 {[
-                  ["S.Psi", "Sarjana Psikologi — kerangka ilmiah dalam membaca dinamika trauma."],
+                  ["Trauma Specialist", "Spesialisasi Pemulihan Trauma — pendampingan berbasis metode bawah sadar & pemulihan luka batin akibat pengkhianatan."],
                   [
                     "CHt",
                     "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur.",
@@ -386,7 +390,7 @@ function Index() {
                   ["C.LC", "Certified Life Coach — pendampingan aksi dan pengambilan keputusan."],
                 ].map(([k, v]) => (
                   <div key={k} className="flex gap-4 border-b border-border pb-3">
-                    <span className="w-14 shrink-0 font-display text-lg font-semibold text-accent-foreground">
+                    <span className="w-36 shrink-0 font-display text-sm font-semibold text-accent-foreground">
                       {k}
                     </span>
                     <span className="text-sm leading-relaxed text-muted-foreground">{v}</span>
@@ -591,7 +595,7 @@ function Index() {
 
           <footer className="mt-20 flex flex-col gap-3 border-t border-ivory/15 pt-8 text-xs text-ivory/50 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              © {new Date().getFullYear()} Aldi Wonk Aksan (S.Psi, CHt, CI, C.LC) · Teman Move On
+              © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Trauma Recovery Specialist · Teman Move On
             </p>
             <p>
               Layanan ini bersifat pendampingan non-medis dan bukan pengganti penanganan psikiatri
