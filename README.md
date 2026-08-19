@@ -6,7 +6,7 @@ Task: Buatkan landing page lengkap sesuai standar dengan struktur sebagai beriku
 
 Buatkan naskah landing page (Authority & Lead Magnet Page) lengkap dan persuasif berdasarkan spesifikasi brand berikut:
 
-- **Brand / Praktisi**: Aldi Wonk Aksan (S.Psi, CHt, CI, C.LC) — Founder "Teman Move On".
+- **Brand / Praktisi**: Aldi Wonk Aksan (CHt, CI, C.LC) — Trauma Recovery Specialist & Founder "Teman Move On".
 
 - **Spesialisasi**: Specialized Infidelity Trauma Recovery & Relationship Audit.
 
@@ -32,7 +32,7 @@ Susun salinan landing page secara berurutan mencakup 7 section berikut:
 
 - **Sub-headline**: Penjelasan metode terpadu (Sains Bawah Sadar + Coaching Aksi) untuk memutus belenggu trauma pengkhianatan.
 
-- **Authority Badge / Trust Bar**: Gelar kredensial (S.Psi, CHt, CI, C.LC), jam terbang klinis, dan komitmen kerahasiaan non-disclosure.
+- **Authority Badge / Trust Bar**: Gelar kredensial (Trauma Specialist, CHt, CI, C.LC), jam terbang klinis, dan komitmen kerahasiaan non-disclosure.
 
 - **Dual CTA Buttons**: 
 
@@ -70,7 +70,7 @@ Rincikan tahapan pemulihan dengan bahasa logis dan menenangkan:
 
 - Cerita personal Aldi Wonk Aksan: Pendekatan psikologi berbasis sains dan klinis tanpa dogma penghakiman.
 
-- Breakdown kualifikasi: S.Psi (Psikologi), CHt & CI (Hypnotherapy & Instructor Certified), C.LC (Life Coach), serta rekam jejak memandu pemulihan di Teman Move On.
+- Breakdown kualifikasi: Trauma Specialist (Spesialisasi Pemulihan Trauma Bawah Sadar), CHt & CI (Hypnotherapy & Instructor Certified), C.LC (Life Coach), serta rekam jejak memandu pemulihan di Teman Move On.
 
 ### 6. Social Proof & Case Studies (Anonymous Transformation)
 
