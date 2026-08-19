@@ -1002,7 +1002,7 @@
 
           <!-- CTA Buttons -->
           <div class="hero-ctas">
-            <button class="btn btn-gold" onclick="openTestModal('luka-batin')">
+            <button class="btn btn-gold" onclick="scrollToSection('diagnostik')">
               Akses Test Diagnostik Mandiri — Gratis
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
@@ -1720,6 +1720,15 @@
     let currentTestId = null;
     let currentStep = 0;
     let userAnswers = [];
+
+    function scrollToSection(id) {
+      const element = document.getElementById(id);
+      if (element) {
+        const yOffset = -76;
+        const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
 
     function openTestModal(testId) {
       currentTestId = testId;

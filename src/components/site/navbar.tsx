@@ -1,0 +1,185 @@
+import { useState, useEffect } from "react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { MessageCircle, Menu, X, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { WA_CONSULT } from "@/lib/site";
+import type { TestId } from "@/components/site/diagnostic";
+
+interface NavbarProps {
+  onOpenDiagnostic?: (testId?: TestId) => void;
+}
+
+export function Navbar({ onOpenDiagnostic }: NavbarProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const navItems = [
+    { label: "Diagnostik", id: "diagnostik" },
+    { label: "Metodologi", id: "metode" },
+    { label: "Praktisi", id: "praktisi" },
+    { label: "Studi Kasus", id: "studi-kasus" },
+    { label: "FAQ", id: "faq" },
+  ];
+
+  const handleNavClick = (id: string) => {
+    setMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      const yOffset = -76;
+      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? "bg-navy/95 backdrop-blur-md border-b border-ivory/15 shadow-lg shadow-black/20 text-ivory py-3"
+          : "bg-navy border-b border-ivory/10 text-ivory py-4"
+      }`}
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+        {/* Brand / Logo */}
+        <a
+          href="#hero"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick("hero");
+          }}
+          className="group flex flex-col focus:outline-none"
+        >
+          <span className="font-display text-xl font-bold tracking-tight text-ivory transition-colors group-hover:text-gold">
+            Aldi Wonk Aksan
+          </span>
+          <span className="font-mono text-[10px] tracking-[0.2em] text-gold uppercase opacity-90">
+            Trauma Recovery Specialist
+          </span>
+        </a>
+
+        {/* Desktop Navigation Links */}
+        <nav className="hidden items-center space-x-1 lg:flex" aria-label="Main Navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => handleNavClick(item.id)}
+              className="rounded-md px-3.5 py-1.5 text-sm font-medium text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-gold focus:outline-none"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Desktop CTA Action Buttons */}
+        <div className="hidden items-center space-x-3 md:flex">
+          <Button
+            size="sm"
+            onClick={() => onOpenDiagnostic?.("luka-batin")}
+            className="bg-gold text-navy font-semibold hover:bg-gold-soft shadow-sm"
+          >
+            <Sparkles className="size-3.5 mr-1" /> Test Gratis
+          </Button>
+
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="border-ivory/30 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
+          >
+            <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="size-3.5 mr-1 text-gold" /> Konsultasi WA
+            </a>
+          </Button>
+
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="text-ivory/70 hover:bg-ivory/10 hover:text-gold px-2.5"
+            title="Admin Portal"
+          >
+            <Link to="/admin">
+              <UserCheck className="size-4" />
+            </Link>
+          </Button>
+        </div>
+
+        {/* Mobile Hamburger Toggle Button */}
+        <div className="flex items-center space-x-2 md:hidden">
+          <Button
+            size="sm"
+            onClick={() => onOpenDiagnostic?.("luka-batin")}
+            className="bg-gold text-navy text-xs font-semibold px-3 py-1.5 hover:bg-gold-soft"
+          >
+            Test Gratis
+          </Button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="inline-flex items-center justify-center rounded-md p-2 text-ivory hover:bg-ivory/10 focus:outline-none"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? <X className="size-6 text-gold" /> : <Menu className="size-6 text-ivory" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu Dropdown */}
+      {mobileMenuOpen && (
+        <div className="border-b border-ivory/15 bg-navy-soft px-6 pt-4 pb-6 md:hidden animate-in slide-in-from-top duration-200">
+          <div className="flex flex-col space-y-3">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleNavClick(item.id)}
+                className="flex items-center justify-between rounded-md px-3 py-2 text-left text-base font-medium text-ivory/90 hover:bg-navy hover:text-gold"
+              >
+                <span>{item.label}</span>
+                <span className="font-mono text-xs text-gold/60">→</span>
+              </button>
+            ))}
+
+            <div className="my-2 rule-line" />
+
+            <div className="flex flex-col gap-2.5 pt-1">
+              <Button
+                asChild
+                size="lg"
+                className="w-full bg-gold text-navy font-semibold hover:bg-gold-soft justify-center"
+              >
+                <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="size-4 mr-2" /> Chat Privat via WhatsApp
+                </a>
+              </Button>
+
+              <div className="flex items-center justify-between pt-2">
+                <span className="flex items-center gap-1.5 text-xs text-ivory/60">
+                  <ShieldCheck className="size-3.5 text-gold" /> 100% Privasi Terjaga
+                </span>
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-1 text-xs text-gold hover:underline"
+                >
+                  <UserCheck className="size-3.5" /> Portal Admin
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -31,6 +31,7 @@ const TESTS: Record<
     title: string;
     subtitle: string;
     questions: string[];
+    options?: { label: string; value: number }[];
     bands: { max: number; level: string; verdict: string }[];
   }
 > = {
@@ -380,7 +381,7 @@ export function DiagnosticDialog({
             </div>
             <p className="font-display text-xl leading-snug">{data.questions[step]}</p>
             <div className="grid gap-2">
-              {(data.options || SCALE).map((s) => (
+              {(data.options || SCALE).map((s: { label: string; value: number }) => (
                 <button
                   key={s.value}
                   onClick={() => answer(s.value)}
@@ -473,6 +474,8 @@ export const TEST_META = [
     code: "TEST 01",
     title: TESTS["luka-batin"].title,
     subtitle: TESTS["luka-batin"].subtitle,
+    badge: "REKOMENDASI AWAL • PALING DIBUTUHKAN",
+    recommended: true,
     points: [
       "Mengukur level cemas & bayangan nyesek di dada",
       "Indikator overthinking & ketenangan tidur",
@@ -506,6 +509,7 @@ export const TEST_META = [
     code: "TEST 04",
     title: TESTS["bertahan-vs-lepas"].title,
     subtitle: TESTS["bertahan-vs-lepas"].subtitle,
+    badge: "PALING BANYAK DICARI",
     points: [
       "Cek alasan bertahan: Cinta atau takut sendirian?",
       "Mengukur ketergantungan emosional & rasa cemas",

@@ -21,6 +21,7 @@ import {
 import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
 import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
+import { Navbar } from "@/components/site/navbar";
 import { WA_CONSULT } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -54,10 +55,20 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function Index() {
   const [activeTest, setActiveTest] = useState<TestId | null>(null);
 
+  const scrollToDiagnostik = () => {
+    const element = document.getElementById("diagnostik");
+    if (element) {
+      const yOffset = -76;
+      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+
   return (
     <main className="bg-background text-foreground">
+      <Navbar onOpenDiagnostic={(testId) => setActiveTest(testId ?? "luka-batin")} />
       {/* ============ 1. HERO ============ */}
-      <section className="relative overflow-hidden bg-navy text-ivory">
+      <section id="hero" className="relative overflow-hidden bg-navy text-ivory">
         <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
@@ -84,7 +95,7 @@ function Index() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button
                 size="lg"
-                onClick={() => setActiveTest("luka-batin")}
+                onClick={scrollToDiagnostik}
                 className="h-12 bg-gold px-7 text-base text-navy hover:bg-gold-soft"
               >
                 Akses Test Diagnostik Mandiri — Gratis <ArrowRight />
@@ -146,7 +157,7 @@ function Index() {
       </section>
 
       {/* ============ 2. EMPATHY & AGITATION ============ */}
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="cermin" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Eyebrow>02 — Cermin Kebenaran</Eyebrow>
@@ -220,28 +231,43 @@ function Index() {
       {/* ============ 3. LEAD MAGNET ============ */}
       <section id="diagnostik" className="bg-navy text-ivory">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
               03 — Diagnostik Mandiri
             </p>
             <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
               Sebelum memutuskan apa pun, ketahui dulu posisi Anda hari ini.
             </h2>
-            <p className="mt-5 leading-relaxed text-ivory/75">
-              Dua alat asesmen singkat (± 3 menit) yang disusun dari kerangka klinis pemulihan trauma
-              pengkhianatan. Gratis, tanpa penghakiman, dan hasilnya milik Anda sepenuhnya.
+            <p className="mt-5 leading-relaxed text-ivory/80">
+              Silakan <strong>pilih 1 test diagnostik mandiri</strong> di bawah ini yang paling menggambarkan kondisi Anda saat ini (hanya butuh ± 2 menit). Gratis, 100% rahasia, dan tanpa penghakiman.
             </p>
+
+            <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
+              <span className="text-base shrink-0">💡</span>
+              <span>
+                <strong>Petunjuk:</strong> Cukup pilih <strong>1 test</strong> yang paling mewakili masalah Anda. Jika bingung mau mulai dari mana, disarankan memilih <strong>TEST 01</strong>.
+              </span>
+            </div>
           </div>
 
           {/* [Card Grid] */}
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
             {TEST_META.map((t) => (
               <div
                 key={t.id}
-                className="flex flex-col border border-ivory/15 bg-navy-soft p-8 transition-colors hover:border-gold/50"
+                className={`relative flex flex-col border p-8 transition-all ${
+                  t.recommended
+                    ? "border-gold bg-navy-soft shadow-lg shadow-gold/10 ring-1 ring-gold/40"
+                    : "border-ivory/15 bg-navy-soft hover:border-gold/50"
+                }`}
               >
+                {t.badge && (
+                  <div className="mb-4 inline-flex self-start rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold">
+                    ★ {t.badge}
+                  </div>
+                )}
                 <p className="font-mono text-xs tracking-[0.28em] text-gold">{t.code}</p>
-                <h3 className="mt-4 font-display text-2xl leading-snug">{t.title}</h3>
+                <h3 className="mt-3 font-display text-2xl leading-snug">{t.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-ivory/70">{t.subtitle}</p>
                 <ul className="mt-6 space-y-2.5">
                   {t.points.map((p) => (
@@ -255,7 +281,11 @@ function Index() {
                   <Button
                     size="lg"
                     onClick={() => setActiveTest(t.id)}
-                    className="w-full bg-gold text-navy hover:bg-gold-soft"
+                    className={`w-full ${
+                      t.recommended
+                        ? "bg-gold text-navy font-semibold hover:bg-gold-soft shadow-md shadow-gold/20"
+                        : "bg-gold text-navy hover:bg-gold-soft"
+                    }`}
                   >
                     Mulai Test Sekarang <ArrowRight />
                   </Button>
@@ -278,7 +308,7 @@ function Index() {
       </section>
 
       {/* ============ 4. FRAMEWORK ============ */}
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="metode" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="max-w-2xl">
           <Eyebrow>04 — Metodologi</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
@@ -346,7 +376,7 @@ function Index() {
       </section>
 
       {/* ============ 5. PRACTITIONER ============ */}
-      <section className="border-y border-border bg-secondary">
+      <section id="praktisi" className="border-y border-border bg-secondary">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left Column: Photo & Credentials */}
@@ -445,7 +475,7 @@ function Index() {
       </section>
 
       {/* ============ 6. CASE STUDIES ============ */}
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="studi-kasus" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="max-w-2xl">
           <Eyebrow>06 — Studi Kasus Anonim</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
@@ -503,7 +533,7 @@ function Index() {
       </section>
 
       {/* ============ 7. FINAL CONVERSION ============ */}
-      <section className="bg-navy text-ivory">
+      <section id="faq" className="bg-navy text-ivory">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -533,7 +563,7 @@ function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => setActiveTest("luka-batin")}
+                  onClick={scrollToDiagnostik}
                   className="h-12 border-ivory/30 bg-transparent px-7 text-base text-ivory hover:bg-ivory/10 hover:text-ivory"
                 >
                   Mulai dari Test Gratis
