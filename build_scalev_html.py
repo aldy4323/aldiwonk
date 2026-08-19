@@ -1177,9 +1177,8 @@ html_content = f"""<!DOCTYPE html>
 
           <!-- Headline H1 -->
           <h1 class="hero-title">
-            Melepaskan Trauma Perselingkuhan.
-            <span class="text-gold">Memulihkan Diri.</span><br>
-            Mengambil Kembali Kendali Hidup Anda.
+            Bangkit Dan Sembuh Dari Luka Batin<br>
+            <span class="text-gold">Akibat Perselingkuhan</span>
           </h1>
 
           <!-- Subheadline -->

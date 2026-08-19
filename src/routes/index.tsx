@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,8 @@ import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { Navbar } from "@/components/site/navbar";
 import { WA_CONSULT } from "@/lib/site";
+import { getSiteContent, getActiveTemplate, type SiteContent } from "@/lib/content-store";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,6 +56,59 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 function Index() {
   const [activeTest, setActiveTest] = useState<TestId | null>(null);
+  const [content, setContent] = useState<SiteContent>(() => getSiteContent());
+
+  useEffect(() => {
+    setContent(getSiteContent());
+    // Apply active template CSS vars
+    const templateId = getActiveTemplate();
+    const templateVars: Record<string, Record<string, string>> = {
+      "navy-authority": {},
+      "sage-minimal": {
+        "--navy": "138 25% 30%",
+        "--navy-soft": "138 20% 35%",
+        "--gold": "138 35% 40%",
+        "--gold-soft": "138 30% 45%",
+        "--ivory": "138 10% 97%",
+        "--background": "138 15% 97%",
+        "--foreground": "138 30% 12%",
+        "--card": "0 0% 100%",
+        "--card-foreground": "138 30% 12%",
+        "--primary": "138 35% 40%",
+        "--primary-foreground": "0 0% 100%",
+        "--accent": "138 35% 40%",
+        "--accent-foreground": "138 35% 30%",
+        "--muted": "138 15% 92%",
+        "--muted-foreground": "138 15% 45%",
+        "--border": "138 15% 85%",
+        "--secondary": "138 15% 93%",
+        "--secondary-foreground": "138 30% 12%",
+      },
+      "rose-warm": {
+        "--navy": "340 42% 38%",
+        "--navy-soft": "340 38% 43%",
+        "--gold": "340 45% 45%",
+        "--gold-soft": "340 40% 50%",
+        "--ivory": "30 60% 97%",
+        "--background": "30 50% 98%",
+        "--foreground": "340 50% 14%",
+        "--card": "0 0% 100%",
+        "--card-foreground": "340 50% 14%",
+        "--primary": "340 45% 45%",
+        "--primary-foreground": "0 0% 100%",
+        "--accent": "340 45% 45%",
+        "--accent-foreground": "340 45% 35%",
+        "--muted": "340 20% 93%",
+        "--muted-foreground": "340 20% 48%",
+        "--border": "340 20% 85%",
+        "--secondary": "30 40% 95%",
+        "--secondary-foreground": "340 50% 14%",
+      },
+    };
+    const vars = templateVars[templateId] || {};
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+  }, []);
 
   const scrollToDiagnostik = () => {
     const element = document.getElementById("diagnostik");
@@ -78,9 +133,8 @@ function Index() {
 
             {/* [Headline H1] */}
             <h1 className="mt-8 text-4xl leading-[1.08] font-semibold tracking-tight md:text-6xl">
-              Melepaskan Trauma Perselingkuhan.
-              <span className="block text-gold">Memulihkan Diri.</span>
-              Mengambil Kembali Kendali Hidup Anda.
+              Bangkit Dan Sembuh Dari Luka Batin{" "}
+              <span className="block text-gold">Akibat Perselingkuhan</span>
             </h1>
 
             {/* [Sub-headline] */}
@@ -111,6 +165,10 @@ function Index() {
                 </a>
               </Button>
             </div>
+            <p className="mt-3 text-xs text-ivory/60 flex items-center gap-2">
+              <span className="inline-block size-1.5 rounded-full bg-gold animate-pulse" />
+              <span>Gratis · Butuh ± 2 menit · 100% Rahasia · Tanpa Komitmen</span>
+            </p>
 
             {/* [Trust Bar] */}
             <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ivory/15 pt-8 sm:grid-cols-4">
@@ -224,6 +282,27 @@ function Index() {
                 </span>
               </p>
             </div>
+
+            {/* [Loss Aversion Callout Block] */}
+            <div className="mt-6 rounded-sm border border-destructive/30 bg-destructive/5 p-6 text-sm">
+              <p className="font-mono text-xs tracking-[0.2em] font-semibold text-destructive uppercase flex items-center gap-2">
+                <span>⚠️</span> Dampak Psikologis Jika Trauma Dibiarkan Mengendap
+              </p>
+              <ul className="mt-3 space-y-2 text-muted-foreground leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <span className="text-destructive font-bold">•</span>
+                  <span><strong>Kelelahan Fisik & Imunitas Drop:</strong> Pikiran bawah sadar bertahan di fase <em>flight-or-fight</em> kronis, memicu migrain, gangguan pencernaan, dan insomnia parah.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-destructive font-bold">•</span>
+                  <span><strong>Pengikisan Harga Diri:</strong> Semakin lama dibiarkan, keyakinan palsu <em>“saya kurang menarik / saya yang bersalah”</em> semakin tertanam kuat secara otomatis.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-destructive font-bold">•</span>
+                  <span><strong>Suasana Rumah Tegang & Efek ke Anak:</strong> Tanpa disadari, emosi yang tertahan dapat terpancar dalam interaksi harian dan diserap oleh anak-anak.</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -236,19 +315,20 @@ function Index() {
               03 — Diagnostik Mandiri
             </p>
             <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
-              Sebelum memutuskan apa pun, ketahui dulu posisi Anda hari ini.
+              {content.diagnostik.sectionTitle}
             </h2>
             <p className="mt-5 leading-relaxed text-ivory/80">
-              Silakan <strong>pilih 1 test diagnostik mandiri</strong> di bawah ini yang paling menggambarkan kondisi Anda saat ini (hanya butuh ± 2 menit). Gratis, 100% rahasia, dan tanpa penghakiman.
+              {content.diagnostik.sectionDesc}
             </p>
 
             <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
               <span className="text-base shrink-0">💡</span>
               <span>
-                <strong>Petunjuk:</strong> Cukup pilih <strong>1 test</strong> yang paling mewakili masalah Anda. Jika bingung mau mulai dari mana, disarankan memilih <strong>TEST 01</strong>.
+                <strong>Petunjuk:</strong> {content.diagnostik.hint}
               </span>
             </div>
           </div>
+
 
           {/* [Card Grid] */}
           <div className="mt-10 grid gap-6 md:grid-cols-2">
@@ -312,50 +392,15 @@ function Index() {
         <div className="max-w-2xl">
           <Eyebrow>04 — Metodologi</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
-            3-Stage Recovery Methodology
+            {content.metodologi.sectionTitle}
           </h2>
           <p className="mt-5 leading-relaxed text-muted-foreground">
-            Pemulihan bukan soal melupakan, melainkan soal urutan yang benar: lepaskan dulu muatan
-            emosinya, bangun ulang cara berpikirnya, baru ambil keputusannya.
+            {content.metodologi.sectionDesc}
           </p>
         </div>
 
         <div className="mt-14 grid gap-px border border-border bg-border md:grid-cols-3">
-          {[
-            {
-              n: "Stage 01",
-              t: "Emotional Release",
-              s: "Level Bawah Sadar",
-              d: "Pelepasan residu amarah, panik, dan bayangan traumatis melalui Hipnoterapi Klinis Terintegrasi. Kita menurunkan intensitas memori emosional sehingga tubuh Anda berhenti bereaksi berlebihan terhadap pemicu harian.",
-              o: [
-                "Tidur kembali nyenyak",
-                "Reaksi panik menurun drastis",
-                "Bayangan intrusif melemah",
-              ],
-            },
-            {
-              n: "Stage 02",
-              t: "Mindset Reframing",
-              s: "Level Kognitif",
-              d: "Membongkar false guilt (“jangan-jangan ini salah saya”), merekonstruksi harga diri, dan menyusun healthy boundaries melalui Trauma-Informed Coaching yang terstruktur.",
-              o: [
-                "Rasa bersalah palsu terurai",
-                "Harga diri kembali berdiri",
-                "Batas diri yang tegas & sehat",
-              ],
-            },
-            {
-              n: "Stage 03",
-              t: "Life Reconstruction",
-              s: "Level Aksi & Otonomi",
-              d: "Menyusun keputusan jernih tanpa beban rasa takut — apakah rekonsiliasi yang terukur dengan syarat jelas, atau berpisah dengan bermartabat dan rencana hidup yang utuh.",
-              o: [
-                "Keputusan diambil dari kekuatan",
-                "Rencana hidup konkret",
-                "Kedaulatan emosi kembali",
-              ],
-            },
-          ].map((s) => (
+          {content.metodologi.stages.map((s) => (
             <div key={s.n} className="bg-card p-8">
               <p className="font-mono text-xs tracking-[0.28em] text-muted-foreground">{s.n}</p>
               <h3 className="mt-4 font-display text-2xl">{s.t}</h3>
@@ -384,10 +429,10 @@ function Index() {
               <div>
                 <Eyebrow>05 — Praktisi</Eyebrow>
                 <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
-                  Aldi Wonk Aksan
+                  {content.praktisi.name}
                 </h2>
                 <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground">
-                  CHt · CI · C.LC — Trauma Recovery Specialist & Founder Teman Move On
+                  {content.praktisi.credentials}
                 </p>
               </div>
 
@@ -402,7 +447,7 @@ function Index() {
                   />
                   {/* Credibility Badge Overlay */}
                   <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-5 text-white">
-                    <p className="font-display text-base font-medium tracking-wide">Aldi Wonk Aksan</p>
+                    <p className="font-display text-base font-medium tracking-wide">{content.praktisi.name}</p>
                     <p className="text-xs text-white/80 font-mono mt-0.5">Praktisi Pemulihan Trauma & Hipnoterapis Klinis</p>
                   </div>
                 </div>
@@ -410,15 +455,7 @@ function Index() {
 
               {/* Credentials List */}
               <div className="space-y-3 pt-2">
-                {[
-                  ["Trauma Specialist", "Spesialisasi Pemulihan Trauma — pendampingan berbasis metode bawah sadar & pemulihan luka batin akibat pengkhianatan."],
-                  [
-                    "CHt",
-                    "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur.",
-                  ],
-                  ["CI", "Certified Instructor — pendidik praktisi hipnoterapi bersertifikasi."],
-                  ["C.LC", "Certified Life Coach — pendampingan aksi dan pengambilan keputusan."],
-                ].map(([k, v]) => (
+                {content.praktisi.credList.map(([k, v]) => (
                   <div key={k} className="flex gap-4 border-b border-border pb-3">
                     <span className="w-36 shrink-0 font-display text-sm font-semibold text-accent-foreground">
                       {k}
@@ -427,48 +464,29 @@ function Index() {
                   </div>
                 ))}
               </div>
+
             </div>
 
             {/* Right Column: Quote, Narrative & Impact Stats */}
             <div className="lg:col-span-7 space-y-8">
               <div className="space-y-6 leading-relaxed">
                 <blockquote className="border-l-2 border-accent pl-6 italic font-display text-2xl leading-snug text-foreground">
-                  “Saya tidak pernah bertanya ‘kenapa kamu bertahan?’. Pertanyaan itu hanya menambah
-                  luka. Saya bertanya: apa yang perlu kita lepaskan lebih dulu agar Anda bisa berpikir
-                  jernih?”
+                  {content.praktisi.quote}
                 </blockquote>
-                <p className="text-muted-foreground">
-                  Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu
-                  pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah
-                  terlalu lama kuat sendirian. Mereka sudah mencoba berdoa, bercerita ke sahabat,
-                  membaca ratusan konten pemulihan — namun tubuh mereka tetap panik setiap kali ponsel
-                  pasangan berbunyi.
-                </p>
-                <p className="text-muted-foreground">
-                  Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral.
-                  Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki
-                  hubungan maupun mengakhirinya. Tugas saya adalah memastikan keputusan itu lahir dari
-                  kejernihan, bukan dari trauma.
-                </p>
-                <p className="text-muted-foreground">
-                  Melalui ekosistem <strong>Teman Move On</strong>, saya memandu proses pemulihan
-                  privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki
-                  dirinya sendiri — tenang, berdaulat, dan utuh.
-                </p>
+                <p className="text-muted-foreground">{content.praktisi.bio1}</p>
+                <p className="text-muted-foreground">{content.praktisi.bio2}</p>
+                <p className="text-muted-foreground">{content.praktisi.bio3}</p>
               </div>
 
               <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
-                {[
-                  ["1.000+", "Jam sesi pendampingan"],
-                  ["Zero", "Judgment policy"],
-                  ["100%", "Kerahasiaan klien"],
-                ].map(([a, b]) => (
+                {content.praktisi.stats.map(([a, b]) => (
                   <div key={a} className="bg-card p-6">
                     <p className="font-display text-2xl font-bold text-accent-foreground">{a}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{b}</p>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{b}</p>
                   </div>
                 ))}
               </div>
+
             </div>
           </div>
         </div>
@@ -488,26 +506,7 @@ function Index() {
         </div>
 
         <div className="mt-12 grid gap-8 md:grid-cols-2">
-          {[
-            {
-              who: "Ibu R.S., 34 tahun",
-              ctx: "Ibu dua anak · 9 tahun pernikahan",
-              before:
-                "Setiap hari memeriksa ponsel suami diam-diam sejak pukul 2 pagi. Serangan panik saat mendengar notifikasi. Berat badan turun 7 kg dalam dua bulan dan hampir mengundurkan diri dari pekerjaan.",
-              turn: "Stage 01 melepaskan memori emosional atas kejadian pengkhianatan sehingga reaksi panik meredam. Stage 02 membongkar keyakinan “saya kurang menarik makanya dia mencari yang lain”. Stage 03 menyusun kesepakatan rekonsiliasi terukur dengan syarat transparansi yang jelas.",
-              after:
-                "Tidur pulas kembali sejak pekan ketiga. Berhenti memeriksa ponsel tanpa merasa gelisah. Kini menjalani rekonsiliasi dengan batas yang tegas — dan tahu persis apa yang akan ia lakukan bila syarat itu dilanggar.",
-            },
-            {
-              who: "Ibu D.A., 29 tahun",
-              ctx: "Karyawan swasta · 4 tahun pernikahan",
-              before:
-                "Menangis di kamar mandi kantor hampir setiap hari. Merasa bersalah atas perselingkuhan suami dan berulang kali meminta maaf atas hal yang tidak ia lakukan. Tidak mampu mengambil keputusan apa pun.",
-              turn: "Stage 01 meredakan gelombang amarah dan rasa malu yang tertahan. Stage 02 mengurai false guilt dan membangun ulang harga diri serta batas komunikasi. Stage 03 memetakan skenario hidup dan kesiapan finansialnya secara realistis.",
-              after:
-                "Mengambil keputusan berpisah dengan tenang dan bermartabat, tanpa drama dan tanpa dendam. Kembali produktif, mendapat promosi, dan menyebut dirinya “pertama kalinya merasa memiliki hidup saya sendiri”.",
-            },
-          ].map((c) => (
+          {content.studiKasus.map((c) => (
             <article key={c.who} className="border border-border bg-card p-8">
               <h3 className="font-display text-2xl">{c.who}</h3>
               <p className="mt-1 font-mono text-xs tracking-wider text-muted-foreground">{c.ctx}</p>
@@ -588,28 +587,7 @@ function Index() {
                 Pertanyaan yang sering diajukan
               </p>
               <Accordion type="single" collapsible className="mt-4">
-                {[
-                  [
-                    "Apakah sesi online seefektif sesi offline?",
-                    "Ya. Hipnoterapi bekerja melalui komunikasi dan kondisi relaksasi, bukan melalui sentuhan fisik. Banyak klien justru merasa lebih aman dan lebih cepat terbuka ketika berada di ruang pribadinya sendiri. Yang dibutuhkan hanya koneksi stabil, earphone, dan ruangan yang tenang selama sesi berlangsung.",
-                  ],
-                  [
-                    "Bagaimana jika pasangan saya menolak berubah?",
-                    "Proses ini dimulai dari Anda, bukan dari dia. Pemulihan Anda tidak boleh disandera oleh kesediaan orang lain untuk berubah. Ketika luka batin Anda dilepaskan dan batas diri Anda tegak, Anda akan mampu menilai secara jernih apakah hubungan ini layak diperjuangkan atau layak dilepaskan — dan Anda tetap utuh apa pun pilihannya.",
-                  ],
-                  [
-                    "Apakah identitas saya benar-benar aman?",
-                    "Sepenuhnya aman. Anda boleh menggunakan inisial saja sejak awal. Data Anda tidak masuk ke daftar publik, tidak dipakai untuk iklan, dan studi kasus hanya ditayangkan setelah izin tertulis dengan identitas yang disamarkan.",
-                  ],
-                  [
-                    "Apakah saya harus menceritakan semua detail yang menyakitkan?",
-                    "Tidak. Anda memegang kendali penuh atas apa yang ingin diceritakan. Metode ini bekerja pada respons emosional, bukan pada rekonstruksi detail kejadian. Anda tidak perlu mengulang luka untuk bisa sembuh.",
-                  ],
-                  [
-                    "Berapa lama proses pemulihannya?",
-                    "Bervariasi sesuai kedalaman luka dan tujuan Anda. Sebagian besar klien merasakan penurunan intensitas kecemasan sejak sesi pertama, dengan program terstruktur umumnya berjalan beberapa sesi mengikuti tiga tahap metodologi.",
-                  ],
-                ].map(([q, a], i) => (
+                {content.faq.map(({ q, a }, i) => (
                   <AccordionItem key={i} value={`i${i}`} className="border-ivory/15">
                     <AccordionTrigger className="text-left font-display text-lg text-ivory hover:no-underline">
                       {q}
@@ -620,6 +598,7 @@ function Index() {
                   </AccordionItem>
                 ))}
               </Accordion>
+
             </div>
           </div>
 

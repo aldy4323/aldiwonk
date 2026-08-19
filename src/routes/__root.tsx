@@ -108,14 +108,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 import { META_PIXEL_ID, GA4_MEASUREMENT_ID } from "../lib/analytics";
+import { getPixelConfig, getActiveTemplate } from "../lib/content-store";
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Merge env-var pixels + localStorage admin-configured pixels
+  const adminPixels = typeof window !== "undefined" ? getPixelConfig() : null;
+  const metaId = adminPixels?.metaPixelId || META_PIXEL_ID;
+  const ga4Id = adminPixels?.ga4Id || GA4_MEASUREMENT_ID;
+  const tiktokId = adminPixels?.tiktokPixelId || "";
+  const gtmId = adminPixels?.gtmId || "";
+
   return (
     <html lang="id">
       <head>
         <HeadContent />
-        {/* Meta Pixel Script Integration */}
-        {META_PIXEL_ID && (
+        {/* Meta (Facebook) Pixel */}
+        {metaId && (
           <script
             dangerouslySetInnerHTML={{
               __html: `
@@ -127,18 +135,46 @@ function RootShell({ children }: { children: ReactNode }) {
                 t.src=v;s=b.getElementsByTagName(e)[0];
                 s.parentNode.insertBefore(t,s)}(window, document,'script',
                 'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '${META_PIXEL_ID}');
+                fbq('init', '${metaId}');
                 fbq('track', 'PageView');
               `,
             }}
           />
         )}
-        {/* Google Analytics 4 (GA4) Integration */}
-        {GA4_MEASUREMENT_ID && (
+        {/* TikTok Pixel */}
+        {tiktokId && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                !function (w, d, t) {
+                  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+                  ttq.load('${tiktokId}');
+                  ttq.page();
+                }(window, document, 'ttq');
+              `,
+            }}
+          />
+        )}
+        {/* Google Tag Manager */}
+        {gtmId && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','${gtmId}');
+              `,
+            }}
+          />
+        )}
+        {/* Google Analytics 4 (GA4) */}
+        {ga4Id && (
           <>
             <script
               async
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
+              src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
             />
             <script
               dangerouslySetInnerHTML={{
@@ -146,7 +182,7 @@ function RootShell({ children }: { children: ReactNode }) {
                   window.dataLayer = window.dataLayer || [];
                   function gtag(){dataLayer.push(arguments);}
                   gtag('js', new Date());
-                  gtag('config', '${GA4_MEASUREMENT_ID}');
+                  gtag('config', '${ga4Id}');
                 `,
               }}
             />
@@ -160,6 +196,7 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
+
 
 
 function RootComponent() {

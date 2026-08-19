@@ -410,6 +410,11 @@ export function DiagnosticDialog({
           </div>
         ) : (
           <div className="space-y-6">
+            <div className="flex items-center justify-between rounded-full bg-accent/10 border border-accent/30 px-3.5 py-1.5 text-xs text-accent-foreground">
+              <span className="font-mono font-medium">PROGRESS DIAGNOSTIK: 90% SELESAI</span>
+              <span className="font-semibold text-gold">1 LANGKAH LAGI</span>
+            </div>
+
             <div className="rounded-sm border border-accent/40 bg-secondary p-5">
               <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">
                 HASIL ANALISIS AWAL
@@ -419,6 +424,27 @@ export function DiagnosticDialog({
                 Skor indikatif: {score} dari {total * 3}
               </p>
               <p className="mt-4 text-sm leading-relaxed">{band?.verdict}</p>
+            </div>
+
+            {/* Zero-Price Perceived Value Box */}
+            <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
+              <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
+                🎁 Manfaat Gratis yang Anda Dapatkan:
+              </p>
+              <ul className="space-y-1.5 text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                  <span>1x Laporan Diagnosa Profil Emosional Lengkap</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                  <span>1x Sesi Pembahasan Privat via WA bersama Mas Aldi</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                  <span>100% Rahasia · Tanpa Komitmen · Tanpa Penghakiman</span>
+                </li>
+              </ul>
             </div>
 
             <div className="space-y-4">

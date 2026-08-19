@@ -126,7 +126,12 @@ export async function saveDiagnosticSubmission(payload: {
     });
   }
 
-  // 1. Try Supabase if configured
+  // 1. Always save to local store as immediate local cache
+  const currentLocal = getLocalSubmissions();
+  const updatedLocal = [newSubmission, ...currentLocal];
+  saveLocalSubmissions(updatedLocal);
+
+  // 2. Try Supabase if configured
   if (isSupabaseConfigured && supabase) {
     try {
       // A. Insert diagnostic submission
@@ -134,6 +139,7 @@ export async function saveDiagnosticSubmission(payload: {
         .from("diagnostic_submissions")
         .insert([
           {
+            id: newSubmission.id,
             test_type: payload.test_type,
             initial_name: payload.initial_name || "-",
             phone_number: payload.phone_number || "-",
@@ -165,20 +171,15 @@ export async function saveDiagnosticSubmission(payload: {
         }
       }
 
-      if (error) {
-        console.warn("Supabase insert error, falling back to local store:", error.message);
-      } else if (data) {
-        return { success: true, submission: data as DiagnosticSubmission };
+      if (!error) {
+        return { success: true, submission: (data as DiagnosticSubmission) || newSubmission };
+      } else {
+        console.warn("Supabase insert warning, local cache preserved:", error.message);
       }
     } catch (err) {
       console.warn("Error inserting submission to Supabase:", err);
     }
   }
-
-  // 2. Fallback to localStorage / local state
-  const current = getLocalSubmissions();
-  const updated = [newSubmission, ...current];
-  saveLocalSubmissions(updated);
 
   return { success: true, submission: newSubmission };
 }
@@ -191,11 +192,13 @@ export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
+        // Cache to local storage for offline resilience
+        saveLocalSubmissions(data as DiagnosticSubmission[]);
         return data as DiagnosticSubmission[];
       }
     } catch (err) {
-      console.warn("Gagal mengambil data dari Supabase:", err);
+      console.warn("Gagal mengambil data dari Supabase, memuat dari penyimpanan lokal:", err);
     }
   }
 
@@ -207,19 +210,7 @@ export async function updateSubmissionStatus(
   status: SubmissionStatus,
   notes?: string
 ): Promise<boolean> {
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { error } = await supabase
-        .from("diagnostic_submissions")
-        .update({ status, notes, updated_at: new Date().toISOString() })
-        .eq("id", id);
-
-      if (!error) return true;
-    } catch (err) {
-      console.warn("Gagal update di Supabase:", err);
-    }
-  }
-
+  // Always update local cache first
   const current = getLocalSubmissions();
   const item = current.find((i) => i.id === id);
   if (item) {
@@ -228,8 +219,25 @@ export async function updateSubmissionStatus(
       item.notes = notes;
     }
     saveLocalSubmissions(current);
-    return true;
   }
 
-  return false;
+  // Update Supabase if available
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { error } = await supabase
+        .from("diagnostic_submissions")
+        .update({ status, notes, updated_at: new Date().toISOString() })
+        .eq("id", id);
+
+      if (error) {
+        console.warn("Gagal update status di Supabase:", error.message);
+      } else {
+        return true;
+      }
+    } catch (err) {
+      console.warn("Gagal update di Supabase:", err);
+    }
+  }
+
+  return Boolean(item);
 }

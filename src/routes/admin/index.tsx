@@ -25,6 +25,9 @@ import {
   Download,
   ChevronLeft,
   ChevronRight,
+  FileText,
+  Radio,
+  Palette,
 } from "lucide-react";
 import {
   fetchDiagnosticSubmissions,
@@ -35,6 +38,13 @@ import {
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { waLink, ADMIN_PASSCODE } from "@/lib/site";
 import { toast } from "sonner";
+import { ContentEditor } from "@/components/admin/content-editor";
+import { PixelManager } from "@/components/admin/pixel-manager";
+import { MarketingManager } from "@/components/admin/marketing-manager";
+import { TemplateSelector } from "@/components/admin/template-selector";
+import { formatWaFollowupMessage } from "@/lib/content-store";
+
+
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -57,6 +67,7 @@ function AdminDashboard() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [activeTab, setActiveTab] = useState<"crm" | "content" | "pixels" | "marketing" | "template">("crm");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,6 +77,7 @@ function AdminDashboard() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+
 
   // Check auth session on mount
   useEffect(() => {
@@ -229,7 +241,7 @@ function AdminDashboard() {
     if (success) {
       toast.success("Catatan praktisi berhasil disimpan");
       setSubmissions((prev) =>
-        prev.map((item) => (item.id === item.id ? { ...item, notes: noteText } : item))
+        prev.map((item) => (item.id === id ? { ...item, notes: noteText } : item))
       );
       setEditingNoteId(null);
     }
@@ -385,114 +397,151 @@ function AdminDashboard() {
     currentPage * PAGE_SIZE
   );
 
+  const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
+    { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4" /> },
+    { id: "content", label: "Content Editor", icon: <FileText className="size-4" /> },
+    { id: "pixels", label: "Pixel & Tracking", icon: <Radio className="size-4" /> },
+    { id: "marketing", label: "Marketing", icon: <MessageCircle className="size-4" /> },
+    { id: "template", label: "Template", icon: <Palette className="size-4" /> },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <header className="border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="size-5" />
-            </Link>
-            <div className="h-4 w-px bg-border" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-lg font-semibold">Admin CRM & Lead Pipeline</h1>
-                <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/40">
-                  <Shield className="size-3 mr-1" /> Ruang Praktisi
-                </Badge>
+        <div className="mx-auto max-w-7xl px-6">
+          {/* Top bar */}
+          <div className="flex items-center justify-between py-3">
+            <div className="flex items-center gap-3">
+              <Link to="/" className="text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="size-5" />
+              </Link>
+              <div className="h-4 w-px bg-border" />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-display text-base font-semibold">Admin Panel — Aldi Wonk Aksan</h1>
+                  <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/40">
+                    <Shield className="size-3 mr-1" /> Ruang Praktisi
+                  </Badge>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Aldi Wonk Aksan — Pemulihan Trauma & Hipnoterapi Klinis
-              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Badge
+                variant={isSupabaseConfigured ? "default" : "secondary"}
+                className="text-xs flex items-center gap-1.5"
+              >
+                <Database className="size-3" />
+                {isSupabaseConfigured ? "Supabase" : "Local Mode"}
+              </Badge>
+              {activeTab === "crm" && (
+                <>
+                  <Button size="sm" variant="outline" onClick={handleExportCSV}>
+                    <Download className="size-3.5 mr-1" />
+                    Export CSV
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={loadData} disabled={isLoading}>
+                    <RefreshCw className={`size-3.5 mr-1 ${isLoading ? "animate-spin" : ""}`} />
+                    Refresh
+                  </Button>
+                </>
+              )}
+              <Button size="sm" variant="ghost" onClick={handleLogout} className="text-destructive hover:bg-destructive/10">
+                <LogOut className="size-3.5 mr-1" />
+                Keluar
+              </Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Badge
-              variant={isSupabaseConfigured ? "default" : "secondary"}
-              className="text-xs flex items-center gap-1.5"
-            >
-              <Database className="size-3" />
-              {isSupabaseConfigured ? "Supabase Connected" : "Local Mode (Active)"}
-            </Badge>
-
-            <Button size="sm" variant="outline" onClick={handleExportCSV}>
-              <Download className="size-3.5 mr-1" />
-              Export CSV
-            </Button>
-
-            <Button size="sm" variant="outline" onClick={loadData} disabled={isLoading}>
-              <RefreshCw className={`size-3.5 mr-1 ${isLoading ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
-
-            <Button size="sm" variant="ghost" onClick={handleLogout} className="text-destructive hover:bg-destructive/10">
-              <LogOut className="size-3.5 mr-1" />
-              Keluar
-            </Button>
+          {/* Tab Navigation */}
+          <div className="flex gap-1 pb-0 overflow-x-auto">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors ${
+                  activeTab === tab.id
+                    ? "border-gold text-gold"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-8">
-        {/* Metrics Grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Total Test Masuk
-              </CardTitle>
-              <Users className="size-4 text-accent-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold font-display">{totalSubmissions}</div>
-              <p className="text-xs text-muted-foreground mt-1">Lead test diagnostik terdaftar</p>
-            </CardContent>
-          </Card>
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        {/* Non-CRM tabs */}
+        {activeTab === "content" && <ContentEditor />}
+        {activeTab === "pixels" && <PixelManager />}
+        {activeTab === "marketing" && <MarketingManager />}
+        {activeTab === "template" && <TemplateSelector />}
 
-          <Card className="border-amber-500/30 bg-amber-500/5">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-amber-500">
-                Kasus Luka Berat / Alert
-              </CardTitle>
-              <AlertTriangle className="size-4 text-amber-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold font-display text-amber-500">
-                {highRiskCount}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Perlu empati & prioritas respon</p>
-            </CardContent>
-          </Card>
+        {/* CRM Tab */}
+        {activeTab === "crm" && (
+          <div className="space-y-8">
+            {/* Metrics Grid */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Total Test Masuk
+                  </CardTitle>
+                  <Users className="size-4 text-accent-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold font-display">{totalSubmissions}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Lead test diagnostik terdaftar</p>
+                </CardContent>
+              </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Sudah Di-Follow Up
-              </CardTitle>
-              <CheckCircle2 className="size-4 text-emerald-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold font-display">{contactedCount}</div>
-              <p className="text-xs text-muted-foreground mt-1">Telah dihubungi via WhatsApp</p>
-            </CardContent>
-          </Card>
+              <Card className="border-amber-500/30 bg-amber-500/5">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-amber-500">
+                    Kasus Luka Berat / Alert
+                  </CardTitle>
+                  <AlertTriangle className="size-4 text-amber-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold font-display text-amber-500">
+                    {highRiskCount}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">Perlu empati & prioritas respon</p>
+                </CardContent>
+              </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Jadwal Konsultasi
-              </CardTitle>
-              <Clock className="size-4 text-blue-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold font-display">{scheduledCount}</div>
-              <p className="text-xs text-muted-foreground mt-1">Menunggu sesi 1-on-1</p>
-            </CardContent>
-          </Card>
-        </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Sudah Di-Follow Up
+                  </CardTitle>
+                  <CheckCircle2 className="size-4 text-emerald-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold font-display">{contactedCount}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Telah dihubungi via WhatsApp</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Jadwal Konsultasi
+                  </CardTitle>
+                  <Clock className="size-4 text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold font-display">{scheduledCount}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Menunggu sesi 1-on-1</p>
+                </CardContent>
+              </Card>
+            </div>
 
         {/* Filter Bar */}
         <Card className="p-4">
@@ -567,11 +616,14 @@ function AdminDashboard() {
               <div className="grid gap-4">
                 {paginatedSubmissions.map((sub) => {
                   const isHighRisk =
-                    sub.level_title.includes("Berat") || sub.level_title.includes("Rendah");
+                    sub.level_title.includes("Berat") || sub.level_title.includes("Rendah") || sub.level_title.includes("Sangat Tinggi");
 
-                  const waFollowUpMsg = waLink(
-                    `Halo Kak ${sub.initial_name !== "-" ? sub.initial_name : ""}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik ${sub.test_type === "luka-batin" ? "Luka Batin" : "Pernikahan"} dengan hasil "${sub.level_title}".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.`
-                  );
+                  const formattedMsg = formatWaFollowupMessage({
+                    nama: sub.initial_name !== "-" ? sub.initial_name : "",
+                    test: sub.test_type,
+                    hasil: sub.level_title,
+                  });
+                  const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
 
                   return (
                     <Card
@@ -737,9 +789,12 @@ function AdminDashboard() {
               )}
             </>
           )}
+          </div>
         </div>
+        )}
       </main>
     </div>
   );
 }
+
 
