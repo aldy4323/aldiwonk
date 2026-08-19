@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { waLink } from "@/lib/site";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
+import { trackLeadEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 
 export type TestId =
@@ -16,6 +17,7 @@ export type TestId =
   | "bertahan-vs-lepas"
   | "nikah-siri"
   | "dampak-anak";
+
 
 const SCALE = [
   { label: "Tidak pernah", value: 0 },
@@ -345,6 +347,14 @@ export function DiagnosticDialog({
         level_title: band?.level || "-",
         verdict: band?.verdict || "-",
         answers_json: answers,
+      });
+
+      // Track conversion event for Meta Pixel & GA4
+      trackLeadEvent({
+        test_type: test!,
+        level_title: band?.level || "-",
+        score,
+        initial_name: name.trim() || "-",
       });
 
       setSavedSuccess(true);

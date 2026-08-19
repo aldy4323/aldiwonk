@@ -60,6 +60,34 @@ function saveLocalSubmissions(data: DiagnosticSubmission[]) {
   }
 }
 
+const env = (import.meta.env || {}) as Record<string, string | undefined>;
+const WA_WEBHOOK_URL = env["VITE_WA_WEBHOOK_URL"] || "";
+
+async function triggerHighRiskWebhook(payload: {
+  phone_number: string;
+  initial_name: string;
+  test_type: string;
+  level_title: string;
+  score: number;
+}) {
+  if (!WA_WEBHOOK_URL) return;
+  try {
+    await fetch(WA_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event: "HIGH_RISK_LEAD_ALERT",
+        timestamp: new Date().toISOString(),
+        client: payload,
+        message: `ALERT: Lead berisiko tinggi terdeteksi!\nNama/Inisial: ${payload.initial_name}\nNomor WA: ${payload.phone_number}\nTest: ${payload.test_type}\nHasil: ${payload.level_title} (Skor: ${payload.score})`,
+      }),
+    });
+    console.log("[Webhook] High risk lead notification sent successfully.");
+  } catch (err) {
+    console.warn("[Webhook] Failed to send high risk webhook:", err);
+  }
+}
+
 export async function saveDiagnosticSubmission(payload: {
   test_type: DiagnosticTestType;
   initial_name: string;
@@ -84,9 +112,24 @@ export async function saveDiagnosticSubmission(payload: {
     created_at: new Date().toISOString(),
   };
 
+  const isHighRisk =
+    payload.level_title.toLowerCase().includes("sangat tinggi") ||
+    payload.level_title.toLowerCase().includes("berat");
+
+  if (isHighRisk) {
+    triggerHighRiskWebhook({
+      phone_number: payload.phone_number || "-",
+      initial_name: payload.initial_name || "-",
+      test_type: payload.test_type,
+      level_title: payload.level_title,
+      score: payload.score,
+    });
+  }
+
   // 1. Try Supabase if configured
   if (isSupabaseConfigured && supabase) {
     try {
+      // A. Insert diagnostic submission
       const { data, error } = await supabase
         .from("diagnostic_submissions")
         .insert([
@@ -104,6 +147,23 @@ export async function saveDiagnosticSubmission(payload: {
         ])
         .select()
         .single();
+
+      // B. Master Leads Aggregation (Upsert to public.leads)
+      if (payload.phone_number && payload.phone_number !== "-") {
+        try {
+          await supabase.from("leads").upsert(
+            {
+              phone_number: payload.phone_number,
+              initial_name: payload.initial_name || "-",
+              last_activity_at: new Date().toISOString(),
+              status: "new",
+            },
+            { onConflict: "phone_number" }
+          );
+        } catch (upsertErr) {
+          console.warn("Failed upsert to leads master table:", upsertErr);
+        }
+      }
 
       if (error) {
         console.warn("Supabase insert error, falling back to local store:", error.message);

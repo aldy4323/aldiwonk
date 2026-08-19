@@ -9,15 +9,20 @@ def get_base64_img(filename):
     if os.path.exists(filepath):
         with open(filepath, "rb") as f:
             encoded = base64.b64encode(f.read()).decode("utf-8")
-            ext = filename.split(".")[-1]
-            mime = "image/jpeg" if ext in ["jpg", "jpeg"] else "image/png"
+            ext = filename.split(".")[-1].lower()
+            mime = "image/jpeg"
+            if ext in ["png"]:
+                mime = "image/png"
+            elif ext in ["webp"]:
+                mime = "image/webp"
             return f"data:{mime};base64,{encoded}"
     return ""
+
 
 img_candle_b64 = get_base64_img("hero-aldi-candle.jpg")
 img_new_b64 = get_base64_img("hero-aldi-new.jpg")
 
-wa_number = "6281234567890"
+wa_number = os.environ.get("WHATSAPP_NUMBER", "6281271191841")
 wa_consult_msg = "Halo Kak Aldi, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih."
 wa_consult_url = f"https://wa.me/{wa_number}?text=" + json.dumps(wa_consult_msg)[1:-1] # URL encoded string
 

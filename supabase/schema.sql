@@ -38,24 +38,39 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON public.diagnostic_submissio
 ALTER TABLE public.diagnostic_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 
--- Allow anonymous users to insert new diagnostic submissions (public lead intake)
+-- Drop loose policies if existing
+DROP POLICY IF EXISTS "Allow public insert to diagnostic_submissions" ON public.diagnostic_submissions;
+DROP POLICY IF EXISTS "Allow service role or admin access to diagnostic_submissions" ON public.diagnostic_submissions;
+DROP POLICY IF EXISTS "Allow public insert/update to leads" ON public.leads;
+DROP POLICY IF EXISTS "Allow full access to leads" ON public.leads;
+
+-- 1. Public (anon & authenticated) can ONLY insert new diagnostic submissions (Public Lead Intake)
 CREATE POLICY "Allow public insert to diagnostic_submissions" 
 ON public.diagnostic_submissions 
 FOR INSERT 
+TO anon, authenticated 
 WITH CHECK (true);
 
--- Allow authenticated admin users to read and update submissions
-CREATE POLICY "Allow service role or admin access to diagnostic_submissions" 
+-- 2. Authenticated users (Admin) have FULL ACCESS to diagnostic_submissions (SELECT, UPDATE, DELETE)
+CREATE POLICY "Allow authenticated full access to diagnostic_submissions" 
 ON public.diagnostic_submissions 
 FOR ALL 
-USING (true);
-
-CREATE POLICY "Allow public insert/update to leads" 
-ON public.leads 
-FOR INSERT 
+TO authenticated 
+USING (true) 
 WITH CHECK (true);
 
-CREATE POLICY "Allow full access to leads" 
+-- 3. Public (anon & authenticated) can insert to leads table
+CREATE POLICY "Allow public insert to leads" 
+ON public.leads 
+FOR INSERT 
+TO anon, authenticated 
+WITH CHECK (true);
+
+-- 4. Authenticated users (Admin) have FULL ACCESS to leads table
+CREATE POLICY "Allow authenticated full access to leads" 
 ON public.leads 
 FOR ALL 
-USING (true);
+TO authenticated 
+USING (true) 
+WITH CHECK (true);
+
