@@ -18,7 +18,8 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
+import heroCandleDesktopImage from "@/assets/hero-aldi-candle-desktop.jpg";
+import heroCandleMobileImage from "@/assets/hero-aldi-candle-mobile.jpg";
 import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { toast } from "sonner";
 import type { TestId } from "@/components/site/diagnostic";
@@ -67,7 +68,18 @@ export const Route = createFileRoute("/")({
       },
       { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
-    links: [{ rel: "canonical", href: "https://aldiwonkaksan.com/" }],
+    links: [
+      { rel: "canonical", href: "https://aldiwonkaksan.com/" },
+      {
+        rel: "preload",
+        href: heroCandleDesktopImage,
+        as: "image",
+        imageSrcSet: `${heroCandleMobileImage} 480w, ${heroCandleDesktopImage} 702w`,
+        imageSizes: "(max-width: 767px) 100vw, 50vw",
+        // @ts-expect-error fetchPriority is a React 19 attribute
+        fetchPriority: "high",
+      },
+    ],
   }),
   component: Index,
 });
@@ -269,16 +281,24 @@ function Index() {
           <div className="lg:col-span-5">
             <div className="relative">
               <div className="absolute -inset-3 border border-gold/25" aria-hidden />
-              <img
-                src={heroCandleImage}
-                alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
-                width={1024}
-                height={1280}
-                fetchPriority="high"
-                loading="eager"
-                decoding="sync"
-                className="relative w-full object-cover"
-              />
+              <picture>
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={heroCandleMobileImage}
+                  width={480}
+                  height={700}
+                />
+                <img
+                  src={heroCandleDesktopImage}
+                  alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
+                  width={702}
+                  height={1024}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="sync"
+                  className="relative w-full object-cover"
+                />
+              </picture>
             </div>
             <p className="mt-6 border-l-2 border-gold pl-4 font-display text-lg leading-snug text-ivory/85 italic">
               “Anda tidak sedang berlebihan. Anda sedang mengalami trauma — dan trauma bisa
