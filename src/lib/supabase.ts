@@ -10,8 +10,4 @@ export const supabaseAnonKey = env["VITE_SUPABASE_ANON_KEY"] || DEFAULT_SUPABASE
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
-
-
+export const supabase = isSupabaseConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;

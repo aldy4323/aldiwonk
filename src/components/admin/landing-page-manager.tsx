@@ -4,7 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Globe,
@@ -112,21 +119,26 @@ export function LandingPageManager() {
 
     setIsSaving(true);
     try {
-      const payload: Partial<LandingPage> & { title: string; slug: string; html_content: string } = {
-        title,
-        slug,
-        prompt,
-        meta_description: metaDescription,
-        html_content: htmlContent,
-        is_published: isPublished,
-      };
+      const payload: Partial<LandingPage> & { title: string; slug: string; html_content: string } =
+        {
+          title,
+          slug,
+          prompt,
+          meta_description: metaDescription,
+          html_content: htmlContent,
+          is_published: isPublished,
+        };
       if (editingId) {
         payload.id = editingId;
       }
       const res = await saveLandingPage(payload);
 
       if (res.success && res.data) {
-        toast.success(editingId ? "Landing page berhasil diperbarui" : "Landing page baru berhasil diterbitkan!");
+        toast.success(
+          editingId
+            ? "Landing page berhasil diperbarui"
+            : "Landing page baru berhasil diterbitkan!",
+        );
         setIsDialogOpen(false);
         loadData();
       } else {
@@ -162,10 +174,14 @@ export function LandingPageManager() {
             <Globe className="size-5 text-gold" /> Landing Page Builder & Generator AI
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Buat dan kelola halaman baru secara instant menggunakan **Prompt AI** atau kode **HTML Custom** (contoh: <code className="text-gold">/webinar-lukabatin</code>).
+            Buat dan kelola halaman baru secara instant menggunakan **Prompt AI** atau kode **HTML
+            Custom** (contoh: <code className="text-gold">/webinar-lukabatin</code>).
           </p>
         </div>
-        <Button onClick={handleOpenCreateModal} className="bg-gold text-navy hover:bg-gold-soft font-semibold shrink-0">
+        <Button
+          onClick={handleOpenCreateModal}
+          className="bg-gold text-navy hover:bg-gold-soft font-semibold shrink-0"
+        >
           <Plus className="size-4 mr-1.5" /> Buat Landing Page Baru
         </Button>
       </div>
@@ -179,7 +195,9 @@ export function LandingPageManager() {
       ) : pages.length === 0 ? (
         <Card className="p-12 text-center text-muted-foreground space-y-3">
           <FileCode className="size-10 mx-auto text-gold/60" />
-          <h3 className="font-display text-lg font-semibold text-foreground">Belum Ada Landing Page Custom</h3>
+          <h3 className="font-display text-lg font-semibold text-foreground">
+            Belum Ada Landing Page Custom
+          </h3>
           <p className="text-xs max-w-md mx-auto leading-relaxed">
             Klik tombol di atas untuk membuat landing page baru berbasis Prompt AI atau HTML.
           </p>
@@ -196,7 +214,10 @@ export function LandingPageManager() {
                 <CardContent className="p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="space-y-1.5 max-w-2xl">
                     <div className="flex items-center gap-2">
-                      <Badge variant={page.is_published ? "default" : "secondary"} className="text-[10px] font-mono">
+                      <Badge
+                        variant={page.is_published ? "default" : "secondary"}
+                        className="text-[10px] font-mono"
+                      >
                         {page.is_published ? "🟢 DITERBITKAN" : "⚪ DRAFT"}
                       </Badge>
                       <span className="text-xs font-mono text-gold bg-gold/10 px-2 py-0.5 rounded border border-gold/20 font-semibold">
@@ -252,7 +273,8 @@ export function LandingPageManager() {
               {editingId ? "Edit Landing Page" : "Buat Landing Page Baru"}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Gunakan **Prompt AI** untuk menyusun landing page otomatis, atau tulis kode **HTML** secara manual.
+              Gunakan **Prompt AI** untuk menyusun landing page otomatis, atau tulis kode **HTML**
+              secara manual.
             </DialogDescription>
           </DialogHeader>
 
@@ -271,7 +293,9 @@ export function LandingPageManager() {
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground flex items-center justify-between">
                   <span>URL Slug Halaman</span>
-                  <span className="text-[10px] text-gold font-mono">domain.com/{slug || "slug"}</span>
+                  <span className="text-[10px] text-gold font-mono">
+                    domain.com/{slug || "slug"}
+                  </span>
                 </label>
                 <Input
                   placeholder="webinar-lukabatin"
@@ -331,7 +355,9 @@ export function LandingPageManager() {
               <TabsContent value="code" className="space-y-2 pt-4">
                 <label className="text-xs font-medium text-foreground flex items-center justify-between">
                   <span>Kode HTML Landing Page</span>
-                  <span className="text-[10px] text-muted-foreground">Mendukung Tailwind CSS CDN & Custom CSS</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    Mendukung Tailwind CSS CDN & Custom CSS
+                  </span>
                 </label>
                 <Textarea
                   value={htmlContent}
@@ -347,7 +373,10 @@ export function LandingPageManager() {
                 <div className="rounded-lg border border-border overflow-hidden bg-black h-[400px]">
                   <iframe
                     title="Landing Page Live Preview"
-                    srcDoc={htmlContent || "<div style='color:white;padding:20px;'>Belum ada HTML untuk dipreview. Silakan masukkan prompt AI atau kode HTML.</div>"}
+                    srcDoc={
+                      htmlContent ||
+                      "<div style='color:white;padding:20px;'>Belum ada HTML untuk dipreview. Silakan masukkan prompt AI atau kode HTML.</div>"
+                    }
                     className="w-full h-full border-0"
                   />
                 </div>
@@ -372,7 +401,12 @@ export function LandingPageManager() {
               <Button variant="ghost" size="sm" onClick={() => setIsDialogOpen(false)}>
                 Batal
               </Button>
-              <Button size="sm" onClick={handleSave} disabled={isSaving} className="bg-gold text-navy hover:bg-gold-soft font-semibold">
+              <Button
+                size="sm"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+              >
                 {isSaving ? "Menyimpan..." : "Simpan & Diterbitkan"}
               </Button>
             </div>

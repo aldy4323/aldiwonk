@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
+import { normalizePhoneNumber, DiagnosticSubmissionPayloadSchema } from "./validation";
 
 export type SubmissionStatus = "new" | "contacted" | "scheduled" | "completed" | "archived";
 
@@ -102,12 +103,24 @@ export async function saveDiagnosticSubmission(payload: {
   verdict: string;
   answers_json?: number[];
 }): Promise<{ success: boolean; submission?: DiagnosticSubmission; error?: string }> {
+  // Validate and normalize input payload using Zod
+  const validationResult = DiagnosticSubmissionPayloadSchema.safeParse(payload);
+  const validatedData = validationResult.success
+    ? validationResult.data
+    : {
+        ...payload,
+        phone_number: normalizePhoneNumber(payload.phone_number),
+      };
+
+  const formattedPhone = validatedData.phone_number || "-";
+
   const newSubmission: DiagnosticSubmission = {
-    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    id:
+      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     test_type: payload.test_type,
     initial_name: payload.initial_name || "-",
     email: payload.email || "-",
-    phone_number: payload.phone_number || "-",
+    phone_number: formattedPhone,
     score: payload.score,
     max_score: payload.max_score,
     level_title: payload.level_title,
@@ -172,7 +185,7 @@ export async function saveDiagnosticSubmission(payload: {
               last_activity_at: new Date().toISOString(),
               status: "new",
             },
-            { onConflict: "phone_number" }
+            { onConflict: "phone_number" },
           );
         } catch (upsertErr) {
           console.warn("Failed upsert to leads master table:", upsertErr);
@@ -216,7 +229,7 @@ export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission
 export async function updateSubmissionStatus(
   id: string,
   status: SubmissionStatus,
-  notes?: string
+  notes?: string,
 ): Promise<boolean> {
   // Always update local cache first
   const current = getLocalSubmissions();

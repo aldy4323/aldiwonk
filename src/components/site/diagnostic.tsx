@@ -6,19 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { waLink } from "@/lib/site";
-import { useMarketingConfig } from "@/lib/content-store";
+import { useMarketingConfig, getSiteContent } from "@/lib/content-store";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 import { trackLeadEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 
-export type TestId =
-  | "luka-batin"
-  | "suami-pelakor"
-  | "tulus-berubah"
-  | "bertahan-vs-lepas"
-  | "nikah-siri"
-  | "dampak-anak";
-
+export type TestId = string;
 
 const SCALE = [
   { label: "Tidak pernah", value: 0 },
@@ -292,6 +285,34 @@ const TESTS: Record<
   },
 };
 
+const QUALIFICATION_QUESTIONS = [
+  {
+    question:
+      "Seberapa besar trauma perselingkuhan ini mengganggu kesehatan, ketenangan rumah tangga, atau fokus karir/bisnis Anda saat ini?",
+    options: [
+      { label: "A. Sedikit mengganggu, masih bisa ditahan sendiri", value: 0 },
+      { label: "B. Lumayan mengganggu fokus kerja & suasana rumah", value: 1 },
+      {
+        label: "C. Sangat fatal (Merusak kesehatan mental/fisik, fokus karir, & keputusan penting)",
+        value: 3,
+      },
+    ],
+  },
+  {
+    question:
+      "Jika ditemukan metode pemulihan yang tepat & privat, manakah yang paling menggambarkan kesiapan Anda saat ini?",
+    options: [
+      { label: "A. Saya hanya mencari materi & panduan gratis mandiri", value: 0 },
+      { label: "B. Saya siap mengalokasikan anggaran untuk pemulihan privat bertahap", value: 2 },
+      {
+        label:
+          "C. Saya mencari penanganan VIP eksklusif, 100% privat, & siap berinvestasi penuh demi kerahasiaan & kepastian hasil",
+        value: 3,
+      },
+    ],
+  },
+];
+
 export function DiagnosticDialog({
   test,
   onOpenChange,
@@ -308,11 +329,41 @@ export function DiagnosticDialog({
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const data = test ? TESTS[test] : null;
-  const total = data ? data.questions.length : 0;
+  const siteContent = getSiteContent();
+  const customAss = test ? siteContent.diagnostik.assessments?.find((a) => a.id === test) : null;
+  const staticData = test && test in TESTS ? TESTS[test as keyof typeof TESTS] : null;
+
+  const data = customAss
+    ? {
+        code: customAss.code,
+        title: customAss.title,
+        subtitle: customAss.subtitle,
+        questions: customAss.questions?.length
+          ? customAss.questions
+          : (staticData?.questions ?? TESTS["luka-batin"]?.questions ?? []),
+        options: customAss.options?.length ? customAss.options : (staticData?.options ?? SCALE),
+        bands: customAss.bands?.length
+          ? customAss.bands
+          : (staticData?.bands ?? TESTS["luka-batin"]?.bands ?? []),
+      }
+    : staticData;
+  const coreTotal = data ? data.questions.length : 0;
+  const total = coreTotal + QUALIFICATION_QUESTIONS.length;
   const finished = step >= total;
-  const score = answers.reduce((a, b) => a + b, 0);
-  const band = data?.bands.find((b) => score <= b.max) ?? data?.bands.at(-1);
+
+  const coreAnswers = answers.slice(0, coreTotal);
+  const coreScore = coreAnswers.reduce((a, b) => a + b, 0);
+  const urgencyAnswer = answers[coreTotal] ?? 0;
+  const investmentAnswer = answers[coreTotal + 1] ?? 0;
+
+  const band = data?.bands
+    ? (data.bands.find((b) => coreScore <= b.max) ?? data.bands[data.bands.length - 1])
+    : undefined;
+
+  // Dynamic Routing Logic
+  const isFreeLead = investmentAnswer === 0;
+  const isVipLead =
+    investmentAnswer === 3 || (investmentAnswer === 2 && (coreScore >= 14 || urgencyAnswer === 3));
 
   function reset() {
     setStep(0);
@@ -338,24 +389,23 @@ export function DiagnosticDialog({
   const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
   const isFormValid = name.trim().length > 0 && isValidEmail(email) && phone.trim().length >= 8;
 
-  const waHref = waLink(
-    `Halo Coach Aldi Wonk, saya baru selesai mengisi ${data.title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`,
-    undefined,
-    marketingConfig
-  );
-
   async function handleCompleteAndOpenWA() {
     if (!isFormValid) return;
     setIsSaving(true);
+    const tierTag = isFreeLead
+      ? "[Tier: FREE LEAD]"
+      : isVipLead
+        ? "[Tier: VIP EXECUTIVE]"
+        : "[Tier: STANDARD]";
     try {
       await saveDiagnosticSubmission({
         test_type: test!,
         initial_name: name.trim(),
         email: email.trim(),
         phone_number: phone.trim(),
-        score,
-        max_score: total * 3,
-        level_title: band?.level || "-",
+        score: coreScore,
+        max_score: coreTotal * 3,
+        level_title: `${band?.level || "-"} ${tierTag}`,
         verdict: band?.verdict || "-",
         answers_json: answers,
       });
@@ -363,26 +413,40 @@ export function DiagnosticDialog({
       // Track conversion event for Meta Pixel & GA4
       trackLeadEvent({
         test_type: test!,
-        level_title: band?.level || "-",
-        score,
+        level_title: `${band?.level || "-"} ${tierTag}`,
+        score: coreScore,
         initial_name: name.trim(),
       });
 
       setSavedSuccess(true);
-      toast.success("Hasil test Anda tersimpan dengan aman");
+      toast.success("Hasil test & status kualifikasi Anda tersimpan");
     } catch (err) {
       console.error("Submission error:", err);
     } finally {
       setIsSaving(false);
       const title = data?.title || "Test Diagnostik Mandiri";
-      const finalWaHref = waLink(
-        `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`,
-        undefined,
-        marketingConfig
-      );
+      let waMsg = "";
+      if (isFreeLead) {
+        waMsg = `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya tertarik menerima E-Book & Panduan Pemulihan Mandiri Gratis. Terima kasih.`;
+      } else {
+        waMsg = `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\nStatus Kualifikasi: ${isVipLead ? "KLIEN PRIORITAS VIP / SIAP PROGRAM EKSKLUSIF" : "KONSULTASI REGULER"}\n\nSaya ingin mengajukan jadwal Sesi Konsultasi Privat 1-on-1 Prioritas. Terima kasih.`;
+      }
+      const finalWaHref = waLink(waMsg, undefined, marketingConfig);
       window.open(finalWaHref, "_blank");
     }
   }
+
+  const currentQuestionText = !finished
+    ? step < coreTotal
+      ? data.questions[step]
+      : (QUALIFICATION_QUESTIONS[step - coreTotal]?.question ?? "")
+    : "";
+
+  const currentOptions = !finished
+    ? step < coreTotal
+      ? data.options || SCALE
+      : (QUALIFICATION_QUESTIONS[step - coreTotal]?.options ?? [])
+    : [];
 
   return (
     <Dialog
@@ -394,7 +458,9 @@ export function DiagnosticDialog({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <p className="font-mono text-xs tracking-[0.2em] text-accent-foreground/70">{data.code}</p>
+          <p className="font-mono text-xs tracking-[0.2em] text-accent-foreground/70">
+            {data.code}
+          </p>
           <DialogTitle className="font-display text-2xl leading-tight">{data.title}</DialogTitle>
         </DialogHeader>
 
@@ -402,15 +468,22 @@ export function DiagnosticDialog({
           <div className="space-y-6">
             <div className="space-y-2">
               <Progress value={(step / total) * 100} className="h-1" />
-              <p className="text-xs text-muted-foreground">
-                Pertanyaan {step + 1} dari {total} · Jawab sejujurnya sesuai yang Anda rasakan.
-              </p>
+              <div className="flex justify-between items-center text-xs text-muted-foreground">
+                <span>
+                  Pertanyaan {step + 1} dari {total}
+                </span>
+                {step >= coreTotal && (
+                  <span className="text-gold font-semibold uppercase tracking-wider text-[10px]">
+                    Tahap Filter Kualifikasi
+                  </span>
+                )}
+              </div>
             </div>
-            <p className="font-display text-xl leading-snug">{data.questions[step]}</p>
+            <p className="font-display text-xl leading-snug">{currentQuestionText}</p>
             <div className="grid gap-2">
-              {(data.options || SCALE).map((s: { label: string; value: number }) => (
+              {currentOptions.map((s: { label: string; value: number }) => (
                 <button
-                  key={s.value}
+                  key={s.label}
                   onClick={() => answer(s.value)}
                   className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-accent hover:bg-secondary"
                 >
@@ -427,42 +500,63 @@ export function DiagnosticDialog({
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="flex items-center justify-between rounded-full bg-accent/10 border border-accent/30 px-3.5 py-1.5 text-xs text-accent-foreground">
-              <span className="font-mono font-medium">PROGRESS DIAGNOSTIK: 90% SELESAI</span>
-              <span className="font-semibold text-gold">1 LANGKAH LAGI</span>
-            </div>
+            {/* Header Badge based on Lead Qualification */}
+            {isFreeLead ? (
+              <div className="flex items-center justify-between rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-500 font-medium">
+                <span className="font-mono">JALUR EDUKASI MANDIRI (FREE MAGNET)</span>
+                <span>PILIHAN MANDIRI</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between rounded-full bg-gold/15 border border-gold/40 px-3.5 py-1.5 text-xs text-gold font-medium">
+                <span className="font-mono">KUALIFIKASI: PRIORITAS PENANGANAN VIP EKSKLUSIF</span>
+                <span className="font-semibold uppercase">Kuota Terbatas</span>
+              </div>
+            )}
 
             <div className="rounded-sm border border-accent/40 bg-secondary p-5">
               <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">
-                HASIL ANALISIS AWAL
+                HASIL ANALISIS DIAGNOSTIK
               </p>
               <p className="mt-2 font-display text-2xl">{band?.level}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Skor indikatif: {score} dari {total * 3}
+                Skor Indikatif: {coreScore} dari {coreTotal * 3}
               </p>
               <p className="mt-4 text-sm leading-relaxed">{band?.verdict}</p>
             </div>
 
-            {/* Zero-Price Perceived Value Box */}
-            <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
-              <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
-                🎁 Manfaat Gratis yang Anda Dapatkan:
-              </p>
-              <ul className="space-y-1.5 text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
-                  <span>1x Laporan Diagnosa Profil Emosional Lengkap</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
-                  <span>1x Sesi Pembahasan Privat via WA bersama Coach Aldi Wonk</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-gold shrink-0" />
-                  <span>100% Rahasia · Tanpa Komitmen · Tanpa Penghakiman</span>
-                </li>
-              </ul>
-            </div>
+            {/* Dynamic Value / Routing Box */}
+            {isFreeLead ? (
+              <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-2">
+                <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">
+                  📚 Jalur Edukasi & Panduan Pemulihan Mandiri:
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Jadwal konsultasi privat 1-on-1 Coach Aldi Wonk diprioritaskan penuh untuk
+                  penanganan darurat & VIP. Anda dapat menerima E-Book / Panduan Pemulihan Mandiri
+                  secara gratis langsung di WhatsApp Anda.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
+                <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
+                  👑 Layanan Konsultasi Prioritas VIP (Direct Executive Access):
+                </p>
+                <ul className="space-y-1.5 text-muted-foreground">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                    <span>1x Sesi Evaluation & Diagnostic Call 1-on-1 Privat</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                    <span>Perjanjian Kerahasiaan (NDA Protected) · 100% Anonim</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-3.5 text-gold shrink-0" />
+                    <span>Akses Langsung Jalur Prioritas WhatsApp Coach Aldi Wonk</span>
+                  </li>
+                </ul>
+              </div>
+            )}
 
             <div className="space-y-4">
               <div className="space-y-3">
@@ -512,7 +606,8 @@ export function DiagnosticDialog({
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
                 <span>
-                  Privasi 100% aman. Data Nama, Email, dan WhatsApp Anda hanya digunakan untuk pengiriman & pembahasan hasil analisis Anda.
+                  Privasi 100% aman. Data Nama, Email, dan WhatsApp Anda hanya digunakan untuk
+                  pengiriman & pembahasan hasil analisis Anda.
                 </span>
               </p>
 
@@ -536,12 +631,15 @@ export function DiagnosticDialog({
                   <>
                     <CheckCircle2 className="size-4 mr-2" /> Data Tersimpan · Buka WhatsApp
                   </>
+                ) : isFreeLead ? (
+                  "Dapatkan E-Book & Panduan Mandiri via WA"
                 ) : (
-                  "Kirim & Dapatkan Pembahasan via WA"
+                  "Ajukan Sesi Konsultasi VIP 1-on-1 Prioritas"
                 )}
               </Button>
               <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Coach Aldi Wonk (CHt, CI · Trauma Specialist).
+                <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Coach Aldi
+                Wonk (CHt, CI · Trauma Specialist).
               </p>
             </div>
           </div>
@@ -555,8 +653,8 @@ export const TEST_META = [
   {
     id: "luka-batin" as TestId,
     code: "TEST 01",
-    title: TESTS["luka-batin"].title,
-    subtitle: TESTS["luka-batin"].subtitle,
+    title: TESTS["luka-batin"]?.title || "Test Tingkat Keparahan Luka Batin",
+    subtitle: TESTS["luka-batin"]?.subtitle || "",
     badge: "REKOMENDASI AWAL • PALING DIBUTUHKAN",
     recommended: true,
     points: [
@@ -568,8 +666,8 @@ export const TEST_META = [
   {
     id: "suami-pelakor" as TestId,
     code: "TEST 02",
-    title: TESTS["suami-pelakor"].title,
-    subtitle: TESTS["suami-pelakor"].subtitle,
+    title: TESTS["suami-pelakor"]?.title || "Test Menghadapi Suami",
+    subtitle: TESTS["suami-pelakor"]?.subtitle || "",
     points: [
       "Khusus jika suami masih berhubungan dengan pelakor",
       "Mengukur level capek emosi & manipulasi (gaslighting)",
@@ -579,8 +677,8 @@ export const TEST_META = [
   {
     id: "tulus-berubah" as TestId,
     code: "TEST 03",
-    title: TESTS["tulus-berubah"].title,
-    subtitle: TESTS["tulus-berubah"].subtitle,
+    title: TESTS["tulus-berubah"]?.title || "Test Apakah Suami Beneran Tulus Berubah",
+    subtitle: TESTS["tulus-berubah"]?.subtitle || "",
     points: [
       "Audit ketulusan janji perbaikan suami secara nyata",
       "Mengevaluasi transparansi & penyesalan yang jujur",
@@ -590,8 +688,8 @@ export const TEST_META = [
   {
     id: "bertahan-vs-lepas" as TestId,
     code: "TEST 04",
-    title: TESTS["bertahan-vs-lepas"].title,
-    subtitle: TESTS["bertahan-vs-lepas"].subtitle,
+    title: TESTS["bertahan-vs-lepas"]?.title || "Test Kebingungan Bertahan vs Lepas",
+    subtitle: TESTS["bertahan-vs-lepas"]?.subtitle || "",
     badge: "PALING BANYAK DICARI",
     points: [
       "Cek alasan bertahan: Cinta atau takut sendirian?",
@@ -602,8 +700,8 @@ export const TEST_META = [
   {
     id: "nikah-siri" as TestId,
     code: "TEST 05",
-    title: TESTS["nikah-siri"].title,
-    subtitle: TESTS["nikah-siri"].subtitle,
+    title: TESTS["nikah-siri"]?.title || "Test Diagnosa Suami Nikah Siri",
+    subtitle: TESTS["nikah-siri"]?.subtitle || "",
     points: [
       "Deteksi manipulasi nikah siri berkedok poligami",
       "Mengukur keadilan nafkah & waktu untuk istri sah",
@@ -613,8 +711,8 @@ export const TEST_META = [
   {
     id: "dampak-anak" as TestId,
     code: "TEST 06",
-    title: TESTS["dampak-anak"].title,
-    subtitle: TESTS["dampak-anak"].subtitle,
+    title: TESTS["dampak-anak"]?.title || "Test Evaluasi Dampak Perselingkuhan",
+    subtitle: TESTS["dampak-anak"]?.subtitle || "",
     points: [
       "Mengukur imbas konflik pada kondisi emosional anak",
       "Mencegah luapan emosi ibu tak disengaja pada anak",

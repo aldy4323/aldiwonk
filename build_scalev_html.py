@@ -22,7 +22,7 @@ def get_base64_img(filename):
 img_candle_b64 = get_base64_img("hero-aldi-candle.jpg")
 img_new_b64 = get_base64_img("hero-aldi-new.jpg")
 
-wa_number = os.environ.get("WHATSAPP_NUMBER", "6281271191841")
+wa_number = os.environ.get("WHATSAPP_NUMBER", "6283824381172")
 wa_consult_msg = "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih."
 wa_consult_url = f"https://wa.me/{wa_number}?text=" + json.dumps(wa_consult_msg)[1:-1] # URL encoded string
 
@@ -1192,7 +1192,7 @@ html_content = f"""<!DOCTYPE html>
               Akses Test Diagnostik Mandiri — Gratis
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
-            <a href="{wa_consult_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            <a href="{wa_consult_url}" onclick="openWaConsultLink(event)" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
               Konsultasi Privat 1-on-1
             </a>
@@ -1739,7 +1739,7 @@ html_content = f"""<!DOCTYPE html>
           </p>
 
           <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 32px;" class="hero-ctas">
-            <a href="{wa_consult_url}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+            <a href="{wa_consult_url}" onclick="openWaConsultLink(event)" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
               Chat Privat via WhatsApp
             </a>
@@ -1901,7 +1901,44 @@ html_content = f"""<!DOCTYPE html>
 
     // Diagnostic Test Data
     const testsData = {json.dumps(tests_data)};
-    const waNumber = "{wa_number}";
+
+    let waNumber = "{wa_number}";
+
+    function syncWaNumberFromStorage() {{
+      try {{
+        const raw = localStorage.getItem("aldiwonk_marketing_v1");
+        if (raw) {{
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.whatsappNumber) {{
+            let clean = parsed.whatsappNumber.trim().replace(/[^0-9]/g, "");
+            if (clean.startsWith("0")) clean = "62" + clean.slice(1);
+            if (clean) {{
+              waNumber = clean;
+              const template = parsed.waConsultTemplate || "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\\n\\nInisial: \\nUsia: \\nKondisi singkat yang saya rasakan: \\nWaktu yang saya inginkan: \\n\\nTerima kasih.";
+              document.querySelectorAll('a[href*="wa.me"]').forEach(link => {{
+                link.href = `https://wa.me/${{clean}}?text=${{encodeURIComponent(template)}}`;
+              }});
+            }}
+          }}
+        }}
+      }} catch (e) {{
+        console.error(e);
+      }}
+    }}
+    function openWaConsultLink(e) {{
+      if (e) e.preventDefault();
+      syncWaNumberFromStorage();
+      const template = "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\\n\\nInisial: \\nUsia: \\nKondisi singkat yang saya rasakan: \\nWaktu yang saya inginkan: \\n\\nTerima kasih.";
+      const waUrl = `https://wa.me/${{waNumber}}?text=${{encodeURIComponent(template)}}`;
+      window.open(waUrl, '_blank');
+    }}
+
+    syncWaNumberFromStorage();
+    if (typeof window !== 'undefined') {{
+      window.addEventListener('storage', syncWaNumberFromStorage);
+      window.addEventListener('marketing-config-updated', syncWaNumberFromStorage);
+      document.addEventListener('DOMContentLoaded', syncWaNumberFromStorage);
+    }}
 
     let currentTestId = null;
     let currentStep = 0;

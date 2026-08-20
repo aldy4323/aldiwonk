@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { supabase, isSupabaseConfigured } from "./supabase";
+import { normalizePhoneNumber } from "./validation";
 
 /**
  * Content Store — aldiwonk authority page
@@ -11,11 +13,32 @@ import { useState, useEffect } from "react";
 // TYPES
 // ─────────────────────────────────────────────
 
+export interface AssessmentBand {
+  max: number;
+  level: string;
+  verdict: string;
+}
+
+export interface AssessmentItem {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  recommended?: boolean;
+  active: boolean;
+  points: string[];
+  questions: string[];
+  options?: { label: string; value: number }[];
+  bands?: AssessmentBand[];
+}
+
 export interface SiteContent {
   diagnostik: {
     sectionTitle: string;
     sectionDesc: string;
     hint: string;
+    assessments: AssessmentItem[];
   };
   metodologi: {
     sectionTitle: string;
@@ -80,12 +103,313 @@ const KEYS = {
 // DEFAULT VALUES
 // ─────────────────────────────────────────────
 
+export const DEFAULT_ASSESSMENTS: AssessmentItem[] = [
+  {
+    id: "luka-batin",
+    code: "TEST 01",
+    title: "Test Tingkat Keparahan Luka Batin Akibat Perselingkuhan",
+    subtitle:
+      "Mengukur seberapa parah rasa cemas, bayangan buruk di pikiran, dan rasa nyesek di dada yang masih sering muncul tiba-tiba.",
+    badge: "REKOMENDASI AWAL • PALING DIBUTUHKAN",
+    recommended: true,
+    active: true,
+    points: [
+      "Mengukur level cemas & bayangan nyesek di dada",
+      "Indikator overthinking & ketenangan tidur",
+      "Dorongan berlebihan memeriksa HP / medsos suami",
+    ],
+    questions: [
+      "Bayangan atau rekaman kejadian saat tahu perselingkuhan itu sering muncul tiba-tiba di pikiran saya.",
+      "Saya sering sulit tidur atau terbangun tengah malam karena pikiran muter terus (overthinking).",
+      "Dada saya terasa nyesek, sesak, atau jantung berdebar saat mendengar nada HP, notifikasi, atau nama tertentu.",
+      "Saya terdorong memeriksa HP, media sosial, atau lokasi suami karena takut dibohongi lagi.",
+      "Saya merasa harga diri saya jatuh dan sering membandingkan diri saya dengan wanita lain itu.",
+      "Saya sering menahan tangis di depan anak atau orang lain dan berpura-pura baik-baik saja.",
+      "Body saya terasa lelah banget, sulit fokus kegiatan sehari-hari, dan kehilangan semangat.",
+      "Saya merasa marah sekali, tapi setelah marah malah merasa bersalah atau makin sedih.",
+    ],
+    options: [
+      { label: "Tidak pernah", value: 0 },
+      { label: "Jarang (kadang-kadang)", value: 1 },
+      { label: "Sering", value: 2 },
+      { label: "Hampir setiap hari / Setiap saat", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Tingkat Keparahan Luka Batin: Ringan",
+        verdict:
+          "Kecemasan Anda masih di level awal. Namun jika tidak diselesaikan dari pikiran bawah sadar, bayangan nyesek itu bisa mengendap menjadi beban emosional yang mengganggu ketenangan tidur Anda.",
+      },
+      {
+        max: 14,
+        level: "Tingkat Keparahan Luka Batin: Sedang",
+        verdict:
+          "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
+      },
+      {
+        max: 24,
+        level: "Tingkat Keparahan Luka Batin: Sangat Tinggi",
+        verdict:
+          "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan.",
+      },
+    ],
+  },
+  {
+    id: "suami-pelakor",
+    code: "TEST 02",
+    title: "Test Menghadapi Suami yang Masih Berhubungan Sama Pelakor",
+    subtitle:
+      "Untuk ibu-ibu yang suaminya masih diam-diam/terang-terangan berhubungan sama orang ketiga. Cek seberapa kuat Anda bertahan tanpa harus kehilangan kewarasan.",
+    active: true,
+    points: [
+      "Khusus jika suami masih berhubungan dengan pelakor",
+      "Mengukur level capek emosi & manipulasi (gaslighting)",
+      "Perlindungan kewarasan & kedaulatan diri Anda",
+    ],
+    questions: [
+      "Suami masih diam-diam atau terang-terangan berhubungan dengan wanita itu.",
+      "Saat saya minta kejujuran, suami malah balik marah, menyalahkan saya, atau membalikkan fakta.",
+      "Suami membuat saya merasa seolah-olah saya yang berlebihan atau gila karena curiga.",
+      "Saya merasa capek emosi karena harus terus-terusan jadi 'detektif' meriksa HP dan melacak suami.",
+      "Suami sering memberi janji manis akan berubah, tapi beberapa hari kemudian diulangi lagi.",
+      "Saya merasa terjebak: mau lepas takut tidak sanggup, tapi bertahan batin saya hancur tiap hari.",
+      "Saya sering merasa tidak berharga dan bingung harus bersikap seperti apa di depan suami.",
+      "Saya mulai kehilangan diri saya yang dulu ceria dan penuh percaya diri.",
+    ],
+    options: [
+      { label: "Tidak pernah terjadi", value: 0 },
+      { label: "Jarang / Kadang-kadang", value: 1 },
+      { label: "Sering terjadi", value: 2 },
+      { label: "Hampir setiap hari / Sangat sering", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Tingkat Tekanan Emosi: Masih Terkendali",
+        verdict:
+          "Anda masih bisa berpikir jernih, namun tindakan suami bisa terus mengikis ketenangan Anda jika Anda tidak segera mempertegas batas diri Anda.",
+      },
+      {
+        max: 14,
+        level: "Tingkat Tekanan Emosi: Mengancam Kewarasan",
+        verdict:
+          "Anda sedang berada di bawah manipulasi emosi yang membuat Anda bolak-balik merasa bersalah. Fokus utama Anda sekarang bukan mengubah suami, tapi menyelamatkan kewarasan & kesehatan batin Anda.",
+      },
+      {
+        max: 24,
+        level: "Tingkat Tekanan Emosi: Bahaya Keras & Exhausted",
+        verdict:
+          "Batin Anda sudah di titik jenuh dan sangat lelah. Memaksa bertahan tanpa bantuan pendampingan akan terus menguras kesehatan fisik dan mental Anda. Anda butuh ruang aman untuk menguatkan diri kembali.",
+      },
+    ],
+  },
+  {
+    id: "tulus-berubah",
+    code: "TEST 03",
+    title: "Test Apakah Suami Beneran Tulus Berubah & Meninggalkan Pelakor?",
+    subtitle:
+      "Audit apakah janji dan penyesalan suami beneran tulus dari hati, atau cuma manis di bibir biar Anda diam dan gak curiga lagi.",
+    active: true,
+    points: [
+      "Audit ketulusan janji perbaikan suami secara nyata",
+      "Mengevaluasi transparansi & penyesalan yang jujur",
+      "Memastikan janji bukan sekadar manis di bibir",
+    ],
+    questions: [
+      "Suami mengakui perbuatannya secara jujur dan terbuka tanpa saya cecar berulang kali.",
+      "Suami bersedia transparan (akses HP, kabar, jadwal) tanpa merasa risih atau marah.",
+      "Suami sudah benar-benar memutus kontak dengan wanita itu di depan mata saya.",
+      "Saat saya teringat luka lama dan menangis, suami mendengarkan tanpa bilang 'kamu bahas itu terus!'.",
+      "Suami tidak lagi menyalahkan saya atau mencari alasan atas perselingkuhannya.",
+      "Suami aktif menunjukkan bukti perubahan nyata, bukan sekadar kata-kata manis di bibir.",
+      "Saya merasakan kesungguhan suami untuk mengembalikan rasa aman dan kepercayaan saya.",
+      "Suami mau diajak konsultasi atau berusaha bersama untuk memulihkan hubungan.",
+    ],
+    options: [
+      { label: "Sama sekali tidak", value: 0 },
+      { label: "Jarang / Masih setengah hati", value: 1 },
+      { label: "Sering / Cukup konsisten", value: 2 },
+      { label: "Selalu & transparan sepenuhnya", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Tingkat Ketulusan Suami: Sangat Meragukan (Manipulatif)",
+        verdict:
+          "Penyesalan suami kemungkinan besar baru sebatas takut dampaknya, belum tulus meresapi luka yang Anda rasakan. Hati-hati dengan janji manis tanpa perubahan perilaku yang konsisten.",
+      },
+      {
+        max: 14,
+        level: "Tingkat Ketulusan Suami: Setengah Hati / Belum Konsisten",
+        verdict:
+          "Ada niat untuk membaik, tapi suami masih sering defensif atau setengah-setengah. Hubungan ini butuh aturan dan kesepakatan tegas agar perbaikannya tidak jalan di tempat.",
+      },
+      {
+        max: 24,
+        level: "Tingkat Ketulusan Suami: Ada Kesungguhan Nyata",
+        verdict:
+          "Indikasi penyesalan dan transparansi suami cukup baik. Yang Anda butuhkan sekarang adalah proses pemulihan luka di hati Anda sendiri agar tidak terus hidup dalam ketakutan bayangan masa lalu.",
+      },
+    ],
+  },
+  {
+    id: "bertahan-vs-lepas",
+    code: "TEST 04",
+    title: "Test Kebingungan Bertahan vs Lepas: Karena Cinta atau Takut Sendirian?",
+    subtitle:
+      "Cek apakah Anda bertahan karena masih ada harapan perbaikan yang sehat, atau hanya karena merasa takut & tidak berdaya jika harus berdiri sendiri.",
+    badge: "PALING BANYAK DICARI",
+    active: true,
+    points: [
+      "Cek alasan bertahan: Cinta atau takut sendirian?",
+      "Mengukur ketergantungan emosional & rasa cemas",
+      "Menilai potensi pemulihan harapan rumah tangga",
+    ],
+    questions: [
+      "Saya bertahan terutama karena takut tidak sanggup membiayai hidup atau mengurus anak sendirian.",
+      "Saya merasa tidak akan ada orang lain yang mau menerima atau mencintai saya lagi.",
+      "Saya sering memaafkan perselingkuhan suami hanya karena takut kehilangan status perkawinan.",
+      "Di dalam hati kecil saya, saya sudah kehilangan rasa hormat dan rasa percaya pada suami.",
+      "Saya bertahan demi anak, tapi rumah tangga kami selalu diwarnai pertengkaran dan dingin.",
+      "Saya merasa sangat bergantung secara emosional pada suami meskipun dia terus menyakiti saya.",
+      "Saya takut sekali membayangkan masa depan jika harus melangkah sendirian tanpa suami.",
+      "Saya merasa tidak punya tempat cerita dan bingung harus melangkah ke mana.",
+    ],
+    options: [
+      { label: "Sama sekali tidak", value: 0 },
+      { label: "Jarang / Kadang merasa begitu", value: 1 },
+      { label: "Sering / Cukup menggambarkan saya", value: 2 },
+      { label: "Sangat sesuai dengan perasaan saya", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Kondisi Bertahan: Masih Ada Harapan Sehat",
+        verdict:
+          "Alasan Anda bertahan masih didasari nilai dan harapan perbaikan yang relatif sehat. Fokus Anda adalah merawat komunikasi dan memulihkan rasa percaya.",
+      },
+      {
+        max: 14,
+        level: "Kondisi Bertahan: Terjebak Rasa Takut & Ketergantungan",
+        verdict:
+          "Sebagian besar alasan Anda bertahan berasal dari rasa takut tidak berdaya dan cemas akan masa depan, bukan karena hubungan yang sehat. Anda butuh menumbuhkan rasa percaya diri kembali.",
+      },
+      {
+        max: 24,
+        level: "Kondisi Bertahan: Sangat Terikat Ketakutan (Kewarasan Terancam)",
+        verdict:
+          "Anda bertahan di dalam hubungan yang terus menyakiti diri Anda karena merasa tidak punya pilihan lain. Ingat, Anda berharga. Langkah pertama Anda adalah memulihkan kekuatan diri dari dalam.",
+      },
+    ],
+  },
+  {
+    id: "nikah-siri",
+    code: "TEST 05",
+    title: "Test Diagnosa Suami Nikah Siri: Penyesalan Tulus vs Manipulasi Berkedok Poligami",
+    subtitle:
+      "Khusus untuk istri sah yang suaminya terlanjur nikah siri/nikah lagi diam-diam. Cek apakah suami beneran berniat adil & bertobat, atau hanya memanfaatkan Anda agar mau dipoligami secara sepihak.",
+    active: true,
+    points: [
+      "Deteksi manipulasi nikah siri berkedok poligami",
+      "Mengukur keadilan nafkah & waktu untuk istri sah",
+      "Kedaulatan batin istri menghadapi pemaksaan sepihak",
+    ],
+    questions: [
+      "Suami mengakui nikah siri tersebut dan menunjukkan penyesalan yang jujur atas cara diam-diamnya.",
+      "Suami mendengarkan keberatan saya tanpa balik menyalahkan saya sebagai istri yang egois atau kurang bersyukur.",
+      "Suami bersedia memutus/menceraikan nikah siri tersebut demi memulihkan rumah tangga sah kami.",
+      "Suami tetap menjaga keadilan nafkah fisik, materi, dan waktu untuk saya dan anak-anak tanpa menelantarkan kami.",
+      "Suami tidak pernah mengancam akan lebih memilih istri siri jika saya menolak dipoligami.",
+      "Suami berusaha menghargai perasaan saya dan tidak menuntut/memaksa saya untuk 'harus ikhlas' secara sepihak.",
+      "Suami mau mendengarkan tangisan dan rasa sakit batin saya dengan sabar dan empati.",
+      "Suami terbuka diajak konsultasi dengan ahli untuk menyelesaikan masalah nikah siri ini secara adil dan tegas.",
+    ],
+    options: [
+      { label: "Sama sekali tidak", value: 0 },
+      { label: "Jarang / Kadang-kadang", value: 1 },
+      { label: "Sering / Cukup konsisten", value: 2 },
+      { label: "Sangat sesuai / Selalu terjadi", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Status Hubungan: Poligami Manipulatif & Pemaksaan Sepihak",
+        verdict:
+          "Suami menggunakan nikah siri sebagai bentuk legitimasi perselingkuhan dan menuntut Anda mengalah. Anda berada di bawah tekanan emosional berkedok rasa bersalah. Fokus Anda saat ini adalah mengembalikan kedaulatan batin & perlindungan kewarasan diri Anda.",
+      },
+      {
+        max: 14,
+        level: "Status Hubungan: Posisi Menggantung / Suami Ingin Dua-Duanya",
+        verdict:
+          "Suami ragu-ragu dan tidak ingin kehilangan Anda maupun istri sirinya, sehingga membuat Anda hidup dalam ketidakpastian. Perlu batas tegas (boundaries) agar Anda tidak terus-menerus dikorbankan.",
+      },
+      {
+        max: 24,
+        level: "Status Hubungan: Ada Kesadaran Bertobat & Keinginan Kembali Utuh",
+        verdict:
+          "Suami menyadari kekhilafannya dan ada ikhtiar nyata untuk membereskan pernikahan siri tersebut demi mengutamakan rumah tangga sah Anda. Anda butuh pendampingan untuk memulihkan trauma batin yang sudah terlanjur pecah.",
+      },
+    ],
+  },
+  {
+    id: "dampak-anak",
+    code: "TEST 06",
+    title: "Test Evaluasi Dampak Perselingkuhan Terhadap Anak & Suasana Rumah",
+    subtitle:
+      "Mengukur seberapa parah konflik, kecemasan, dan ketegangan akibat perselingkuhan berdampak pada kondisi emosional anak dan ketenangan rumah tangga.",
+    active: true,
+    points: [
+      "Mengukur imbas konflik pada kondisi emosional anak",
+      "Mencegah luapan emosi ibu tak disengaja pada anak",
+      "Memulihkan kedamaian & ketenangan suasana rumah",
+    ],
+    questions: [
+      "Anak-anak pernah melihat atau mendengar pertengkaran hebat kami terkait perselingkuhan ini.",
+      "Saya sering tanpa sengaja meluapkan rasa marah atau emosi pada anak karena pikiran saya sedang sangat tertekan.",
+      "Perubahan sikap anak terlihat jelas (menjadi lebih rewel, pemarah, diam/tertutup, atau prestasi sekolah turun).",
+      "Suasana di rumah terasa dingin, tegang, dan penuh kecanggihan sehingga membuat anak tidak nyaman di rumah.",
+      "Saya sering terpaksa menangis atau menahan sesak di depan anak dan merasa bersalah karena tidak bisa menjadi ibu yang ceria.",
+      "Suami menjadi lebih cuek, kurang peduli, atau jarang menghabiskan waktu berkualitas bersama anak-anak.",
+      "Anak-anak mulai menunjukkan kecemasan saat melihat orang tuanya dingin atau takut jika orang tuanya berpisah.",
+      "Saya dan suami sulit bekerja sama secara kompak dalam mengasuh dan mendidik anak karena konflik ini.",
+    ],
+    options: [
+      { label: "Sama sekali tidak", value: 0 },
+      { label: "Jarang / Kadang-kadang", value: 1 },
+      { label: "Sering terjadi", value: 2 },
+      { label: "Hampir setiap hari / Sangat sering", value: 3 },
+    ],
+    bands: [
+      {
+        max: 7,
+        level: "Level Dampak: Masih Minim & Terkendali",
+        verdict:
+          "Anak-anak dan suasana rumah relatif masih terlindungi dari dampak konflik. Namun, menjaga kestabilan emosi ibu di pikiran bawah sadar sangat penting agar ketenangan rumah tangga tetap terjaga.",
+      },
+      {
+        max: 14,
+        level: "Level Dampak: Terjadi Ketegangan & Membutuhkan Perhatian",
+        verdict:
+          "Konflik dan trauma perselingkuhan mulai merembes ke suasana rumah dan mempengaruhi ketenangan emosi anak-anak. Anak bisa merasakan ketegangan orang tua meskipun tidak diucapkan. Penting untuk memulihkan emosi Anda agar anak mendapatkan figur orang tua yang stabil.",
+      },
+      {
+        max: 24,
+        level: "Level Dampak: Sangat Tinggi (Anak & Suasana Rumah Terancam)",
+        verdict:
+          "Ketegangan dan emosi terpendam sudah sangat membebani suasana rumah dan mengganggu kenyamanan psikologis anak. Memulihkan trauma batin Anda dari akar pikiran bawah sadar adalah langkah mendesak demi memulihkan kedamaian rumah dan masa depan emosional anak-anak.",
+      },
+    ],
+  },
+];
+
 export const DEFAULT_CONTENT: SiteContent = {
   diagnostik: {
     sectionTitle: "Sebelum memutuskan apa pun, ketahui dulu posisi Anda hari ini.",
     sectionDesc:
       "Silakan pilih 1 test diagnostik mandiri di bawah ini yang paling menggambarkan kondisi Anda saat ini (hanya butuh ± 2 menit). Gratis, 100% rahasia, dan tanpa penghakiman.",
     hint: "Cukup pilih 1 test yang paling mewakili masalah Anda. Jika bingung mau mulai dari mana, disarankan memilih TEST 01.",
+    assessments: DEFAULT_ASSESSMENTS,
   },
   metodologi: {
     sectionTitle: "3-Stage Recovery Methodology",
@@ -104,7 +428,11 @@ export const DEFAULT_CONTENT: SiteContent = {
         t: "Mindset Reframing",
         s: "Level Kognitif",
         d: "Membongkar false guilt (\u201cjangan-jangan ini salah saya\u201d), merekonstruksi harga diri, dan menyusun healthy boundaries melalui Trauma-Informed Coaching yang terstruktur.",
-        o: ["Rasa bersalah palsu terurai", "Harga diri kembali berdiri", "Batas diri yang tegas & sehat"],
+        o: [
+          "Rasa bersalah palsu terurai",
+          "Harga diri kembali berdiri",
+          "Batas diri yang tegas & sehat",
+        ],
       },
       {
         n: "Stage 03",
@@ -120,19 +448,19 @@ export const DEFAULT_CONTENT: SiteContent = {
     credentials: "CHt · CI · C.LC — Trauma Recovery Specialist & Founder Teman Move On",
     quote:
       "\u201cSaya tidak pernah bertanya \u2018kenapa kamu bertahan?\u2019. Pertanyaan itu hanya menambah luka. Saya bertanya: apa yang perlu kita lepaskan lebih dulu agar Anda bisa berpikir jernih?\u201d",
-    bio1:
-      "Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah terlalu lama kuat sendirian.",
-    bio2:
-      "Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral. Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki hubungan maupun mengakhirinya.",
-    bio3:
-      "Melalui ekosistem Teman Move On, saya memandu proses pemulihan privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki dirinya sendiri — tenang, berdaulat, dan utuh.",
+    bio1: "Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah terlalu lama kuat sendirian.",
+    bio2: "Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral. Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki hubungan maupun mengakhirinya.",
+    bio3: "Melalui ekosistem Teman Move On, saya memandu proses pemulihan privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki dirinya sendiri — tenang, berdaulat, dan utuh.",
     stats: [
       ["92%", "Klien Melaporkan Penurunan Reaksi Panik Fisik dalam 3 Sesi"],
       ["1.000+", "Jam Pendampingan Pemulihan Trauma & Coaching"],
       ["100%", "Kerahasiaan Terjamin (Non-Disclosure Commitment)"],
     ],
     credList: [
-      ["Trauma Specialist", "Spesialisasi Pemulihan Trauma — pendampingan berbasis metode bawah sadar & pemulihan luka batin akibat pengkhianatan."],
+      [
+        "Trauma Specialist",
+        "Spesialisasi Pemulihan Trauma — pendampingan berbasis metode bawah sadar & pemulihan luka batin akibat pengkhianatan.",
+      ],
       ["CHt", "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur."],
       ["CI", "Certified Instructor — pendidik praktisi hipnoterapi bersertifikasi."],
       ["C.LC", "Certified Life Coach — pendampingan aksi dan pengambilan keputusan."],
@@ -144,7 +472,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       ctx: "Ibu dua anak · 9 tahun pernikahan",
       before:
         "Setiap hari memeriksa ponsel suami diam-diam sejak pukul 2 pagi. Serangan panik saat mendengar notifikasi. Berat badan turun 7 kg dalam dua bulan dan hampir mengundurkan diri dari pekerjaan.",
-      turn: "Stage 01 melepaskan memori emosional atas kejadian pengkhianatan sehingga reaksi panik meredam. Stage 02 membongkar keyakinan \"saya kurang menarik makanya dia mencari yang lain\". Stage 03 menyusun kesepakatan rekonsiliasi terukur dengan syarat transparansi yang jelas.",
+      turn: 'Stage 01 melepaskan memori emosional atas kejadian pengkhianatan sehingga reaksi panik meredam. Stage 02 membongkar keyakinan "saya kurang menarik makanya dia mencari yang lain". Stage 03 menyusun kesepakatan rekonsiliasi terukur dengan syarat transparansi yang jelas.',
       after:
         "Tidur pulas kembali sejak pekan ketiga. Berhenti memeriksa ponsel tanpa merasa gelisah. Kini menjalani rekonsiliasi dengan batas yang tegas — dan tahu persis apa yang akan ia lakukan bila syarat itu dilanggar.",
     },
@@ -155,7 +483,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         "Menangis di kamar mandi kantor hampir setiap hari. Merasa bersalah atas perselingkuhan suami dan berulang kali meminta maaf atas hal yang tidak ia lakukan. Tidak mampu mengambil keputusan apa pun.",
       turn: "Stage 01 meredakan gelombang amarah dan rasa malu yang tertahan. Stage 02 mengurai false guilt dan membangun ulang harga diri serta batas komunikasi. Stage 03 memetakan skenario hidup dan kesiapan finansialnya secara realistis.",
       after:
-        "Mengambil keputusan berpisah dengan tenang dan bermartabat, tanpa drama dan tanpa dendam. Kembali produktif, mendapat promosi, dan menyebut dirinya \"pertama kalinya merasa memiliki hidup saya sendiri\".",
+        'Mengambil keputusan berpisah dengan tenang dan bermartabat, tanpa drama dan tanpa dendam. Kembali produktif, mendapat promosi, dan menyebut dirinya "pertama kalinya merasa memiliki hidup saya sendiri".',
     },
   ],
   faq: [
@@ -190,11 +518,11 @@ export const DEFAULT_PIXELS: PixelConfig = {
 };
 
 export const DEFAULT_MARKETING: MarketingConfig = {
-  whatsappNumber: "6287858087062",
+  whatsappNumber: "6283824381172",
   waConsultTemplate:
     "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
-    "Halo Kak {nama}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik {test} dengan hasil \"{hasil}\".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.",
+    'Halo Kak {nama}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik {test} dengan hasil "{hasil}".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.',
   emailProvider: "none",
   emailApiKey: "",
   emailListId: "",
@@ -231,7 +559,14 @@ export function getSiteContent(): SiteContent {
     if (!raw) return DEFAULT_CONTENT;
     const parsed = JSON.parse(raw) as Partial<SiteContent>;
     return {
-      diagnostik: { ...DEFAULT_CONTENT.diagnostik, ...parsed.diagnostik },
+      diagnostik: {
+        ...DEFAULT_CONTENT.diagnostik,
+        ...parsed.diagnostik,
+        assessments:
+          parsed.diagnostik?.assessments && parsed.diagnostik.assessments.length > 0
+            ? parsed.diagnostik.assessments
+            : DEFAULT_CONTENT.diagnostik.assessments,
+      },
       metodologi: {
         ...DEFAULT_CONTENT.metodologi,
         ...parsed.metodologi,
@@ -265,9 +600,36 @@ export function getMarketingConfig(): MarketingConfig {
 }
 
 export function setMarketingConfig(data: MarketingConfig): void {
-  save(KEYS.marketing, data);
+  const normalizedData: MarketingConfig = {
+    ...data,
+    whatsappNumber: normalizePhoneNumber(data.whatsappNumber),
+  };
+  save(KEYS.marketing, normalizedData);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("marketing-config-updated", { detail: data }));
+    window.dispatchEvent(new CustomEvent("marketing-config-updated", { detail: normalizedData }));
+    window.dispatchEvent(new Event("storage"));
+  }
+
+  // Also sync to Supabase database if configured
+  if (isSupabaseConfigured && supabase) {
+    supabase
+      .from("site_settings")
+      .upsert({
+        id: "default",
+        whatsapp_number: normalizedData.whatsappNumber,
+        wa_consult_template: normalizedData.waConsultTemplate,
+        wa_followup_template: normalizedData.waFollowupTemplate,
+        email_provider: normalizedData.emailProvider,
+        email_api_key: normalizedData.emailApiKey,
+        email_list_id: normalizedData.emailListId,
+        updated_at: new Date().toISOString(),
+      })
+      .then(
+        ({ error }) => {
+          if (error) console.warn("[ContentStore] Supabase marketing sync warning:", error.message);
+        },
+        (err: unknown) => console.warn("[ContentStore] Supabase marketing sync error:", err),
+      );
   }
 }
 
@@ -280,6 +642,33 @@ export function useMarketingConfig(): MarketingConfig {
   useEffect(() => {
     function handleUpdate() {
       setConfig(getMarketingConfig());
+    }
+
+    // Try fetching latest from Supabase on mount
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("site_settings")
+        .select("*")
+        .eq("id", "default")
+        .maybeSingle()
+        .then(
+          ({ data, error }) => {
+            if (!error && data && data.whatsapp_number) {
+              const remoteConfig: MarketingConfig = {
+                whatsappNumber: data.whatsapp_number,
+                waConsultTemplate: data.wa_consult_template || DEFAULT_MARKETING.waConsultTemplate,
+                waFollowupTemplate:
+                  data.wa_followup_template || DEFAULT_MARKETING.waFollowupTemplate,
+                emailProvider: data.email_provider || DEFAULT_MARKETING.emailProvider,
+                emailApiKey: data.email_api_key || "",
+                emailListId: data.email_list_id || "",
+              };
+              save(KEYS.marketing, remoteConfig);
+              setConfig(remoteConfig);
+            }
+          },
+          () => {},
+        );
     }
 
     if (typeof window !== "undefined") {
@@ -297,7 +686,6 @@ export function useMarketingConfig(): MarketingConfig {
 
   return config;
 }
-
 
 /**
  * Dynamic WhatsApp Follow-Up Message Formatter
@@ -335,4 +723,3 @@ export function setActiveTemplate(id: TemplateId): void {
     //
   }
 }
-

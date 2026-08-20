@@ -11,16 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  MessageCircle,
-  Mail,
-  Save,
-  Check,
-  Copy,
-  ExternalLink,
-  Info,
-  Phone,
-} from "lucide-react";
+import { MessageCircle, Mail, Save, Check, Copy, ExternalLink, Info, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { getMarketingConfig, setMarketingConfig, type MarketingConfig } from "@/lib/content-store";
 import { cleanWhatsappNumber } from "@/lib/site";
@@ -109,7 +100,11 @@ export function MarketingManager() {
             Konfigurasi WhatsApp Marketing dan Email Marketing untuk nurturing leads.
           </p>
         </div>
-        <Button onClick={handleSave} size="sm" className="bg-gold text-navy hover:bg-gold-soft font-semibold">
+        <Button
+          onClick={handleSave}
+          size="sm"
+          className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+        >
           {saved ? <Check className="size-3.5 mr-1.5" /> : <Save className="size-3.5 mr-1.5" />}
           {saved ? "Tersimpan!" : "Simpan"}
         </Button>
@@ -169,12 +164,23 @@ export function MarketingManager() {
                     Otomatis Sinkron Ke Seluruh Landing Page
                   </p>
                   <p className="leading-relaxed">
-                    Nomor aktif <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">{cleanWhatsappNumber(config.whatsappNumber) || "Belum diisi"}</code> ini akan digunakan secara otomatis untuk:
+                    Nomor aktif{" "}
+                    <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">
+                      {cleanWhatsappNumber(config.whatsappNumber) || "Belum diisi"}
+                    </code>{" "}
+                    ini akan digunakan secara otomatis untuk:
                   </p>
                   <ul className="list-disc list-inside space-y-0.5 text-slate-300">
-                    <li>Tombol <strong>"Konsultasi Privat 1-on-1"</strong> (Navbar & Hero Section)</li>
-                    <li>Tombol <strong>"Chat Privat via WhatsApp"</strong> (Bottom CTA Section)</li>
-                    <li>Tombol pengiriman hasil setelah mengisi <strong>Form Diagnostik Mandiri</strong></li>
+                    <li>
+                      Tombol <strong>"Konsultasi Privat 1-on-1"</strong> (Navbar & Hero Section)
+                    </li>
+                    <li>
+                      Tombol <strong>"Chat Privat via WhatsApp"</strong> (Bottom CTA Section)
+                    </li>
+                    <li>
+                      Tombol pengiriman hasil setelah mengisi{" "}
+                      <strong>Form Diagnostik Mandiri</strong>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -199,12 +205,7 @@ export function MarketingManager() {
                 multiline
                 rows={6}
               />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={copyWaLink}
-                className="text-xs"
-              >
+              <Button variant="outline" size="sm" onClick={copyWaLink} className="text-xs">
                 <Copy className="size-3.5 mr-1.5" />
                 Copy Link WA Konsultasi
               </Button>
@@ -218,7 +219,8 @@ export function MarketingManager() {
                 Template Pesan — Follow Up CRM
               </CardTitle>
               <CardDescription className="text-xs">
-                Template pesan untuk follow up lead dari CRM. Gunakan {"{nama}"}, {"{test}"}, {"{hasil}"} sebagai variabel.
+                Template pesan untuk follow up lead dari CRM. Gunakan {"{nama}"}, {"{test}"},{" "}
+                {"{hasil}"} sebagai variabel.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -242,12 +244,13 @@ export function MarketingManager() {
             <Info className="size-4 text-gold shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>
-                <strong className="text-foreground">Email Marketing Integration:</strong> Hubungkan dengan provider
-                email marketing untuk otomatis menambahkan leads ke daftar kontak Anda.
+                <strong className="text-foreground">Email Marketing Integration:</strong> Hubungkan
+                dengan provider email marketing untuk otomatis menambahkan leads ke daftar kontak
+                Anda.
               </p>
               <p>
-                Setiap klien yang menyelesaikan test diagnostik akan otomatis ditambahkan ke daftar email
-                (jika fitur ini dikonfigurasi).
+                Setiap klien yang menyelesaikan test diagnostik akan otomatis ditambahkan ke daftar
+                email (jika fitur ini dikonfigurasi).
               </p>
             </div>
           </div>
@@ -255,7 +258,9 @@ export function MarketingManager() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm">Email Marketing Provider</CardTitle>
-              <CardDescription className="text-xs">Pilih platform email marketing yang Anda gunakan</CardDescription>
+              <CardDescription className="text-xs">
+                Pilih platform email marketing yang Anda gunakan
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1.5">
@@ -274,9 +279,13 @@ export function MarketingManager() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">— Tidak menggunakan email marketing —</SelectItem>
-                    <SelectItem value="brevo">📧 Brevo (ex-Sendinblue) — Gratis s/d 300 email/hari</SelectItem>
+                    <SelectItem value="brevo">
+                      📧 Brevo (ex-Sendinblue) — Gratis s/d 300 email/hari
+                    </SelectItem>
                     <SelectItem value="mailchimp">📧 Mailchimp — Gratis s/d 500 kontak</SelectItem>
-                    <SelectItem value="convertkit">📧 Kit (ConvertKit) — Terbaik untuk creator</SelectItem>
+                    <SelectItem value="convertkit">
+                      📧 Kit (ConvertKit) — Terbaik untuk creator
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Users,
@@ -46,8 +52,6 @@ import { TemplateSelector } from "@/components/admin/template-selector";
 import { LandingPageManager } from "@/components/admin/landing-page-manager";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
-
-
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
@@ -69,7 +73,9 @@ function AdminDashboard() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [activeTab, setActiveTab] = useState<"crm" | "content" | "pixels" | "marketing" | "template" | "landing-pages">("crm");
+  const [activeTab, setActiveTab] = useState<
+    "crm" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
+  >("crm");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -79,7 +85,6 @@ function AdminDashboard() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
 
   // Check auth session on mount
   useEffect(() => {
@@ -135,14 +140,13 @@ function AdminDashboard() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `Lead_Submissions_AldiWonk_${new Date().toISOString().slice(0, 10)}.csv`
+      `Lead_Submissions_AldiWonk_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     toast.success(`Berhasil mengunduh ${filteredSubmissions.length} data lead ke CSV`);
   };
-
 
   // Check auth session on mount
   useEffect(() => {
@@ -185,7 +189,7 @@ function AdminDashboard() {
       if (error) {
         if (error.message.toLowerCase().includes("email not confirmed")) {
           setAuthError(
-            `Email ${email} telah terdaftar di Supabase! Harap konfirmasi via link email yang dikirim ke inbox/spam ${email}, atau gunakan login Kode Passcode Admin.`
+            `Email ${email} telah terdaftar di Supabase! Harap konfirmasi via link email yang dikirim ke inbox/spam ${email}, atau gunakan login Kode Passcode Admin.`,
           );
         } else {
           setAuthError(error.message);
@@ -231,7 +235,7 @@ function AdminDashboard() {
     if (success) {
       toast.success("Status lead berhasil diperbarui");
       setSubmissions((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item)),
       );
     }
   };
@@ -240,12 +244,12 @@ function AdminDashboard() {
     const success = await updateSubmissionStatus(
       id,
       submissions.find((s) => s.id === id)?.status || "new",
-      noteText
+      noteText,
     );
     if (success) {
       toast.success("Catatan praktisi berhasil disimpan");
       setSubmissions((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, notes: noteText } : item))
+        prev.map((item) => (item.id === id ? { ...item, notes: noteText } : item)),
       );
       setEditingNoteId(null);
     }
@@ -272,7 +276,9 @@ function AdminDashboard() {
           <CardContent className="space-y-6">
             <div className="rounded-sm border border-gold/20 bg-secondary/50 p-3.5 text-xs text-muted-foreground flex items-center gap-2.5">
               <Lock className="size-4 text-gold shrink-0" />
-              <span>Akses dibatasi hanya untuk praktisi terotorisasi. Klien & data diproteksi 100%.</span>
+              <span>
+                Akses dibatasi hanya untuk praktisi terotorisasi. Klien & data diproteksi 100%.
+              </span>
             </div>
 
             {authError && (
@@ -316,7 +322,9 @@ function AdminDashboard() {
             {loginMode === "supabase" && isSupabaseConfigured ? (
               <form onSubmit={handleSupabaseLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">Email Admin Supabase</label>
+                  <label className="text-xs font-medium text-foreground">
+                    Email Admin Supabase
+                  </label>
                   <Input
                     type="email"
                     placeholder="aldyaksan@gmail.com"
@@ -347,7 +355,9 @@ function AdminDashboard() {
             ) : (
               <form onSubmit={handlePasscodeLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">Kode Keamanan Admin (Passcode)</label>
+                  <label className="text-xs font-medium text-foreground">
+                    Kode Keamanan Admin (Passcode)
+                  </label>
                   <Input
                     type="password"
                     placeholder="Masukkan kode akses admin..."
@@ -368,7 +378,10 @@ function AdminDashboard() {
             )}
 
             <div className="text-center pt-2">
-              <Link to="/" className="text-xs text-muted-foreground hover:text-gold transition-colors inline-flex items-center gap-1">
+              <Link
+                to="/"
+                className="text-xs text-muted-foreground hover:text-gold transition-colors inline-flex items-center gap-1"
+              >
                 <ArrowLeft className="size-3" /> Kembali ke Landing Page
               </Link>
             </div>
@@ -390,7 +403,7 @@ function AdminDashboard() {
 
   const totalSubmissions = submissions.length;
   const highRiskCount = submissions.filter(
-    (s) => s.level_title.includes("Berat") || s.level_title.includes("Rendah")
+    (s) => s.level_title.includes("Berat") || s.level_title.includes("Rendah"),
   ).length;
   const contactedCount = submissions.filter((s) => s.status === "contacted").length;
   const scheduledCount = submissions.filter((s) => s.status === "scheduled").length;
@@ -398,7 +411,7 @@ function AdminDashboard() {
   const totalPages = Math.ceil(filteredSubmissions.length / PAGE_SIZE) || 1;
   const paginatedSubmissions = filteredSubmissions.slice(
     (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
+    currentPage * PAGE_SIZE,
   );
 
   const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
@@ -424,8 +437,13 @@ function AdminDashboard() {
               <div className="h-4 w-px bg-border" />
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="font-display text-base font-semibold">Admin Panel — Aldi Wonk Aksan</h1>
-                  <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/40">
+                  <h1 className="font-display text-base font-semibold">
+                    Admin Panel — Aldi Wonk Aksan
+                  </h1>
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-[10px] text-gold border-gold/40"
+                  >
                     <Shield className="size-3 mr-1" /> Ruang Praktisi
                   </Badge>
                 </div>
@@ -452,7 +470,12 @@ function AdminDashboard() {
                   </Button>
                 </>
               )}
-              <Button size="sm" variant="ghost" onClick={handleLogout} className="text-destructive hover:bg-destructive/10">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleLogout}
+                className="text-destructive hover:bg-destructive/10"
+              >
                 <LogOut className="size-3.5 mr-1" />
                 Keluar
               </Button>
@@ -503,7 +526,9 @@ function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold font-display">{totalSubmissions}</div>
-                  <p className="text-xs text-muted-foreground mt-1">Lead test diagnostik terdaftar</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Lead test diagnostik terdaftar
+                  </p>
                 </CardContent>
               </Card>
 
@@ -518,7 +543,9 @@ function AdminDashboard() {
                   <div className="text-2xl font-bold font-display text-amber-500">
                     {highRiskCount}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">Perlu empati & prioritas respon</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Perlu empati & prioritas respon
+                  </p>
                 </CardContent>
               </Card>
 
@@ -549,263 +576,271 @@ function AdminDashboard() {
               </Card>
             </div>
 
-        {/* Filter Bar */}
-        <Card className="p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Cari inisial nama, nomor WhatsApp, atau hasil..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Filter className="size-3.5" /> Filter:
-              </div>
-              <Select value={testFilter} onValueChange={setTestFilter}>
-                <SelectTrigger className="w-[160px] text-xs">
-                  <SelectValue placeholder="Jenis Test" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Test</SelectItem>
-                  <SelectItem value="luka-batin">Luka Batin</SelectItem>
-                  <SelectItem value="pernikahan">Pernikahan</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[160px] text-xs">
-                  <SelectValue placeholder="Status Lead" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Status</SelectItem>
-                  <SelectItem value="new">Baru (New)</SelectItem>
-                  <SelectItem value="contacted">Sudah Dihubungi</SelectItem>
-                  <SelectItem value="scheduled">Jadwal Sesi</SelectItem>
-                  <SelectItem value="completed">Selesai</SelectItem>
-                  <SelectItem value="archived">Diarsipkan</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </Card>
-
-        {/* Submissions List */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold">
-              Daftar Hasil Test Diagnostik Klien ({filteredSubmissions.length})
-            </h2>
-            <span className="text-xs text-muted-foreground font-mono">
-              Halaman {currentPage} dari {totalPages}
-            </span>
-          </div>
-
-          {isLoading ? (
-            <Card className="p-12 text-center text-muted-foreground">
-              <RefreshCw className="size-6 animate-spin mx-auto mb-2 opacity-50" />
-              Memuat data lead...
-            </Card>
-          ) : filteredSubmissions.length === 0 ? (
-            <Card className="p-12 text-center text-muted-foreground space-y-2">
-              <p className="font-display text-lg">Belum Ada Submisi Lead</p>
-              <p className="text-xs max-w-md mx-auto">
-                Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di landing page, data hasil test akan otomatis muncul di sini.
-              </p>
-            </Card>
-          ) : (
-            <>
-              <div className="grid gap-4">
-                {paginatedSubmissions.map((sub) => {
-                  const isHighRisk =
-                    sub.level_title.includes("Berat") || sub.level_title.includes("Rendah") || sub.level_title.includes("Sangat Tinggi");
-
-                  const formattedMsg = formatWaFollowupMessage({
-                    nama: sub.initial_name !== "-" ? sub.initial_name : "",
-                    test: sub.test_type,
-                    hasil: sub.level_title,
-                  });
-                  const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
-
-                  return (
-                    <Card
-                      key={sub.id}
-                      className={`transition-all ${
-                        isHighRisk ? "border-amber-500/40 bg-amber-500/5" : ""
-                      }`}
-                    >
-                      <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        {/* Left: Client info & score */}
-                        <div className="space-y-2 max-w-2xl">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge
-                              variant={sub.test_type === "luka-batin" ? "default" : "outline"}
-                              className="text-xs font-mono"
-                            >
-                              {sub.test_type === "luka-batin" ? "LUKA BATIN" : "AUDIT PERNIKAHAN"}
-                            </Badge>
-
-                            <Badge
-                              className={`text-xs ${
-                                isHighRisk
-                                  ? "bg-amber-500 text-black font-semibold"
-                                  : "bg-secondary text-secondary-foreground"
-                              }`}
-                            >
-                              {sub.level_title}
-                            </Badge>
-
-                            <span className="text-xs text-muted-foreground font-mono">
-                              {new Date(sub.created_at).toLocaleDateString("id-ID", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                            <h3 className="font-display text-lg font-semibold">
-                              Nama: <span className="text-gold font-bold">{sub.initial_name}</span>
-                            </h3>
-                            {sub.email && sub.email !== "-" && (
-                              <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
-                                📧 {sub.email}
-                              </span>
-                            )}
-                            <span className="text-sm font-mono text-muted-foreground">
-                              WA: {sub.phone_number}
-                            </span>
-                            <span className="text-xs font-mono bg-background/80 px-2.5 py-1 rounded border">
-                              Skor: {sub.score} / {sub.max_score}
-                            </span>
-                          </div>
-
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {sub.verdict}
-                          </p>
-
-                          {/* Practitioner Notes Section */}
-                          <div className="pt-2">
-                            {editingNoteId === sub.id ? (
-                              <div className="space-y-2 max-w-xl">
-                                <Textarea
-                                  placeholder="Tulis catatan perkembangan klien di sini..."
-                                  value={noteText}
-                                  onChange={(e) => setNoteText(e.target.value)}
-                                  className="text-xs"
-                                />
-                                <div className="flex items-center gap-2">
-                                  <Button size="sm" onClick={() => handleSaveNotes(sub.id)}>
-                                    Simpan Catatan
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => setEditingNoteId(null)}
-                                  >
-                                    Batal
-                                  </Button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2 text-xs">
-                                <span className="text-muted-foreground italic">
-                                  {sub.notes ? `Catatan: "${sub.notes}"` : "Belum ada catatan."}
-                                </span>
-                                <Button
-                                  size="sm"
-                                  variant="link"
-                                  className="h-auto p-0 text-xs text-gold"
-                                  onClick={() => {
-                                    setEditingNoteId(sub.id);
-                                    setNoteText(sub.notes || "");
-                                  }}
-                                >
-                                  {sub.notes ? "Edit Note" : "+ Tambah Note"}
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Right: Actions & Status */}
-                        <div className="flex flex-wrap items-center gap-3 border-t pt-4 lg:border-t-0 lg:pt-0">
-                          <Select
-                            value={sub.status}
-                            onValueChange={(val) => handleStatusChange(sub.id, val as SubmissionStatus)}
-                          >
-                            <SelectTrigger className="w-[150px] text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="new">🔴 Baru</SelectItem>
-                              <SelectItem value="contacted">🟡 Dihubungi</SelectItem>
-                              <SelectItem value="scheduled">🔵 Sesi Terjadwal</SelectItem>
-                              <SelectItem value="completed">🟢 Selesai</SelectItem>
-                              <SelectItem value="archived">⚪ Arsip</SelectItem>
-                            </SelectContent>
-                          </Select>
-
-                          <Button
-                            asChild
-                            size="sm"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
-                          >
-                            <a href={waFollowUpMsg} target="_blank" rel="noopener noreferrer">
-                              <MessageCircle className="size-4 mr-1.5" /> Follow Up WA
-                            </a>
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-
-              {/* Pagination Controls */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-border pt-4 mt-6">
-                  <p className="text-xs text-muted-foreground font-mono">
-                    Menampilkan {(currentPage - 1) * PAGE_SIZE + 1} - {Math.min(currentPage * PAGE_SIZE, filteredSubmissions.length)} dari {filteredSubmissions.length} lead
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={currentPage === 1}
-                      onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                    >
-                      <ChevronLeft className="size-4 mr-1" /> Sebelum
-                    </Button>
-                    <span className="text-xs font-mono font-medium px-2 py-1 bg-secondary rounded border">
-                      {currentPage} / {totalPages}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={currentPage >= totalPages}
-                      onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                    >
-                      Selanjutnya <ChevronRight className="size-4 ml-1" />
-                    </Button>
-                  </div>
+            {/* Filter Bar */}
+            <Card className="p-4">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Cari inisial nama, nomor WhatsApp, atau hasil..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-9"
+                  />
                 </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Filter className="size-3.5" /> Filter:
+                  </div>
+                  <Select value={testFilter} onValueChange={setTestFilter}>
+                    <SelectTrigger className="w-[160px] text-xs">
+                      <SelectValue placeholder="Jenis Test" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Semua Test</SelectItem>
+                      <SelectItem value="luka-batin">Luka Batin</SelectItem>
+                      <SelectItem value="pernikahan">Pernikahan</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[160px] text-xs">
+                      <SelectValue placeholder="Status Lead" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Semua Status</SelectItem>
+                      <SelectItem value="new">Baru (New)</SelectItem>
+                      <SelectItem value="contacted">Sudah Dihubungi</SelectItem>
+                      <SelectItem value="scheduled">Jadwal Sesi</SelectItem>
+                      <SelectItem value="completed">Selesai</SelectItem>
+                      <SelectItem value="archived">Diarsipkan</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </Card>
+
+            {/* Submissions List */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl font-semibold">
+                  Daftar Hasil Test Diagnostik Klien ({filteredSubmissions.length})
+                </h2>
+                <span className="text-xs text-muted-foreground font-mono">
+                  Halaman {currentPage} dari {totalPages}
+                </span>
+              </div>
+
+              {isLoading ? (
+                <Card className="p-12 text-center text-muted-foreground">
+                  <RefreshCw className="size-6 animate-spin mx-auto mb-2 opacity-50" />
+                  Memuat data lead...
+                </Card>
+              ) : filteredSubmissions.length === 0 ? (
+                <Card className="p-12 text-center text-muted-foreground space-y-2">
+                  <p className="font-display text-lg">Belum Ada Submisi Lead</p>
+                  <p className="text-xs max-w-md mx-auto">
+                    Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di landing
+                    page, data hasil test akan otomatis muncul di sini.
+                  </p>
+                </Card>
+              ) : (
+                <>
+                  <div className="grid gap-4">
+                    {paginatedSubmissions.map((sub) => {
+                      const isHighRisk =
+                        sub.level_title.includes("Berat") ||
+                        sub.level_title.includes("Rendah") ||
+                        sub.level_title.includes("Sangat Tinggi");
+
+                      const formattedMsg = formatWaFollowupMessage({
+                        nama: sub.initial_name !== "-" ? sub.initial_name : "",
+                        test: sub.test_type,
+                        hasil: sub.level_title,
+                      });
+                      const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
+
+                      return (
+                        <Card
+                          key={sub.id}
+                          className={`transition-all ${
+                            isHighRisk ? "border-amber-500/40 bg-amber-500/5" : ""
+                          }`}
+                        >
+                          <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                            {/* Left: Client info & score */}
+                            <div className="space-y-2 max-w-2xl">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge
+                                  variant={sub.test_type === "luka-batin" ? "default" : "outline"}
+                                  className="text-xs font-mono"
+                                >
+                                  {sub.test_type === "luka-batin"
+                                    ? "LUKA BATIN"
+                                    : "AUDIT PERNIKAHAN"}
+                                </Badge>
+
+                                <Badge
+                                  className={`text-xs ${
+                                    isHighRisk
+                                      ? "bg-amber-500 text-black font-semibold"
+                                      : "bg-secondary text-secondary-foreground"
+                                  }`}
+                                >
+                                  {sub.level_title}
+                                </Badge>
+
+                                <span className="text-xs text-muted-foreground font-mono">
+                                  {new Date(sub.created_at).toLocaleDateString("id-ID", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                                <h3 className="font-display text-lg font-semibold">
+                                  Nama:{" "}
+                                  <span className="text-gold font-bold">{sub.initial_name}</span>
+                                </h3>
+                                {sub.email && sub.email !== "-" && (
+                                  <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
+                                    📧 {sub.email}
+                                  </span>
+                                )}
+                                <span className="text-sm font-mono text-muted-foreground">
+                                  WA: {sub.phone_number}
+                                </span>
+                                <span className="text-xs font-mono bg-background/80 px-2.5 py-1 rounded border">
+                                  Skor: {sub.score} / {sub.max_score}
+                                </span>
+                              </div>
+
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                {sub.verdict}
+                              </p>
+
+                              {/* Practitioner Notes Section */}
+                              <div className="pt-2">
+                                {editingNoteId === sub.id ? (
+                                  <div className="space-y-2 max-w-xl">
+                                    <Textarea
+                                      placeholder="Tulis catatan perkembangan klien di sini..."
+                                      value={noteText}
+                                      onChange={(e) => setNoteText(e.target.value)}
+                                      className="text-xs"
+                                    />
+                                    <div className="flex items-center gap-2">
+                                      <Button size="sm" onClick={() => handleSaveNotes(sub.id)}>
+                                        Simpan Catatan
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => setEditingNoteId(null)}
+                                      >
+                                        Batal
+                                      </Button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <span className="text-muted-foreground italic">
+                                      {sub.notes ? `Catatan: "${sub.notes}"` : "Belum ada catatan."}
+                                    </span>
+                                    <Button
+                                      size="sm"
+                                      variant="link"
+                                      className="h-auto p-0 text-xs text-gold"
+                                      onClick={() => {
+                                        setEditingNoteId(sub.id);
+                                        setNoteText(sub.notes || "");
+                                      }}
+                                    >
+                                      {sub.notes ? "Edit Note" : "+ Tambah Note"}
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Right: Actions & Status */}
+                            <div className="flex flex-wrap items-center gap-3 border-t pt-4 lg:border-t-0 lg:pt-0">
+                              <Select
+                                value={sub.status}
+                                onValueChange={(val) =>
+                                  handleStatusChange(sub.id, val as SubmissionStatus)
+                                }
+                              >
+                                <SelectTrigger className="w-[150px] text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="new">🔴 Baru</SelectItem>
+                                  <SelectItem value="contacted">🟡 Dihubungi</SelectItem>
+                                  <SelectItem value="scheduled">🔵 Sesi Terjadwal</SelectItem>
+                                  <SelectItem value="completed">🟢 Selesai</SelectItem>
+                                  <SelectItem value="archived">⚪ Arsip</SelectItem>
+                                </SelectContent>
+                              </Select>
+
+                              <Button
+                                asChild
+                                size="sm"
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                              >
+                                <a href={waFollowUpMsg} target="_blank" rel="noopener noreferrer">
+                                  <MessageCircle className="size-4 mr-1.5" /> Follow Up WA
+                                </a>
+                              </Button>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })}
+                  </div>
+
+                  {/* Pagination Controls */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-between border-t border-border pt-4 mt-6">
+                      <p className="text-xs text-muted-foreground font-mono">
+                        Menampilkan {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
+                        {Math.min(currentPage * PAGE_SIZE, filteredSubmissions.length)} dari{" "}
+                        {filteredSubmissions.length} lead
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                        >
+                          <ChevronLeft className="size-4 mr-1" /> Sebelum
+                        </Button>
+                        <span className="text-xs font-mono font-medium px-2 py-1 bg-secondary rounded border">
+                          {currentPage} / {totalPages}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={currentPage >= totalPages}
+                          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                        >
+                          Selanjutnya <ChevronRight className="size-4 ml-1" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
+            </div>
           </div>
-        </div>
         )}
       </main>
     </div>
   );
 }
-
-

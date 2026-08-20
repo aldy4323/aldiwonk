@@ -2,7 +2,7 @@ import { getMarketingConfig, type MarketingConfig } from "./content-store";
 
 const env = (import.meta.env || {}) as Record<string, string | undefined>;
 
-export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || "6287858087062"; 
+export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || "";
 export const ADMIN_PASSCODE = env["VITE_ADMIN_PASSCODE"] || "aldiwonk2026";
 
 export function cleanWhatsappNumber(phone: string): string {
@@ -39,7 +39,9 @@ export function getActiveWaConsultTemplate(customConfig?: MarketingConfig): stri
 }
 
 export function waLink(message: string, phone?: string, customConfig?: MarketingConfig) {
-  const targetPhone = (phone && phone !== "-" ? cleanWhatsappNumber(phone) : getActiveWhatsappNumber(customConfig)) || getActiveWhatsappNumber(customConfig);
+  const targetPhone =
+    (phone && phone !== "-" ? cleanWhatsappNumber(phone) : getActiveWhatsappNumber(customConfig)) ||
+    getActiveWhatsappNumber(customConfig);
   return `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -48,6 +50,3 @@ export function getWaConsultLink(customMessage?: string, customConfig?: Marketin
 }
 
 export const WA_CONSULT = getWaConsultLink();
-
-
-

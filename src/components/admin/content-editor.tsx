@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   FileText,
   Save,
@@ -15,9 +16,19 @@ import {
   Plus,
   Trash2,
   Check,
+  Eye,
+  EyeOff,
+  Edit3,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
-import { getSiteContent, setSiteContent, DEFAULT_CONTENT, type SiteContent } from "@/lib/content-store";
+import {
+  getSiteContent,
+  setSiteContent,
+  DEFAULT_CONTENT,
+  type SiteContent,
+  type AssessmentItem,
+} from "@/lib/content-store";
 
 // ─── Collapsible Section ───────────────────────────────────────────────────────
 function Section({
@@ -45,7 +56,11 @@ function Section({
             </Badge>
           )}
         </div>
-        {open ? <ChevronUp className="size-4 text-muted-foreground" /> : <ChevronDown className="size-4 text-muted-foreground" />}
+        {open ? (
+          <ChevronUp className="size-4 text-muted-foreground" />
+        ) : (
+          <ChevronDown className="size-4 text-muted-foreground" />
+        )}
       </button>
       {open && <CardContent className="pt-6 pb-6 space-y-4">{children}</CardContent>}
     </Card>
@@ -82,6 +97,373 @@ function Field({
       ) : (
         <Input value={value} onChange={(e) => onChange(e.target.value)} className="text-sm" />
       )}
+    </div>
+  );
+}
+
+// ─── Assessment Manager ───────────────────────────────────────────────────────
+function AssessmentManager({
+  assessments = [],
+  onChange,
+}: {
+  assessments: AssessmentItem[];
+  onChange: (items: AssessmentItem[]) => void;
+}) {
+  const [isCreating, setIsCreating] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  // New assessment draft state
+  const [newCode, setNewCode] = useState(`TEST 0${assessments.length + 1}`);
+  const [newTitle, setNewTitle] = useState("");
+  const [newSubtitle, setNewSubtitle] = useState("");
+  const [newBadge, setNewBadge] = useState("");
+  const [newPointsText, setNewPointsText] = useState("");
+  const [newQuestionsText, setNewQuestionsText] = useState("");
+
+  const activeCount = assessments.filter((a) => a.active !== false).length;
+
+  const toggleActive = (id: string) => {
+    const updated = assessments.map((a) =>
+      a.id === id ? { ...a, active: a.active === false ? true : false } : a,
+    );
+    onChange(updated);
+    toast.info("Status assessment diperbarui.");
+  };
+
+  const deleteAssessment = (id: string, title: string) => {
+    if (!confirm(`Hapus assessment "${title}"?`)) return;
+    const updated = assessments.filter((a) => a.id !== id);
+    onChange(updated);
+    toast.success("Assessment berhasil dihapus.");
+  };
+
+  const handleCreate = () => {
+    if (!newTitle.trim()) {
+      toast.error("Judul assessment wajib diisi");
+      return;
+    }
+
+    const points = newPointsText
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const questions = newQuestionsText
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const newItem: AssessmentItem = {
+      id: `custom-${Date.now()}`,
+      code: newCode.trim() || `TEST 0${assessments.length + 1}`,
+      title: newTitle.trim(),
+      subtitle: newSubtitle.trim() || "Test diagnostik mandiri untuk evaluasi emosi dan hubungan.",
+      badge: newBadge.trim() || undefined,
+      active: true,
+      points:
+        points.length > 0
+          ? points
+          : [
+              "Mengevaluasi tingkat kecemasan & tekanan batin",
+              "Pemetaan langkah awal pemulihan emosi",
+              "Penentuan rekomendasi sesi pendampingan",
+            ],
+      questions:
+        questions.length > 0
+          ? questions
+          : [
+              "Saya merasa terbawa emosi saat mengingat kejadian terpuruk.",
+              "Saya sering merasa lelah secara fisik dan emosional dalam aktivitas harian.",
+              "Saya membutuhkan ruang aman untuk memulihkan kedamaian pikiran.",
+            ],
+      options: [
+        { label: "Tidak pernah", value: 0 },
+        { label: "Jarang (kadang-kadang)", value: 1 },
+        { label: "Sering", value: 2 },
+        { label: "Hampir setiap hari / Setiap saat", value: 3 },
+      ],
+      bands: [
+        {
+          max: 3,
+          level: "Tingkat Tekanan Emosi: Ringan",
+          verdict:
+            "Kondisi Anda masih berada pada tahap awal. Pemulihan terarah sejak dini akan mencegah beban mengendap.",
+        },
+        {
+          max: 6,
+          level: "Tingkat Tekanan Emosi: Sedang",
+          verdict:
+            "Beban emosi Anda mulai mengganggu ketenangan harian. Sesi pendampingan privat akan membantu melepaskan pemicu trauma.",
+        },
+        {
+          max: 12,
+          level: "Tingkat Tekanan Emosi: Sangat Tinggi",
+          verdict:
+            "Batin Anda sudah sangat lelah menanggung beban ini sendirian. Diperlukan intervensi privat terstruktur untuk memulihkan kedaulatan emosi Anda.",
+        },
+      ],
+    };
+
+    onChange([...assessments, newItem]);
+    toast.success(`Assessment "${newItem.title}" berhasil dibuat!`);
+
+    setNewTitle("");
+    setNewSubtitle("");
+    setNewBadge("");
+    setNewPointsText("");
+    setNewQuestionsText("");
+    setIsCreating(false);
+  };
+
+  const updateItem = (id: string, key: keyof AssessmentItem, value: any) => {
+    const updated = assessments.map((a) => (a.id === id ? { ...a, [key]: value } : a));
+    onChange(updated);
+  };
+
+  return (
+    <div className="space-y-4 pt-4 border-t border-border mt-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-secondary/50 p-4 rounded-lg border border-border">
+        <div>
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Sparkles className="size-4 text-gold" />
+            Kelola Assessment Diagnostik Live Landing Page
+          </h4>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Total Assessment:{" "}
+            <span className="font-semibold text-foreground">{assessments.length}</span> | Aktif di
+            Landing Page:{" "}
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              {activeCount}
+            </span>{" "}
+            | Non-Aktif:{" "}
+            <span className="font-semibold text-rose-500">{assessments.length - activeCount}</span>
+          </p>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => setIsCreating(!isCreating)}
+          className="bg-gold text-navy hover:bg-gold-soft font-semibold shrink-0"
+        >
+          <Plus className="size-4 mr-1.5" />
+          {isCreating ? "Batal Tambah" : "Tambah Assessment Baru"}
+        </Button>
+      </div>
+
+      {/* ── Form Create New Assessment ── */}
+      {isCreating && (
+        <Card className="border-gold/40 bg-gold/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-display text-gold flex items-center gap-2">
+              <Plus className="size-4" /> Form Assessment Diagnostik Baru
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Buat modul assessment baru yang langsung dapat dikerjakan calon klien di landing page.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Kode Test (misal: TEST 07)" value={newCode} onChange={setNewCode} />
+              <Field
+                label="Badge Khusus (Opsional, misal: PALING DICARI)"
+                value={newBadge}
+                onChange={setNewBadge}
+              />
+            </div>
+            <Field
+              label="Judul Assessment"
+              value={newTitle}
+              onChange={setNewTitle}
+              hint="Contoh: Test Kesiapan Rekonsiliasi & Komitmen Pasangan"
+            />
+            <Field
+              label="Deskripsi / Subtitle Kartu"
+              value={newSubtitle}
+              onChange={setNewSubtitle}
+              multiline
+              rows={2}
+            />
+            <Field
+              label="Poin-poin Ringkasan Kartu (1 poin per baris)"
+              value={newPointsText}
+              onChange={setNewPointsText}
+              multiline
+              rows={3}
+              hint="Tuliskan poin-poin fitur yang muncul dengan ikon ceklis di kartu landing page."
+            />
+            <Field
+              label="Daftar Pertanyaan Diagnostik Modal (1 pertanyaan per baris)"
+              value={newQuestionsText}
+              onChange={setNewQuestionsText}
+              multiline
+              rows={5}
+              hint="Tuliskan pertanyaan-pertanyaan test yang akan dijawab oleh calon klien di modal test."
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" size="sm" onClick={() => setIsCreating(false)}>
+                Batal
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleCreate}
+                className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+              >
+                <Check className="size-4 mr-1.5" /> Simpan Assessment Baru
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── List of Assessment Cards ── */}
+      <div className="space-y-3">
+        {assessments.map((item) => {
+          const isActive = item.active !== false;
+          const isEditing = editingId === item.id;
+
+          return (
+            <div
+              key={item.id}
+              className={`rounded-lg border p-4 transition-all ${
+                isActive
+                  ? "border-border bg-card shadow-sm"
+                  : "border-border/60 bg-muted/30 opacity-75"
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge
+                      variant="outline"
+                      className="font-mono text-[11px] text-gold border-gold/40"
+                    >
+                      {item.code}
+                    </Badge>
+                    {item.badge && (
+                      <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 text-[10px]">
+                        ★ {item.badge}
+                      </Badge>
+                    )}
+                    <span
+                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                        isActive
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                          : "bg-rose-500/15 text-rose-500 border border-rose-500/30"
+                      }`}
+                    >
+                      {isActive ? <Eye className="size-3" /> : <EyeOff className="size-3" />}
+                      {isActive ? "Live di Landing Page" : "Non-Aktif (Tersembunyi)"}
+                    </span>
+                  </div>
+                  <h5 className="font-display font-semibold text-base leading-snug">
+                    {item.title}
+                  </h5>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{item.subtitle}</p>
+                </div>
+
+                {/* Controls */}
+                <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                  <div className="flex items-center gap-2 border-r border-border pr-3">
+                    <span className="text-xs text-muted-foreground font-medium">
+                      {isActive ? "Aktif" : "Non-Aktif"}
+                    </span>
+                    <Switch checked={isActive} onCheckedChange={() => toggleActive(item.id)} />
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditingId(isEditing ? null : item.id)}
+                    className="h-8 text-xs"
+                  >
+                    <Edit3 className="size-3.5 mr-1" />
+                    {isEditing ? "Tutup Edit" : "Edit"}
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => deleteAssessment(item.id, item.title)}
+                    className="h-8 text-xs text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* ── Edit Form Inline ── */}
+              {isEditing && (
+                <div className="mt-4 pt-4 border-t border-border space-y-4 bg-secondary/30 p-4 rounded-md">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field
+                      label="Kode Assessment"
+                      value={item.code}
+                      onChange={(v) => updateItem(item.id, "code", v)}
+                    />
+                    <Field
+                      label="Badge (Opsional)"
+                      value={item.badge || ""}
+                      onChange={(v) => updateItem(item.id, "badge", v || undefined)}
+                    />
+                  </div>
+                  <Field
+                    label="Judul Assessment"
+                    value={item.title}
+                    onChange={(v) => updateItem(item.id, "title", v)}
+                  />
+                  <Field
+                    label="Deskripsi / Subtitle"
+                    value={item.subtitle}
+                    onChange={(v) => updateItem(item.id, "subtitle", v)}
+                    multiline
+                    rows={2}
+                  />
+                  <Field
+                    label="Poin-poin Ringkasan Kartu (1 poin per baris)"
+                    value={(item.points || []).join("\n")}
+                    onChange={(v) =>
+                      updateItem(
+                        item.id,
+                        "points",
+                        v
+                          .split("\n")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      )
+                    }
+                    multiline
+                    rows={3}
+                  />
+                  <Field
+                    label="Daftar Pertanyaan Test Diagnostik (1 pertanyaan per baris)"
+                    value={(item.questions || []).join("\n")}
+                    onChange={(v) =>
+                      updateItem(
+                        item.id,
+                        "questions",
+                        v
+                          .split("\n")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      )
+                    }
+                    multiline
+                    rows={5}
+                  />
+                  <div className="flex justify-end pt-2">
+                    <Button
+                      size="sm"
+                      onClick={() => setEditingId(null)}
+                      className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+                    >
+                      Selesai Edit Assessment
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -124,11 +506,20 @@ export function ContentEditor() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={handleReset} className="text-destructive hover:bg-destructive/10">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            className="text-destructive hover:bg-destructive/10"
+          >
             <RotateCcw className="size-3.5 mr-1.5" />
             Reset Default
           </Button>
-          <Button size="sm" onClick={handleSave} className="bg-gold text-navy hover:bg-gold-soft font-semibold">
+          <Button
+            size="sm"
+            onClick={handleSave}
+            className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+          >
             {saved ? <Check className="size-3.5 mr-1.5" /> : <Save className="size-3.5 mr-1.5" />}
             {saved ? "Tersimpan!" : "Simpan Perubahan"}
           </Button>
@@ -156,6 +547,10 @@ export function ContentEditor() {
           multiline
           rows={2}
         />
+        <AssessmentManager
+          assessments={content.diagnostik.assessments || []}
+          onChange={(items) => update("diagnostik", { ...content.diagnostik, assessments: items })}
+        />
       </Section>
 
       {/* ── 2. METODOLOGI ──────────────────────────────────────────── */}
@@ -175,9 +570,7 @@ export function ContentEditor() {
         <div className="space-y-5 pt-2">
           {content.metodologi.stages.map((stage, si) => (
             <div key={si} className="border border-border rounded-sm p-4 space-y-3 bg-secondary/30">
-              <p className="font-mono text-xs font-semibold text-accent-foreground">
-                {stage.n}
-              </p>
+              <p className="font-mono text-xs font-semibold text-accent-foreground">{stage.n}</p>
               <div className="grid grid-cols-2 gap-3">
                 <Field
                   label="Nama Stage"
@@ -505,7 +898,10 @@ export function ContentEditor() {
 
       {/* Save button at bottom */}
       <div className="flex justify-end pt-2">
-        <Button onClick={handleSave} className="bg-gold text-navy hover:bg-gold-soft font-semibold px-8">
+        <Button
+          onClick={handleSave}
+          className="bg-gold text-navy hover:bg-gold-soft font-semibold px-8"
+        >
           {saved ? <Check className="size-3.5 mr-1.5" /> : <Save className="size-3.5 mr-1.5" />}
           {saved ? "Tersimpan!" : "Simpan Semua Perubahan"}
         </Button>

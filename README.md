@@ -12,7 +12,7 @@ Buatkan naskah landing page (Authority & Lead Magnet Page) lengkap dan persuasif
 
 - **Target Persona**: Wanita/Istri (24–45+ tahun) korban perselingkuhan yang mengalami nocturnal overthinking, hypervigilance (impulsif cek HP pasangan), kecemasan hebat, dan krisis identitas/keputusan.
 
-- **Tone of Voice**: Empatik, aman (*safe-space*), berwibawa (*clinical authority*), bebas penghakiman (*zero-judgment*), elegan, dan berorientasi pada pemulihan nyata.
+- **Tone of Voice**: Empatik, aman (_safe-space_), berwibawa (_clinical authority_), bebas penghakiman (_zero-judgment_), elegan, dan berorientasi pada pemulihan nyata.
 
 - **Desain & Nuansa Visual**: Swiss International Grid System, palette Navy (#0F172A), Gold (#D4AF37), dan Off-White (#F8FAFC).
 
@@ -26,15 +26,13 @@ Susun salinan landing page secara berurutan mencakup 7 section berikut:
 
 - **Pre-headline**: Validasi rasa aman dan privasi 100% terjaga.
 
-- **H1 Headline**: Menusuk akar masalah dan menawarkan resolusi (adaptasi: *"Melepaskan Trauma Perselingkuhan. Memulihkan Diri. Mengambil Kembali Kendali Hidup Anda."*).
-
-
+- **H1 Headline**: Menusuk akar masalah dan menawarkan resolusi (adaptasi: _"Melepaskan Trauma Perselingkuhan. Memulihkan Diri. Mengambil Kembali Kendali Hidup Anda."_).
 
 - **Sub-headline**: Penjelasan metode terpadu (Sains Bawah Sadar + Coaching Aksi) untuk memutus belenggu trauma pengkhianatan.
 
 - **Authority Badge / Trust Bar**: Gelar kredensial (Trauma Specialist, CHt, CI, C.LC), jam terbang klinis, dan komitmen kerahasiaan non-disclosure.
 
-- **Dual CTA Buttons**: 
+- **Dual CTA Buttons**:
 
   - Primary CTA: Akses Test Diagnostik Mandiri (Gratis).
 
@@ -62,7 +60,7 @@ Rincikan tahapan pemulihan dengan bahasa logis dan menenangkan:
 
 - **Stage 01: Emotional Release (Bawah Sadar)** — Pelepasan residu amarah, panik, dan trauma melalui Hipnoterapi Klinis Terintegrasi.
 
-- **Stage 02: Mindset Reframing (Kognitif)** — Membongkar *false guilt*, merekonstruksi harga diri, dan membangun batas diri (*healthy boundaries*) via Trauma-Informed Coaching.
+- **Stage 02: Mindset Reframing (Kognitif)** — Membongkar _false guilt_, merekonstruksi harga diri, dan membangun batas diri (_healthy boundaries_) via Trauma-Informed Coaching.
 
 - **Stage 03: Life Reconstruction (Aksi & Otonomi)** — Mengambil keputusan jernih tanpa beban rasa takut (apakah rekonsiliasi terukur atau berpisah dengan bermartabat).
 
@@ -74,7 +72,7 @@ Rincikan tahapan pemulihan dengan bahasa logis dan menenangkan:
 
 ### 6. Social Proof & Case Studies (Anonymous Transformation)
 
-- Tampilkan 2 studi kasus anonim (misal: *Ibu R.S., 34 th* dan *Ibu D.A., 29 th*).
+- Tampilkan 2 studi kasus anonim (misal: _Ibu R.S., 34 th_ dan _Ibu D.A., 29 th_).
 
 - Format studi kasus: **Sebelum** (kondisi panik/curiga harian) $\rightarrow$ **Titik Balik (Metode 3 Tahap)** $\rightarrow$ **Hasil Saat Ini** (kedaulatan emosi, tidur tenang, keputusan tegas).
 
@@ -95,8 +93,6 @@ Rincikan tahapan pemulihan dengan bahasa logis dan menenangkan:
 - Tuliskan copywriting lengkap (bukan sekadar kerangka / placeholder).
 
 - Berikan penanda elemen UI (misal: `[Tagline]`, `[Headline H1]`, `[Tombol CTA]`, `[Card Grid]`, `[Micro-copy]`) agar siap diimplementasikan langsung ke kode HTML/Tailwind.
-
-
 
 Context: website authority page
 

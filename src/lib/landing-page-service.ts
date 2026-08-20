@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { getActiveWhatsappNumber } from "./site";
+import { LandingPagePayloadSchema } from "./validation";
 
 export interface LandingPage {
   id: string;
@@ -21,8 +22,10 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
     id: "demo-webinar-luka-batin",
     title: "Webinar Eksklusif: Sembuh Dari Luka Batin Perselingkuhan",
     slug: "webinar-lukabatin",
-    prompt: "Buat landing page webinar gratis Sembuh Dari Luka Batin Perselingkuhan bersama Coach Aldi Wonk Aksan",
-    meta_description: "Daftar webinar gratis pemulihan trauma perselingkuhan bersama Aldi Wonk Aksan. Pelajari metode 3 tahap melepaskan luka batin.",
+    prompt:
+      "Buat landing page webinar gratis Sembuh Dari Luka Batin Perselingkuhan bersama Coach Aldi Wonk Aksan",
+    meta_description:
+      "Daftar webinar gratis pemulihan trauma perselingkuhan bersama Aldi Wonk Aksan. Pelajari metode 3 tahap melepaskan luka batin.",
     is_published: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -168,8 +171,11 @@ export async function fetchLandingPages(): Promise<LandingPage[]> {
 }
 
 export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage | null> {
-  const sanitizedSlug = slug.toLowerCase().trim().replace(/^\/+|\/+$/g, "");
-  
+  const sanitizedSlug = slug
+    .toLowerCase()
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
+
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -191,21 +197,28 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
 }
 
 export async function saveLandingPage(
-  page: Partial<LandingPage> & { title: string; slug: string; html_content: string }
+  page: Partial<LandingPage> & { title: string; slug: string; html_content: string },
 ): Promise<{ success: boolean; data?: LandingPage; error?: string }> {
-  const sanitizedSlug = page.slug
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+  const validationResult = LandingPagePayloadSchema.safeParse({
+    title: page.title,
+    slug: page.slug,
+    prompt: page.prompt || "",
+    html_content: page.html_content,
+    meta_description: page.meta_description || page.title,
+    is_published: page.is_published !== undefined ? page.is_published : true,
+  });
 
-  if (!sanitizedSlug) {
-    return { success: false, error: "Slug URL tidak boleh kosong!" };
+  if (!validationResult.success) {
+    const firstError =
+      validationResult.error.errors[0]?.message || "Format data landing page tidak valid";
+    return { success: false, error: firstError };
   }
 
+  const sanitizedSlug = validationResult.data.slug;
   const existingPages = getLocalLandingPages();
-  const existingId = page.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `lp-${Date.now()}`);
+  const existingId =
+    page.id ||
+    (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `lp-${Date.now()}`);
 
   const updatedPage: LandingPage = {
     id: existingId,
@@ -240,7 +253,7 @@ export async function saveLandingPage(
             is_published: updatedPage.is_published,
             updated_at: updatedPage.updated_at,
           },
-          { onConflict: "id" }
+          { onConflict: "id" },
         )
         .select()
         .single();
@@ -250,7 +263,7 @@ export async function saveLandingPage(
       } else if (error) {
         console.warn("[LandingPageService] Supabase save warning:", error.message);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("[LandingPageService] Supabase save error:", err);
     }
   }
@@ -293,7 +306,12 @@ export function generateLandingPageFromPrompt(promptText: string): {
 
   if (lowerPrompt.includes("webinar")) {
     topic = "Webinar Pemulihan Trauma";
-    slug = "webinar-" + (lowerPrompt.replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").slice(0, 20) || "lukabatin");
+    slug =
+      "webinar-" +
+      (lowerPrompt
+        .replace(/[^a-z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 20) || "lukabatin");
     title = "Webinar Eksklusif: Sembuh Dari Luka Batin";
   } else if (lowerPrompt.includes("konsultasi") || lowerPrompt.includes("coaching")) {
     topic = "Sesi Sembuh 1-on-1";
@@ -304,12 +322,13 @@ export function generateLandingPageFromPrompt(promptText: string): {
     slug = "audit-pernikahan";
     title = "Audit Keputusan & Pemulihan Pernikahan";
   } else {
-    slug = promptText
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s]/g, "")
-      .replace(/\s+/g, "-")
-      .slice(0, 30) || "landing-page";
+    slug =
+      promptText
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, "-")
+        .slice(0, 30) || "landing-page";
     title = promptText.length > 50 ? promptText.slice(0, 50) + "..." : promptText;
   }
 

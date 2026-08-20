@@ -25,7 +25,8 @@ const TEMPLATES: Template[] = [
     id: "navy-authority",
     name: "Navy Authority",
     tagline: "Dark & Premium",
-    description: "Template default — Navy gelap dengan aksen gold. Kesan profesional, premium, dan penuh otoritas.",
+    description:
+      "Template default — Navy gelap dengan aksen gold. Kesan profesional, premium, dan penuh otoritas.",
     colors: {
       primary: "#1a2744",
       secondary: "#b8972e",
@@ -57,7 +58,8 @@ const TEMPLATES: Template[] = [
     id: "sage-minimal",
     name: "Sage Minimal",
     tagline: "Clean & Natural",
-    description: "Tema bersih dengan warna sage hijau alami. Cocok untuk kesan terpercaya, organik, dan tenang.",
+    description:
+      "Tema bersih dengan warna sage hijau alami. Cocok untuk kesan terpercaya, organik, dan tenang.",
     colors: {
       primary: "#4a7c59",
       secondary: "#8ab399",
@@ -89,7 +91,8 @@ const TEMPLATES: Template[] = [
     id: "rose-warm",
     name: "Rose Warm",
     tagline: "Warm & Feminine",
-    description: "Tema hangat dengan rose dan cream. Kesan dekat, empatik, dan ramah — ideal untuk target audiens wanita.",
+    description:
+      "Tema hangat dengan rose dan cream. Kesan dekat, empatik, dan ramah — ideal untuk target audiens wanita.",
     colors: {
       primary: "#9b4d6a",
       secondary: "#c47d97",
@@ -211,9 +214,12 @@ export function TemplateSelector() {
 
   function handlePreview(id: TemplateId) {
     applyTemplate(id);
-    toast.info(`Preview template "${TEMPLATES.find((t) => t.id === id)?.name}" — klik Terapkan untuk menyimpan.`, {
-      duration: 3000,
-    });
+    toast.info(
+      `Preview template "${TEMPLATES.find((t) => t.id === id)?.name}" — klik Terapkan untuk menyimpan.`,
+      {
+        duration: 3000,
+      },
+    );
   }
 
   return (
@@ -225,7 +231,8 @@ export function TemplateSelector() {
           Template Landing Page
         </h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Pilih tema visual landing page. Preview langsung terlihat saat hover. Klik "Terapkan" untuk menyimpan pilihan.
+          Pilih tema visual landing page. Preview langsung terlihat saat hover. Klik "Terapkan"
+          untuk menyimpan pilihan.
         </p>
       </div>
 
@@ -264,7 +271,9 @@ export function TemplateSelector() {
                       {t.tagline}
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{t.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                    {t.description}
+                  </p>
                 </div>
 
                 {/* Color swatches */}

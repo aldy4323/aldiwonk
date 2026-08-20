@@ -5,7 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Save, Check, Radio, AlertCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { getPixelConfig, setPixelConfig, DEFAULT_PIXELS, type PixelConfig } from "@/lib/content-store";
+import {
+  getPixelConfig,
+  setPixelConfig,
+  DEFAULT_PIXELS,
+  type PixelConfig,
+} from "@/lib/content-store";
 
 interface PixelCardProps {
   name: string;
@@ -18,10 +23,21 @@ interface PixelCardProps {
   onChange: (v: string) => void;
 }
 
-function PixelCard({ name, description, docsUrl, color, icon, placeholder, value, onChange }: PixelCardProps) {
+function PixelCard({
+  name,
+  description,
+  docsUrl,
+  color,
+  icon,
+  placeholder,
+  value,
+  onChange,
+}: PixelCardProps) {
   const active = value.trim().length > 0;
   return (
-    <Card className={`border-2 transition-all ${active ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}>
+    <Card
+      className={`border-2 transition-all ${active ? "border-emerald-500/50 bg-emerald-500/5" : "border-border"}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -78,11 +94,15 @@ export function PixelManager() {
   function handleSave() {
     setPixelConfig(config);
     setSaved(true);
-    toast.success("Konfigurasi pixel berhasil disimpan! Reload halaman untuk mengaktifkan tracking.");
+    toast.success(
+      "Konfigurasi pixel berhasil disimpan! Reload halaman untuk mengaktifkan tracking.",
+    );
     setTimeout(() => setSaved(false), 3000);
   }
 
-  const activeCount = [config.metaPixelId, config.tiktokPixelId, config.gtmId, config.ga4Id].filter(Boolean).length;
+  const activeCount = [config.metaPixelId, config.tiktokPixelId, config.gtmId, config.ga4Id].filter(
+    Boolean,
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -94,10 +114,15 @@ export function PixelManager() {
             Pixel & Tracking Manager
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Integrasikan tracking pixel untuk mengukur performa iklan dan pengunjung. {activeCount} dari 4 pixel aktif.
+            Integrasikan tracking pixel untuk mengukur performa iklan dan pengunjung. {activeCount}{" "}
+            dari 4 pixel aktif.
           </p>
         </div>
-        <Button onClick={handleSave} size="sm" className="bg-gold text-navy hover:bg-gold-soft font-semibold">
+        <Button
+          onClick={handleSave}
+          size="sm"
+          className="bg-gold text-navy hover:bg-gold-soft font-semibold"
+        >
           {saved ? <Check className="size-3.5 mr-1.5" /> : <Save className="size-3.5 mr-1.5" />}
           {saved ? "Tersimpan!" : "Simpan"}
         </Button>
@@ -108,12 +133,13 @@ export function PixelManager() {
         <AlertCircle className="size-4 text-gold shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
-            <strong className="text-foreground">Cara kerja:</strong> Masukkan ID pixel Anda di bawah ini dan klik
-            Simpan. Script tracking akan otomatis aktif di semua halaman. Tidak perlu edit kode apapun.
+            <strong className="text-foreground">Cara kerja:</strong> Masukkan ID pixel Anda di bawah
+            ini dan klik Simpan. Script tracking akan otomatis aktif di semua halaman. Tidak perlu
+            edit kode apapun.
           </p>
           <p>
-            Perubahan akan aktif setelah <strong>reload halaman</strong> (bukan reload admin panel, tapi halaman
-            utama landing page).
+            Perubahan akan aktif setelah <strong>reload halaman</strong> (bukan reload admin panel,
+            tapi halaman utama landing page).
           </p>
         </div>
       </div>

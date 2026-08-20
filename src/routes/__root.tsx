@@ -99,7 +99,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -172,10 +171,7 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* Google Analytics 4 (GA4) */}
         {ga4Id && (
           <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
-            />
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
             <script
               dangerouslySetInnerHTML={{
                 __html: `
@@ -196,8 +192,6 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
-
-
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();

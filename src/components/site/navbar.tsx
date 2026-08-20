@@ -16,6 +16,11 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
   const marketingConfig = useMarketingConfig();
   const waConsultLink = getWaConsultLink(undefined, marketingConfig);
 
+  const handleWaConsultClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const freshLink = getWaConsultLink(undefined, marketingConfig);
+    window.open(freshLink, "_blank", "noopener,noreferrer");
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -102,7 +107,12 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             variant="outline"
             className="border-ivory/30 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
           >
-            <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
+            <a
+              href={waConsultLink}
+              onClick={handleWaConsultClick}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <MessageCircle className="size-3.5 mr-1 text-gold" /> Konsultasi WA
             </a>
           </Button>
@@ -135,7 +145,11 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             className="inline-flex items-center justify-center rounded-md p-2 text-ivory hover:bg-ivory/10 focus:outline-none"
             aria-label="Toggle Navigation Menu"
           >
-            {mobileMenuOpen ? <X className="size-6 text-gold" /> : <Menu className="size-6 text-ivory" />}
+            {mobileMenuOpen ? (
+              <X className="size-6 text-gold" />
+            ) : (
+              <Menu className="size-6 text-ivory" />
+            )}
           </button>
         </div>
       </div>
@@ -163,7 +177,12 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
                 size="lg"
                 className="w-full bg-gold text-navy font-semibold hover:bg-gold-soft justify-center"
               >
-                <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={waConsultLink}
+                  onClick={handleWaConsultClick}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <MessageCircle className="size-4 mr-2" /> Chat Privat via WhatsApp
                 </a>
               </Button>

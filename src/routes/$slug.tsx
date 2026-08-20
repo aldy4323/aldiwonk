@@ -40,7 +40,7 @@ function DynamicLandingPageRoute() {
   const [currentPage, setCurrentPage] = useState<LandingPage | null>(page);
   const [isLoading, setIsLoading] = useState(!page);
   const marketingConfig = useMarketingConfig();
-  const activeWaNumber = getActiveWhatsappNumber();
+  const activeWaNumber = getActiveWhatsappNumber(marketingConfig);
 
   useEffect(() => {
     if (!currentPage && slug) {
@@ -70,7 +70,8 @@ function DynamicLandingPageRoute() {
           <h1 className="text-7xl font-bold font-serif text-amber-400">404</h1>
           <h2 className="mt-4 text-xl font-semibold">Halaman Landing Page Tidak Ditemukan</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Halaman dengan alamat <code className="text-amber-300 font-mono">/{slug}</code> tidak ditemukan atau belum diterbitkan.
+            Halaman dengan alamat <code className="text-amber-300 font-mono">/{slug}</code> tidak
+            ditemukan atau belum diterbitkan.
           </p>
           <div className="mt-6">
             <Link
@@ -88,7 +89,7 @@ function DynamicLandingPageRoute() {
   // Dynamically replace any hardcoded wa.me/XXXXXX numbers in the generated HTML with the active WhatsApp number from Dashboard
   const processedHtml = currentPage.html_content.replace(
     /wa\.me\/[0-9]+/g,
-    `wa.me/${activeWaNumber}`
+    `wa.me/${activeWaNumber}`,
   );
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically

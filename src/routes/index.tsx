@@ -23,23 +23,30 @@ import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { Navbar } from "@/components/site/navbar";
 import { getWaConsultLink } from "@/lib/site";
-import { getSiteContent, getActiveTemplate, useMarketingConfig, type SiteContent } from "@/lib/content-store";
-
+import {
+  getSiteContent,
+  getActiveTemplate,
+  useMarketingConfig,
+  type SiteContent,
+} from "@/lib/content-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Aldi Wonk Aksan — Pemulihan Trauma Perselingkuhan" },
+      { title: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan (CHt, CI)" },
       {
         name: "description",
         content:
-          "Hipnoterapi klinis & trauma-informed coaching untuk wanita korban perselingkuhan. Ikuti test diagnostik mandiri gratis. Privasi 100% terjaga.",
+          "Pendampingan trauma & hipnoterapi klinis eksklusif untuk High-Profile Clients & Eksekutif korban perselingkuhan. Privasi 100% terjamin (NDA Protected). Ikuti tes diagnostik mandiri.",
       },
-      { property: "og:title", content: "Aldi Wonk Aksan — Pemulihan Trauma Perselingkuhan" },
+      {
+        property: "og:title",
+        content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan",
+      },
       {
         property: "og:description",
         content:
-          "Lepaskan trauma pengkhianatan, pulihkan harga diri, ambil kembali kendali hidup Anda. Test diagnostik mandiri gratis.",
+          "Program pemulihan rahasia & privat untuk memutus bayangan pengkhianatan, memulihkan kedaulatan batin, dan memulihkan ketenangan hidup Anda.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,7 +57,9 @@ export const Route = createFileRoute("/")({
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-xs tracking-[0.28em] text-muted-foreground uppercase">{children}</p>
+    <p className="font-mono text-xs tracking-[0.28em] text-muted-foreground uppercase">
+      {children}
+    </p>
   );
 }
 
@@ -59,6 +68,12 @@ function Index() {
   const [content, setContent] = useState<SiteContent>(() => getSiteContent());
   const marketingConfig = useMarketingConfig();
   const waConsultLink = getWaConsultLink(undefined, marketingConfig);
+
+  const handleWaConsultClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const freshLink = getWaConsultLink(undefined, marketingConfig);
+    window.open(freshLink, "_blank", "noopener,noreferrer");
+  };
 
   useEffect(() => {
     setContent(getSiteContent());
@@ -130,21 +145,23 @@ function Index() {
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
             <p className="inline-flex items-center gap-2 rounded-sm border border-gold/40 px-3 py-1.5 font-mono text-[11px] tracking-[0.2em] text-gold uppercase">
-              <Lock className="size-3.5" /> Ruang aman · Privasi 100% terjaga
+              <Lock className="size-3.5" /> RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA
+              PROTECTED)
             </p>
 
             {/* [Headline H1] */}
-            <h1 className="mt-8 text-4xl leading-[1.08] font-semibold tracking-tight md:text-6xl">
-              Bangkit Dan Sembuh Dari Luka Batin{" "}
-              <span className="block text-gold">Akibat Perselingkuhan</span>
+            <h1 className="mt-8 text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl">
+              Pemulihan Trauma Perselingkuhan Eksklusif{" "}
+              <span className="block text-gold">Bagi High-Profile Client & Eksekutif</span>
             </h1>
 
             {/* [Sub-headline] */}
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-ivory/75 md:text-lg">
-              Program pemulihan terpadu yang menggabungkan <strong>Sains Pikiran Bawah Sadar</strong>{" "}
-              (Hipnoterapi Klinis) dengan <strong>Coaching Berbasis Aksi</strong> — untuk memutus
-              belenggu bayangan pengkhianatan, mengembalikan ketenangan tidur Anda, dan memulihkan
-              kejernihan dalam mengambil keputusan.
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg">
+              Program pemulihan privat & terpadu yang memadukan{" "}
+              <strong>Sains Pikiran Bawah Sadar</strong> (Hipnoterapi Klinis Terapan) dengan{" "}
+              <strong>Executive Trauma Coaching</strong> — dirancang khusus untuk memutus bayangan
+              pengkhianatan, mengembalikan ketenangan tidur, serta memulihkan kedaulatan batin &
+              reputasi Anda.
             </p>
 
             {/* [Tombol CTA] */}
@@ -162,7 +179,12 @@ function Index() {
                 variant="outline"
                 className="h-12 border-ivory/30 bg-transparent px-7 text-base text-ivory hover:bg-ivory/10 hover:text-ivory"
               >
-                <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={waConsultLink}
+                  onClick={handleWaConsultClick}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <MessageCircle /> Konsultasi Privat 1-on-1
                 </a>
               </Button>
@@ -272,10 +294,10 @@ function Index() {
                 respons tubuh dibentuk.
               </p>
               <p className="mt-4 leading-relaxed">
-                Itulah sebabnya Anda bisa <em>tahu</em> harus melepaskan, tapi tetap{" "}
-                <em>merasa</em> panik. Bukan karena Anda lemah atau kurang beriman — tetapi karena
-                perintah logika tidak pernah sampai ke ruang tempat luka itu disimpan. Waktu tidak
-                menyembuhkan trauma; waktu hanya memindahkannya ke tempat yang lebih dalam.
+                Itulah sebabnya Anda bisa <em>tahu</em> harus melepaskan, tapi tetap <em>merasa</em>{" "}
+                panik. Bukan karena Anda lemah atau kurang beriman — tetapi karena perintah logika
+                tidak pernah sampai ke ruang tempat luka itu disimpan. Waktu tidak menyembuhkan
+                trauma; waktu hanya memindahkannya ke tempat yang lebih dalam.
               </p>
               <p className="mt-4 font-display text-xl">
                 Yang Anda butuhkan bukan lebih banyak kesabaran. Yang Anda butuhkan adalah{" "}
@@ -293,15 +315,26 @@ function Index() {
               <ul className="mt-3 space-y-2 text-muted-foreground leading-relaxed">
                 <li className="flex items-start gap-2">
                   <span className="text-destructive font-bold">•</span>
-                  <span><strong>Kelelahan Fisik & Imunitas Drop:</strong> Pikiran bawah sadar bertahan di fase <em>flight-or-fight</em> kronis, memicu migrain, gangguan pencernaan, dan insomnia parah.</span>
+                  <span>
+                    <strong>Kelelahan Fisik & Imunitas Drop:</strong> Pikiran bawah sadar bertahan
+                    di fase <em>flight-or-fight</em> kronis, memicu migrain, gangguan pencernaan,
+                    dan insomnia parah.
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-destructive font-bold">•</span>
-                  <span><strong>Pengikisan Harga Diri:</strong> Semakin lama dibiarkan, keyakinan palsu <em>“saya kurang menarik / saya yang bersalah”</em> semakin tertanam kuat secara otomatis.</span>
+                  <span>
+                    <strong>Pengikisan Harga Diri:</strong> Semakin lama dibiarkan, keyakinan palsu{" "}
+                    <em>“saya kurang menarik / saya yang bersalah”</em> semakin tertanam kuat secara
+                    otomatis.
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-destructive font-bold">•</span>
-                  <span><strong>Suasana Rumah Tegang & Efek ke Anak:</strong> Tanpa disadari, emosi yang tertahan dapat terpancar dalam interaksi harian dan diserap oleh anak-anak.</span>
+                  <span>
+                    <strong>Suasana Rumah Tegang & Efek ke Anak:</strong> Tanpa disadari, emosi yang
+                    tertahan dapat terpancar dalam interaksi harian dan diserap oleh anak-anak.
+                  </span>
                 </li>
               </ul>
             </div>
@@ -319,9 +352,7 @@ function Index() {
             <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
               {content.diagnostik.sectionTitle}
             </h2>
-            <p className="mt-5 leading-relaxed text-ivory/80">
-              {content.diagnostik.sectionDesc}
-            </p>
+            <p className="mt-5 leading-relaxed text-ivory/80">{content.diagnostik.sectionDesc}</p>
 
             <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
               <span className="text-base shrink-0">💡</span>
@@ -331,45 +362,88 @@ function Index() {
             </div>
           </div>
 
-
           {/* [Card Grid] */}
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {TEST_META.map((t) => (
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {(content.diagnostik.assessments?.filter((a) => a.active !== false) || []).map((t) => (
               <div
                 key={t.id}
-                className={`relative flex flex-col border p-8 transition-all ${
+                className={`group relative flex flex-col justify-between rounded-xl border p-7 sm:p-8 transition-all duration-300 ${
                   t.recommended
-                    ? "border-gold bg-navy-soft shadow-lg shadow-gold/10 ring-1 ring-gold/40"
-                    : "border-ivory/15 bg-navy-soft hover:border-gold/50"
+                    ? "border-gold bg-gradient-to-b from-gold/10 via-navy-soft to-navy-soft shadow-xl shadow-gold/10 ring-1 ring-gold/40"
+                    : "border-ivory/15 bg-navy-soft/90 backdrop-blur-sm hover:border-gold/50 hover:shadow-lg hover:shadow-gold/5"
                 }`}
               >
-                {t.badge && (
-                  <div className="mb-4 inline-flex self-start rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold">
-                    ★ {t.badge}
+                {/* Accent top border highlight line */}
+                <div
+                  className={`absolute top-0 inset-x-0 h-1 rounded-t-xl transition-opacity duration-300 ${
+                    t.recommended
+                      ? "bg-gold opacity-100"
+                      : "bg-gold/40 opacity-0 group-hover:opacity-100"
+                  }`}
+                />
+
+                <div>
+                  {/* Fixed Height Top Badge Bar (Aligns headers across all cards horizontally) */}
+                  <div className="mb-4 flex min-h-[28px] items-center">
+                    {t.badge ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold shadow-sm shadow-gold/10">
+                        <span className="text-gold">★</span> {t.badge}
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-ivory/10 bg-ivory/5 px-3 py-1 text-[11px] font-medium tracking-wide text-ivory/50">
+                        <span className="inline-block size-1.5 rounded-full bg-gold/60" />{" "}
+                        DIAGNOSTIK MANDIRI
+                      </div>
+                    )}
                   </div>
-                )}
-                <p className="font-mono text-xs tracking-[0.28em] text-gold">{t.code}</p>
-                <h3 className="mt-3 font-display text-2xl leading-snug">{t.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ivory/70">{t.subtitle}</p>
-                <ul className="mt-6 space-y-2.5">
-                  {t.points.map((p) => (
-                    <li key={p} className="flex gap-3 text-sm text-ivory/80">
-                      <Check className="mt-0.5 size-4 shrink-0 text-gold" />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 pt-2">
+
+                  {/* Code & Title */}
+                  <p className="font-mono text-xs font-semibold tracking-[0.28em] text-gold uppercase">
+                    {t.code}
+                  </p>
+                  <h3 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-ivory group-hover:text-gold transition-colors duration-200">
+                    {t.title}
+                  </h3>
+
+                  {/* Subtitle */}
+                  <p className="mt-3 text-sm leading-relaxed text-ivory/70">{t.subtitle}</p>
+
+                  {/* Key Indicators / Points */}
+                  {t.points && t.points.length > 0 && (
+                    <div className="mt-6 pt-5 border-t border-ivory/10">
+                      <p className="mb-3 font-mono text-[11px] font-semibold tracking-wider text-gold/80 uppercase">
+                        Indikator Diagnostik:
+                      </p>
+                      <ul className="space-y-2.5">
+                        {t.points.map((p, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 text-sm text-ivory/85 leading-snug"
+                          >
+                            <div className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold border border-gold/30 text-[10px] font-bold">
+                              ✓
+                            </div>
+                            <span>{p}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer CTA Button */}
+                <div className="mt-8 pt-4">
                   <Button
                     size="lg"
                     onClick={() => setActiveTest(t.id)}
-                    className={`w-full ${
+                    className={`w-full h-11 text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                       t.recommended
-                        ? "bg-gold text-navy font-semibold hover:bg-gold-soft shadow-md shadow-gold/20"
+                        ? "bg-gold text-navy hover:bg-gold-soft shadow-md shadow-gold/20"
                         : "bg-gold text-navy hover:bg-gold-soft"
                     }`}
                   >
-                    Mulai Test Sekarang <ArrowRight />
+                    <span>Mulai Test Sekarang</span>
+                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </Button>
                 </div>
               </div>
@@ -381,9 +455,9 @@ function Index() {
             <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
             <span>
               Privasi Anda prioritas: Anda cukup mengisi <strong>inisial nama</strong> dan{" "}
-              <strong>nomor WhatsApp aktif</strong> untuk menerima pembahasan hasil analisis. Tidak ada
-              data yang dipublikasikan, dijual, atau dibagikan kepada pihak lain — termasuk kepada
-              pasangan Anda.
+              <strong>nomor WhatsApp aktif</strong> untuk menerima pembahasan hasil analisis. Tidak
+              ada data yang dipublikasikan, dijual, atau dibagikan kepada pihak lain — termasuk
+              kepada pasangan Anda.
             </span>
           </p>
         </div>
@@ -440,7 +514,10 @@ function Index() {
 
               {/* Professional Photo Frame */}
               <div className="relative group overflow-hidden border border-border bg-card p-2 shadow-sm">
-                <div className="absolute -inset-2 border border-accent/20 pointer-events-none" aria-hidden />
+                <div
+                  className="absolute -inset-2 border border-accent/20 pointer-events-none"
+                  aria-hidden
+                />
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
                   <img
                     src={practitionerImage}
@@ -449,8 +526,12 @@ function Index() {
                   />
                   {/* Credibility Badge Overlay */}
                   <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-5 text-white">
-                    <p className="font-display text-base font-medium tracking-wide">{content.praktisi.name}</p>
-                    <p className="text-xs text-white/80 font-mono mt-0.5">Praktisi Pemulihan Trauma & Hipnoterapis Klinis</p>
+                    <p className="font-display text-base font-medium tracking-wide">
+                      {content.praktisi.name}
+                    </p>
+                    <p className="text-xs text-white/80 font-mono mt-0.5">
+                      Praktisi Pemulihan Trauma & Hipnoterapis Klinis
+                    </p>
                   </div>
                 </div>
               </div>
@@ -466,7 +547,6 @@ function Index() {
                   </div>
                 ))}
               </div>
-
             </div>
 
             {/* Right Column: Quote, Narrative & Impact Stats */}
@@ -488,7 +568,6 @@ function Index() {
                   </div>
                 ))}
               </div>
-
             </div>
           </div>
         </div>
@@ -557,7 +636,12 @@ function Index() {
                   size="lg"
                   className="h-12 bg-gold px-7 text-base text-navy hover:bg-gold-soft"
                 >
-                  <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={waConsultLink}
+                    onClick={handleWaConsultClick}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <MessageCircle /> Chat Privat via WhatsApp
                   </a>
                 </Button>
@@ -576,9 +660,9 @@ function Index() {
                   <ShieldCheck className="size-5" /> Non-Disclosure Guarantee
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ivory/70">
-                  Seluruh isi percakapan, identitas, dan rekam sesi Anda bersifat rahasia dan terikat
-                  kode etik praktisi. Tidak akan pernah dipublikasikan atau dibagikan kepada siapa
-                  pun — termasuk kepada pihak keluarga maupun pasangan Anda.
+                  Seluruh isi percakapan, identitas, dan rekam sesi Anda bersifat rahasia dan
+                  terikat kode etik praktisi. Tidak akan pernah dipublikasikan atau dibagikan kepada
+                  siapa pun — termasuk kepada pihak keluarga maupun pasangan Anda.
                 </p>
               </div>
             </div>
@@ -600,13 +684,13 @@ function Index() {
                   </AccordionItem>
                 ))}
               </Accordion>
-
             </div>
           </div>
 
           <footer className="mt-20 flex flex-col gap-3 border-t border-ivory/15 pt-8 text-xs text-ivory/50 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Trauma Recovery Specialist · Teman Move On
+              © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Trauma Recovery
+              Specialist · Teman Move On
             </p>
             <p>
               Layanan ini bersifat pendampingan non-medis dan bukan pengganti penanganan psikiatri
