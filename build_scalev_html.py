@@ -23,13 +23,13 @@ img_candle_b64 = get_base64_img("hero-aldi-candle.jpg")
 img_new_b64 = get_base64_img("hero-aldi-new.jpg")
 
 wa_number = os.environ.get("WHATSAPP_NUMBER", "6281271191841")
-wa_consult_msg = "Halo Kak Aldi, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih."
+wa_consult_msg = "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih."
 wa_consult_url = f"https://wa.me/{wa_number}?text=" + json.dumps(wa_consult_msg)[1:-1] # URL encoded string
 
 tests_data = {
   "luka-batin": {
     "code": "TEST 01",
-    "title": "Test Level Sesak & Overthinking Akibat Perselingkuhan",
+    "title": "Test Tingkat Keparahan Luka Batin Akibat Perselingkuhan",
     "subtitle": "Mengukur seberapa parah rasa cemas, bayangan buruk di pikiran, dan rasa nyesek di dada yang masih sering muncul tiba-tiba.",
     "questions": [
       "Bayangan atau rekaman kejadian saat tahu perselingkuhan itu sering muncul tiba-tiba di pikiran saya.",
@@ -48,9 +48,9 @@ tests_data = {
       "Hampir setiap hari / Setiap saat"
     ],
     "bands": [
-      { "max": 7, "level": "Tingkat Sesak & Overthinking: Ringan", "verdict": "Kecemasan Anda masih di level awal. Namun jika tidak diselesaikan dari pikiran bawah sadar, bayangan nyesek itu bisa mengendap menjadi beban emosional yang mengganggu ketenangan tidur Anda." },
-      { "max": 14, "level": "Tingkat Sesak & Overthinking: Sedang", "verdict": "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut." },
-      { "max": 24, "level": "Tingkat Sesak & Overthinking: Sangat Tinggi", "verdict": "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan." }
+      { "max": 7, "level": "Tingkat Keparahan Luka Batin: Ringan", "verdict": "Kecemasan Anda masih di level awal. Namun jika tidak diselesaikan dari pikiran bawah sadar, bayangan nyesek itu bisa mengendap menjadi beban emosional yang mengganggu ketenangan tidur Anda." },
+      { "max": 14, "level": "Tingkat Keparahan Luka Batin: Sedang", "verdict": "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut." },
+      { "max": 24, "level": "Tingkat Keparahan Luka Batin: Sangat Tinggi", "verdict": "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan." }
     ]
   },
   "suami-pelakor": {
@@ -1330,7 +1330,7 @@ html_content = f"""<!DOCTYPE html>
         <!-- TEST CARD 1 -->
         <div class="test-card">
           <p class="test-card-code">TEST 01</p>
-          <h3 class="test-card-title">Test Level Sesak & Overthinking Akibat Perselingkuhan</h3>
+          <h3 class="test-card-title">Test Tingkat Keparahan Luka Batin Akibat Perselingkuhan</h3>
           <p class="test-card-sub">Mengukur seberapa parah rasa cemas, bayangan buruk di pikiran, dan rasa nyesek di dada yang masih sering muncul tiba-tiba.</p>
           <ul class="test-card-points">
             <li class="test-card-point">
@@ -1863,7 +1863,7 @@ html_content = f"""<!DOCTYPE html>
         </div>
 
         <p style="font-size: 13px; color: var(--ivory-dim); margin-top: 20px;">
-          Isi inisial nama & WhatsApp Anda untuk mengirim pembahasan hasil ke Kak Aldi secara privat:
+          Isi inisial nama & WhatsApp Anda untuk mengirim pembahasan hasil ke Coach Aldi Wonk secara privat:
         </p>
 
         <div class="form-group">
@@ -2006,7 +2006,7 @@ html_content = f"""<!DOCTYPE html>
       const phone = document.getElementById('clientPhone').value.trim() || "-";
       const res = window.lastTestResult;
       
-      const text = `Halo Mas Aldi, saya baru selesai mengisi ${{res.title}}.\n\nInisial: ${{name}}\nWhatsApp: ${{phone}}\nHasil Diagnosa: ${{res.level}}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`;
+      const text = `Halo Coach Aldi Wonk, saya baru selesai mengisi ${{res.title}}.\n\nInisial: ${{name}}\nWhatsApp: ${{phone}}\nHasil Diagnosa: ${{res.level}}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`;
       
       const waUrl = `https://wa.me/${{waNumber}}?text=${{encodeURIComponent(text)}}`;
       window.open(waUrl, '_blank');

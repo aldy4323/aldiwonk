@@ -101,4 +101,40 @@ TO authenticated
 USING (true) 
 WITH CHECK (true);
 
+-- 3. Table for Landing Pages Generator
+CREATE TABLE IF NOT EXISTS public.landing_pages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    prompt TEXT,
+    html_content TEXT NOT NULL,
+    meta_description TEXT,
+    is_published BOOLEAN DEFAULT true,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Index on slug column for fast route lookup
+CREATE INDEX IF NOT EXISTS idx_landing_pages_slug ON public.landing_pages (slug);
+
+-- Enable Row Level Security (RLS)
+ALTER TABLE public.landing_pages ENABLE ROW LEVEL SECURITY;
+
+-- Policies for landing_pages
+DROP POLICY IF EXISTS "Allow public read published landing pages" ON public.landing_pages;
+CREATE POLICY "Allow public read published landing pages" 
+ON public.landing_pages 
+FOR SELECT 
+TO anon, authenticated 
+USING (is_published = true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to landing pages" ON public.landing_pages;
+CREATE POLICY "Allow authenticated full access to landing pages" 
+ON public.landing_pages 
+FOR ALL 
+TO authenticated 
+USING (true) 
+WITH CHECK (true);
+
+
 

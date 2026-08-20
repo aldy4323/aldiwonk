@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { waLink } from "@/lib/site";
+import { useMarketingConfig } from "@/lib/content-store";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 import { trackLeadEvent } from "@/lib/analytics";
 import { toast } from "sonner";
@@ -39,7 +40,7 @@ const TESTS: Record<
 > = {
   "luka-batin": {
     code: "TEST 01",
-    title: "Test Level Sesak & Overthinking Akibat Perselingkuhan",
+    title: "Test Tingkat Keparahan Luka Batin Akibat Perselingkuhan",
     subtitle:
       "Mengukur seberapa parah rasa cemas, bayangan buruk di pikiran, dan rasa nyesek di dada yang masih sering muncul tiba-tiba.",
     questions: [
@@ -61,19 +62,19 @@ const TESTS: Record<
     bands: [
       {
         max: 7,
-        level: "Tingkat Sesak & Overthinking: Ringan",
+        level: "Tingkat Keparahan Luka Batin: Ringan",
         verdict:
           "Kecemasan Anda masih di level awal. Namun jika tidak diselesaikan dari pikiran bawah sadar, bayangan nyesek itu bisa mengendap menjadi beban emosional yang mengganggu ketenangan tidur Anda.",
       },
       {
         max: 14,
-        level: "Tingkat Sesak & Overthinking: Sedang",
+        level: "Tingkat Keparahan Luka Batin: Sedang",
         verdict:
           "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
       },
       {
         max: 24,
-        level: "Tingkat Sesak & Overthinking: Sangat Tinggi",
+        level: "Tingkat Keparahan Luka Batin: Sangat Tinggi",
         verdict:
           "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan.",
       },
@@ -298,9 +299,11 @@ export function DiagnosticDialog({
   test: TestId | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const marketingConfig = useMarketingConfig();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -315,6 +318,7 @@ export function DiagnosticDialog({
     setStep(0);
     setAnswers([]);
     setName("");
+    setEmail("");
     setPhone("");
     setIsSaving(false);
     setSavedSuccess(false);
@@ -331,17 +335,24 @@ export function DiagnosticDialog({
 
   if (!data) return null;
 
+  const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+  const isFormValid = name.trim().length > 0 && isValidEmail(email) && phone.trim().length >= 8;
+
   const waHref = waLink(
-    `Halo Mas Aldi, saya baru selesai mengisi ${data.title}.\n\nInisial: ${name || "-"}\nWhatsApp: ${phone || "-"}\nHasil Diagnosa: ${band?.level}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`,
+    `Halo Coach Aldi Wonk, saya baru selesai mengisi ${data.title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`,
+    undefined,
+    marketingConfig
   );
 
   async function handleCompleteAndOpenWA() {
+    if (!isFormValid) return;
     setIsSaving(true);
     try {
       await saveDiagnosticSubmission({
         test_type: test!,
-        initial_name: name.trim() || "-",
-        phone_number: phone.trim() || "-",
+        initial_name: name.trim(),
+        email: email.trim(),
+        phone_number: phone.trim(),
         score,
         max_score: total * 3,
         level_title: band?.level || "-",
@@ -354,7 +365,7 @@ export function DiagnosticDialog({
         test_type: test!,
         level_title: band?.level || "-",
         score,
-        initial_name: name.trim() || "-",
+        initial_name: name.trim(),
       });
 
       setSavedSuccess(true);
@@ -363,7 +374,13 @@ export function DiagnosticDialog({
       console.error("Submission error:", err);
     } finally {
       setIsSaving(false);
-      window.open(waHref, "_blank");
+      const title = data?.title || "Test Diagnostik Mandiri";
+      const finalWaHref = waLink(
+        `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin dapat penjelasan hasil test saya dan konsultasi privat 1-on-1. Terima kasih.`,
+        undefined,
+        marketingConfig
+      );
+      window.open(finalWaHref, "_blank");
     }
   }
 
@@ -438,7 +455,7 @@ export function DiagnosticDialog({
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="size-3.5 text-gold shrink-0" />
-                  <span>1x Sesi Pembahasan Privat via WA bersama Mas Aldi</span>
+                  <span>1x Sesi Pembahasan Privat via WA bersama Coach Aldi Wonk</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="size-3.5 text-gold shrink-0" />
@@ -448,37 +465,67 @@ export function DiagnosticDialog({
             </div>
 
             <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="inisial">Inisial nama (opsional)</Label>
+                  <Label htmlFor="nama" className="text-xs font-semibold text-foreground">
+                    Nama Lengkap <span className="text-destructive">*</span>
+                  </Label>
                   <Input
-                    id="inisial"
-                    placeholder="Contoh: R.S."
+                    id="nama"
+                    placeholder="Masukkan nama lengkap Anda"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="wa">Nomor WhatsApp aktif</Label>
-                  <Input
-                    id="wa"
-                    inputMode="tel"
-                    placeholder="08xxxxxxxxxx"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="text-xs font-semibold text-foreground">
+                      Email Aktif <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="nama@email.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="wa" className="text-xs font-semibold text-foreground">
+                      Nomor WhatsApp Aktif <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="wa"
+                      inputMode="tel"
+                      placeholder="08xxxxxxxxxx"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
                 </div>
               </div>
+
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <Lock className="mt-0.5 size-3.5 shrink-0" />
+                <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
                 <span>
-                  Privasi 100% aman. Data Anda tidak dipublikasikan dan hanya digunakan untuk pembahasan hasil analisis Anda. Boleh gunakan inisial.
+                  Privasi 100% aman. Data Nama, Email, dan WhatsApp Anda hanya digunakan untuk pengiriman & pembahasan hasil analisis Anda.
                 </span>
               </p>
+
+              {!isFormValid && (
+                <p className="text-[11px] font-medium text-amber-500 text-center">
+                  * Mohon lengkapi Nama, Email, dan Nomor WhatsApp untuk mengaktifkan tombol.
+                </p>
+              )}
+
               <Button
                 size="lg"
-                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold"
-                disabled={isSaving}
+                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!isFormValid || isSaving}
                 onClick={handleCompleteAndOpenWA}
               >
                 {isSaving ? (
@@ -494,7 +541,7 @@ export function DiagnosticDialog({
                 )}
               </Button>
               <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Mas Aldi Wonk (CHt, CI · Trauma Specialist).
+                <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Coach Aldi Wonk (CHt, CI · Trauma Specialist).
               </p>
             </div>
           </div>

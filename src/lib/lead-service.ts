@@ -16,6 +16,7 @@ export interface DiagnosticSubmission {
   id: string;
   test_type: DiagnosticTestType;
   initial_name: string;
+  email?: string;
   phone_number: string;
   score: number;
   max_score: number;
@@ -31,6 +32,7 @@ export interface LeadRecord {
   id: string;
   phone_number: string;
   initial_name: string;
+  email?: string;
   total_submissions: number;
   status: SubmissionStatus;
   notes?: string;
@@ -66,6 +68,7 @@ const WA_WEBHOOK_URL = env["VITE_WA_WEBHOOK_URL"] || "";
 async function triggerHighRiskWebhook(payload: {
   phone_number: string;
   initial_name: string;
+  email?: string;
   test_type: string;
   level_title: string;
   score: number;
@@ -79,7 +82,7 @@ async function triggerHighRiskWebhook(payload: {
         event: "HIGH_RISK_LEAD_ALERT",
         timestamp: new Date().toISOString(),
         client: payload,
-        message: `ALERT: Lead berisiko tinggi terdeteksi!\nNama/Inisial: ${payload.initial_name}\nNomor WA: ${payload.phone_number}\nTest: ${payload.test_type}\nHasil: ${payload.level_title} (Skor: ${payload.score})`,
+        message: `ALERT: Lead berisiko tinggi terdeteksi!\nNama: ${payload.initial_name}\nEmail: ${payload.email || "-"}\nNomor WA: ${payload.phone_number}\nTest: ${payload.test_type}\nHasil: ${payload.level_title} (Skor: ${payload.score})`,
       }),
     });
     console.log("[Webhook] High risk lead notification sent successfully.");
@@ -91,6 +94,7 @@ async function triggerHighRiskWebhook(payload: {
 export async function saveDiagnosticSubmission(payload: {
   test_type: DiagnosticTestType;
   initial_name: string;
+  email?: string;
   phone_number: string;
   score: number;
   max_score: number;
@@ -102,6 +106,7 @@ export async function saveDiagnosticSubmission(payload: {
     id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     test_type: payload.test_type,
     initial_name: payload.initial_name || "-",
+    email: payload.email || "-",
     phone_number: payload.phone_number || "-",
     score: payload.score,
     max_score: payload.max_score,
@@ -120,6 +125,7 @@ export async function saveDiagnosticSubmission(payload: {
     triggerHighRiskWebhook({
       phone_number: payload.phone_number || "-",
       initial_name: payload.initial_name || "-",
+      email: payload.email || "-",
       test_type: payload.test_type,
       level_title: payload.level_title,
       score: payload.score,
@@ -142,6 +148,7 @@ export async function saveDiagnosticSubmission(payload: {
             id: newSubmission.id,
             test_type: payload.test_type,
             initial_name: payload.initial_name || "-",
+            email: payload.email || "-",
             phone_number: payload.phone_number || "-",
             score: payload.score,
             max_score: payload.max_score,
@@ -161,6 +168,7 @@ export async function saveDiagnosticSubmission(payload: {
             {
               phone_number: payload.phone_number,
               initial_name: payload.initial_name || "-",
+              email: payload.email || "-",
               last_activity_at: new Date().toISOString(),
               status: "new",
             },

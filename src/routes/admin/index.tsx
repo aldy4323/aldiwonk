@@ -28,6 +28,7 @@ import {
   FileText,
   Radio,
   Palette,
+  Globe,
 } from "lucide-react";
 import {
   fetchDiagnosticSubmissions,
@@ -42,6 +43,7 @@ import { ContentEditor } from "@/components/admin/content-editor";
 import { PixelManager } from "@/components/admin/pixel-manager";
 import { MarketingManager } from "@/components/admin/marketing-manager";
 import { TemplateSelector } from "@/components/admin/template-selector";
+import { LandingPageManager } from "@/components/admin/landing-page-manager";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
 
@@ -67,7 +69,7 @@ function AdminDashboard() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [activeTab, setActiveTab] = useState<"crm" | "content" | "pixels" | "marketing" | "template">("crm");
+  const [activeTab, setActiveTab] = useState<"crm" | "content" | "pixels" | "marketing" | "template" | "landing-pages">("crm");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -100,7 +102,8 @@ function AdminDashboard() {
     }
     const headers = [
       "ID",
-      "Inisial Nama",
+      "Nama Lengkap",
+      "Email",
       "No WhatsApp",
       "Jenis Test",
       "Skor",
@@ -113,6 +116,7 @@ function AdminDashboard() {
     const rows = filteredSubmissions.map((s) => [
       s.id,
       `"${s.initial_name.replace(/"/g, '""')}"`,
+      `"${(s.email || "-").replace(/"/g, '""')}"`,
       `"${s.phone_number.replace(/"/g, '""')}"`,
       `"${s.test_type}"`,
       s.score,
@@ -399,6 +403,7 @@ function AdminDashboard() {
 
   const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
     { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4" /> },
+    { id: "landing-pages", label: "Landing Page", icon: <Globe className="size-4" /> },
     { id: "content", label: "Content Editor", icon: <FileText className="size-4" /> },
     { id: "pixels", label: "Pixel & Tracking", icon: <Radio className="size-4" /> },
     { id: "marketing", label: "Marketing", icon: <MessageCircle className="size-4" /> },
@@ -478,6 +483,7 @@ function AdminDashboard() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Non-CRM tabs */}
+        {activeTab === "landing-pages" && <LandingPageManager />}
         {activeTab === "content" && <ContentEditor />}
         {activeTab === "pixels" && <PixelManager />}
         {activeTab === "marketing" && <MarketingManager />}
@@ -664,10 +670,15 @@ function AdminDashboard() {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-4">
+                          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                             <h3 className="font-display text-lg font-semibold">
-                              Inisial: <span className="text-gold font-bold">{sub.initial_name}</span>
+                              Nama: <span className="text-gold font-bold">{sub.initial_name}</span>
                             </h3>
+                            {sub.email && sub.email !== "-" && (
+                              <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
+                                📧 {sub.email}
+                              </span>
+                            )}
                             <span className="text-sm font-mono text-muted-foreground">
                               WA: {sub.phone_number}
                             </span>

@@ -22,8 +22,8 @@ import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
 import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { Navbar } from "@/components/site/navbar";
-import { WA_CONSULT } from "@/lib/site";
-import { getSiteContent, getActiveTemplate, type SiteContent } from "@/lib/content-store";
+import { getWaConsultLink } from "@/lib/site";
+import { getSiteContent, getActiveTemplate, useMarketingConfig, type SiteContent } from "@/lib/content-store";
 
 
 export const Route = createFileRoute("/")({
@@ -57,6 +57,8 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function Index() {
   const [activeTest, setActiveTest] = useState<TestId | null>(null);
   const [content, setContent] = useState<SiteContent>(() => getSiteContent());
+  const marketingConfig = useMarketingConfig();
+  const waConsultLink = getWaConsultLink(undefined, marketingConfig);
 
   useEffect(() => {
     setContent(getSiteContent());
@@ -160,7 +162,7 @@ function Index() {
                 variant="outline"
                 className="h-12 border-ivory/30 bg-transparent px-7 text-base text-ivory hover:bg-ivory/10 hover:text-ivory"
               >
-                <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+                <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
                   <MessageCircle /> Konsultasi Privat 1-on-1
                 </a>
               </Button>
@@ -555,7 +557,7 @@ function Index() {
                   size="lg"
                   className="h-12 bg-gold px-7 text-base text-navy hover:bg-gold-soft"
                 >
-                  <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+                  <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
                     <MessageCircle /> Chat Privat via WhatsApp
                   </a>
                 </Button>

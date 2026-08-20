@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Menu, X, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
-import { WA_CONSULT } from "@/lib/site";
+import { getWaConsultLink } from "@/lib/site";
+import { useMarketingConfig } from "@/lib/content-store";
 import type { TestId } from "@/components/site/diagnostic";
 
 interface NavbarProps {
@@ -12,6 +13,9 @@ interface NavbarProps {
 export function Navbar({ onOpenDiagnostic }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const marketingConfig = useMarketingConfig();
+  const waConsultLink = getWaConsultLink(undefined, marketingConfig);
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,7 +102,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             variant="outline"
             className="border-ivory/30 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
           >
-            <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+            <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="size-3.5 mr-1 text-gold" /> Konsultasi WA
             </a>
           </Button>
@@ -159,7 +163,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
                 size="lg"
                 className="w-full bg-gold text-navy font-semibold hover:bg-gold-soft justify-center"
               >
-                <a href={WA_CONSULT} target="_blank" rel="noopener noreferrer">
+                <a href={waConsultLink} target="_blank" rel="noopener noreferrer">
                   <MessageCircle className="size-4 mr-2" /> Chat Privat via WhatsApp
                 </a>
               </Button>

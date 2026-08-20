@@ -1,5 +1,8 @@
+import { useState, useEffect } from "react";
+
 /**
  * Content Store — aldiwonk authority page
+
  * Manages all editable content, pixel config, marketing config, and template selection.
  * Uses localStorage for persistence. All data is keyed per namespace.
  */
@@ -187,9 +190,9 @@ export const DEFAULT_PIXELS: PixelConfig = {
 };
 
 export const DEFAULT_MARKETING: MarketingConfig = {
-  whatsappNumber: "6281271191841",
+  whatsappNumber: "6287858087062",
   waConsultTemplate:
-    "Halo Kak Aldi, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
+    "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
     "Halo Kak {nama}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik {test} dengan hasil \"{hasil}\".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.",
   emailProvider: "none",
@@ -263,7 +266,38 @@ export function getMarketingConfig(): MarketingConfig {
 
 export function setMarketingConfig(data: MarketingConfig): void {
   save(KEYS.marketing, data);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("marketing-config-updated", { detail: data }));
+  }
 }
+
+/**
+ * Custom React Hook to subscribe to real-time MarketingConfig updates
+ */
+export function useMarketingConfig(): MarketingConfig {
+  const [config, setConfig] = useState<MarketingConfig>(() => getMarketingConfig());
+
+  useEffect(() => {
+    function handleUpdate() {
+      setConfig(getMarketingConfig());
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("marketing-config-updated", handleUpdate);
+      window.addEventListener("storage", handleUpdate);
+    }
+
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("marketing-config-updated", handleUpdate);
+        window.removeEventListener("storage", handleUpdate);
+      }
+    };
+  }, []);
+
+  return config;
+}
+
 
 /**
  * Dynamic WhatsApp Follow-Up Message Formatter

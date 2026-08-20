@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getMarketingConfig, setMarketingConfig, type MarketingConfig } from "@/lib/content-store";
+import { cleanWhatsappNumber } from "@/lib/site";
 
 function Field({
   label,
@@ -71,15 +72,19 @@ export function MarketingManager() {
   const [tab, setTab] = useState<"whatsapp" | "email">("whatsapp");
 
   function handleSave() {
-    setMarketingConfig(config);
+    const cleanedNumber = cleanWhatsappNumber(config.whatsappNumber);
+    const updatedConfig = { ...config, whatsappNumber: cleanedNumber };
+    setConfig(updatedConfig);
+    setMarketingConfig(updatedConfig);
     setSaved(true);
-    toast.success("Konfigurasi marketing berhasil disimpan!");
+    toast.success("Konfigurasi WhatsApp Marketing berhasil disimpan!");
     setTimeout(() => setSaved(false), 3000);
   }
 
   function copyWaLink() {
+    const cleanedNumber = cleanWhatsappNumber(config.whatsappNumber);
     const msg = encodeURIComponent(config.waConsultTemplate);
-    const link = `https://wa.me/${config.whatsappNumber}?text=${msg}`;
+    const link = `https://wa.me/${cleanedNumber}?text=${msg}`;
     navigator.clipboard.writeText(link);
     toast.success("Link WhatsApp konsultasi berhasil dicopy!");
   }
@@ -157,11 +162,21 @@ export function MarketingManager() {
                 placeholder="6281271191841"
                 hint="Gunakan format internasional: 62 + nomor tanpa 0 di depan. Contoh: 6281271191841"
               />
-              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 rounded p-2.5">
-                <Info className="size-3.5 shrink-0" />
-                <span>
-                  Nomor ini digunakan untuk semua tombol "Chat via WhatsApp" dan "Follow Up WA" di CRM.
-                </span>
+              <div className="flex items-start gap-2.5 text-xs text-muted-foreground bg-emerald-950/20 border border-emerald-500/30 rounded-md p-3">
+                <Info className="size-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-semibold text-emerald-300">
+                    Otomatis Sinkron Ke Seluruh Landing Page
+                  </p>
+                  <p className="leading-relaxed">
+                    Nomor aktif <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">{cleanWhatsappNumber(config.whatsappNumber) || "Belum diisi"}</code> ini akan digunakan secara otomatis untuk:
+                  </p>
+                  <ul className="list-disc list-inside space-y-0.5 text-slate-300">
+                    <li>Tombol <strong>"Konsultasi Privat 1-on-1"</strong> (Navbar & Hero Section)</li>
+                    <li>Tombol <strong>"Chat Privat via WhatsApp"</strong> (Bottom CTA Section)</li>
+                    <li>Tombol pengiriman hasil setelah mengisi <strong>Form Diagnostik Mandiri</strong></li>
+                  </ul>
+                </div>
               </div>
             </CardContent>
           </Card>
