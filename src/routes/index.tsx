@@ -76,8 +76,6 @@ export const Route = createFileRoute("/")({
         as: "image",
         imageSrcSet: `${heroCandleMobileImage} 480w, ${heroCandleDesktopImage} 702w`,
         imageSizes: "(max-width: 767px) 100vw, 50vw",
-        // @ts-expect-error fetchPriority is a React 19 attribute
-        fetchPriority: "high",
       },
     ],
   }),
@@ -130,7 +128,9 @@ function Index() {
         return;
       }
     }
-    setActiveTest(activeList[0].id as TestId);
+    if (activeList[0]) {
+      setActiveTest(activeList[0].id as TestId);
+    }
   };
 
   useEffect(() => {
@@ -206,9 +206,8 @@ function Index() {
         <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
-            <p className="inline-flex items-center gap-2 rounded-sm border border-gold/40 px-3 py-1.5 font-mono text-[11px] tracking-[0.2em] text-gold uppercase">
-              <Lock className="size-3.5" /> RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA
-              PROTECTED)
+            <p className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-sm border border-gold/40 px-3 py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.2em] text-gold uppercase leading-relaxed">
+              <Lock className="size-3.5 shrink-0" /> <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
             </p>
 
             {/* [Headline H1] */}
@@ -634,11 +633,11 @@ function Index() {
               {/* Credentials List */}
               <div className="space-y-3 pt-2">
                 {content.praktisi.credList.map(([k, v]) => (
-                  <div key={k} className="flex gap-4 border-b border-border pb-3">
-                    <span className="w-36 shrink-0 font-display text-sm font-semibold text-accent-foreground">
+                  <div key={k} className="flex gap-3 sm:gap-4 border-b border-border pb-3">
+                    <span className="w-28 sm:w-36 shrink-0 font-display text-xs sm:text-sm font-semibold text-accent-foreground">
                       {k}
                     </span>
-                    <span className="text-sm leading-relaxed text-muted-foreground">{v}</span>
+                    <span className="text-xs sm:text-sm leading-relaxed text-muted-foreground">{v}</span>
                   </div>
                 ))}
               </div>

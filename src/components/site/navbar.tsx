@@ -92,12 +92,12 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden items-center space-x-1 lg:flex" aria-label="Main Navigation">
+        <nav className="hidden items-center space-x-1 md:flex" aria-label="Main Navigation">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => handleNavClick(item.id)}
-              className="rounded-md px-3.5 py-1.5 text-sm font-medium text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-gold focus:outline-none"
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-gold focus:outline-none min-h-[36px]"
             >
               {item.label}
             </button>
@@ -105,7 +105,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
         </nav>
 
         {/* Desktop CTA Action Buttons */}
-        <div className="hidden items-center space-x-3 md:flex">
+        <div className="hidden items-center space-x-2 lg:space-x-3 md:flex">
           <Button
             size="sm"
             onClick={() => onOpenDiagnostic?.("luka-batin")}
@@ -134,7 +134,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             asChild
             size="sm"
             variant="ghost"
-            className="text-ivory/70 hover:bg-ivory/10 hover:text-gold px-2.5"
+            className="text-ivory/70 hover:bg-ivory/10 hover:text-gold px-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
             title="Admin Portal"
           >
             <Link to="/admin">
@@ -148,14 +148,14 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
           <Button
             size="sm"
             onClick={() => onOpenDiagnostic?.("luka-batin")}
-            className="bg-gold text-navy text-xs font-semibold px-3 py-1.5 hover:bg-gold-soft"
+            className="bg-gold text-navy text-xs font-semibold px-3 py-1.5 hover:bg-gold-soft min-h-[38px]"
           >
             Test Gratis
           </Button>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center rounded-md p-2 text-ivory hover:bg-ivory/10 focus:outline-none"
+            className="inline-flex items-center justify-center rounded-md p-2.5 text-ivory hover:bg-ivory/10 focus:outline-none min-h-[44px] min-w-[44px]"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? (

@@ -490,7 +490,7 @@ export function DiagnosticDialog({
                 <button
                   key={s.label}
                   onClick={() => answer(s.value)}
-                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-accent hover:bg-secondary"
+                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-accent hover:bg-secondary min-h-[44px]"
                 >
                   <span>{s.label}</span>
                   <ArrowRight className="size-4 opacity-40 shrink-0 ml-2" />
@@ -624,7 +624,7 @@ export function DiagnosticDialog({
 
               <Button
                 size="lg"
-                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed h-auto min-h-[48px] py-3 text-xs sm:text-sm px-4 leading-snug whitespace-normal text-center"
                 disabled={!isFormValid || isSaving}
                 onClick={handleCompleteAndOpenWA}
               >
