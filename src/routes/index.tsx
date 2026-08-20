@@ -20,14 +20,14 @@ import {
 } from "lucide-react";
 import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
 import practitionerImage from "@/assets/hero-aldi-new.jpg";
+import { toast } from "sonner";
 import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
 import { Navbar } from "@/components/site/navbar";
 import { getWaConsultLink } from "@/lib/site";
 import {
-  getSiteContent,
+  useSiteContent,
   getActiveTemplate,
   useMarketingConfig,
-  type SiteContent,
 } from "@/lib/content-store";
 
 export const Route = createFileRoute("/")({
@@ -65,7 +65,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 function Index() {
   const [activeTest, setActiveTest] = useState<TestId | null>(null);
-  const [content, setContent] = useState<SiteContent>(() => getSiteContent());
+  const content = useSiteContent();
   const marketingConfig = useMarketingConfig();
   const waConsultLink = getWaConsultLink(undefined, marketingConfig);
 
@@ -75,8 +75,24 @@ function Index() {
     window.open(freshLink, "_blank", "noopener,noreferrer");
   };
 
+  const handleOpenDiagnostic = (testId?: TestId) => {
+    const activeList = content.diagnostik.assessments?.filter((a) => a.active !== false) || [];
+    if (activeList.length === 0) {
+      toast.info("Tidak ada assessment diagnostik yang aktif saat ini.");
+      return;
+    }
+    if (testId) {
+      const target = content.diagnostik.assessments?.find((a) => a.id === testId);
+      if (target && target.active !== false) {
+        setActiveTest(testId);
+        return;
+      }
+    }
+    setActiveTest(activeList[0].id as TestId);
+  };
+
   useEffect(() => {
-    setContent(getSiteContent());
+    // Apply active template CSS vars
     // Apply active template CSS vars
     const templateId = getActiveTemplate();
     const templateVars: Record<string, Record<string, string>> = {
@@ -363,92 +379,110 @@ function Index() {
           </div>
 
           {/* [Card Grid] */}
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {(content.diagnostik.assessments?.filter((a) => a.active !== false) || []).map((t) => (
-              <div
-                key={t.id}
-                className={`group relative flex flex-col justify-between rounded-xl border p-7 sm:p-8 transition-all duration-300 ${
-                  t.recommended
-                    ? "border-gold bg-gradient-to-b from-gold/10 via-navy-soft to-navy-soft shadow-xl shadow-gold/10 ring-1 ring-gold/40"
-                    : "border-ivory/15 bg-navy-soft/90 backdrop-blur-sm hover:border-gold/50 hover:shadow-lg hover:shadow-gold/5"
-                }`}
-              >
-                {/* Accent top border highlight line */}
-                <div
-                  className={`absolute top-0 inset-x-0 h-1 rounded-t-xl transition-opacity duration-300 ${
-                    t.recommended
-                      ? "bg-gold opacity-100"
-                      : "bg-gold/40 opacity-0 group-hover:opacity-100"
-                  }`}
-                />
-
-                <div>
-                  {/* Fixed Height Top Badge Bar (Aligns headers across all cards horizontally) */}
-                  <div className="mb-4 flex min-h-[28px] items-center">
-                    {t.badge ? (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold shadow-sm shadow-gold/10">
-                        <span className="text-gold">★</span> {t.badge}
-                      </div>
-                    ) : (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-ivory/10 bg-ivory/5 px-3 py-1 text-[11px] font-medium tracking-wide text-ivory/50">
-                        <span className="inline-block size-1.5 rounded-full bg-gold/60" />{" "}
-                        DIAGNOSTIK MANDIRI
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Code & Title */}
-                  <p className="font-mono text-xs font-semibold tracking-[0.28em] text-gold uppercase">
-                    {t.code}
+          {(() => {
+            const activeAssessments =
+              content.diagnostik.assessments?.filter((a) => a.active !== false) || [];
+            if (activeAssessments.length === 0) {
+              return (
+                <div className="mt-8 rounded-xl border border-ivory/15 bg-navy-soft/60 p-8 text-center text-ivory/70">
+                  <p className="font-display text-lg font-semibold text-gold">
+                    Assessment Diagnostik Sedang Non-Aktif
                   </p>
-                  <h3 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-ivory group-hover:text-gold transition-colors duration-200">
-                    {t.title}
-                  </h3>
-
-                  {/* Subtitle */}
-                  <p className="mt-3 text-sm leading-relaxed text-ivory/70">{t.subtitle}</p>
-
-                  {/* Key Indicators / Points */}
-                  {t.points && t.points.length > 0 && (
-                    <div className="mt-6 pt-5 border-t border-ivory/10">
-                      <p className="mb-3 font-mono text-[11px] font-semibold tracking-wider text-gold/80 uppercase">
-                        Indikator Diagnostik:
-                      </p>
-                      <ul className="space-y-2.5">
-                        {t.points.map((p, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-3 text-sm text-ivory/85 leading-snug"
-                          >
-                            <div className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold border border-gold/30 text-[10px] font-bold">
-                              ✓
-                            </div>
-                            <span>{p}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <p className="mt-2 text-xs text-ivory/50">
+                    Saat ini seluruh tes diagnostik sedang dinonaktifkan dari Admin Panel.
+                  </p>
                 </div>
-
-                {/* Footer CTA Button */}
-                <div className="mt-8 pt-4">
-                  <Button
-                    size="lg"
-                    onClick={() => setActiveTest(t.id)}
-                    className={`w-full h-11 text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+              );
+            }
+            return (
+              <div className="mt-12 grid gap-6 md:grid-cols-2">
+                {activeAssessments.map((t) => (
+                  <div
+                    key={t.id}
+                    className={`group relative flex flex-col justify-between rounded-xl border p-7 sm:p-8 transition-all duration-300 ${
                       t.recommended
-                        ? "bg-gold text-navy hover:bg-gold-soft shadow-md shadow-gold/20"
-                        : "bg-gold text-navy hover:bg-gold-soft"
+                        ? "border-gold bg-gradient-to-b from-gold/10 via-navy-soft to-navy-soft shadow-xl shadow-gold/10 ring-1 ring-gold/40"
+                        : "border-ivory/15 bg-navy-soft/90 backdrop-blur-sm hover:border-gold/50 hover:shadow-lg hover:shadow-gold/5"
                     }`}
                   >
-                    <span>Mulai Test Sekarang</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
-                  </Button>
-                </div>
+                    {/* Accent top border highlight line */}
+                    <div
+                      className={`absolute top-0 inset-x-0 h-1 rounded-t-xl transition-opacity duration-300 ${
+                        t.recommended
+                          ? "bg-gold opacity-100"
+                          : "bg-gold/40 opacity-0 group-hover:opacity-100"
+                      }`}
+                    />
+
+                    <div>
+                      {/* Fixed Height Top Badge Bar (Aligns headers across all cards horizontally) */}
+                      <div className="mb-4 flex min-h-[28px] items-center">
+                        {t.badge ? (
+                          <div className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold shadow-sm shadow-gold/10">
+                            <span className="text-gold">★</span> {t.badge}
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5 rounded-full border border-ivory/10 bg-ivory/5 px-3 py-1 text-[11px] font-medium tracking-wide text-ivory/50">
+                            <span className="inline-block size-1.5 rounded-full bg-gold/60" />{" "}
+                            DIAGNOSTIK MANDIRI
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Code & Title */}
+                      <p className="font-mono text-xs font-semibold tracking-[0.28em] text-gold uppercase">
+                        {t.code}
+                      </p>
+                      <h3 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-ivory group-hover:text-gold transition-colors duration-200">
+                        {t.title}
+                      </h3>
+
+                      {/* Subtitle */}
+                      <p className="mt-3 text-sm leading-relaxed text-ivory/70">{t.subtitle}</p>
+
+                      {/* Key Indicators / Points */}
+                      {t.points && t.points.length > 0 && (
+                        <div className="mt-6 pt-5 border-t border-ivory/10">
+                          <p className="mb-3 font-mono text-[11px] font-semibold tracking-wider text-gold/80 uppercase">
+                            Indikator Diagnostik:
+                          </p>
+                          <ul className="space-y-2.5">
+                            {t.points.map((p, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-3 text-sm text-ivory/85 leading-snug"
+                              >
+                                <div className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold border border-gold/30 text-[10px] font-bold">
+                                  ✓
+                                </div>
+                                <span>{p}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Footer CTA Button */}
+                    <div className="mt-8 pt-4">
+                      <Button
+                        size="lg"
+                        onClick={() => handleOpenDiagnostic(t.id)}
+                        className={`w-full h-11 text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+                          t.recommended
+                            ? "bg-gold text-navy hover:bg-gold-soft shadow-md shadow-gold/20"
+                            : "bg-gold text-navy hover:bg-gold-soft"
+                        }`}
+                      >
+                        <span>Mulai Test Sekarang</span>
+                        <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
 
           {/* [Micro-copy] */}
           <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-ivory/55">

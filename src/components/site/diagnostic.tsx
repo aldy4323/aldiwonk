@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { waLink } from "@/lib/site";
-import { useMarketingConfig, getSiteContent } from "@/lib/content-store";
+import { useMarketingConfig, getSiteContent, useSiteContent } from "@/lib/content-store";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 import { trackLeadEvent } from "@/lib/analytics";
 import { toast } from "sonner";
@@ -329,9 +329,14 @@ export function DiagnosticDialog({
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const siteContent = getSiteContent();
+  const siteContent = useSiteContent();
   const customAss = test ? siteContent.diagnostik.assessments?.find((a) => a.id === test) : null;
   const staticData = test && test in TESTS ? TESTS[test as keyof typeof TESTS] : null;
+
+  // Don't render inactive assessment dialog
+  if (customAss && customAss.active === false) {
+    return null;
+  }
 
   const data = customAss
     ? {

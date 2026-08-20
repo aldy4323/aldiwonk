@@ -583,6 +583,73 @@ export function getSiteContent(): SiteContent {
 
 export function setSiteContent(data: SiteContent): void {
   save(KEYS.content, data);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("site-content-updated", { detail: data }));
+    window.dispatchEvent(new Event("storage"));
+  }
+
+  // Also sync to Supabase database if configured
+  if (isSupabaseConfigured && supabase) {
+    supabase
+      .from("site_settings")
+      .upsert({
+        id: "default",
+        site_content: data,
+        updated_at: new Date().toISOString(),
+      })
+      .then(
+        ({ error }) => {
+          if (error) console.warn("[ContentStore] Supabase site_content sync warning:", error.message);
+        },
+        (err: unknown) => console.warn("[ContentStore] Supabase site_content sync error:", err),
+      );
+  }
+}
+
+/**
+ * Custom React Hook to subscribe to real-time SiteContent updates
+ */
+export function useSiteContent(): SiteContent {
+  const [content, setContent] = useState<SiteContent>(() => getSiteContent());
+
+  useEffect(() => {
+    function handleUpdate() {
+      setContent(getSiteContent());
+    }
+
+    // Try fetching latest from Supabase on mount
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("site_settings")
+        .select("site_content")
+        .eq("id", "default")
+        .maybeSingle()
+        .then(
+          ({ data, error }) => {
+            if (!error && data && data.site_content) {
+              const remoteContent = data.site_content as SiteContent;
+              save(KEYS.content, remoteContent);
+              setContent(remoteContent);
+            }
+          },
+          () => {},
+        );
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("site-content-updated", handleUpdate);
+      window.addEventListener("storage", handleUpdate);
+    }
+
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("site-content-updated", handleUpdate);
+        window.removeEventListener("storage", handleUpdate);
+      }
+    };
+  }, []);
+
+  return content;
 }
 
 // Pixel Config

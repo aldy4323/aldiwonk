@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     email_provider TEXT DEFAULT 'none',
     email_api_key TEXT,
     email_list_id TEXT,
+    site_content JSONB,
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
