@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Menu, X, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
@@ -24,14 +24,17 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
   };
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 20);
+          ticking = false;
+        });
+        ticking = true;
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -74,6 +77,8 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
           <img
             src={logoImg}
             alt="AWA Logo"
+            width={40}
+            height={40}
             className="h-10 w-10 object-contain rounded-lg border border-gold/30 shadow-sm transition-transform duration-300 group-hover:scale-105"
           />
           <div className="flex flex-col">

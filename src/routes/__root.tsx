@@ -80,14 +80,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
       },
       { name: "author", content: "Aldi Wonk Aksan" },
+      { property: "og:site_name", content: "Aldi Wonk Aksan" },
+      { property: "og:locale", content: "id_ID" },
       { property: "og:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
       {
         property: "og:description",
         content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/logo.png" },
+      { property: "og:image", content: "https://aldiwonkaksan.com/logo.png" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
+      { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
+      {
+        name: "twitter:description",
+        content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+      },
+      { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -95,12 +106,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap",
+        media: "print",
+        // @ts-expect-error onLoad is valid on link elements for font swap
+        onLoad: "this.media='all'",
       },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/logo.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/logo.png", type: "image/png", sizes: "512x512" },
+      { rel: "apple-touch-icon", href: "/logo.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -120,10 +136,64 @@ function RootShell({ children }: { children: ReactNode }) {
   const tiktokId = adminPixels?.tiktokPixelId || "";
   const gtmId = adminPixels?.gtmId || "";
 
+  const schemaJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://aldiwonkaksan.com/#website",
+        "name": "Aldi Wonk Aksan — Trauma Recovery Specialist",
+        "url": "https://aldiwonkaksan.com",
+        "publisher": { "@id": "https://aldiwonkaksan.com/#organization" },
+        "inLanguage": "id"
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://aldiwonkaksan.com/#organization",
+        "name": "Aldi Wonk Aksan — Trauma Recovery & Clinical Hypnotherapy",
+        "url": "https://aldiwonkaksan.com",
+        "logo": "https://aldiwonkaksan.com/logo.png",
+        "image": "https://aldiwonkaksan.com/logo.png",
+        "description": "Layanan pemulihan trauma perselingkuhan & hipnoterapi klinis privat untuk eksekutif & high-profile clients.",
+        "priceRange": "$$$",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "ID"
+        },
+        "knowsLanguage": ["id", "en"],
+        "areaServed": "Indonesia"
+      },
+      {
+        "@type": "Person",
+        "@id": "https://aldiwonkaksan.com/#practitioner",
+        "name": "Aldi Wonk Aksan",
+        "honorificSuffix": "CHt, CI, C.LC",
+        "jobTitle": "Trauma Recovery Specialist & Clinical Hypnotherapist",
+        "worksFor": {
+          "@id": "https://aldiwonkaksan.com/#organization"
+        },
+        "url": "https://aldiwonkaksan.com",
+        "description": "Praktisi pemulihan trauma perselingkuhan & hipnoterapi klinis tersertifikasi."
+      }
+    ]
+  };
+
   return (
     <html lang="id">
       <head>
         <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJsonLd) }}
+        />
+      </head>
+      <body>
+        {children}
+        <SpeedInsights />
+        <Scripts />
+
+        {/* ── Tracking Pixels (after content to avoid render-blocking) ── */}
+
         {/* Meta (Facebook) Pixel */}
         {metaId && (
           <script
@@ -187,11 +257,6 @@ function RootShell({ children }: { children: ReactNode }) {
             />
           </>
         )}
-      </head>
-      <body>
-        {children}
-        <SpeedInsights />
-        <Scripts />
       </body>
     </html>
   );

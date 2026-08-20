@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,10 @@ import {
 import heroCandleImage from "@/assets/hero-aldi-candle.jpg";
 import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { toast } from "sonner";
-import { DiagnosticDialog, TEST_META, type TestId } from "@/components/site/diagnostic";
+import type { TestId } from "@/components/site/diagnostic";
+const DiagnosticDialog = lazy(() =>
+  import("@/components/site/diagnostic").then((m) => ({ default: m.DiagnosticDialog }))
+);
 import { Navbar } from "@/components/site/navbar";
 import { getWaConsultLink } from "@/lib/site";
 import {
@@ -37,8 +40,9 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Pendampingan trauma & hipnoterapi klinis eksklusif untuk High-Profile Clients & Eksekutif korban perselingkuhan. Privasi 100% terjamin (NDA Protected). Ikuti tes diagnostik mandiri.",
+          "Pendampingan trauma & hipnoterapi klinis eksklusif korban perselingkuhan bersama Aldi Wonk Aksan (CHt, CI). Privasi 100% terjamin (NDA Protected).",
       },
+      { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       {
         property: "og:title",
         content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan",
@@ -49,8 +53,21 @@ export const Route = createFileRoute("/")({
           "Program pemulihan rahasia & privat untuk memutus bayangan pengkhianatan, memulihkan kedaulatan batin, dan memulihkan ketenangan hidup Anda.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://aldiwonkaksan.com/" },
+      { property: "og:image", content: "https://aldiwonkaksan.com/logo.png" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
+      { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan" },
+      {
+        name: "twitter:description",
+        content:
+          "Program pemulihan rahasia & privat untuk memutus bayangan pengkhianatan dan memulihkan ketenangan hidup Anda.",
+      },
+      { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
+    links: [{ rel: "canonical", href: "https://aldiwonkaksan.com/" }],
   }),
   component: Index,
 });
@@ -68,6 +85,19 @@ function Index() {
   const content = useSiteContent();
   const marketingConfig = useMarketingConfig();
   const waConsultLink = getWaConsultLink(undefined, marketingConfig);
+
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: (content.faq || []).map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
 
   const handleWaConsultClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -154,6 +184,10 @@ function Index() {
 
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <Navbar onOpenDiagnostic={(testId) => setActiveTest(testId ?? "luka-batin")} />
       {/* ============ 1. HERO ============ */}
       <section id="hero" className="relative overflow-hidden bg-navy text-ivory">
@@ -240,6 +274,9 @@ function Index() {
                 alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
                 width={1024}
                 height={1280}
+                fetchPriority="high"
+                loading="eager"
+                decoding="sync"
                 className="relative w-full object-cover"
               />
             </div>
@@ -556,6 +593,10 @@ function Index() {
                   <img
                     src={practitionerImage}
                     alt="Aldi Wonk Aksan — Praktisi Pemulihan Trauma & Hipnoterapis Klinis"
+                    width={777}
+                    height={1024}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   {/* Credibility Badge Overlay */}
@@ -734,7 +775,9 @@ function Index() {
         </div>
       </section>
 
-      <DiagnosticDialog test={activeTest} onOpenChange={(o) => !o && setActiveTest(null)} />
+      <Suspense fallback={null}>
+        <DiagnosticDialog test={activeTest} onOpenChange={(o) => !o && setActiveTest(null)} />
+      </Suspense>
     </main>
   );
 }
