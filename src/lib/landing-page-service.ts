@@ -54,6 +54,7 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
   <header class="border-b border-white/10 bg-black/40 backdrop-blur-md sticky top-0 z-50">
     <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
+        <img src="/logo.png" alt="AWA Logo" class="h-9 w-9 object-contain rounded-lg border border-amber-500/40">
         <span class="font-serif-title text-xl font-bold tracking-tight text-white">Aldi Wonk Aksan</span>
         <span class="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded border border-amber-500/40 font-mono">WEBINAR EKSKLUSIF</span>
       </div>
@@ -358,7 +359,8 @@ export function generateLandingPageFromPrompt(promptText: string): {
   <!-- Navigation -->
   <nav class="border-b border-white/10 bg-black/40 backdrop-blur-md sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-3">
+        <img src="/logo.png" alt="AWA Logo" class="h-9 w-9 object-contain rounded-lg border border-amber-500/40">
         <span class="font-serif-title text-xl font-bold text-white tracking-wide">Aldi Wonk Aksan</span>
         <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/40 uppercase font-mono">Official</span>
       </div>

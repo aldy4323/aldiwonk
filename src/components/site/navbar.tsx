@@ -5,6 +5,7 @@ import { MessageCircle, Menu, X, ShieldCheck, Sparkles, UserCheck } from "lucide
 import { getWaConsultLink } from "@/lib/site";
 import { useMarketingConfig } from "@/lib/content-store";
 import type { TestId } from "@/components/site/diagnostic";
+import logoImg from "@/assets/logo.png";
 
 interface NavbarProps {
   onOpenDiagnostic?: (testId?: TestId) => void;
@@ -68,14 +69,21 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             e.preventDefault();
             handleNavClick("hero");
           }}
-          className="group flex flex-col focus:outline-none"
+          className="group flex items-center gap-3 focus:outline-none"
         >
-          <span className="font-display text-xl font-bold tracking-tight text-ivory transition-colors group-hover:text-gold">
-            Aldi Wonk Aksan
-          </span>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-gold uppercase opacity-90">
-            Trauma Recovery Specialist
-          </span>
+          <img
+            src={logoImg}
+            alt="AWA Logo"
+            className="h-10 w-10 object-contain rounded-lg border border-gold/30 shadow-sm transition-transform duration-300 group-hover:scale-105"
+          />
+          <div className="flex flex-col">
+            <span className="font-display text-lg font-bold tracking-tight text-ivory transition-colors group-hover:text-gold leading-snug">
+              Aldi Wonk Aksan
+            </span>
+            <span className="font-mono text-[9px] tracking-[0.2em] text-gold uppercase opacity-90">
+              Trauma Recovery Specialist
+            </span>
+          </div>
         </a>
 
         {/* Desktop Navigation Links */}
