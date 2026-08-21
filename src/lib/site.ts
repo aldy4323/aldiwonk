@@ -20,7 +20,7 @@ export function getActiveWhatsappNumber(customConfig?: MarketingConfig): string 
     if (config?.whatsappNumber && config.whatsappNumber.trim()) {
       return cleanWhatsappNumber(config.whatsappNumber);
     }
-  } catch {
+  } catch (_e) {
     // fallback
   }
   return cleanWhatsappNumber(WHATSAPP_NUMBER);
@@ -32,7 +32,7 @@ export function getActiveWaConsultTemplate(customConfig?: MarketingConfig): stri
     if (config?.waConsultTemplate && config.waConsultTemplate.trim()) {
       return config.waConsultTemplate;
     }
-  } catch {
+  } catch (_e) {
     // fallback
   }
   return "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.";

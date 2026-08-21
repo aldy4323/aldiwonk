@@ -49,7 +49,7 @@ function getLocalSubmissions(): DiagnosticSubmission[] {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_SUBMISSIONS_KEY);
     return raw ? JSON.parse(raw) : [];
-  } catch {
+  } catch (_e) {
     return [];
   }
 }

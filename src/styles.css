@@ -55,36 +55,64 @@
 :root {
   --radius: 0.25rem;
 
+  /* HSL fallbacks for Safari < iOS 15.4 (must come before oklch) */
+  --navy: hsl(228, 32%, 20%);
   --navy: oklch(0.219 0.041 265.5);
+  --navy-soft: hsl(229, 26%, 26%);
   --navy-soft: oklch(0.283 0.045 264);
+  --gold: hsl(43, 65%, 55%);
   --gold: oklch(0.762 0.121 85.5);
+  --gold-soft: hsl(45, 52%, 72%);
   --gold-soft: oklch(0.88 0.062 89);
+  --ivory: hsl(220, 20%, 97%);
   --ivory: oklch(0.981 0.004 247.9);
 
+  --background: hsl(220, 20%, 97%);
   --background: oklch(0.981 0.004 247.9);
+  --foreground: hsl(228, 32%, 20%);
   --foreground: oklch(0.219 0.041 265.5);
+  --card: hsl(0, 0%, 100%);
   --card: oklch(1 0 0);
+  --card-foreground: hsl(228, 32%, 20%);
   --card-foreground: oklch(0.219 0.041 265.5);
+  --popover: hsl(0, 0%, 100%);
   --popover: oklch(1 0 0);
+  --popover-foreground: hsl(228, 32%, 20%);
   --popover-foreground: oklch(0.219 0.041 265.5);
+  --primary: hsl(228, 32%, 20%);
   --primary: oklch(0.219 0.041 265.5);
+  --primary-foreground: hsl(220, 20%, 97%);
   --primary-foreground: oklch(0.981 0.004 247.9);
+  --secondary: hsl(220, 17%, 93%);
   --secondary: oklch(0.947 0.008 247.9);
+  --secondary-foreground: hsl(228, 32%, 20%);
   --secondary-foreground: oklch(0.219 0.041 265.5);
+  --muted: hsl(220, 17%, 93%);
   --muted: oklch(0.947 0.008 247.9);
+  --muted-foreground: hsl(224, 14%, 47%);
   --muted-foreground: oklch(0.505 0.03 258);
+  --accent: hsl(43, 65%, 55%);
   --accent: oklch(0.762 0.121 85.5);
+  --accent-foreground: hsl(228, 32%, 20%);
   --accent-foreground: oklch(0.219 0.041 265.5);
+  --destructive: hsl(11, 72%, 44%);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: hsl(220, 20%, 98%);
   --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: hsl(222, 16%, 87%);
   --border: oklch(0.9 0.012 255.5);
+  --input: hsl(222, 16%, 87%);
   --input: oklch(0.9 0.012 255.5);
+  --ring: hsl(43, 65%, 55%);
   --ring: oklch(0.762 0.121 85.5);
 
+  /* Gradient & shadow fallbacks — use static rgba() for color-mix() incompatible browsers */
+  --gradient-navy: linear-gradient(150deg, hsl(228, 32%, 20%), hsl(229, 28%, 26%));
   --gradient-navy: linear-gradient(150deg, oklch(0.219 0.041 265.5), oklch(0.28 0.05 264));
   --gradient-gold: linear-gradient(100deg, var(--gold), var(--gold-soft));
-  --shadow-elegant: 0 24px 60px -30px color-mix(in oklab, var(--navy) 45%, transparent);
-  --shadow-gold: 0 18px 40px -22px color-mix(in oklab, var(--gold) 60%, transparent);
+  /* color-mix() requires Safari 16.2+; use rgba() fallback first */
+  --shadow-elegant: 0 24px 60px -30px rgba(18, 26, 58, 0.45);
+  --shadow-gold: 0 18px 40px -22px rgba(188, 147, 52, 0.60);
 }
 
 @utility rule-line {
@@ -108,13 +136,21 @@
 }
 
 :root {
+  --sidebar: hsl(220, 20%, 97%);
   --sidebar: oklch(0.981 0.004 247.9);
+  --sidebar-foreground: hsl(228, 32%, 20%);
   --sidebar-foreground: oklch(0.219 0.041 265.5);
+  --sidebar-primary: hsl(228, 32%, 20%);
   --sidebar-primary: oklch(0.219 0.041 265.5);
+  --sidebar-primary-foreground: hsl(220, 20%, 97%);
   --sidebar-primary-foreground: oklch(0.981 0.004 247.9);
+  --sidebar-accent: hsl(220, 17%, 93%);
   --sidebar-accent: oklch(0.947 0.008 247.9);
+  --sidebar-accent-foreground: hsl(228, 32%, 20%);
   --sidebar-accent-foreground: oklch(0.219 0.041 265.5);
+  --sidebar-border: hsl(222, 16%, 87%);
   --sidebar-border: oklch(0.9 0.012 255.5);
+  --sidebar-ring: hsl(43, 65%, 55%);
   --sidebar-ring: oklch(0.762 0.121 85.5);
 }
 

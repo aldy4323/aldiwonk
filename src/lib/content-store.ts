@@ -538,7 +538,7 @@ function safeGetLocalStorage(key: string): string | null {
   if (typeof window === "undefined") return null;
   try {
     return window.localStorage ? window.localStorage.getItem(key) : null;
-  } catch {
+  } catch (_e) {
     return null;
   }
 }
@@ -559,7 +559,7 @@ function load<T>(key: string, fallback: T): T {
   if (!raw) return fallback;
   try {
     return { ...fallback, ...JSON.parse(raw) } as T;
-  } catch {
+  } catch (_e) {
     return fallback;
   }
 }
@@ -592,7 +592,7 @@ export function getSiteContent(): SiteContent {
       studiKasus: parsed.studiKasus ?? DEFAULT_CONTENT.studiKasus,
       faq: parsed.faq ?? DEFAULT_CONTENT.faq,
     };
-  } catch {
+  } catch (_e) {
     return DEFAULT_CONTENT;
   }
 }

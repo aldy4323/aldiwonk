@@ -40,7 +40,7 @@ function describeStatus(error: Error): string {
 function safeStringify(value: unknown): string {
   try {
     return JSON.stringify(value) ?? String(value);
-  } catch {
+  } catch (_e) {
     return String(value);
   }
 }

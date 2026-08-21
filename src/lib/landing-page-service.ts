@@ -138,7 +138,7 @@ function getLocalLandingPages(): LandingPage[] {
       return DEFAULT_LANDING_PAGES;
     }
     return JSON.parse(raw);
-  } catch {
+  } catch (_e) {
     return DEFAULT_LANDING_PAGES;
   }
 }

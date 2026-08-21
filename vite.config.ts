@@ -12,4 +12,12 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    build: {
+      // Target Safari 14+ (iOS 14) to ensure compatibility with iPhone using older iOS.
+      // This makes esbuild transpile: optional catch binding, nullish coalescing,
+      // optional chaining, logical assignment, and other ES2020+ features.
+      target: ["es2020", "safari14", "chrome87", "firefox78"],
+    },
+  },
 });
