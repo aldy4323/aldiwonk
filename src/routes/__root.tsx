@@ -10,7 +10,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { DeferredTrackingPixels } from "../components/site/deferred-tracking-pixels";
 
 function NotFoundComponent() {
@@ -193,7 +192,6 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <SpeedInsights />
         <Scripts />
 
         {/* ── Tracking Pixels (deferred loading to prevent rendering block) ── */}
