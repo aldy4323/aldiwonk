@@ -534,10 +534,30 @@ export const DEFAULT_TEMPLATE: TemplateId = "navy-authority";
 // GETTERS & SETTERS
 // ─────────────────────────────────────────────
 
-function load<T>(key: string, fallback: T): T {
+function safeGetLocalStorage(key: string): string | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
+    return window.localStorage ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSetLocalStorage(key: string, value: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem(key, value);
+    }
+  } catch (err) {
+    console.warn("[ContentStore] Failed to save to localStorage:", key, err);
+  }
+}
+
+function load<T>(key: string, fallback: T): T {
+  const raw = safeGetLocalStorage(key);
+  if (!raw) return fallback;
+  try {
     return { ...fallback, ...JSON.parse(raw) } as T;
   } catch {
     return fallback;
@@ -545,18 +565,14 @@ function load<T>(key: string, fallback: T): T {
 }
 
 function save<T>(key: string, data: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (err) {
-    console.warn("[ContentStore] Failed to save:", key, err);
-  }
+  safeSetLocalStorage(key, JSON.stringify(data));
 }
 
 // Site Content
 export function getSiteContent(): SiteContent {
+  const raw = safeGetLocalStorage(KEYS.content);
+  if (!raw) return DEFAULT_CONTENT;
   try {
-    const raw = localStorage.getItem(KEYS.content);
-    if (!raw) return DEFAULT_CONTENT;
     const parsed = JSON.parse(raw) as Partial<SiteContent>;
     return {
       diagnostik: {
@@ -774,19 +790,11 @@ export function formatWaFollowupMessage(params: {
 
 // Template
 export function getActiveTemplate(): TemplateId {
-  try {
-    const raw = localStorage.getItem(KEYS.template);
-    if (!raw) return DEFAULT_TEMPLATE;
-    return raw as TemplateId;
-  } catch {
-    return DEFAULT_TEMPLATE;
-  }
+  const raw = safeGetLocalStorage(KEYS.template);
+  if (!raw) return DEFAULT_TEMPLATE;
+  return raw as TemplateId;
 }
 
 export function setActiveTemplate(id: TemplateId): void {
-  try {
-    localStorage.setItem(KEYS.template, id);
-  } catch {
-    //
-  }
+  safeSetLocalStorage(KEYS.template, id);
 }
