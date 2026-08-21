@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { DeferredTrackingPixels } from "../components/site/deferred-tracking-pixels";
+import { VisitorTracker } from "../components/site/visitor-tracker";
 
 function NotFoundComponent() {
   return (
@@ -211,6 +212,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <VisitorTracker />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

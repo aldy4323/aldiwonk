@@ -35,6 +35,7 @@ import {
   Radio,
   Palette,
   Globe,
+  Activity,
 } from "lucide-react";
 import {
   fetchDiagnosticSubmissions,
@@ -50,6 +51,7 @@ import { PixelManager } from "@/components/admin/pixel-manager";
 import { MarketingManager } from "@/components/admin/marketing-manager";
 import { TemplateSelector } from "@/components/admin/template-selector";
 import { LandingPageManager } from "@/components/admin/landing-page-manager";
+import { RealtimeAnalytics } from "@/components/admin/realtime-analytics";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
 export const Route = createFileRoute("/admin/")({
@@ -74,7 +76,7 @@ function AdminDashboard() {
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "crm" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
+    "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
   >("crm");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
@@ -416,6 +418,7 @@ function AdminDashboard() {
 
   const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
     { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4" /> },
+    { id: "analytics", label: "Realtime Analytics", icon: <Activity className="size-4" /> },
     { id: "landing-pages", label: "Landing Page", icon: <Globe className="size-4" /> },
     { id: "content", label: "Content Editor", icon: <FileText className="size-4" /> },
     { id: "pixels", label: "Pixel & Tracking", icon: <Radio className="size-4" /> },
@@ -506,6 +509,7 @@ function AdminDashboard() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Non-CRM tabs */}
+        {activeTab === "analytics" && <RealtimeAnalytics />}
         {activeTab === "landing-pages" && <LandingPageManager />}
         {activeTab === "content" && <ContentEditor />}
         {activeTab === "pixels" && <PixelManager />}

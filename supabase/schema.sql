@@ -197,6 +197,53 @@ INSERT INTO public.site_settings (id, whatsapp_number)
 VALUES ('default', '6283824381172')
 ON CONFLICT (id) DO NOTHING;
 
+-- 5. Table for Realtime Page Visits Analytics
+CREATE TABLE IF NOT EXISTS public.page_views (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    path TEXT NOT NULL,
+    page_title TEXT,
+    referrer TEXT,
+    user_agent TEXT,
+    device_type TEXT DEFAULT 'desktop',
+    session_id TEXT NOT NULL,
+    visitor_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_ping_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Optimization Indexes
+CREATE INDEX IF NOT EXISTS idx_page_views_created_at ON public.page_views(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_page_views_path ON public.page_views(path);
+CREATE INDEX IF NOT EXISTS idx_page_views_session ON public.page_views(session_id);
+CREATE INDEX IF NOT EXISTS idx_page_views_last_ping ON public.page_views(last_ping_at DESC);
+
+-- Enable RLS
+ALTER TABLE public.page_views ENABLE ROW LEVEL SECURITY;
+
+-- Security Policies
+DROP POLICY IF EXISTS "Allow public insert page_views" ON public.page_views;
+CREATE POLICY "Allow public insert page_views" 
+ON public.page_views FOR INSERT 
+TO anon, authenticated 
+WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update page_views ping" ON public.page_views;
+CREATE POLICY "Allow public update page_views ping" 
+ON public.page_views FOR UPDATE 
+TO anon, authenticated 
+USING (true) 
+WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public select page_views" ON public.page_views;
+CREATE POLICY "Allow public select page_views" 
+ON public.page_views FOR SELECT 
+TO anon, authenticated 
+USING (true);
+
+-- Enable Supabase Realtime Publication
+ALTER PUBLICATION supabase_realtime ADD TABLE public.page_views;
+
+
 
 
 
