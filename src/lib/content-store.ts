@@ -643,9 +643,10 @@ export function useSiteContent(): SiteContent {
         .then(
           ({ data, error }) => {
             if (!error && data && data.site_content) {
-              const remoteContent = data.site_content as SiteContent;
-              save(KEYS.content, remoteContent);
-              setContent(remoteContent);
+              save(KEYS.content, data.site_content);
+              // Use getSiteContent() to ensure proper deep-merge with DEFAULT_CONTENT
+              // This prevents undefined fields when Supabase data is missing new keys (e.g. 'hint')
+              setContent(getSiteContent());
             }
           },
           () => {},

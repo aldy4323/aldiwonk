@@ -426,12 +426,14 @@ function Index() {
             </h2>
             <p className="mt-5 leading-relaxed text-ivory/80">{content.diagnostik.sectionDesc}</p>
 
-            <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
-              <span className="text-base shrink-0">💡</span>
-              <span>
-                <strong>Petunjuk:</strong> {content.diagnostik.hint}
-              </span>
-            </div>
+            {content.diagnostik.hint && (
+              <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
+                <span className="text-base shrink-0">💡</span>
+                <span>
+                  <strong>Petunjuk:</strong> {content.diagnostik.hint}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* [Card Grid] */}
