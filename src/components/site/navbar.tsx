@@ -60,11 +60,11 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? "bg-navy/95 backdrop-blur-md border-b border-ivory/15 shadow-lg shadow-black/20 text-ivory py-3"
-          : "bg-navy border-b border-ivory/10 text-ivory py-4"
+          ? "bg-navy/95 backdrop-blur-md border-b border-ivory/15 shadow-lg shadow-black/20 text-ivory py-2.5 sm:py-3"
+          : "bg-navy border-b border-ivory/10 text-ivory py-3 sm:py-4"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-3.5 sm:px-6">
         {/* Brand / Logo */}
         <a
           href="#hero"
@@ -72,20 +72,20 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             e.preventDefault();
             handleNavClick("hero");
           }}
-          className="group flex items-center gap-3 focus:outline-none"
+          className="group flex items-center gap-2 sm:gap-3 focus:outline-none min-w-0 pr-1 sm:pr-0"
         >
           <img
             src={logoImg}
             alt="AWA Logo"
             width={40}
             height={40}
-            className="h-10 w-10 object-contain rounded-lg border border-gold/30 shadow-sm transition-transform duration-300 group-hover:scale-105"
+            className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 object-contain rounded-lg border border-gold/30 shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0"
           />
-          <div className="flex flex-col">
-            <span className="font-display text-lg font-bold tracking-tight text-ivory transition-colors group-hover:text-gold leading-snug">
+          <div className="flex flex-col min-w-0">
+            <span className="font-display text-sm xs:text-base sm:text-lg font-bold tracking-tight text-ivory transition-colors group-hover:text-gold leading-snug truncate">
               Aldi Wonk Aksan
             </span>
-            <span className="font-mono text-[9px] tracking-[0.2em] text-gold uppercase opacity-90">
+            <span className="font-mono text-[7.5px] xs:text-[8.5px] sm:text-[9px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase opacity-90 truncate">
               Trauma Recovery Specialist
             </span>
           </div>
@@ -144,24 +144,24 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
         </div>
 
         {/* Mobile Hamburger Toggle Button */}
-        <div className="flex items-center space-x-2 md:hidden">
+        <div className="flex items-center gap-1.5 sm:gap-2 md:hidden shrink-0">
           <Button
             size="sm"
             onClick={() => onOpenDiagnostic?.("luka-batin")}
-            className="bg-gold text-navy text-xs font-semibold px-3 py-1.5 hover:bg-gold-soft min-h-[38px]"
+            className="bg-gold text-navy text-[11px] xs:text-xs font-semibold px-2.5 xs:px-3 py-1 sm:py-1.5 hover:bg-gold-soft h-8 sm:h-9 min-h-[32px] whitespace-nowrap"
           >
             Test Gratis
           </Button>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center rounded-md p-2.5 text-ivory hover:bg-ivory/10 focus:outline-none min-h-[44px] min-w-[44px]"
+            className="inline-flex items-center justify-center rounded-md p-1.5 sm:p-2 text-ivory hover:bg-ivory/10 focus:outline-none min-h-[38px] min-w-[38px] sm:min-h-[44px] sm:min-w-[44px]"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? (
-              <X className="size-6 text-gold" />
+              <X className="size-5 sm:size-6 text-gold" />
             ) : (
-              <Menu className="size-6 text-ivory" />
+              <Menu className="size-5 sm:size-6 text-ivory" />
             )}
           </button>
         </div>

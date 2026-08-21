@@ -203,21 +203,21 @@ function Index() {
       <Navbar onOpenDiagnostic={(testId) => setActiveTest(testId ?? "luka-batin")} />
       {/* ============ 1. HERO ============ */}
       <section id="hero" className="relative overflow-hidden bg-navy text-ivory">
-        <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
+        <div className="mx-auto grid max-w-6xl gap-10 sm:gap-14 px-4 sm:px-6 py-12 sm:py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
-            <p className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-sm border border-gold/40 px-3 py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.2em] text-gold uppercase leading-relaxed">
+            <p className="inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-sm border border-gold/40 px-2.5 sm:px-3 py-1.5 font-mono text-[9px] sm:text-[11px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase leading-normal sm:leading-relaxed break-words">
               <Lock className="size-3.5 shrink-0" /> <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
             </p>
 
             {/* [Headline H1] */}
-            <h1 className="mt-8 text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl">
+            <h1 className="mt-6 sm:mt-8 text-3xl leading-[1.12] sm:leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl">
               Pemulihan Trauma Perselingkuhan Eksklusif{" "}
               <span className="block text-gold">Bagi High-Profile Client & Eksekutif</span>
             </h1>
 
             {/* [Sub-headline] */}
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg">
+            <p className="mt-5 sm:mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg">
               Program pemulihan privat & terpadu yang memadukan{" "}
               <strong>Sains Pikiran Bawah Sadar</strong> (Hipnoterapi Klinis Terapan) dengan{" "}
               <strong>Executive Trauma Coaching</strong> — dirancang khusus untuk memutus bayangan
@@ -226,19 +226,19 @@ function Index() {
             </p>
 
             {/* [Tombol CTA] */}
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 sm:mt-9 flex flex-col gap-3 sm:flex-row">
               <Button
                 size="lg"
                 onClick={scrollToDiagnostik}
-                className="h-12 bg-gold px-7 text-base text-navy hover:bg-gold-soft"
+                className="h-11 sm:h-12 bg-gold px-5 sm:px-7 text-sm sm:text-base text-navy hover:bg-gold-soft justify-center"
               >
-                Akses Test Diagnostik Mandiri — Gratis <ArrowRight />
+                Akses Test Diagnostik Mandiri — Gratis <ArrowRight className="size-4 ml-1" />
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 border-ivory/30 bg-transparent px-7 text-base text-ivory hover:bg-ivory/10 hover:text-ivory"
+                className="h-11 sm:h-12 border-ivory/30 bg-transparent px-5 sm:px-7 text-sm sm:text-base text-ivory hover:bg-ivory/10 hover:text-ivory justify-center"
               >
                 <a
                   href={waConsultLink}
@@ -246,7 +246,7 @@ function Index() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle /> Konsultasi Privat 1-on-1
+                  <MessageCircle className="size-4 mr-2" /> Konsultasi Privat 1-on-1
                 </a>
               </Button>
             </div>
@@ -311,7 +311,7 @@ function Index() {
       </section>
 
       {/* ============ 2. EMPATHY & AGITATION ============ */}
-      <section id="cermin" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="cermin" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Eyebrow>02 — Cermin Kebenaran</Eyebrow>
@@ -416,7 +416,7 @@ function Index() {
 
       {/* ============ 3. LEAD MAGNET ============ */}
       <section id="diagnostik" className="bg-navy text-ivory">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="max-w-3xl">
             <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
               03 — Diagnostik Mandiri
@@ -554,7 +554,7 @@ function Index() {
       </section>
 
       {/* ============ 4. FRAMEWORK ============ */}
-      <section id="metode" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="metode" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
         <div className="max-w-2xl">
           <Eyebrow>04 — Metodologi</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
@@ -588,7 +588,7 @@ function Index() {
 
       {/* ============ 5. PRACTITIONER ============ */}
       <section id="praktisi" className="border-y border-border bg-secondary">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left Column: Photo & Credentials */}
             <div className="lg:col-span-5 space-y-8">
@@ -668,7 +668,7 @@ function Index() {
       </section>
 
       {/* ============ 6. CASE STUDIES ============ */}
-      <section id="studi-kasus" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <section id="studi-kasus" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
         <div className="max-w-2xl">
           <Eyebrow>06 — Studi Kasus Anonim</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
@@ -708,7 +708,7 @@ function Index() {
 
       {/* ============ 7. FINAL CONVERSION ============ */}
       <section id="faq" className="bg-navy text-ivory">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
