@@ -678,6 +678,73 @@ export function getPixelConfig(): PixelConfig {
 
 export function setPixelConfig(data: PixelConfig): void {
   save(KEYS.pixels, data);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("pixel-config-updated", { detail: data }));
+    window.dispatchEvent(new Event("storage"));
+  }
+
+  // Also sync to Supabase database if configured
+  if (isSupabaseConfigured && supabase) {
+    supabase
+      .from("site_settings")
+      .upsert({
+        id: "default",
+        pixel_config: data,
+        updated_at: new Date().toISOString(),
+      })
+      .then(
+        ({ error }) => {
+          if (error) console.warn("[ContentStore] Supabase pixel sync warning:", error.message);
+        },
+        (err: unknown) => console.warn("[ContentStore] Supabase pixel sync error:", err),
+      );
+  }
+}
+
+/**
+ * Custom React Hook to subscribe to real-time PixelConfig updates
+ */
+export function usePixelConfig(): PixelConfig {
+  const [config, setConfig] = useState<PixelConfig>(() => getPixelConfig());
+
+  useEffect(() => {
+    function handleUpdate() {
+      setConfig(getPixelConfig());
+    }
+
+    // Try fetching latest from Supabase on mount
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("site_settings")
+        .select("pixel_config")
+        .eq("id", "default")
+        .maybeSingle()
+        .then(
+          ({ data, error }) => {
+            if (!error && data && data.pixel_config) {
+              const remoteConfig = { ...DEFAULT_PIXELS, ...data.pixel_config };
+              save(KEYS.pixels, remoteConfig);
+              setConfig(remoteConfig);
+            }
+          },
+          () => {},
+        );
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("pixel-config-updated", handleUpdate);
+      window.addEventListener("storage", handleUpdate);
+    }
+
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pixel-config-updated", handleUpdate);
+        window.removeEventListener("storage", handleUpdate);
+      }
+    };
+  }, []);
+
+  return config;
 }
 
 // Marketing Config

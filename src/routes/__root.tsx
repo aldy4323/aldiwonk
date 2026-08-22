@@ -130,16 +130,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 import { META_PIXEL_ID, GA4_MEASUREMENT_ID } from "../lib/analytics";
-import { getPixelConfig, getActiveTemplate } from "../lib/content-store";
+import { usePixelConfig, getActiveTemplate } from "../lib/content-store";
 
 function RootShell({ children }: { children: ReactNode }) {
-  // Merge env-var pixels + localStorage admin-configured pixels
-  const adminPixels = typeof window !== "undefined" ? getPixelConfig() : null;
-  const metaId = adminPixels?.metaPixelId || META_PIXEL_ID || "933226294972662";
-  const metaTestEventCode = adminPixels?.metaTestEventCode || "";
-  const ga4Id = adminPixels?.ga4Id || GA4_MEASUREMENT_ID;
-  const tiktokId = adminPixels?.tiktokPixelId || "";
-  const gtmId = adminPixels?.gtmId || "";
+  // Merge env-var pixels + dynamic admin-configured pixels
+  const pixelConfig = usePixelConfig();
+  const metaId = pixelConfig.metaPixelId || META_PIXEL_ID || "933226294972662";
+  const metaTestEventCode = pixelConfig.metaTestEventCode || "";
+  const ga4Id = pixelConfig.ga4Id || GA4_MEASUREMENT_ID;
+  const tiktokId = pixelConfig.tiktokPixelId || "";
+  const gtmId = pixelConfig.gtmId || "";
 
   const schemaJsonLd = {
     "@context": "https://schema.org",
