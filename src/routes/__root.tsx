@@ -135,7 +135,8 @@ import { getPixelConfig, getActiveTemplate } from "../lib/content-store";
 function RootShell({ children }: { children: ReactNode }) {
   // Merge env-var pixels + localStorage admin-configured pixels
   const adminPixels = typeof window !== "undefined" ? getPixelConfig() : null;
-  const metaId = adminPixels?.metaPixelId || META_PIXEL_ID;
+  const metaId = adminPixels?.metaPixelId || META_PIXEL_ID || "933226294972662";
+  const metaTestEventCode = adminPixels?.metaTestEventCode || "";
   const ga4Id = adminPixels?.ga4Id || GA4_MEASUREMENT_ID;
   const tiktokId = adminPixels?.tiktokPixelId || "";
   const gtmId = adminPixels?.gtmId || "";
@@ -198,6 +199,7 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* ── Tracking Pixels (deferred loading to prevent rendering block) ── */}
         <DeferredTrackingPixels
           metaId={metaId}
+          metaTestEventCode={metaTestEventCode}
           ga4Id={ga4Id}
           tiktokId={tiktokId}
           gtmId={gtmId}

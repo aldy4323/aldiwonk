@@ -146,16 +146,37 @@ export function PixelManager() {
 
       {/* Pixel Cards */}
       <div className="grid gap-4 md:grid-cols-2">
-        <PixelCard
-          name="Meta (Facebook) Pixel"
-          description="Tracking iklan Facebook & Instagram"
-          docsUrl="https://www.facebook.com/business/help/952192354843755"
-          color="blue"
-          icon="📘"
-          placeholder="e.g. 1234567890123456"
-          value={config.metaPixelId}
-          onChange={(v) => setConfig((c) => ({ ...c, metaPixelId: v }))}
-        />
+        <div className="space-y-2">
+          <PixelCard
+            name="Meta (Facebook) Pixel"
+            description="Tracking iklan Facebook & Instagram (Dataset ID)"
+            docsUrl="https://www.facebook.com/business/help/952192354843755"
+            color="blue"
+            icon="📘"
+            placeholder="e.g. 933226294972662"
+            value={config.metaPixelId}
+            onChange={(v) => setConfig((c) => ({ ...c, metaPixelId: v }))}
+          />
+          <div className="rounded-sm border border-border/80 bg-card p-3 space-y-1.5 text-xs">
+            <label className="font-semibold text-foreground flex items-center justify-between">
+              <span>Meta Test Event Code (Uji Peristiwa)</span>
+              {config.metaTestEventCode && (
+                <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/30">
+                  Mode Uji Aktif
+                </Badge>
+              )}
+            </label>
+            <p className="text-[11px] text-muted-foreground">
+              Sertakan kode ini dari tab <strong>Uji Peristiwa</strong> di Meta Events Manager (contoh: <code className="bg-muted px-1 rounded">TEST39112</code>). Kosongkan jika sudah selesai uji coba.
+            </p>
+            <Input
+              placeholder="e.g. TEST39112"
+              value={config.metaTestEventCode || ""}
+              onChange={(e) => setConfig((c) => ({ ...c, metaTestEventCode: e.target.value }))}
+              className="h-8 text-xs font-mono"
+            />
+          </div>
+        </div>
         <PixelCard
           name="TikTok Pixel"
           description="Tracking iklan TikTok Ads"

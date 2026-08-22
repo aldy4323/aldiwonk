@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 interface DeferredTrackingPixelsProps {
   metaId?: string;
+  metaTestEventCode?: string;
   ga4Id?: string;
   tiktokId?: string;
   gtmId?: string;
@@ -9,6 +10,7 @@ interface DeferredTrackingPixelsProps {
 
 export function DeferredTrackingPixels({
   metaId,
+  metaTestEventCode,
   ga4Id,
   tiktokId,
   gtmId,
@@ -17,6 +19,18 @@ export function DeferredTrackingPixels({
 
   useEffect(() => {
     if (loaded) return;
+
+    // Detect test_event_code from URL search params if present (e.g. ?test_event_code=TEST39112)
+    let urlTestCode = "";
+    if (typeof window !== "undefined") {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        urlTestCode = params.get("test_event_code") || params.get("testEventCode") || "";
+      } catch (_e) {
+        urlTestCode = "";
+      }
+    }
+    const activeTestCode = metaTestEventCode || urlTestCode;
 
     const loadScripts = () => {
       setLoaded(true);
@@ -95,6 +109,10 @@ export function DeferredTrackingPixels({
             }
           }
           w.fbq("init", metaId);
+          if (activeTestCode) {
+            w.fbq("option", "testEventCode", activeTestCode);
+            console.log(`[Analytics] Meta Pixel Test Event Code set: ${activeTestCode}`);
+          }
           w.fbq("track", "PageView");
           console.log("[Analytics] Meta Pixel loaded dynamically.");
         } catch (err) {
@@ -169,7 +187,13 @@ export function DeferredTrackingPixels({
       }
     };
 
-    // Load after 3 seconds, or immediately on first user interaction
+    // If activeTestCode is present (Meta Test Events mode), load immediately!
+    if (activeTestCode) {
+      loadScripts();
+      return;
+    }
+
+    // Otherwise load after 3 seconds, or immediately on first user interaction
     const timer = setTimeout(loadScripts, 3000);
 
     const triggerEvents = ["scroll", "click", "touchstart", "mousemove", "keydown"];
@@ -190,7 +214,7 @@ export function DeferredTrackingPixels({
         window.removeEventListener(event, handleInteraction);
       });
     };
-  }, [loaded, metaId, ga4Id, tiktokId, gtmId]);
+  }, [loaded, metaId, metaTestEventCode, ga4Id, tiktokId, gtmId]);
 
   return null;
 }

@@ -25,6 +25,12 @@ export function trackLeadEvent(data: LeadEventData) {
   // 1. Track Meta Pixel Lead Event
   if (typeof window.fbq === "function") {
     try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlTestCode = urlParams.get("test_event_code") || urlParams.get("testEventCode");
+      if (urlTestCode) {
+        window.fbq("option", "testEventCode", urlTestCode);
+      }
+
       window.fbq("track", "Lead", {
         content_name: data.test_type,
         content_category: data.level_title,

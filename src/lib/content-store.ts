@@ -73,6 +73,7 @@ export interface SiteContent {
 
 export interface PixelConfig {
   metaPixelId: string;
+  metaTestEventCode?: string;
   tiktokPixelId: string;
   gtmId: string;
   ga4Id: string;
@@ -511,7 +512,8 @@ export const DEFAULT_CONTENT: SiteContent = {
 };
 
 export const DEFAULT_PIXELS: PixelConfig = {
-  metaPixelId: "",
+  metaPixelId: "933226294972662",
+  metaTestEventCode: "",
   tiktokPixelId: "",
   gtmId: "",
   ga4Id: "",
