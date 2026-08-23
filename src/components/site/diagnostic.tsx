@@ -391,7 +391,7 @@ export function DiagnosticDialog({
 
   if (!data) return null;
 
-  const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+  const isValidEmail = (e: string) => !e.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
   const isFormValid = name.trim().length > 0 && isValidEmail(email) && phone.trim().length >= 8;
 
   async function handleCompleteAndOpenWA() {
@@ -402,11 +402,21 @@ export function DiagnosticDialog({
       : isVipLead
         ? "[Tier: VIP EXECUTIVE]"
         : "[Tier: STANDARD]";
+
+    const title = data?.title || "Test Diagnostik Mandiri";
+    let waMsg = "";
+    if (isFreeLead) {
+      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
+    } else {
+      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
+    }
+    const finalWaHref = waLink(waMsg, undefined, marketingConfig);
+
     try {
       await saveDiagnosticSubmission({
         test_type: test!,
         initial_name: name.trim(),
-        email: email.trim(),
+        email: email.trim() || undefined,
         phone_number: phone.trim(),
         score: coreScore,
         max_score: coreTotal * 3,
@@ -424,20 +434,18 @@ export function DiagnosticDialog({
       });
 
       setSavedSuccess(true);
-      toast.success("Hasil test & status kualifikasi Anda tersimpan");
+      toast.success("Hasil tes Anda berhasil disimpan!");
+
+      // Direct location redirect for mobile browsers (avoids popup blocker issues)
+      setTimeout(() => {
+        window.location.href = finalWaHref;
+      }, 300);
     } catch (err) {
       console.error("Submission error:", err);
+      // Fallback redirect even on network/save error so user never gets stuck
+      window.location.href = finalWaHref;
     } finally {
       setIsSaving(false);
-      const title = data?.title || "Test Diagnostik Mandiri";
-      let waMsg = "";
-      if (isFreeLead) {
-        waMsg = `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya tertarik menerima E-Book & Panduan Pemulihan Mandiri Gratis. Terima kasih.`;
-      } else {
-        waMsg = `Halo Coach Aldi Wonk, saya baru selesai mengisi ${title}.\n\nNama: ${name.trim()}\nEmail: ${email.trim()}\nWhatsApp: ${phone.trim()}\nHasil Diagnosa: ${band?.level || "-"}\nStatus Kualifikasi: ${isVipLead ? "KLIEN PRIORITAS VIP / SIAP PROGRAM EKSKLUSIF" : "KONSULTASI REGULER"}\n\nSaya ingin mengajukan jadwal Sesi Konsultasi Privat 1-on-1 Prioritas. Terima kasih.`;
-      }
-      const finalWaHref = waLink(waMsg, undefined, marketingConfig);
-      window.open(finalWaHref, "_blank");
     }
   }
 
@@ -452,6 +460,15 @@ export function DiagnosticDialog({
       ? data.options || SCALE
       : (QUALIFICATION_QUESTIONS[step - coreTotal]?.options ?? [])
     : [];
+
+  const title = data?.title || "Test Diagnostik Mandiri";
+  let activeWaMsg = "";
+  if (isFreeLead) {
+    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
+  } else {
+    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
+  }
+  const currentWaHref = waLink(activeWaMsg, undefined, marketingConfig);
 
   return (
     <Dialog
@@ -508,13 +525,13 @@ export function DiagnosticDialog({
             {/* Header Badge based on Lead Qualification */}
             {isFreeLead ? (
               <div className="flex items-center justify-between rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-500 font-medium">
-                <span className="font-mono">JALUR EDUKASI MANDIRI (FREE MAGNET)</span>
-                <span>PILIHAN MANDIRI</span>
+                <span className="font-mono">JALUR DIAGNOSTIK & PANDUAN MANDIRI</span>
+                <span>AKSES GRATIS</span>
               </div>
             ) : (
               <div className="flex items-center justify-between rounded-full bg-gold/15 border border-gold/40 px-3.5 py-1.5 text-xs text-gold font-medium">
-                <span className="font-mono">KUALIFIKASI: PRIORITAS PENANGANAN VIP EKSKLUSIF</span>
-                <span className="font-semibold uppercase">Kuota Terbatas</span>
+                <span className="font-mono">KUALIFIKASI: PRIORITAS PENANGANAN VIP</span>
+                <span className="font-semibold uppercase">Jadwal Terbatas</span>
               </div>
             )}
 
@@ -533,18 +550,16 @@ export function DiagnosticDialog({
             {isFreeLead ? (
               <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-2">
                 <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">
-                  📚 Jalur Edukasi & Panduan Pemulihan Mandiri:
+                  📚 Panduan & Hasil Analisis Mandiri via WhatsApp:
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Jadwal konsultasi privat 1-on-1 Coach Aldi Wonk diprioritaskan penuh untuk
-                  penanganan darurat & VIP. Anda dapat menerima E-Book / Panduan Pemulihan Mandiri
-                  secara gratis langsung di WhatsApp Anda.
+                  Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book & Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.
                 </p>
               </div>
             ) : (
               <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
                 <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
-                  👑 Layanan Konsultasi Prioritas VIP (Direct Executive Access):
+                  👑 Layanan Konsultasi Prioritas VIP (Direct Access):
                 </p>
                 <ul className="space-y-1.5 text-muted-foreground">
                   <li className="flex items-center gap-2">
@@ -567,11 +582,11 @@ export function DiagnosticDialog({
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="nama" className="text-xs font-semibold text-foreground">
-                    Nama Lengkap <span className="text-destructive">*</span>
+                    Nama Panggilan <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     id="nama"
-                    placeholder="Masukkan nama lengkap Anda"
+                    placeholder="Contoh: Bu Maya / Ani"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="text-sm"
@@ -579,19 +594,6 @@ export function DiagnosticDialog({
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email" className="text-xs font-semibold text-foreground">
-                      Email Aktif <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="nama@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="wa" className="text-xs font-semibold text-foreground">
                       Nomor WhatsApp Aktif <span className="text-destructive">*</span>
@@ -605,43 +607,64 @@ export function DiagnosticDialog({
                       className="text-sm"
                     />
                   </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
+                      Email Aktif <span className="text-muted-foreground text-[10px]">(Opsional)</span>
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="nama@email.com (opsional)"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
                 </div>
               </div>
 
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
                 <span>
-                  Privasi 100% aman. Data Nama, Email, dan WhatsApp Anda hanya digunakan untuk
-                  pengiriman & pembahasan hasil analisis Anda.
+                  Privasi 100% aman & anonim. Data Anda rahasia dan hanya digunakan untuk
+                  pengiriman hasil analisis di WhatsApp.
                 </span>
               </p>
 
               {!isFormValid && (
                 <p className="text-[11px] font-medium text-amber-500 text-center">
-                  * Mohon lengkapi Nama, Email, dan Nomor WhatsApp untuk mengaktifkan tombol.
+                  * Mohon isi Nama Panggilan & Nomor WhatsApp aktif Anda.
                 </p>
               )}
 
-              <Button
-                size="lg"
-                className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed h-auto min-h-[48px] py-3 text-xs sm:text-sm px-4 leading-snug whitespace-normal text-center"
-                disabled={!isFormValid || isSaving}
-                onClick={handleCompleteAndOpenWA}
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan & Menyimpan Hasil...
-                  </>
-                ) : savedSuccess ? (
-                  <>
-                    <CheckCircle2 className="size-4 mr-2" /> Data Tersimpan · Buka WhatsApp
-                  </>
-                ) : isFreeLead ? (
-                  "Dapatkan E-Book & Panduan Mandiri via WA"
-                ) : (
-                  "Ajukan Sesi Konsultasi VIP 1-on-1 Prioritas"
-                )}
-              </Button>
+              {savedSuccess ? (
+                <a
+                  href={currentWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700 font-semibold h-auto min-h-[50px] py-3 text-sm sm:text-base px-4 leading-snug text-center animate-pulse shadow-lg transition-transform active:scale-95"
+                >
+                  <CheckCircle2 className="size-5 mr-2 shrink-0" />
+                  KLIK DI SINI UNTUK BUKA WHATSAPP SEKARANG
+                </a>
+              ) : (
+                <Button
+                  size="lg"
+                  className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed h-auto min-h-[48px] py-3 text-xs sm:text-sm px-4 leading-snug whitespace-normal text-center"
+                  disabled={!isFormValid || isSaving}
+                  onClick={handleCompleteAndOpenWA}
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan & Buka WhatsApp...
+                    </>
+                  ) : isFreeLead ? (
+                    "Klaim Hasil Diagnosa & E-Book Mandiri via WA"
+                  ) : (
+                    "Konsultasikan Hasil Diagnosa VIP via WA"
+                  )}
+                </Button>
+              )}
               <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Coach Aldi
                 Wonk (CHt, CI · Trauma Specialist).
