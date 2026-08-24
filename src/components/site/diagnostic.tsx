@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Unlock } from "lucide-react";
 import { waLink } from "@/lib/site";
 import { useMarketingConfig, getSiteContent, useSiteContent } from "@/lib/content-store";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
@@ -324,10 +324,15 @@ export function DiagnosticDialog({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  // Micro-commitment: unlock step (false = step 1 CTA, true = step 2 form)
+  const [unlocked, setUnlocked] = useState(false);
+  // Urgency timer state
+  const [urgencySeconds, setUrgencySeconds] = useState(10 * 60);
+  const urgencyRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Random remaining slots (2–4) — stable per open
+  const [remainingSlots] = useState(() => Math.floor(Math.random() * 3) + 2);
 
   const siteContent = useSiteContent();
   const customAss = test ? siteContent.diagnostik.assessments?.find((a) => a.id === test) : null;
@@ -374,11 +379,29 @@ export function DiagnosticDialog({
     setStep(0);
     setAnswers([]);
     setName("");
-    setEmail("");
-    setPhone("");
     setIsSaving(false);
     setSavedSuccess(false);
+    setUnlocked(false);
+    setUrgencySeconds(10 * 60);
+    if (urgencyRef.current) clearInterval(urgencyRef.current);
   }
+
+  // Start urgency countdown when results appear
+  useEffect(() => {
+    if (!finished) return;
+    if (urgencyRef.current) clearInterval(urgencyRef.current);
+    urgencyRef.current = setInterval(() => {
+      setUrgencySeconds((s) => {
+        if (s <= 1) {
+          clearInterval(urgencyRef.current!);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => { if (urgencyRef.current) clearInterval(urgencyRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
 
   function answer(value: number) {
     setAnswers((prev) => {
@@ -392,7 +415,8 @@ export function DiagnosticDialog({
   if (!data) return null;
 
   const isValidEmail = (e: string) => !e.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
-  const isFormValid = name.trim().length > 0 && isValidEmail(email) && phone.trim().length >= 8;
+  // Privacy-first: only name required (removed phone barrier)
+  const isFormValid = name.trim().length > 0;
 
   async function handleCompleteAndOpenWA() {
     if (!isFormValid) return;
@@ -416,8 +440,7 @@ export function DiagnosticDialog({
       await saveDiagnosticSubmission({
         test_type: test!,
         initial_name: name.trim(),
-        email: email.trim() || undefined,
-        phone_number: phone.trim(),
+        phone_number: "-",
         score: coreScore,
         max_score: coreTotal * 3,
         level_title: `${band?.level || "-"} ${tierTag}`,
@@ -470,6 +493,10 @@ export function DiagnosticDialog({
   }
   const currentWaHref = waLink(activeWaMsg, undefined, marketingConfig);
 
+  // Format urgency timer mm:ss
+  const urgencyMins = String(Math.floor(urgencySeconds / 60)).padStart(2, "0");
+  const urgencySecs = String(urgencySeconds % 60).padStart(2, "0");
+
   return (
     <Dialog
       open={test !== null}
@@ -521,11 +548,10 @@ export function DiagnosticDialog({
             )}
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Header Badge based on Lead Qualification */}
+          <div className="space-y-5 animate-in fade-in slide-in-from-bottom-3 duration-500">
             {isFreeLead ? (
               <div className="flex items-center justify-between rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-500 font-medium">
-                <span className="font-mono">JALUR DIAGNOSTIK & PANDUAN MANDIRI</span>
+                <span className="font-mono">JALUR DIAGNOSTIK &amp; PANDUAN MANDIRI</span>
                 <span>AKSES GRATIS</span>
               </div>
             ) : (
@@ -536,35 +562,45 @@ export function DiagnosticDialog({
             )}
 
             <div className="rounded-sm border border-accent/40 bg-secondary p-5">
-              <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">
-                HASIL ANALISIS DIAGNOSTIK
-              </p>
+              <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">HASIL ANALISIS DIAGNOSTIK</p>
               <p className="mt-2 font-display text-2xl">{band?.level}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Skor Indikatif: {coreScore} dari {coreTotal * 3}
               </p>
-              <p className="mt-4 text-sm leading-relaxed">{band?.verdict}</p>
+
+              <div className="relative mt-4 overflow-hidden" style={{ maxHeight: "88px" }}>
+                <p className="text-sm leading-relaxed text-muted-foreground">{band?.verdict}</p>
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-12 pointer-events-none"
+                  style={{
+                    background: "linear-gradient(to bottom, transparent, hsl(var(--secondary)))",
+                  }}
+                />
+              </div>
+              <p className="mt-3 text-xs text-gold italic">↓ Ada 1 pola tersembunyi di balik skor ini yang perlu dibahas privat bersama Coach Aldi.</p>
             </div>
 
-            {/* Dynamic Value / Routing Box */}
+            <div className="flex items-center justify-between gap-2 rounded-md border border-red-500/25 bg-red-500/8 px-3.5 py-2.5 flex-wrap">
+              <div className="flex items-center gap-2 text-xs font-semibold text-red-400">
+                <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                Slot konsultasi privat minggu ini:{" "}
+                <strong className="text-red-300">{remainingSlots} sisa</strong>
+              </div>
+              <span className="font-mono text-xs text-red-300/80 tracking-wider">{urgencyMins}:{urgencySecs}</span>
+            </div>
+
             {isFreeLead ? (
               <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-2">
-                <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">
-                  📚 Panduan & Hasil Analisis Mandiri via WhatsApp:
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book & Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.
-                </p>
+                <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">📚 Panduan &amp; Hasil Analisis Mandiri via WhatsApp:</p>
+                <p className="text-muted-foreground leading-relaxed">Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book &amp; Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.</p>
               </div>
             ) : (
               <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
-                <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
-                  👑 Layanan Konsultasi Prioritas VIP (Direct Access):
-                </p>
+                <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">👑 Layanan Konsultasi Prioritas VIP (Direct Access):</p>
                 <ul className="space-y-1.5 text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="size-3.5 text-gold shrink-0" />
-                    <span>1x Sesi Evaluation & Diagnostic Call 1-on-1 Privat</span>
+                    <span>1x Sesi Evaluation &amp; Diagnostic Call 1-on-1 Privat</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="size-3.5 text-gold shrink-0" />
@@ -578,98 +614,79 @@ export function DiagnosticDialog({
               </div>
             )}
 
-            <div className="space-y-4">
+            {!unlocked && (
               <div className="space-y-3">
+                <p className="text-[13px] text-muted-foreground leading-relaxed border-l-2 border-gold/50 pl-3">
+                  Coach Aldi akan jelaskan <strong className="text-foreground">pola spesifik</strong> di balik skor Anda &mdash; dan langkah pertama yang paling efektif untuk kondisi Anda &mdash; via obrolan privat.
+                </p>
+                <Button
+                  size="lg"
+                  className="w-full bg-gold text-navy hover:bg-gold-soft font-bold h-auto min-h-[50px] py-3 text-sm px-4 leading-snug"
+                  onClick={() => setUnlocked(true)}
+                >
+                  <Unlock className="size-4 mr-2 shrink-0" />
+                  Ya, Saya Mau Dapat Pembahasan Lengkapnya →
+                </Button>
+              </div>
+            )}
+
+            {unlocked && (
+              <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
+                  Baik! Isi nama panggilan Anda agar Coach Aldi bisa menyapa Anda secara personal:
+                </p>
+
                 <div className="space-y-1.5">
                   <Label htmlFor="nama" className="text-xs font-semibold text-foreground">
                     Nama Panggilan <span className="text-destructive">*</span>
+                    <span className="text-muted-foreground font-normal ml-1">(cukup nama/inisial, privasi terjaga)</span>
                   </Label>
                   <Input
                     id="nama"
-                    placeholder="Contoh: Bu Maya / Ani"
+                    placeholder="Contoh: Bu Maya / Ani / R.S."
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="text-sm"
+                    autoFocus
+                    maxLength={40}
                   />
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="wa" className="text-xs font-semibold text-foreground">
-                      Nomor WhatsApp Aktif <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="wa"
-                      inputMode="tel"
-                      placeholder="08xxxxxxxxxx"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
-                      Email Aktif <span className="text-muted-foreground text-[10px]">(Opsional)</span>
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="nama@email.com (opsional)"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
-                </div>
-              </div>
+                {savedSuccess ? (
+                  <a
+                    href={currentWaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700 font-semibold h-auto min-h-[50px] py-3 text-sm sm:text-base px-4 leading-snug text-center animate-pulse shadow-lg transition-transform active:scale-95"
+                  >
+                    <CheckCircle2 className="size-5 mr-2 shrink-0" />
+                    KLIK DI SINI UNTUK BUKA WHATSAPP SEKARANG
+                  </a>
+                ) : (
+                  <Button
+                    size="lg"
+                    className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed h-auto min-h-[48px] py-3 text-xs sm:text-sm px-4 leading-snug whitespace-normal text-center"
+                    disabled={!isFormValid || isSaving}
+                    onClick={handleCompleteAndOpenWA}
+                  >
+                    {isSaving ? (
+                      <><Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan &amp; Buka WhatsApp...</>
+                    ) : isFreeLead ? (
+                      "Klaim Hasil Diagnosa & E-Book Mandiri via WA"
+                    ) : (
+                      "Buka Obrolan Privat dengan Coach Aldi →"
+                    )}
+                  </Button>
+                )}
 
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
-                <span>
-                  Privasi 100% aman & anonim. Data Anda rahasia dan hanya digunakan untuk
-                  pengiriman hasil analisis di WhatsApp.
-                </span>
-              </p>
-
-              {!isFormValid && (
-                <p className="text-[11px] font-medium text-amber-500 text-center">
-                  * Mohon isi Nama Panggilan & Nomor WhatsApp aktif Anda.
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground bg-muted/30 rounded px-3 py-2">
+                  <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-gold" />
+                  <span>
+                    Coach Aldi <strong className="text-foreground">tidak akan menghubungi Anda terlebih dahulu</strong>. Obrolan dimulai dari Anda — 100% di kendali Anda. Tidak ada follow-up otomatis atau broadcast.
+                  </span>
                 </p>
-              )}
-
-              {savedSuccess ? (
-                <a
-                  href={currentWaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700 font-semibold h-auto min-h-[50px] py-3 text-sm sm:text-base px-4 leading-snug text-center animate-pulse shadow-lg transition-transform active:scale-95"
-                >
-                  <CheckCircle2 className="size-5 mr-2 shrink-0" />
-                  KLIK DI SINI UNTUK BUKA WHATSAPP SEKARANG
-                </a>
-              ) : (
-                <Button
-                  size="lg"
-                  className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold disabled:opacity-50 disabled:cursor-not-allowed h-auto min-h-[48px] py-3 text-xs sm:text-sm px-4 leading-snug whitespace-normal text-center"
-                  disabled={!isFormValid || isSaving}
-                  onClick={handleCompleteAndOpenWA}
-                >
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan & Buka WhatsApp...
-                    </>
-                  ) : isFreeLead ? (
-                    "Klaim Hasil Diagnosa & E-Book Mandiri via WA"
-                  ) : (
-                    "Konsultasikan Hasil Diagnosa VIP via WA"
-                  )}
-                </Button>
-              )}
-              <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-3.5 text-gold" /> Ditanggapi langsung oleh Coach Aldi
-                Wonk (CHt, CI · Trauma Specialist).
-              </p>
-            </div>
+              </div>
+            )}
           </div>
         )}
       </DialogContent>
