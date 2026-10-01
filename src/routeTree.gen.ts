@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as ApiHermesCheckAccessRouteImport } from './routes/api/hermes/check-access'
+import { Route as ApiHermesSyncRouteImport } from './routes/api/hermes/sync'
+import { Route as ApiHermesUpdateStatusRouteImport } from './routes/api/hermes/update-status'
+import { Route as ApiWebhooksMayarRouteImport } from './routes/api/webhooks/mayar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +32,93 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHermesCheckAccessRoute = ApiHermesCheckAccessRouteImport.update({
+  id: '/api/hermes/check-access',
+  path: '/api/hermes/check-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHermesSyncRoute = ApiHermesSyncRouteImport.update({
+  id: '/api/hermes/sync',
+  path: '/api/hermes/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHermesUpdateStatusRoute = ApiHermesUpdateStatusRouteImport.update({
+  id: '/api/hermes/update-status',
+  path: '/api/hermes/update-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksMayarRoute = ApiWebhooksMayarRouteImport.update({
+  id: '/api/webhooks/mayar',
+  path: '/api/webhooks/mayar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
+  '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
+  '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/admin': typeof AdminIndexRoute
+  '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
+  '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
+  '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
+  '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
+  '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$slug' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/$slug'
+    | '/admin/'
+    | '/api/hermes/check-access'
+    | '/api/hermes/sync'
+    | '/api/hermes/update-status'
+    | '/api/webhooks/mayar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug' | '/admin'
-  id: '__root__' | '/' | '/$slug' | '/admin/'
+  to:
+    | '/'
+    | '/$slug'
+    | '/admin'
+    | '/api/hermes/check-access'
+    | '/api/hermes/sync'
+    | '/api/hermes/update-status'
+    | '/api/webhooks/mayar'
+  id:
+    | '__root__'
+    | '/'
+    | '/$slug'
+    | '/admin/'
+    | '/api/hermes/check-access'
+    | '/api/hermes/sync'
+    | '/api/hermes/update-status'
+    | '/api/webhooks/mayar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  ApiHermesCheckAccessRoute: typeof ApiHermesCheckAccessRoute
+  ApiHermesSyncRoute: typeof ApiHermesSyncRoute
+  ApiHermesUpdateStatusRoute: typeof ApiHermesUpdateStatusRoute
+  ApiWebhooksMayarRoute: typeof ApiWebhooksMayarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +144,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hermes/check-access': {
+      id: '/api/hermes/check-access'
+      path: '/api/hermes/check-access'
+      fullPath: '/api/hermes/check-access'
+      preLoaderRoute: typeof ApiHermesCheckAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hermes/sync': {
+      id: '/api/hermes/sync'
+      path: '/api/hermes/sync'
+      fullPath: '/api/hermes/sync'
+      preLoaderRoute: typeof ApiHermesSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hermes/update-status': {
+      id: '/api/hermes/update-status'
+      path: '/api/hermes/update-status'
+      fullPath: '/api/hermes/update-status'
+      preLoaderRoute: typeof ApiHermesUpdateStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/mayar': {
+      id: '/api/webhooks/mayar'
+      path: '/api/webhooks/mayar'
+      fullPath: '/api/webhooks/mayar'
+      preLoaderRoute: typeof ApiWebhooksMayarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +179,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
   AdminIndexRoute: AdminIndexRoute,
+  ApiHermesCheckAccessRoute: ApiHermesCheckAccessRoute,
+  ApiHermesSyncRoute: ApiHermesSyncRoute,
+  ApiHermesUpdateStatusRoute: ApiHermesUpdateStatusRoute,
+  ApiWebhooksMayarRoute: ApiWebhooksMayarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

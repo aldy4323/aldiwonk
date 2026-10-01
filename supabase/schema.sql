@@ -243,6 +243,107 @@ USING (true);
 -- Enable Supabase Realtime Publication
 ALTER PUBLICATION supabase_realtime ADD TABLE public.page_views;
 
+-- 6. Tables for Premium Consultation Membership System
+-- 6.1 Memberships Table
+CREATE TABLE IF NOT EXISTS public.memberships (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    phone_number TEXT UNIQUE NOT NULL,
+    old_phone_numbers JSONB DEFAULT '[]'::jsonb,
+    status TEXT NOT NULL DEFAULT 'active' CONSTRAINT chk_membership_status CHECK (status IN ('active', 'expired', 'blocked')),
+    is_blocked BOOLEAN NOT NULL DEFAULT false,
+    blocked_reason TEXT,
+    blocked_at TIMESTAMPTZ,
+    membership_start_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    membership_end_at TIMESTAMPTZ NOT NULL,
+    package_days INT NOT NULL CONSTRAINT chk_package_days CHECK (package_days IN (7, 10, 30)),
+    notes TEXT,
+    is_test_data BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_memberships_updated_at ON public.memberships;
+CREATE TRIGGER trg_memberships_updated_at
+    BEFORE UPDATE ON public.memberships
+    FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+-- 6.2 Membership Transactions Table
+CREATE TABLE IF NOT EXISTS public.membership_transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    membership_id UUID REFERENCES public.memberships(id) ON DELETE CASCADE,
+    customer_id TEXT NOT NULL,
+    phone_number TEXT NOT NULL,
+    transaction_id TEXT UNIQUE NOT NULL,
+    payment_channel TEXT NOT NULL DEFAULT 'mayar_webhook',
+    product_id TEXT,
+    product_name TEXT,
+    amount NUMERIC(12, 2) DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'success',
+    package_days INT NOT NULL CONSTRAINT chk_tx_package_days CHECK (package_days IN (7, 10, 30)),
+    days_added INT NOT NULL,
+    prev_end_at TIMESTAMPTZ,
+    new_end_at TIMESTAMPTZ NOT NULL,
+    raw_payload JSONB,
+    is_test_data BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 6.3 Mayar Product Mappings Table
+CREATE TABLE IF NOT EXISTS public.mayar_product_mappings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id TEXT UNIQUE NOT NULL,
+    product_name TEXT NOT NULL,
+    package_days INT NOT NULL CONSTRAINT chk_map_package_days CHECK (package_days IN (7, 10, 30)),
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_mayar_product_mappings_updated_at ON public.mayar_product_mappings;
+CREATE TRIGGER trg_mayar_product_mappings_updated_at
+    BEFORE UPDATE ON public.mayar_product_mappings
+    FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+-- 6.4 Hermes Sync Logs Table
+CREATE TABLE IF NOT EXISTS public.hermes_sync_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    membership_id UUID REFERENCES public.memberships(id) ON DELETE CASCADE,
+    customer_id TEXT NOT NULL,
+    phone_number TEXT NOT NULL,
+    action TEXT NOT NULL CONSTRAINT chk_hermes_action CHECK (action IN ('grant_access', 'revoke_access', 'update_phone', 'retry_sync')),
+    wa_status TEXT NOT NULL DEFAULT 'pending' CONSTRAINT chk_wa_status CHECK (wa_status IN ('pending', 'success', 'failed')),
+    attempts INT NOT NULL DEFAULT 0,
+    group_action TEXT,
+    last_error TEXT,
+    last_attempt_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 6.5 Admin Audit Logs Table
+CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_email TEXT NOT NULL DEFAULT 'admin',
+    action_type TEXT NOT NULL,
+    target_customer_id TEXT,
+    details JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Indexes & RLS
+CREATE INDEX IF NOT EXISTS idx_memberships_phone ON public.memberships(phone_number);
+CREATE INDEX IF NOT EXISTS idx_memberships_customer ON public.memberships(customer_id);
+CREATE INDEX IF NOT EXISTS idx_tx_transaction_id ON public.membership_transactions(transaction_id);
+CREATE INDEX IF NOT EXISTS idx_hermes_status ON public.hermes_sync_logs(wa_status);
+
+ALTER TABLE public.memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.membership_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mayar_product_mappings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.hermes_sync_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+
+
 
 
 

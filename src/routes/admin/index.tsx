@@ -36,6 +36,7 @@ import {
   Palette,
   Globe,
   Activity,
+  Crown,
 } from "lucide-react";
 import {
   fetchDiagnosticSubmissions,
@@ -52,6 +53,7 @@ import { MarketingManager } from "@/components/admin/marketing-manager";
 import { TemplateSelector } from "@/components/admin/template-selector";
 import { LandingPageManager } from "@/components/admin/landing-page-manager";
 import { RealtimeAnalytics } from "@/components/admin/realtime-analytics";
+import { MembershipManager } from "@/components/admin/membership-manager";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
 export const Route = createFileRoute("/admin/")({
@@ -76,8 +78,8 @@ function AdminDashboard() {
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
-  >("crm");
+    "membership" | "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
+  >("membership");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -417,7 +419,8 @@ function AdminDashboard() {
   );
 
   const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
-    { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4" /> },
+    { id: "membership", label: "Membership Konsultasi", icon: <Crown className="size-4" /> },
+    { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4 text-primary" /> },
     { id: "analytics", label: "Realtime Analytics", icon: <Activity className="size-4" /> },
     { id: "landing-pages", label: "Landing Page", icon: <Globe className="size-4" /> },
     { id: "content", label: "Content Editor", icon: <FileText className="size-4" /> },
@@ -509,6 +512,7 @@ function AdminDashboard() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Non-CRM tabs */}
+        {activeTab === "membership" && <MembershipManager />}
         {activeTab === "analytics" && <RealtimeAnalytics />}
         {activeTab === "landing-pages" && <LandingPageManager />}
         {activeTab === "content" && <ContentEditor />}

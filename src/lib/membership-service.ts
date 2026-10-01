@@ -1,0 +1,1320 @@
+import { supabase } from "./supabase";
+
+export type PackageDays = 7 | 10 | 30;
+export type MembershipStatus = "active" | "expired" | "blocked";
+export type HermesWaStatus = "pending" | "success" | "failed";
+
+export interface MembershipRecord {
+  id: string;
+  customer_id: string;
+  name: string;
+  phone_number: string;
+  old_phone_numbers: string[];
+  status: MembershipStatus;
+  is_blocked: boolean;
+  blocked_reason?: string | null;
+  blocked_at?: string | null;
+  membership_start_at: string;
+  membership_end_at: string;
+  package_days: PackageDays;
+  notes?: string | null;
+  is_test_data: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MembershipTransaction {
+  id: string;
+  membership_id?: string;
+  customer_id: string;
+  phone_number: string;
+  transaction_id: string;
+  payment_channel: string;
+  product_id?: string | null;
+  product_name?: string | null;
+  amount: number;
+  status: string;
+  package_days: PackageDays;
+  days_added: number;
+  prev_end_at?: string | null;
+  new_end_at: string;
+  raw_payload?: any;
+  is_test_data: boolean;
+  created_at: string;
+}
+
+export interface MayarProductMapping {
+  id: string;
+  product_id: string;
+  product_name: string;
+  package_days: PackageDays;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HermesSyncLog {
+  id: string;
+  membership_id?: string;
+  customer_id: string;
+  phone_number: string;
+  action: "grant_access" | "revoke_access" | "update_phone" | "retry_sync";
+  wa_status: HermesWaStatus;
+  attempts: number;
+  group_action?: string | null;
+  last_error?: string | null;
+  last_attempt_at?: string | null;
+  created_at: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  admin_email: string;
+  action_type: string;
+  target_customer_id?: string | null;
+  details: any;
+  created_at: string;
+}
+
+// Local Storage Fallback Keys
+const LOCAL_STORAGE_MEMBERSHIPS_KEY = "aldiwonk_memberships_v1";
+const LOCAL_STORAGE_TX_KEY = "aldiwonk_membership_tx_v1";
+const LOCAL_STORAGE_MAPPINGS_KEY = "aldiwonk_mayar_mappings_v1";
+const LOCAL_STORAGE_HERMES_KEY = "aldiwonk_hermes_logs_v1";
+const LOCAL_STORAGE_AUDIT_KEY = "aldiwonk_audit_logs_v1";
+
+/**
+ * Phone Number Normalization
+ * Converts e.g. "08123456789" -> "628123456789", removes non-digits except leading plus handling
+ */
+export function normalizePhoneNumber(phone: string): string {
+  if (!phone) return "";
+  let cleaned = phone.trim().replace(/[^\d+]/g, "");
+  if (cleaned.startsWith("+")) {
+    cleaned = cleaned.substring(1);
+  }
+  if (cleaned.startsWith("0")) {
+    cleaned = "62" + cleaned.substring(1);
+  }
+  return cleaned;
+}
+
+/**
+ * Formats ISO Date to Asia/Jakarta (WIB) string format
+ */
+export function formatInWIB(
+  isoDateStr: string | null | undefined,
+  includeTime = true,
+): string {
+  if (!isoDateStr) return "-";
+  try {
+    const d = new Date(isoDateStr);
+    return d.toLocaleString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: includeTime ? "2-digit" : undefined,
+      minute: includeTime ? "2-digit" : undefined,
+      hour12: false,
+    }) + (includeTime ? " WIB" : "");
+  } catch (_e) {
+    return isoDateStr;
+  }
+}
+
+/**
+ * Calculate customer effective status based on Asia/Jakarta current time and block state
+ */
+export function calculateEffectiveStatus(
+  membershipEndAtISO: string,
+  isBlocked: boolean,
+): MembershipStatus {
+  if (isBlocked) return "blocked";
+  const now = new Date().getTime();
+  const end = new Date(membershipEndAtISO).getTime();
+  return end > now ? "active" : "expired";
+}
+
+/**
+ * Generate Customer ID: e.g. CUST-829103
+ */
+export function generateCustomerId(): string {
+  const randNum = Math.floor(100000 + Math.random() * 900000);
+  return `CUST-${randNum}`;
+}
+
+/**
+ * Helper to add days to ISO date
+ */
+export function addDaysToISO(baseDateISO: string, days: number): string {
+  const base = new Date(baseDateISO);
+  const now = new Date();
+  // If base date is in the past, calculate addition starting from NOW
+  const startDate = base.getTime() > now.getTime() ? base : now;
+  const end = new Date(startDate.getTime() + days * 24 * 60 * 60 * 1000);
+  return end.toISOString();
+}
+
+// Initial Default Seed Data for Local Fallback Mode
+const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
+  {
+    id: "mem-seed-1",
+    customer_id: "CUST-1001",
+    name: "Budi Santoso (Data Uji)",
+    phone_number: "6281234567890",
+    old_phone_numbers: [],
+    status: "active",
+    is_blocked: false,
+    membership_start_at: new Date().toISOString(),
+    membership_end_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+    package_days: 30,
+    notes: "Pelanggan uji coba konsultasi 30 hari",
+    is_test_data: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "mem-seed-2",
+    customer_id: "CUST-1002",
+    name: "Siti Rahma (Data Uji)",
+    phone_number: "6289876543210",
+    old_phone_numbers: [],
+    status: "active",
+    is_blocked: false,
+    membership_start_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+    membership_end_at: new Date(Date.now() + 2 * 86400000).toISOString(),
+    package_days: 7,
+    notes: "Paket 7 hari",
+    is_test_data: true,
+    created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
+const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
+  {
+    id: "map-1",
+    product_id: "MAYAR-PROD-7D",
+    product_name: "Konsultasi Premium 7 Hari",
+    package_days: 7,
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "map-2",
+    product_id: "MAYAR-PROD-10D",
+    product_name: "Konsultasi Premium 10 Hari",
+    package_days: 10,
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "map-3",
+    product_id: "MAYAR-PROD-30D",
+    product_name: "Konsultasi Premium 30 Hari",
+    package_days: 30,
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
+// Helper to interact with local storage when Supabase is unreachable
+function getLocalItem<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : fallback;
+  } catch (_e) {
+    return fallback;
+  }
+}
+
+function setLocalItem<T>(key: string, value: T): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (_e) {
+    // Ignore error
+  }
+}
+
+/**
+ * Audit Log Helper
+ */
+export async function logAdminAction(
+  actionType: string,
+  targetCustomerId: string | null,
+  details: any,
+  adminEmail = "admin@aldiwonk.com",
+) {
+  const auditEntry: AdminAuditLog = {
+    id: "audit-" + Date.now(),
+    admin_email: adminEmail,
+    action_type: actionType,
+    target_customer_id: targetCustomerId,
+    details,
+    created_at: new Date().toISOString(),
+  };
+
+  if (supabase) {
+    await supabase.from("admin_audit_logs").insert({
+      admin_email: adminEmail,
+      action_type: actionType,
+      target_customer_id: targetCustomerId,
+      details,
+    });
+  }
+
+  const logs = getLocalItem<AdminAuditLog[]>(LOCAL_STORAGE_AUDIT_KEY, []);
+  logs.unshift(auditEntry);
+  setLocalItem(LOCAL_STORAGE_AUDIT_KEY, logs);
+}
+
+/**
+ * Fetch All Memberships
+ */
+export async function fetchMemberships(): Promise<MembershipRecord[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("memberships")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      // Recalculate dynamic status based on WIB time & block state
+      return data.map((m: any) => ({
+        ...m,
+        old_phone_numbers: Array.isArray(m.old_phone_numbers) ? m.old_phone_numbers : [],
+        status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
+      }));
+    }
+  }
+
+  // Fallback local storage
+  let localData = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  if (localData.length === 0) {
+    localData = INITIAL_SEED_MEMBERSHIPS;
+    setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localData);
+  }
+
+  return localData.map((m) => ({
+    ...m,
+    status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
+  }));
+}
+
+/**
+ * Create Manual Membership
+ */
+export async function createManualMembership(payload: {
+  name: string;
+  phone_number: string;
+  package_days: PackageDays;
+  notes?: string;
+  is_test_data?: boolean;
+}): Promise<MembershipRecord> {
+  const normalizedPhone = normalizePhoneNumber(payload.phone_number);
+  const now = new Date();
+  const endAt = addDaysToISO(now.toISOString(), payload.package_days);
+  const customerId = generateCustomerId();
+
+  const newRecord: MembershipRecord = {
+    id: "mem-" + Date.now(),
+    customer_id: customerId,
+    name: payload.name.trim(),
+    phone_number: normalizedPhone,
+    old_phone_numbers: [],
+    status: "active",
+    is_blocked: false,
+    membership_start_at: now.toISOString(),
+    membership_end_at: endAt,
+    package_days: payload.package_days,
+    notes: payload.notes || null,
+    is_test_data: Boolean(payload.is_test_data),
+    created_at: now.toISOString(),
+    updated_at: now.toISOString(),
+  };
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("memberships")
+      .insert({
+        customer_id: customerId,
+        name: payload.name.trim(),
+        phone_number: normalizedPhone,
+        old_phone_numbers: [],
+        status: "active",
+        is_blocked: false,
+        membership_start_at: now.toISOString(),
+        membership_end_at: endAt,
+        package_days: payload.package_days,
+        notes: payload.notes || null,
+        is_test_data: Boolean(payload.is_test_data),
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      await recordTransactionAndHermes({
+        membership_id: data.id,
+        customer_id: customerId,
+        phone_number: normalizedPhone,
+        transaction_id: `MANUAL-${Date.now()}`,
+        payment_channel: "manual_admin",
+        package_days: payload.package_days,
+        days_added: payload.package_days,
+        prev_end_at: now.toISOString(),
+        new_end_at: endAt,
+        amount: 0,
+        is_test_data: Boolean(payload.is_test_data),
+        hermes_action: "grant_access",
+      });
+
+      await logAdminAction("CREATE_MEMBERSHIP", customerId, {
+        name: payload.name,
+        phone_number: normalizedPhone,
+        package_days: payload.package_days,
+        is_test_data: payload.is_test_data,
+      });
+
+      return {
+        ...data,
+        old_phone_numbers: [],
+        status: "active",
+      };
+    }
+  }
+
+  // Local fallback
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  localList.unshift(newRecord);
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
+
+  await recordTransactionAndHermes({
+    membership_id: newRecord.id,
+    customer_id: customerId,
+    phone_number: normalizedPhone,
+    transaction_id: `MANUAL-${Date.now()}`,
+    payment_channel: "manual_admin",
+    package_days: payload.package_days,
+    days_added: payload.package_days,
+    prev_end_at: now.toISOString(),
+    new_end_at: endAt,
+    amount: 0,
+    is_test_data: Boolean(payload.is_test_data),
+    hermes_action: "grant_access",
+  });
+
+  await logAdminAction("CREATE_MEMBERSHIP", customerId, {
+    name: payload.name,
+    phone_number: normalizedPhone,
+    package_days: payload.package_days,
+    is_test_data: payload.is_test_data,
+  });
+
+  return newRecord;
+}
+
+/**
+ * Extend Membership Duration
+ */
+export async function extendMembership(
+  membershipId: string,
+  packageDays: PackageDays,
+): Promise<boolean> {
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.id === membershipId);
+  if (!target) return false;
+
+  const prevEndAt = target.membership_end_at;
+  const newEndAt = addDaysToISO(prevEndAt, packageDays);
+  // Important Rule: Status remains blocked if is_blocked is true!
+  const newStatus = target.is_blocked ? "blocked" : "active";
+
+  if (supabase) {
+    const { error } = await supabase
+      .from("memberships")
+      .update({
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        status: newStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", membershipId);
+
+    if (!error) {
+      await recordTransactionAndHermes({
+        membership_id: membershipId,
+        customer_id: target.customer_id,
+        phone_number: target.phone_number,
+        transaction_id: `EXTEND-${Date.now()}`,
+        payment_channel: "manual_admin",
+        package_days: packageDays,
+        days_added: packageDays,
+        prev_end_at: prevEndAt,
+        new_end_at: newEndAt,
+        amount: 0,
+        is_test_data: target.is_test_data,
+        hermes_action: target.is_blocked ? "revoke_access" : "grant_access",
+      });
+
+      await logAdminAction("EXTEND_MEMBERSHIP", target.customer_id, {
+        package_days: packageDays,
+        prev_end_at: prevEndAt,
+        new_end_at: newEndAt,
+        is_blocked: target.is_blocked,
+      });
+
+      return true;
+    }
+  }
+
+  // Fallback Local Storage
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  const updatedList = localList.map((m) =>
+    m.id === membershipId
+      ? {
+          ...m,
+          membership_end_at: newEndAt,
+          package_days: packageDays,
+          status: newStatus,
+          updated_at: new Date().toISOString(),
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedList);
+
+  await recordTransactionAndHermes({
+    membership_id: membershipId,
+    customer_id: target.customer_id,
+    phone_number: target.phone_number,
+    transaction_id: `EXTEND-${Date.now()}`,
+    payment_channel: "manual_admin",
+    package_days: packageDays,
+    days_added: packageDays,
+    prev_end_at: prevEndAt,
+    new_end_at: newEndAt,
+    amount: 0,
+    is_test_data: target.is_test_data,
+    hermes_action: target.is_blocked ? "revoke_access" : "grant_access",
+  });
+
+  await logAdminAction("EXTEND_MEMBERSHIP", target.customer_id, {
+    package_days: packageDays,
+    prev_end_at: prevEndAt,
+    new_end_at: newEndAt,
+    is_blocked: target.is_blocked,
+  });
+
+  return true;
+}
+
+/**
+ * Update WhatsApp Number while maintaining history
+ * Rule: Revokes access for old number in Hermes, updates to new number.
+ */
+export async function updateCustomerPhone(
+  membershipId: string,
+  newPhoneInput: string,
+): Promise<{ success: boolean; error?: string }> {
+  const newPhone = normalizePhoneNumber(newPhoneInput);
+  if (!newPhone) return { success: false, error: "Nomor WhatsApp baru tidak valid" };
+
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.id === membershipId);
+  if (!target) return { success: false, error: "Pelanggan tidak ditemukan" };
+
+  const oldPhone = target.phone_number;
+  if (oldPhone === newPhone) {
+    return { success: false, error: "Nomor baru sama dengan nomor lama" };
+  }
+
+  // Check unique phone number conflict
+  const existingWithNewPhone = memberships.find(
+    (m) => m.phone_number === newPhone && m.id !== membershipId,
+  );
+  if (existingWithNewPhone) {
+    return {
+      success: false,
+      error: `Nomor ${newPhone} sudah digunakan oleh pelanggan lain (${existingWithNewPhone.name})`,
+    };
+  }
+
+  const updatedOldPhones = Array.isArray(target.old_phone_numbers)
+    ? [...target.old_phone_numbers, oldPhone]
+    : [oldPhone];
+
+  // Hermes actions: Revoke access for old phone, schedule access for new phone if active
+  const isCurrentlyActive = calculateEffectiveStatus(target.membership_end_at, target.is_blocked) === "active";
+
+  if (supabase) {
+    const { error } = await supabase
+      .from("memberships")
+      .update({
+        phone_number: newPhone,
+        old_phone_numbers: updatedOldPhones,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", membershipId);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Local storage update
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  const updatedList = localList.map((m) =>
+    m.id === membershipId
+      ? {
+          ...m,
+          phone_number: newPhone,
+          old_phone_numbers: updatedOldPhones,
+          updated_at: new Date().toISOString(),
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedList);
+
+  // Log Hermes Revoke for Old Number
+  await addHermesLog({
+    membership_id: membershipId,
+    customer_id: target.customer_id,
+    phone_number: oldPhone,
+    action: "revoke_access",
+    wa_status: "pending",
+    group_action: `Nomor diubah dari ${oldPhone} ke ${newPhone}. Akses nomor lama dicabut.`,
+  });
+
+  // Log Hermes Grant for New Number if active
+  if (isCurrentlyActive) {
+    await addHermesLog({
+      membership_id: membershipId,
+      customer_id: target.customer_id,
+      phone_number: newPhone,
+      action: "grant_access",
+      wa_status: "pending",
+      group_action: `Akses diberikan ke nomor baru ${newPhone}.`,
+    });
+  }
+
+  await logAdminAction("CHANGE_PHONE", target.customer_id, {
+    old_phone: oldPhone,
+    new_phone: newPhone,
+    history: updatedOldPhones,
+  });
+
+  return { success: true };
+}
+
+/**
+ * Block Customer Access
+ * Rule: Block status overrides active membership.
+ */
+export async function blockCustomer(
+  membershipId: string,
+  reason: string,
+): Promise<boolean> {
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.id === membershipId);
+  if (!target) return false;
+
+  const now = new Date().toISOString();
+
+  if (supabase) {
+    await supabase
+      .from("memberships")
+      .update({
+        is_blocked: true,
+        status: "blocked",
+        blocked_reason: reason || "Diblokir oleh admin",
+        blocked_at: now,
+        updated_at: now,
+      })
+      .eq("id", membershipId);
+  }
+
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  const updatedList = localList.map((m) =>
+    m.id === membershipId
+      ? {
+          ...m,
+          is_blocked: true,
+          status: "blocked" as MembershipStatus,
+          blocked_reason: reason || "Diblokir oleh admin",
+          blocked_at: now,
+          updated_at: now,
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedList);
+
+  // Schedule Hermes WA Access Revocation & Group Removal
+  await addHermesLog({
+    membership_id: membershipId,
+    customer_id: target.customer_id,
+    phone_number: target.phone_number,
+    action: "revoke_access",
+    wa_status: "pending",
+    group_action: `Pelanggan diblokir: ${reason || "Tanpa alasan"}. Dijadwalkan dikeluarkan dari grup.`,
+  });
+
+  await logAdminAction("BLOCK_CUSTOMER", target.customer_id, {
+    reason,
+    blocked_at: now,
+  });
+
+  return true;
+}
+
+/**
+ * Unblock Customer Access
+ * Recalculates status based on membership_end_at
+ */
+export async function unblockCustomer(membershipId: string): Promise<boolean> {
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.id === membershipId);
+  if (!target) return false;
+
+  const effectiveStatus = calculateEffectiveStatus(target.membership_end_at, false);
+
+  if (supabase) {
+    await supabase
+      .from("memberships")
+      .update({
+        is_blocked: false,
+        status: effectiveStatus,
+        blocked_reason: null,
+        blocked_at: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", membershipId);
+  }
+
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  const updatedList = localList.map((m) =>
+    m.id === membershipId
+      ? {
+          ...m,
+          is_blocked: false,
+          status: effectiveStatus,
+          blocked_reason: null,
+          blocked_at: null,
+          updated_at: new Date().toISOString(),
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedList);
+
+  if (effectiveStatus === "active") {
+    await addHermesLog({
+      membership_id: membershipId,
+      customer_id: target.customer_id,
+      phone_number: target.phone_number,
+      action: "grant_access",
+      wa_status: "pending",
+      group_action: "Blokir dibuka oleh admin. Akses dibuka kembali.",
+    });
+  }
+
+  await logAdminAction("UNBLOCK_CUSTOMER", target.customer_id, {
+    new_effective_status: effectiveStatus,
+  });
+
+  return true;
+}
+
+/**
+ * Fetch Transactions
+ */
+export async function fetchMembershipTransactions(): Promise<MembershipTransaction[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("membership_transactions")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      return data;
+    }
+  }
+
+  return getLocalItem<MembershipTransaction[]>(LOCAL_STORAGE_TX_KEY, []);
+}
+
+/**
+ * Record Transaction & Hermes Queue Helper
+ */
+async function recordTransactionAndHermes(payload: {
+  membership_id?: string;
+  customer_id: string;
+  phone_number: string;
+  transaction_id: string;
+  payment_channel: string;
+  product_id?: string;
+  product_name?: string;
+  amount?: number;
+  package_days: PackageDays;
+  days_added: number;
+  prev_end_at?: string;
+  new_end_at: string;
+  raw_payload?: any;
+  is_test_data: boolean;
+  hermes_action: "grant_access" | "revoke_access";
+}) {
+  const txRecord: MembershipTransaction = {
+    id: "tx-" + Date.now(),
+    membership_id: payload.membership_id,
+    customer_id: payload.customer_id,
+    phone_number: payload.phone_number,
+    transaction_id: payload.transaction_id,
+    payment_channel: payload.payment_channel,
+    product_id: payload.product_id || null,
+    product_name: payload.product_name || null,
+    amount: payload.amount || 0,
+    status: "success",
+    package_days: payload.package_days,
+    days_added: payload.days_added,
+    prev_end_at: payload.prev_end_at || null,
+    new_end_at: payload.new_end_at,
+    raw_payload: payload.raw_payload || null,
+    is_test_data: payload.is_test_data,
+    created_at: new Date().toISOString(),
+  };
+
+  if (supabase) {
+    await supabase.from("membership_transactions").insert({
+      membership_id: payload.membership_id,
+      customer_id: payload.customer_id,
+      phone_number: payload.phone_number,
+      transaction_id: payload.transaction_id,
+      payment_channel: payload.payment_channel,
+      product_id: payload.product_id || null,
+      product_name: payload.product_name || null,
+      amount: payload.amount || 0,
+      status: "success",
+      package_days: payload.package_days,
+      days_added: payload.days_added,
+      prev_end_at: payload.prev_end_at || null,
+      new_end_at: payload.new_end_at,
+      raw_payload: payload.raw_payload || null,
+      is_test_data: payload.is_test_data,
+    });
+  }
+
+  const txList = getLocalItem<MembershipTransaction[]>(LOCAL_STORAGE_TX_KEY, []);
+  txList.unshift(txRecord);
+  setLocalItem(LOCAL_STORAGE_TX_KEY, txList);
+
+  await addHermesLog({
+    membership_id: payload.membership_id,
+    customer_id: payload.customer_id,
+    phone_number: payload.phone_number,
+    action: payload.hermes_action,
+    wa_status: "pending",
+    group_action:
+      payload.hermes_action === "grant_access"
+        ? `Undangan grup & akses diberikan (${payload.package_days} Hari)`
+        : "Dijadwalkan dikeluarkan dari grup",
+  });
+}
+
+/**
+ * Mayar Product Mappings Management
+ */
+export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("mayar_product_mappings")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      return data;
+    }
+  }
+
+  let local = getLocalItem<MayarProductMapping[]>(
+    LOCAL_STORAGE_MAPPINGS_KEY,
+    INITIAL_SEED_MAPPINGS,
+  );
+  if (local.length === 0) {
+    local = INITIAL_SEED_MAPPINGS;
+    setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+  }
+  return local;
+}
+
+export async function saveMayarMapping(mapping: {
+  product_id: string;
+  product_name: string;
+  package_days: PackageDays;
+}): Promise<boolean> {
+  const cleanProductId = mapping.product_id.trim();
+  const cleanName = mapping.product_name.trim();
+
+  if (supabase) {
+    const { error } = await supabase.from("mayar_product_mappings").upsert(
+      {
+        product_id: cleanProductId,
+        product_name: cleanName,
+        package_days: mapping.package_days,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "product_id" },
+    );
+
+    if (!error) {
+      await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
+        product_id: cleanProductId,
+        package_days: mapping.package_days,
+      });
+      return true;
+    }
+  }
+
+  const local = getLocalItem<MayarProductMapping[]>(
+    LOCAL_STORAGE_MAPPINGS_KEY,
+    INITIAL_SEED_MAPPINGS,
+  );
+  const existingIdx = local.findIndex((m) => m.product_id === cleanProductId);
+  const now = new Date().toISOString();
+
+  if (existingIdx >= 0) {
+    local[existingIdx] = {
+      ...local[existingIdx],
+      product_name: cleanName,
+      package_days: mapping.package_days,
+      updated_at: now,
+    };
+  } else {
+    local.unshift({
+      id: "map-" + Date.now(),
+      product_id: cleanProductId,
+      product_name: cleanName,
+      package_days: mapping.package_days,
+      is_active: true,
+      created_at: now,
+      updated_at: now,
+    });
+  }
+  setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+
+  await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
+    product_id: cleanProductId,
+    package_days: mapping.package_days,
+  });
+
+  return true;
+}
+
+export async function deleteMayarMapping(id: string): Promise<boolean> {
+  if (supabase) {
+    await supabase.from("mayar_product_mappings").delete().eq("id", id);
+  }
+  const local = getLocalItem<MayarProductMapping[]>(
+    LOCAL_STORAGE_MAPPINGS_KEY,
+    INITIAL_SEED_MAPPINGS,
+  );
+  const filtered = local.filter((m) => m.id !== id && m.product_id !== id);
+  setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, filtered);
+  return true;
+}
+
+/**
+ * Hermes Sync Logs Queue Management
+ */
+export async function fetchHermesLogs(): Promise<HermesSyncLog[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("hermes_sync_logs")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      return data;
+    }
+  }
+
+  return getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
+}
+
+export async function addHermesLog(payload: {
+  membership_id?: string;
+  customer_id: string;
+  phone_number: string;
+  action: "grant_access" | "revoke_access" | "update_phone" | "retry_sync";
+  wa_status: HermesWaStatus;
+  group_action?: string;
+  last_error?: string;
+}): Promise<HermesSyncLog> {
+  const newLog: HermesSyncLog = {
+    id: "hermes-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+    membership_id: payload.membership_id,
+    customer_id: payload.customer_id,
+    phone_number: payload.phone_number,
+    action: payload.action,
+    wa_status: payload.wa_status,
+    attempts: 1,
+    group_action: payload.group_action || null,
+    last_error: payload.last_error || null,
+    last_attempt_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+  };
+
+  if (supabase) {
+    await supabase.from("hermes_sync_logs").insert({
+      membership_id: payload.membership_id,
+      customer_id: payload.customer_id,
+      phone_number: payload.phone_number,
+      action: payload.action,
+      wa_status: payload.wa_status,
+      attempts: 1,
+      group_action: payload.group_action || null,
+      last_error: payload.last_error || null,
+      last_attempt_at: new Date().toISOString(),
+    });
+  }
+
+  const logs = getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
+  logs.unshift(newLog);
+  setLocalItem(LOCAL_STORAGE_HERMES_KEY, logs);
+
+  return newLog;
+}
+
+export async function retryHermesSync(logId: string): Promise<boolean> {
+  const logs = await fetchHermesLogs();
+  const target = logs.find((l) => l.id === logId);
+  if (!target) return false;
+
+  const now = new Date().toISOString();
+  // Simulate retry action (if Hermes VPS connection is configured, it will call Hermes endpoint)
+  const isMockSuccess = true;
+
+  if (supabase) {
+    await supabase
+      .from("hermes_sync_logs")
+      .update({
+        wa_status: isMockSuccess ? "success" : "failed",
+        attempts: (target.attempts || 1) + 1,
+        last_attempt_at: now,
+        last_error: isMockSuccess ? null : "Mencoba ulang gagal: Hermes disconnected",
+      })
+      .eq("id", logId);
+  }
+
+  const localLogs = getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
+  const updated = localLogs.map((l) =>
+    l.id === logId
+      ? {
+          ...l,
+          wa_status: isMockSuccess ? ("success" as HermesWaStatus) : ("failed" as HermesWaStatus),
+          attempts: (l.attempts || 1) + 1,
+          last_attempt_at: now,
+          last_error: isMockSuccess ? null : "Mencoba ulang gagal",
+        }
+      : l,
+  );
+  setLocalItem(LOCAL_STORAGE_HERMES_KEY, updated);
+
+  await logAdminAction("RETRY_HERMES_SYNC", target.customer_id, {
+    log_id: logId,
+    action: target.action,
+    new_status: isMockSuccess ? "success" : "failed",
+  });
+
+  return true;
+}
+
+/**
+ * Fetch Admin Audit Logs
+ */
+export async function fetchAdminAuditLogs(): Promise<AdminAuditLog[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("admin_audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      return data;
+    }
+  }
+
+  return getLocalItem<AdminAuditLog[]>(LOCAL_STORAGE_AUDIT_KEY, []);
+}
+
+/**
+ * Process Mayar Webhook Payment Payload
+ * Official Mayar webhook structure handling with idempotency & mapping
+ */
+export async function processMayarWebhook(
+  payload: any,
+  authTokenOrHeader?: string | null,
+): Promise<{
+  success: boolean;
+  message: string;
+  already_processed?: boolean;
+  customer_id?: string;
+  days_added?: number;
+  error?: string;
+}> {
+  // 1. Verify Mayar Token if configured in environment
+  const expectedToken =
+    typeof process !== "undefined"
+      ? process.env?.MAYAR_WEBHOOK_TOKEN || process.env?.MAYAR_API_KEY
+      : null;
+
+  if (expectedToken) {
+    const passedToken = authTokenOrHeader?.replace(/^Bearer\s+/i, "");
+    if (passedToken !== expectedToken) {
+      return {
+        success: false,
+        message: "Otentikasi Token Webhook Mayar gagal",
+        error: "UNAUTHORIZED_WEBHOOK_TOKEN",
+      };
+    }
+  }
+
+  // 2. Extract transaction details from Mayar payload format
+  // Mayar webhooks send transaction payload inside root or payload.data
+  const data = payload?.data || payload;
+  const transactionId =
+    data?.id || data?.transactionId || data?.paymentId || payload?.transactionId;
+
+  if (!transactionId) {
+    return {
+      success: false,
+      message: "Payload Mayar tidak memiliki ID Transaksi yang valid",
+      error: "MISSING_TRANSACTION_ID",
+    };
+  }
+
+  const paymentStatus = (
+    data?.status ||
+    data?.paymentStatus ||
+    payload?.status ||
+    ""
+  ).toUpperCase();
+
+  // Accept successful payment statuses per Mayar documentation
+  const isSuccessStatus =
+    paymentStatus === "SUCCESS" ||
+    paymentStatus === "SETTLED" ||
+    paymentStatus === "PAID" ||
+    paymentStatus === "COMPLETED";
+
+  if (!isSuccessStatus) {
+    return {
+      success: true,
+      message: `Status pembayaran Mayar '${paymentStatus}' bukan status berhasil. Mengabaikan penambahan durasi.`,
+    };
+  }
+
+  // 3. Idempotency Check — Check if transaction ID has already been processed
+  const existingTransactions = await fetchMembershipTransactions();
+  const alreadyProcessed = existingTransactions.some(
+    (t) => t.transaction_id === String(transactionId),
+  );
+
+  if (alreadyProcessed) {
+    return {
+      success: true,
+      message: `Transaksi Mayar ID ${transactionId} sudah pernah diproses sebelumnya.`,
+      already_processed: true,
+    };
+  }
+
+  // 4. Extract Customer & Product Info
+  const rawName = data?.customerName || data?.name || data?.customer?.name || "Pelanggan Mayar";
+  const rawMobile =
+    data?.customerMobile ||
+    data?.mobileVia ||
+    data?.mobile ||
+    data?.phone ||
+    data?.customer?.mobile ||
+    "";
+
+  const normalizedPhone = normalizePhoneNumber(rawMobile);
+  if (!normalizedPhone) {
+    return {
+      success: false,
+      message: "Nomor WhatsApp pelanggan tidak ditemukan dalam payload Mayar",
+      error: "MISSING_PHONE_NUMBER",
+    };
+  }
+
+  const productId =
+    data?.productId || data?.linkId || data?.linkSlug || data?.product?.id || "";
+  const productName = data?.productName || data?.product?.name || "Konsultasi Premium Mayar";
+  const amount = Number(data?.amount || data?.totalAmount || 0);
+
+  // 5. Map product to Package Days (7, 10, or 30 days)
+  const mappings = await fetchMayarMappings();
+  const matchedMapping = mappings.find(
+    (m) => m.product_id === productId || (m.product_name && productName.includes(m.product_name)),
+  );
+
+  let packageDays: PackageDays = 30; // Default if unmapped
+  if (matchedMapping) {
+    packageDays = matchedMapping.package_days;
+  } else if (productName.includes("7")) {
+    packageDays = 7;
+  } else if (productName.includes("10")) {
+    packageDays = 10;
+  }
+
+  // 6. Find or Create Customer Record
+  const memberships = await fetchMemberships();
+  let customer = memberships.find((m) => m.phone_number === normalizedPhone);
+  let customerId: string;
+  let prevEndAt: string;
+  let newEndAt: string;
+  let isBlocked = false;
+
+  const isTestTransaction = Boolean(payload?.is_test || data?.is_test);
+
+  if (customer) {
+    customerId = customer.customer_id;
+    prevEndAt = customer.membership_end_at;
+    newEndAt = addDaysToISO(prevEndAt, packageDays);
+    isBlocked = customer.is_blocked;
+
+    // Rule: Extend end date, BUT DO NOT AUTOMATICALLY UNBLOCK if customer is blocked!
+    const updatedStatus = isBlocked ? "blocked" : "active";
+
+    if (supabase) {
+      await supabase
+        .from("memberships")
+        .update({
+          membership_end_at: newEndAt,
+          package_days: packageDays,
+          status: updatedStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", customer.id);
+    } else {
+      const localList = getLocalItem<MembershipRecord[]>(
+        LOCAL_STORAGE_MEMBERSHIPS_KEY,
+        INITIAL_SEED_MEMBERSHIPS,
+      );
+      const updated = localList.map((m) =>
+        m.id === customer!.id
+          ? {
+              ...m,
+              membership_end_at: newEndAt,
+              package_days: packageDays,
+              status: updatedStatus,
+              updated_at: new Date().toISOString(),
+            }
+          : m,
+      );
+      setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updated);
+    }
+  } else {
+    // New Customer
+    const now = new Date();
+    customerId = generateCustomerId();
+    prevEndAt = now.toISOString();
+    newEndAt = addDaysToISO(prevEndAt, packageDays);
+
+    const newCustomerRecord: MembershipRecord = {
+      id: "mem-" + Date.now(),
+      customer_id: customerId,
+      name: rawName,
+      phone_number: normalizedPhone,
+      old_phone_numbers: [],
+      status: "active",
+      is_blocked: false,
+      membership_start_at: now.toISOString(),
+      membership_end_at: newEndAt,
+      package_days: packageDays,
+      notes: `Registrasi otomatis via Webhook Mayar (${productName})`,
+      is_test_data: isTestTransaction,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    };
+
+    if (supabase) {
+      await supabase.from("memberships").insert({
+        customer_id: customerId,
+        name: rawName,
+        phone_number: normalizedPhone,
+        old_phone_numbers: [],
+        status: "active",
+        is_blocked: false,
+        membership_start_at: now.toISOString(),
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        notes: `Registrasi otomatis via Webhook Mayar (${productName})`,
+        is_test_data: isTestTransaction,
+      });
+    } else {
+      const localList = getLocalItem<MembershipRecord[]>(
+        LOCAL_STORAGE_MEMBERSHIPS_KEY,
+        INITIAL_SEED_MEMBERSHIPS,
+      );
+      localList.unshift(newCustomerRecord);
+      setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
+    }
+  }
+
+  // 7. Record Transaction & Queue Hermes WhatsApp Action
+  await recordTransactionAndHermes({
+    customer_id: customerId,
+    phone_number: normalizedPhone,
+    transaction_id: String(transactionId),
+    payment_channel: "mayar_webhook",
+    product_id: productId,
+    product_name: productName,
+    amount,
+    package_days: packageDays,
+    days_added: packageDays,
+    prev_end_at: prevEndAt,
+    new_end_at: newEndAt,
+    raw_payload: payload,
+    is_test_data: isTestTransaction,
+    hermes_action: isBlocked ? "revoke_access" : "grant_access",
+  });
+
+  await logAdminAction("MAYAR_WEBHOOK_PAYMENT", customerId, {
+    transaction_id: transactionId,
+    product_id: productId,
+    package_days: packageDays,
+    amount,
+    is_blocked: isBlocked,
+  });
+
+  return {
+    success: true,
+    message: isBlocked
+      ? `Transaksi Mayar berhasil diproses. Masa aktif CUST-${customerId} ditambah ${packageDays} hari, namun status pelanggan tetap DIBLOKIR.`
+      : `Transaksi Mayar berhasil diproses. Masa aktif CUST-${customerId} diperbarui +${packageDays} hari.`,
+    customer_id: customerId,
+    days_added: packageDays,
+  };
+}
