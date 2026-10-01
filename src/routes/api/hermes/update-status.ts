@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { updateHermesLogStatus } from "@/lib/membership-service";
 
 export const updateHermesLogStatusFn = createServerFn({ method: "POST" })
   .validator((data: { log_id: string; wa_status: "pending" | "success" | "failed"; error_message?: string; secret?: string }) => data)
@@ -25,18 +25,11 @@ export const updateHermesLogStatusFn = createServerFn({ method: "POST" })
       };
     }
 
-    const now = new Date().toISOString();
-
-    if (isSupabaseConfigured && supabase) {
-      await supabase
-        .from("hermes_sync_logs")
-        .update({
-          wa_status,
-          last_error: error_message || null,
-          last_attempt_at: now,
-        })
-        .eq("id", log_id);
-    }
+    await updateHermesLogStatus({
+      log_id,
+      wa_status,
+      error_message,
+    });
 
     return {
       success: true,

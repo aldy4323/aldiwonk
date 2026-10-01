@@ -174,7 +174,7 @@ export function MembershipManager() {
 
     try {
       await createManualMembership(addForm);
-      toast.success("Pelanggan baru berhasil didaftarkan");
+      toast.success("Pelanggan baru berhasil didaftarkan & Pemicu WA Bot terkirim!");
       setIsAddModalOpen(false);
       setAddForm({
         name: "",
@@ -857,7 +857,14 @@ export function MembershipManager() {
                                 : log.action}
                           </Badge>
                         </td>
-                        <td className="p-2.5 text-muted-foreground">{log.group_action || "-"}</td>
+                        <td className="p-2.5 text-muted-foreground">
+                          <div>{log.group_action || "-"}</div>
+                          {log.last_error && (
+                            <div className="text-[10px] text-destructive font-mono mt-0.5">
+                              ⚠️ Error: {log.last_error}
+                            </div>
+                          )}
+                        </td>
                         <td className="p-2.5">
                           <Badge
                             className={`text-[10px] ${

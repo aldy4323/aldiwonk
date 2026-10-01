@@ -5,6 +5,8 @@ import {
   calculateEffectiveStatus,
   fetchHermesLogs,
   processMayarWebhook,
+  updateHermesLogStatus,
+  retryHermesSync,
 } from "./membership-service";
 import { supabase, isSupabaseConfigured } from "./supabase";
 
@@ -117,7 +119,9 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
 
       const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
       const hasAccess = status === "active";
-      const DEFAULT_GROUP_INVITE = "https://chat.whatsapp.com/BatinPulihConsultationVip";
+      const DEFAULT_GROUP_INVITE =
+        (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
+        "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
 
       return new Response(
         JSON.stringify({
@@ -213,18 +217,11 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         );
       }
 
-      const now = new Date().toISOString();
-
-      if (isSupabaseConfigured && supabase) {
-        await supabase
-          .from("hermes_sync_logs")
-          .update({
-            wa_status,
-            last_error: error_message || null,
-            last_attempt_at: now,
-          })
-          .eq("id", log_id);
-      }
+      await updateHermesLogStatus({
+        log_id,
+        wa_status: wa_status as any,
+        error_message,
+      });
 
       return new Response(
         JSON.stringify({
@@ -232,6 +229,53 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           message: `Status log Hermes ID ${log_id} diperbarui menjadi '${wa_status}'.`,
         }),
         { status: 200, headers: jsonHeaders },
+      );
+    }
+
+    // 3b. ENDPOINT: /api/hermes/trigger (Memicu WhatsApp bot secara aktif)
+    if (pathname === "/api/hermes/trigger") {
+      const authHeader =
+        request.headers.get("x-hermes-secret") || request.headers.get("authorization");
+      const querySecret = url.searchParams.get("secret");
+      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
+
+      const expectedSecret =
+        typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+
+      if (expectedSecret && passedSecret !== expectedSecret) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "UNAUTHORIZED_HERMES_SECRET",
+          }),
+          { status: 401, headers: jsonHeaders },
+        );
+      }
+
+      const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+      const log_id = body?.log_id || url.searchParams.get("log_id");
+
+      if (!log_id) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_LOG_ID",
+            message: "Parameter 'log_id' wajib diberikan untuk memicu bot WhatsApp.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      const success = await retryHermesSync(log_id);
+
+      return new Response(
+        JSON.stringify({
+          success,
+          message: success
+            ? `Pemicu WhatsApp bot untuk Log ID ${log_id} berhasil dijalankan.`
+            : `Pemicu WhatsApp bot untuk Log ID ${log_id} gagal atau bot tidak merespons.`,
+        }),
+        { status: success ? 200 : 500, headers: jsonHeaders },
       );
     }
 

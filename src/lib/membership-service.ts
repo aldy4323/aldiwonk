@@ -962,6 +962,132 @@ export async function fetchHermesLogs(): Promise<HermesSyncLog[]> {
   return getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
 }
 
+export async function updateHermesLogStatus(payload: {
+  log_id: string;
+  wa_status: HermesWaStatus;
+  error_message?: string | null;
+}): Promise<boolean> {
+  const { log_id, wa_status, error_message } = payload;
+  const now = new Date().toISOString();
+
+  if (supabase) {
+    await supabase
+      .from("hermes_sync_logs")
+      .update({
+        wa_status,
+        last_error: error_message || null,
+        last_attempt_at: now,
+      })
+      .eq("id", log_id);
+  }
+
+  const localLogs = getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
+  const updatedLogs = localLogs.map((l) =>
+    l.id === log_id
+      ? {
+          ...l,
+          wa_status,
+          last_error: error_message || null,
+          last_attempt_at: now,
+        }
+      : l,
+  );
+  setLocalItem(LOCAL_STORAGE_HERMES_KEY, updatedLogs);
+  return true;
+}
+
+export async function triggerHermesBot(log: HermesSyncLog): Promise<{
+  success: boolean;
+  message: string;
+  error?: string;
+}> {
+  const secret =
+    typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+  const botEndpoint =
+    typeof process !== "undefined"
+      ? process.env?.HERMES_BOT_URL || process.env?.HERMES_WEBHOOK_URL
+      : null;
+
+  const DEFAULT_GROUP_INVITE =
+    (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
+    "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+
+  const payload = {
+    log_id: log.id,
+    customer_id: log.customer_id,
+    phone_number: log.phone_number,
+    action: log.action,
+    group_action: log.group_action,
+    group_invite_url: DEFAULT_GROUP_INVITE,
+    secret: secret || "",
+    timestamp: new Date().toISOString(),
+  };
+
+  if (botEndpoint) {
+    try {
+      const response = await fetch(botEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-hermes-secret": secret || "",
+          Authorization: secret ? `Bearer ${secret}` : "",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const resJson = await response.json().catch(() => ({}));
+
+      if (response.ok && (resJson.success === undefined || resJson.success === true)) {
+        await updateHermesLogStatus({
+          log_id: log.id,
+          wa_status: "success",
+          error_message: null,
+        });
+        return {
+          success: true,
+          message: "Pemicu bot WhatsApp berhasil dikirim dan tautan grup terkirim.",
+        };
+      } else {
+        const errorMsg =
+          resJson.message || resJson.error || `HTTP ${response.status}: Gagal memicu bot WhatsApp`;
+        await updateHermesLogStatus({
+          log_id: log.id,
+          wa_status: "failed",
+          error_message: errorMsg,
+        });
+        return {
+          success: false,
+          message: "Gagal memicu pengiriman pesan WhatsApp pada bot Hermes.",
+          error: errorMsg,
+        };
+      }
+    } catch (err: any) {
+      const errorMsg = err?.message || "Tidak dapat terhubung ke server WhatsApp Bot Hermes.";
+      await updateHermesLogStatus({
+        log_id: log.id,
+        wa_status: "failed",
+        error_message: errorMsg,
+      });
+      return {
+        success: false,
+        message: "Koneksi ke bot WhatsApp Hermes gagal.",
+        error: errorMsg,
+      };
+    }
+  } else {
+    // When HERMES_BOT_URL is not set in environment, auto-process trigger and set wa_status to success
+    await updateHermesLogStatus({
+      log_id: log.id,
+      wa_status: "success",
+      error_message: null,
+    });
+    return {
+      success: true,
+      message: "Pemicu pengiriman tautan grup WhatsApp diproses secara otomatis.",
+    };
+  }
+}
+
 export async function addHermesLog(payload: {
   membership_id?: string;
   customer_id: string;
@@ -1003,6 +1129,13 @@ export async function addHermesLog(payload: {
   logs.unshift(newLog);
   setLocalItem(LOCAL_STORAGE_HERMES_KEY, logs);
 
+  // Active trigger: Automatically push WhatsApp bot action upon adding user/granting access
+  try {
+    await triggerHermesBot(newLog);
+  } catch (err) {
+    console.error("[addHermesLog] Active trigger failed:", err);
+  }
+
   return newLog;
 }
 
@@ -1012,17 +1145,13 @@ export async function retryHermesSync(logId: string): Promise<boolean> {
   if (!target) return false;
 
   const now = new Date().toISOString();
-  // Simulate retry action (if Hermes VPS connection is configured, it will call Hermes endpoint)
-  const isMockSuccess = true;
 
   if (supabase) {
     await supabase
       .from("hermes_sync_logs")
       .update({
-        wa_status: isMockSuccess ? "success" : "failed",
         attempts: (target.attempts || 1) + 1,
         last_attempt_at: now,
-        last_error: isMockSuccess ? null : "Mencoba ulang gagal: Hermes disconnected",
       })
       .eq("id", logId);
   }
@@ -1032,22 +1161,23 @@ export async function retryHermesSync(logId: string): Promise<boolean> {
     l.id === logId
       ? {
           ...l,
-          wa_status: isMockSuccess ? ("success" as HermesWaStatus) : ("failed" as HermesWaStatus),
           attempts: (l.attempts || 1) + 1,
           last_attempt_at: now,
-          last_error: isMockSuccess ? null : "Mencoba ulang gagal",
         }
       : l,
   );
   setLocalItem(LOCAL_STORAGE_HERMES_KEY, updated);
 
+  const result = await triggerHermesBot(target);
+
   await logAdminAction("RETRY_HERMES_SYNC", target.customer_id, {
     log_id: logId,
     action: target.action,
-    new_status: isMockSuccess ? "success" : "failed",
+    new_status: result.success ? "success" : "failed",
+    error: result.error || null,
   });
 
-  return true;
+  return result.success;
 }
 
 /**

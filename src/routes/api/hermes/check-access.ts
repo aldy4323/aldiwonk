@@ -72,7 +72,9 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
 
     const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
     const hasAccess = status === "active";
-    const DEFAULT_GROUP_INVITE = "https://chat.whatsapp.com/BatinPulihConsultationVip";
+    const DEFAULT_GROUP_INVITE =
+      (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
+      "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
 
     return {
       found: true,
