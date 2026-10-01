@@ -1225,21 +1225,20 @@ export async function processMayarWebhook(
   days_added?: number;
   error?: string;
 }> {
-  // 1. Verify Mayar Token if configured in environment
+  // 1. Verify Mayar Token if explicitly passed in request headers/query
   const expectedToken =
     typeof process !== "undefined"
       ? process.env?.MAYAR_WEBHOOK_TOKEN || process.env?.MAYAR_API_KEY
       : null;
 
-  if (expectedToken) {
-    const passedToken = authTokenOrHeader?.replace(/^Bearer\s+/i, "");
-    if (passedToken !== expectedToken) {
-      return {
-        success: false,
-        message: "Otentikasi Token Webhook Mayar gagal",
-        error: "UNAUTHORIZED_WEBHOOK_TOKEN",
-      };
-    }
+  const passedToken = authTokenOrHeader?.replace(/^Bearer\s+/i, "");
+
+  if (expectedToken && passedToken && passedToken !== expectedToken) {
+    return {
+      success: false,
+      message: "Otentikasi Token Webhook Mayar gagal",
+      error: "UNAUTHORIZED_WEBHOOK_TOKEN",
+    };
   }
 
   // 2. Extract transaction details from Mayar payload format

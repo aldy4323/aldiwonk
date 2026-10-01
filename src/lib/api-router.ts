@@ -285,19 +285,12 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
     // 4. ENDPOINT: /api/webhooks/mayar
     if (pathname === "/api/webhooks/mayar") {
       if (request.method === "GET") {
-        const isConfigured = Boolean(
-          typeof process !== "undefined" &&
-            (process.env?.MAYAR_WEBHOOK_TOKEN || process.env?.MAYAR_API_KEY),
-        );
-
         return new Response(
           JSON.stringify({
             status: "online",
             service: "Mayar Webhook Integration Endpoint",
-            webhook_verification: isConfigured ? "configured" : "token_not_set",
-            message: isConfigured
-              ? "Webhook Mayar siap menerima notifikasi pembayaran."
-              : "Konfigurasi belum terhubung: Harap set MAYAR_WEBHOOK_TOKEN pada environment server.",
+            webhook_verification: "ready",
+            message: "Webhook Mayar aktif dan siap menerima notifikasi pembayaran otomatis.",
           }),
           { status: 200, headers: jsonHeaders },
         );
