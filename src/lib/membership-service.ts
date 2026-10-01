@@ -278,6 +278,7 @@ export async function logAdminAction(
  * Fetch All Memberships
  */
 export async function fetchMemberships(): Promise<MembershipRecord[]> {
+  let dbMemberships: MembershipRecord[] = [];
   if (supabase) {
     const { data, error } = await supabase
       .from("memberships")
@@ -285,8 +286,7 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      // Recalculate dynamic status based on WIB time & block state
-      return data.map((m: any) => ({
+      dbMemberships = data.map((m: any) => ({
         ...m,
         old_phone_numbers: Array.isArray(m.old_phone_numbers) ? m.old_phone_numbers : [],
         status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
@@ -294,17 +294,25 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
     }
   }
 
-  // Fallback local storage
   let localData = getLocalItem<MembershipRecord[]>(
     LOCAL_STORAGE_MEMBERSHIPS_KEY,
     INITIAL_SEED_MEMBERSHIPS,
   );
-  if (localData.length === 0) {
+  if (localData.length === 0 && dbMemberships.length === 0) {
     localData = INITIAL_SEED_MEMBERSHIPS;
     setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localData);
   }
 
-  return localData.map((m) => ({
+  const map = new Map<string, MembershipRecord>();
+  for (const m of localData) {
+    if (m.phone_number) map.set(m.phone_number, m);
+  }
+  for (const m of dbMemberships) {
+    if (m.phone_number) map.set(m.phone_number, m);
+  }
+
+  const merged = Array.from(map.values());
+  return merged.map((m) => ({
     ...m,
     status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
   }));
@@ -1012,12 +1020,16 @@ export async function triggerHermesBot(log: HermesSyncLog): Promise<{
     (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
     "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
 
+  const isGrant = log.action === "grant_access";
   const payload = {
     log_id: log.id,
     customer_id: log.customer_id,
     phone_number: log.phone_number,
     action: log.action,
     group_action: log.group_action,
+    group_action_type: isGrant ? "direct_add_or_invite" : "kick_participant",
+    direct_add_required: isGrant,
+    kick_required: !isGrant,
     group_invite_url: DEFAULT_GROUP_INVITE,
     secret: secret || "",
     timestamp: new Date().toISOString(),
@@ -1299,22 +1311,35 @@ export async function processMayarWebhook(
   }
 
   const productId =
-    data?.productId || data?.linkId || data?.linkSlug || data?.product?.id || "";
+    data?.productId ||
+    data?.linkId ||
+    data?.linkSlug ||
+    data?.linkUrl ||
+    data?.url ||
+    data?.product?.id ||
+    "";
   const productName = data?.productName || data?.product?.name || "Konsultasi Premium Mayar";
   const amount = Number(data?.amount || data?.totalAmount || 0);
 
   // 5. Map product to Package Days (7, 10, or 30 days)
   const mappings = await fetchMayarMappings();
-  const matchedMapping = mappings.find(
-    (m) => m.product_id === productId || (m.product_name && productName.includes(m.product_name)),
-  );
+  const matchedMapping = mappings.find((m) => {
+    if (!m.product_id) return false;
+    const cleanMappingId = m.product_id.trim().replace(/\/+$/, "");
+    const cleanProdId = String(productId).trim().replace(/\/+$/, "");
+
+    if (cleanMappingId === cleanProdId) return true;
+    if (cleanProdId && (cleanMappingId.includes(cleanProdId) || cleanProdId.includes(cleanMappingId))) return true;
+    if (m.product_name && productName && productName.toLowerCase().includes(m.product_name.toLowerCase())) return true;
+    return false;
+  });
 
   let packageDays: PackageDays = 30; // Default if unmapped
   if (matchedMapping) {
     packageDays = matchedMapping.package_days;
-  } else if (productName.includes("7")) {
+  } else if (productName.includes("7") || String(productId).includes("7")) {
     packageDays = 7;
-  } else if (productName.includes("10")) {
+  } else if (productName.includes("10") || String(productId).includes("10")) {
     packageDays = 10;
   }
 
@@ -1334,7 +1359,6 @@ export async function processMayarWebhook(
     newEndAt = addDaysToISO(prevEndAt, packageDays);
     isBlocked = customer.is_blocked;
 
-    // Rule: Extend end date, BUT DO NOT AUTOMATICALLY UNBLOCK if customer is blocked!
     const updatedStatus = isBlocked ? "blocked" : "active";
 
     if (supabase) {
@@ -1347,24 +1371,24 @@ export async function processMayarWebhook(
           updated_at: new Date().toISOString(),
         })
         .eq("id", customer.id);
-    } else {
-      const localList = getLocalItem<MembershipRecord[]>(
-        LOCAL_STORAGE_MEMBERSHIPS_KEY,
-        INITIAL_SEED_MEMBERSHIPS,
-      );
-      const updated = localList.map((m) =>
-        m.id === customer!.id
-          ? {
-              ...m,
-              membership_end_at: newEndAt,
-              package_days: packageDays,
-              status: updatedStatus,
-              updated_at: new Date().toISOString(),
-            }
-          : m,
-      );
-      setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updated);
     }
+
+    const localList = getLocalItem<MembershipRecord[]>(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      INITIAL_SEED_MEMBERSHIPS,
+    );
+    const updated = localList.map((m) =>
+      m.id === customer!.id || m.phone_number === normalizedPhone
+        ? {
+            ...m,
+            membership_end_at: newEndAt,
+            package_days: packageDays,
+            status: updatedStatus,
+            updated_at: new Date().toISOString(),
+          }
+        : m,
+    );
+    setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updated);
   } else {
     // New Customer
     const now = new Date();
@@ -1403,14 +1427,25 @@ export async function processMayarWebhook(
         notes: `Registrasi otomatis via Webhook Mayar (${productName})`,
         is_test_data: isTestTransaction,
       });
-    } else {
-      const localList = getLocalItem<MembershipRecord[]>(
-        LOCAL_STORAGE_MEMBERSHIPS_KEY,
-        INITIAL_SEED_MEMBERSHIPS,
-      );
-      localList.unshift(newCustomerRecord);
-      setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
     }
+
+    const localList = getLocalItem<MembershipRecord[]>(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      INITIAL_SEED_MEMBERSHIPS,
+    );
+    const existingIdx = localList.findIndex((m) => m.phone_number === normalizedPhone);
+    if (existingIdx >= 0) {
+      localList[existingIdx] = {
+        ...localList[existingIdx],
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        status: "active",
+        updated_at: now.toISOString(),
+      };
+    } else {
+      localList.unshift(newCustomerRecord);
+    }
+    setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
   }
 
   // 7. Record Transaction & Queue Hermes WhatsApp Action
@@ -1442,8 +1477,8 @@ export async function processMayarWebhook(
   return {
     success: true,
     message: isBlocked
-      ? `Transaksi Mayar berhasil diproses. Masa aktif CUST-${customerId} ditambah ${packageDays} hari, namun status pelanggan tetap DIBLOKIR.`
-      : `Transaksi Mayar berhasil diproses. Masa aktif CUST-${customerId} diperbarui +${packageDays} hari.`,
+      ? `Transaksi Mayar berhasil diproses. Masa aktif ${customerId} ditambah ${packageDays} hari, namun status pelanggan tetap DIBLOKIR.`
+      : `Transaksi Mayar berhasil diproses. Masa aktif ${customerId} diperbarui +${packageDays} hari.`,
     customer_id: customerId,
     days_added: packageDays,
   };

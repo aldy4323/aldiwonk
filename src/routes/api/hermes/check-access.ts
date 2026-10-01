@@ -89,8 +89,11 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       membership_end_at_wib: formatInWIB(customer.membership_end_at),
       membership_end_at_iso: customer.membership_end_at,
       group_invite_url: hasAccess ? DEFAULT_GROUP_INVITE : null,
+      direct_add_required: hasAccess,
+      kick_required: !hasAccess,
+      group_action_type: hasAccess ? "direct_add_or_invite" : "kick_participant",
       action_required: hasAccess
-        ? "grant_access_and_invite_group"
+        ? "grant_access_and_direct_add_group"
         : customer.is_blocked
           ? "revoke_access_and_kick_group_blocked"
           : "revoke_access_and_kick_group_expired",
