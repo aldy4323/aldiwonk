@@ -1241,11 +1241,19 @@ export async function processMayarWebhook(
     };
   }
 
+  // 1b. Filter Mayar event types per official documentation
+  const eventName = (payload?.event || payload?.eventName || data?.event || "").toString();
+  if (eventName === "payment.reminder") {
+    return {
+      success: true,
+      message: "Event 'payment.reminder' diabaikan.",
+    };
+  }
+
   // 2. Extract transaction details from Mayar payload format
-  // Mayar webhooks send transaction payload inside root or payload.data
   const data = payload?.data || payload;
   const transactionId =
-    data?.id || data?.transactionId || data?.paymentId || payload?.transactionId;
+    data?.id || data?.transactionId || data?.paymentId || payload?.transactionId || payload?.id;
 
   if (!transactionId) {
     return {
@@ -1255,24 +1263,22 @@ export async function processMayarWebhook(
     };
   }
 
-  const paymentStatus = (
-    data?.status ||
-    data?.paymentStatus ||
-    payload?.status ||
-    ""
-  ).toUpperCase();
+  const rawStatus = data?.status ?? data?.paymentStatus ?? payload?.status;
+  const paymentStatusStr = String(rawStatus ?? "").toUpperCase();
 
-  // Accept successful payment statuses per Mayar documentation
+  // Accept successful payment statuses per Mayar documentation (Boolean true or SUCCESS / SETTLED / PAID / COMPLETED)
   const isSuccessStatus =
-    paymentStatus === "SUCCESS" ||
-    paymentStatus === "SETTLED" ||
-    paymentStatus === "PAID" ||
-    paymentStatus === "COMPLETED";
+    rawStatus === true ||
+    paymentStatusStr === "SUCCESS" ||
+    paymentStatusStr === "SETTLED" ||
+    paymentStatusStr === "PAID" ||
+    paymentStatusStr === "COMPLETED" ||
+    paymentStatusStr === "TRUE";
 
   if (!isSuccessStatus) {
     return {
       success: true,
-      message: `Status pembayaran Mayar '${paymentStatus}' bukan status berhasil. Mengabaikan penambahan durasi.`,
+      message: `Status pembayaran Mayar '${rawStatus}' bukan status berhasil. Mengabaikan penambahan durasi.`,
     };
   }
 
