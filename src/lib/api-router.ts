@@ -38,7 +38,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
       if (expectedSecret && passedSecret !== expectedSecret) {
         return new Response(
@@ -51,44 +51,53 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         );
       }
 
-      let phoneParam = url.searchParams.get("phone") || url.searchParams.get("phone_number");
+      let queryParam =
+        url.searchParams.get("phone") ||
+        url.searchParams.get("phone_number") ||
+        url.searchParams.get("email") ||
+        url.searchParams.get("identifier") ||
+        "";
 
       if (request.method === "POST") {
         const body = await request.json().catch(() => ({}));
-        if (body?.phone || body?.phone_number) {
-          phoneParam = body.phone || body.phone_number;
+        if (body?.phone || body?.phone_number || body?.email || body?.identifier) {
+          queryParam = body.phone || body.phone_number || body.email || body.identifier;
         }
       }
 
-      if (!phoneParam) {
+      if (!queryParam) {
         return new Response(
           JSON.stringify({
             success: false,
-            error: "MISSING_PHONE_PARAMETER",
-            message: "Parameter 'phone' diperlukan untuk pengecekan akses.",
+            error: "MISSING_PARAMETER",
+            message: "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
           }),
           { status: 400, headers: jsonHeaders },
         );
       }
 
-      const normalizedPhone = normalizePhoneNumber(phoneParam);
+      const normalizedPhone = normalizePhoneNumber(queryParam);
+      const queryLower = queryParam.trim().toLowerCase();
       const memberships = await fetchMemberships();
 
-      const customer = memberships.find(
-        (m) =>
-          m.phone_number === normalizedPhone ||
-          (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)),
-      );
+      const customer = memberships.find((m) => {
+        if (normalizedPhone && (m.phone_number === normalizedPhone || (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))) {
+          return true;
+        }
+        if (m.customer_id.toLowerCase() === queryLower) return true;
+        if (m.notes && m.notes.toLowerCase().includes(queryLower)) return true;
+        return false;
+      });
 
       if (!customer) {
         return new Response(
           JSON.stringify({
             found: false,
             customer_id: null,
-            phone_number: normalizedPhone,
+            query: queryParam,
             has_access: false,
             status: "not_found",
-            message: "Nomor WhatsApp tidak terdaftar dalam database membership.",
+            message: "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
             action_required: "deny_consultation",
           }),
           { status: 200, headers: jsonHeaders },
@@ -96,6 +105,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       }
 
       const isOldPhone =
+        normalizedPhone &&
         customer.phone_number !== normalizedPhone &&
         Array.isArray(customer.old_phone_numbers) &&
         customer.old_phone_numbers.includes(normalizedPhone);
@@ -120,7 +130,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
       const hasAccess = status === "active";
       const DEFAULT_GROUP_INVITE =
-        (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
+        (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
         "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
 
       return new Response(
@@ -158,7 +168,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
       if (expectedSecret && passedSecret !== expectedSecret) {
         return new Response(
@@ -192,7 +202,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
       if (expectedSecret && passedSecret !== expectedSecret) {
         return new Response(
@@ -243,7 +253,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
       if (expectedSecret && passedSecret !== expectedSecret) {
         return new Response(

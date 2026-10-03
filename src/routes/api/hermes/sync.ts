@@ -7,7 +7,7 @@ export const getHermesSyncLogsFn = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
     const expectedSecret =
-      typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+      typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
     if (expectedSecret && passedSecret !== expectedSecret) {
       return {

@@ -8,11 +8,11 @@ import {
 } from "@/lib/membership-service";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
-  .validator((data: { phone?: string; phone_number?: string; secret?: string }) => data)
+  .validator((data: { phone?: string; phone_number?: string; email?: string; identifier?: string; secret?: string }) => data)
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
     const expectedSecret =
-      typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+      typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
     if (expectedSecret && passedSecret !== expectedSecret) {
       return {
@@ -22,36 +22,41 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       };
     }
 
-    const phoneParam = data?.phone || data?.phone_number;
-    if (!phoneParam) {
+    const queryParam = data?.phone || data?.phone_number || data?.email || data?.identifier || "";
+    if (!queryParam) {
       return {
         success: false,
-        error: "MISSING_PHONE_PARAMETER",
-        message: "Parameter 'phone' diperlukan untuk pengecekan akses.",
+        error: "MISSING_PARAMETER",
+        message: "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
       };
     }
 
-    const normalizedPhone = normalizePhoneNumber(phoneParam);
+    const normalizedPhone = normalizePhoneNumber(queryParam);
+    const queryLower = queryParam.trim().toLowerCase();
     const memberships = await fetchMemberships();
 
-    const customer = memberships.find(
-      (m) =>
-        m.phone_number === normalizedPhone ||
-        (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)),
-    );
+    const customer = memberships.find((m) => {
+      if (normalizedPhone && (m.phone_number === normalizedPhone || (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))) {
+        return true;
+      }
+      if (m.customer_id.toLowerCase() === queryLower) return true;
+      if (m.notes && m.notes.toLowerCase().includes(queryLower)) return true;
+      return false;
+    });
 
     if (!customer) {
       return {
         found: false,
-        phone_number: normalizedPhone,
+        query: queryParam,
         has_access: false,
         status: "not_found",
-        message: "Nomor WhatsApp tidak terdaftar dalam database membership.",
+        message: "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
         action_required: "deny_consultation",
       };
     }
 
     const isOldPhone =
+      normalizedPhone &&
       customer.phone_number !== normalizedPhone &&
       Array.isArray(customer.old_phone_numbers) &&
       customer.old_phone_numbers.includes(normalizedPhone);
@@ -73,7 +78,7 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
     const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
     const hasAccess = status === "active";
     const DEFAULT_GROUP_INVITE =
-      (typeof process !== "undefined" ? process.env?.HERMES_GROUP_INVITE_URL : null) ||
+      (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
       "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
 
     return {
@@ -81,6 +86,7 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       customer_id: customer.customer_id,
       name: customer.name,
       phone_number: customer.phone_number,
+      notes: customer.notes || null,
       has_access: hasAccess,
       status: status,
       is_blocked: customer.is_blocked,
@@ -104,8 +110,10 @@ export const Route = createFileRoute("/api/hermes/check-access")({
   loader: async ({ location }) => {
     const searchParams = new URLSearchParams(location.search);
     const phone = searchParams.get("phone") || searchParams.get("phone_number");
+    const email = searchParams.get("email");
+    const identifier = searchParams.get("identifier");
     const secret = searchParams.get("secret");
 
-    return checkHermesAccessFn({ data: { phone: phone || "", secret: secret || "" } });
+    return checkHermesAccessFn({ data: { phone: phone || "", email: email || "", identifier: identifier || "", secret: secret || "" } });
   },
 });
