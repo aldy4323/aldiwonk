@@ -1,5 +1,5 @@
 import { eventHandler, getHeader, getQuery } from "h3";
-import { fetchHermesLogs } from "@/lib/membership-service";
+import { fetchHermesLogs, isValidHermesSecret } from "@/lib/membership-service";
 
 export default eventHandler(async (event) => {
   try {
@@ -8,11 +8,7 @@ export default eventHandler(async (event) => {
     const secretFromQuery = (query.secret as string) || "";
     const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || secretFromQuery;
 
-    const expectedSecret =
-      (typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null) ||
-      "hermes_secret_aldiwonk_2026";
-
-    if (!passedSecret || passedSecret !== expectedSecret) {
+    if (!isValidHermesSecret(passedSecret)) {
       return new Response(
         JSON.stringify({
           success: false,

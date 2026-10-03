@@ -7,6 +7,7 @@ import {
   processMayarWebhook,
   updateHermesLogStatus,
   retryHermesSync,
+  isValidHermesSecret,
 } from "./membership-service";
 import { supabase, isSupabaseConfigured } from "./supabase";
 
@@ -37,10 +38,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const querySecret = url.searchParams.get("secret");
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
-      const expectedSecret =
-        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
-
-      if (expectedSecret && passedSecret && passedSecret !== expectedSecret) {
+      if (passedSecret && !isValidHermesSecret(passedSecret)) {
         return new Response(
           JSON.stringify({
             success: false,
@@ -167,11 +165,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const querySecret = url.searchParams.get("secret");
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
-      const expectedSecret =
-        (typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null) ||
-        "hermes_secret_aldiwonk_2026";
-
-      if (!passedSecret || passedSecret !== expectedSecret) {
+      if (!isValidHermesSecret(passedSecret)) {
         return new Response(
           JSON.stringify({
             success: false,
@@ -201,24 +195,20 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const authHeader =
         request.headers.get("x-hermes-secret") || request.headers.get("authorization");
       const querySecret = url.searchParams.get("secret");
-      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
+      const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret || body?.secret;
 
-      const expectedSecret =
-        (typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null) ||
-        "hermes_secret_aldiwonk_2026";
-
-      if (!passedSecret || passedSecret !== expectedSecret) {
+      if (!isValidHermesSecret(passedSecret)) {
         return new Response(
           JSON.stringify({
             success: false,
             error: "UNAUTHORIZED_HERMES_SECRET",
-            message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
+            message: "Header x-hermes-secret atau parameter secret wajib diberikan dan harus valid.",
           }),
           { status: 401, headers: jsonHeaders },
         );
       }
 
-      const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
       const log_id = body?.log_id || url.searchParams.get("log_id");
       const wa_status = body?.wa_status || url.searchParams.get("wa_status");
       const error_message = body?.error_message || url.searchParams.get("error_message");
