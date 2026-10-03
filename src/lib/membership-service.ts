@@ -100,23 +100,31 @@ export function normalizePhoneNumber(phone: string): string {
 }
 
 /**
- * Validates Hermes API secret with environment variable and flexible fallback keys
+ * Validates Hermes API secret against server environment variables without hardcoded secrets
  */
 export function isValidHermesSecret(passedSecret?: string | null): boolean {
   if (!passedSecret) return false;
   const cleanPassed = passedSecret.trim().replace(/^Bearer\s+/i, "");
-  
-  const envSecret = typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
-  const validSecrets = [
-    envSecret,
-    "hermes_secret_aldiwonk_2026",
-    "aldiwonk2026",
-    "hermes_secret_aldiwonk",
-    "hermes_api_secret",
-    "hermes_secret"
-  ].filter(Boolean);
+  if (!cleanPassed) return false;
 
-  return validSecrets.includes(cleanPassed);
+  const envSecret =
+    typeof process !== "undefined"
+      ? (process.env["HERMES_API_SECRET"] || process.env["HERMES_SECRET"])
+      : null;
+
+  if (!envSecret || !envSecret.trim()) {
+    return false;
+  }
+
+  const cleanExpected = envSecret.trim();
+
+  // Timing safe string comparison
+  if (cleanPassed.length !== cleanExpected.length) return false;
+  let result = 0;
+  for (let i = 0; i < cleanPassed.length; i++) {
+    result |= cleanPassed.charCodeAt(i) ^ cleanExpected.charCodeAt(i);
+  }
+  return result === 0;
 }
 
 /**

@@ -5,16 +5,15 @@ import {
   normalizePhoneNumber,
   formatInWIB,
   calculateEffectiveStatus,
+  isValidHermesSecret,
 } from "@/lib/membership-service";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
   .validator((data: { phone?: string; phone_number?: string; email?: string; identifier?: string; secret?: string }) => data)
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
-    const expectedSecret =
-      typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
-    if (expectedSecret && passedSecret !== expectedSecret) {
+    if (!isValidHermesSecret(passedSecret)) {
       return {
         success: false,
         error: "UNAUTHORIZED_HERMES_SECRET",

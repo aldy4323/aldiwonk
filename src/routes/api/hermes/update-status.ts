@@ -1,18 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { updateHermesLogStatus } from "@/lib/membership-service";
+import { updateHermesLogStatus, isValidHermesSecret } from "@/lib/membership-service";
 
 export const updateHermesLogStatusFn = createServerFn({ method: "POST" })
   .validator((data: { log_id: string; wa_status: "pending" | "success" | "failed"; error_message?: string; secret?: string }) => data)
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
-    const expectedSecret =
-      typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
 
-    if (expectedSecret && passedSecret !== expectedSecret) {
+    if (!isValidHermesSecret(passedSecret)) {
       return {
         success: false,
         error: "UNAUTHORIZED_HERMES_SECRET",
+        message: "Secret API Hermes server-ke-server tidak valid.",
       };
     }
 

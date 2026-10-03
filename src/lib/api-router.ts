@@ -7,9 +7,8 @@ import {
   processMayarWebhook,
   updateHermesLogStatus,
   retryHermesSync,
-  isValidHermesSecret,
 } from "./membership-service";
-import { supabase, isSupabaseConfigured } from "./supabase";
+import { validateHermesAuth } from "./hermes-auth";
 
 export async function handleApiRoute(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
@@ -23,7 +22,8 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
     "content-type": "application/json; charset=utf-8",
     "access-control-allow-origin": "*",
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "Content-Type, Authorization, x-hermes-secret, x-mayar-token",
+    "access-control-allow-headers":
+      "Content-Type, Authorization, x-hermes-api-key, x-hermes-secret, x-api-key, x-mayar-token",
   };
 
   if (request.method === "OPTIONS") {
@@ -33,20 +33,14 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
   try {
     // 1. ENDPOINT: /api/hermes/check-access
     if (pathname === "/api/hermes/check-access") {
-      const authHeader =
-        request.headers.get("x-hermes-secret") || request.headers.get("authorization");
-      const querySecret = url.searchParams.get("secret");
-      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
 
-      if (passedSecret && !isValidHermesSecret(passedSecret)) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "UNAUTHORIZED_HERMES_SECRET",
-            message: "Secret API Hermes server-ke-server tidak valid.",
-          }),
-          { status: 401, headers: jsonHeaders },
-        );
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
       }
 
       let queryParam =
@@ -54,23 +48,21 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         url.searchParams.get("phone_number") ||
         url.searchParams.get("email") ||
         url.searchParams.get("identifier") ||
+        body?.phone ||
+        body?.phone_number ||
+        body?.email ||
+        body?.identifier ||
         "";
-
-      if (request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        if (body?.phone || body?.phone_number || body?.email || body?.identifier) {
-          queryParam = body.phone || body.phone_number || body.email || body.identifier;
-        }
-      }
 
       if (!queryParam) {
         return new Response(
           JSON.stringify({
             success: false,
             error: "MISSING_PARAMETER",
-            message: "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
+            message:
+              "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
           }),
-          { status: 400, headers: jsonHeaders },
+          { status: 400, headers: jsonHeaders }
         );
       }
 
@@ -79,7 +71,12 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const memberships = await fetchMemberships();
 
       const customer = memberships.find((m) => {
-        if (normalizedPhone && (m.phone_number === normalizedPhone || (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))) {
+        if (
+          normalizedPhone &&
+          (m.phone_number === normalizedPhone ||
+            (Array.isArray(m.old_phone_numbers) &&
+              m.old_phone_numbers.includes(normalizedPhone)))
+        ) {
           return true;
         }
         if (m.customer_id.toLowerCase() === queryLower) return true;
@@ -95,10 +92,13 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             query: queryParam,
             has_access: false,
             status: "not_found",
-            message: "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
+            message:
+              "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
             action_required: "deny_consultation",
+            direct_add_required: false,
+            kick_required: false,
           }),
-          { status: 200, headers: jsonHeaders },
+          { status: 200, headers: jsonHeaders }
         );
       }
 
@@ -120,8 +120,10 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             status: "phone_replaced",
             message: `Nomor ${normalizedPhone} telah diganti dengan nomor baru ${customer.phone_number}. Akses nomor lama dicabut.`,
             action_required: "revoke_access_and_kick_group",
+            direct_add_required: false,
+            kick_required: true,
           }),
-          { status: 200, headers: jsonHeaders },
+          { status: 200, headers: jsonHeaders }
         );
       }
 
@@ -137,6 +139,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           customer_id: customer.customer_id,
           name: customer.name,
           phone_number: customer.phone_number,
+          notes: customer.notes || null,
           has_access: hasAccess,
           status: status,
           is_blocked: customer.is_blocked,
@@ -154,30 +157,57 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               ? "revoke_access_and_kick_group_blocked"
               : "revoke_access_and_kick_group_expired",
         }),
-        { status: 200, headers: jsonHeaders },
+        { status: 200, headers: jsonHeaders }
       );
     }
 
     // 2. ENDPOINT: /api/hermes/sync
     if (pathname === "/api/hermes/sync") {
-      const authHeader =
-        request.headers.get("x-hermes-secret") || request.headers.get("authorization");
-      const querySecret = url.searchParams.get("secret");
-      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
-
-      if (!isValidHermesSecret(passedSecret)) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "UNAUTHORIZED_HERMES_SECRET",
-            message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
-          }),
-          { status: 401, headers: jsonHeaders },
-        );
+      const auth = validateHermesAuth(request);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
       }
 
       const allLogs = await fetchHermesLogs();
-      const pendingActions = allLogs.filter((l) => l.wa_status === "pending");
+      const pendingLogs = allLogs.filter((l) => l.wa_status === "pending");
+
+      // Deduplicate pending logs per phone number to avoid duplicate queue items
+      const seenPhones = new Set<string>();
+      const uniquePendingLogs = [];
+      for (const log of pendingLogs) {
+        const key = log.phone_number || log.customer_id || log.id;
+        if (!seenPhones.has(key)) {
+          seenPhones.add(key);
+          uniquePendingLogs.push(log);
+        }
+      }
+
+      const memberships = await fetchMemberships();
+      const DEFAULT_GROUP_INVITE =
+        (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
+        "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+
+      const pendingActions = uniquePendingLogs.map((l) => {
+        const customer = memberships.find(
+          (m) => m.customer_id === l.customer_id || m.phone_number === l.phone_number
+        );
+        return {
+          id: l.id,
+          log_id: l.id,
+          customer_id: l.customer_id,
+          phone_number: l.phone_number,
+          action: l.action,
+          wa_status: l.wa_status,
+          customer_name: customer?.name || null,
+          package_days: customer?.package_days || 7,
+          package_info: customer?.notes || `Paket ${customer?.package_days || 7} hari`,
+          group_invite_url:
+            l.action === "grant_access" || l.action === "retry_sync"
+              ? DEFAULT_GROUP_INVITE
+              : null,
+          created_at: l.created_at,
+        };
+      });
 
       return new Response(
         JSON.stringify({
@@ -186,27 +216,20 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           pending_actions: pendingActions,
           timestamp: new Date().toISOString(),
         }),
-        { status: 200, headers: jsonHeaders },
+        { status: 200, headers: jsonHeaders }
       );
     }
 
     // 3. ENDPOINT: /api/hermes/update-status
     if (pathname === "/api/hermes/update-status") {
-      const authHeader =
-        request.headers.get("x-hermes-secret") || request.headers.get("authorization");
-      const querySecret = url.searchParams.get("secret");
-      const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
-      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret || body?.secret;
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
 
-      if (!isValidHermesSecret(passedSecret)) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "UNAUTHORIZED_HERMES_SECRET",
-            message: "Header x-hermes-secret atau parameter secret wajib diberikan dan harus valid.",
-          }),
-          { status: 401, headers: jsonHeaders },
-        );
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
       }
 
       const log_id = body?.log_id || url.searchParams.get("log_id");
@@ -220,7 +243,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "MISSING_PARAMETERS",
             message: "log_id dan wa_status wajib diberikan.",
           }),
-          { status: 400, headers: jsonHeaders },
+          { status: 400, headers: jsonHeaders }
         );
       }
 
@@ -235,31 +258,22 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           success: true,
           message: `Status log Hermes ID ${log_id} diperbarui menjadi '${wa_status}'.`,
         }),
-        { status: 200, headers: jsonHeaders },
+        { status: 200, headers: jsonHeaders }
       );
     }
 
     // 3b. ENDPOINT: /api/hermes/trigger (Memicu WhatsApp bot secara aktif)
     if (pathname === "/api/hermes/trigger") {
-      const authHeader =
-        request.headers.get("x-hermes-secret") || request.headers.get("authorization");
-      const querySecret = url.searchParams.get("secret");
-      const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
-
-      const expectedSecret =
-        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
-
-      if (expectedSecret && passedSecret !== expectedSecret) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "UNAUTHORIZED_HERMES_SECRET",
-          }),
-          { status: 401, headers: jsonHeaders },
-        );
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
       }
 
-      const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
+      }
+
       const log_id = body?.log_id || url.searchParams.get("log_id");
 
       if (!log_id) {
@@ -269,7 +283,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "MISSING_LOG_ID",
             message: "Parameter 'log_id' wajib diberikan untuk memicu bot WhatsApp.",
           }),
-          { status: 400, headers: jsonHeaders },
+          { status: 400, headers: jsonHeaders }
         );
       }
 
@@ -282,7 +296,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             ? `Pemicu WhatsApp bot untuk Log ID ${log_id} berhasil dijalankan.`
             : `Pemicu WhatsApp bot untuk Log ID ${log_id} gagal atau bot tidak merespons.`,
         }),
-        { status: success ? 200 : 500, headers: jsonHeaders },
+        { status: success ? 200 : 500, headers: jsonHeaders }
       );
     }
 
@@ -296,7 +310,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             webhook_verification: "ready",
             message: "Webhook Mayar aktif dan siap menerima notifikasi pembayaran otomatis.",
           }),
-          { status: 200, headers: jsonHeaders },
+          { status: 200, headers: jsonHeaders }
         );
       }
 
@@ -320,7 +334,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         error: "NOT_FOUND",
         message: `Endpoint API '${pathname}' tidak ditemukan.`,
       }),
-      { status: 404, headers: jsonHeaders },
+      { status: 404, headers: jsonHeaders }
     );
   } catch (err: any) {
     console.error(`[API Router Exception on ${pathname}]:`, err);
@@ -330,7 +344,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         error: "INTERNAL_SERVER_ERROR",
         message: err?.message || "Terjadi kesalahan internal pada server API.",
       }),
-      { status: 500, headers: jsonHeaders },
+      { status: 500, headers: jsonHeaders }
     );
   }
 }
