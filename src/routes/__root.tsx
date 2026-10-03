@@ -48,11 +48,14 @@ function ErrorComponent({ error, reset }: { error: any; reset?: () => void }) {
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
-        {error?.message && (
-          <p className="mt-3 text-xs font-mono text-muted-foreground/80 bg-muted/60 p-2.5 rounded border border-border/40 break-all text-left">
-            Error: {error.message}
-          </p>
-        )}
+        {(() => {
+          const msg = error?.message || (typeof error === "string" ? error : null);
+          return msg ? (
+            <p className="mt-3 text-xs font-mono text-muted-foreground/80 bg-muted/60 p-2.5 rounded border border-border/40 break-all text-left">
+              Error: {msg}
+            </p>
+          ) : null;
+        })()}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
