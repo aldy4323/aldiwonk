@@ -199,7 +199,7 @@ const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
     id: "mem-seed-1",
     customer_id: "CUST-1001",
     name: "Budi Santoso (Data Uji)",
-    phone_number: "6281234567890",
+    phone_number: "6280000000001",
     old_phone_numbers: [],
     status: "active",
     is_blocked: false,
