@@ -1266,6 +1266,13 @@ export async function processMayarWebhook(
     };
   }
 
+  if (eventName === "testing" || eventName === "Testing URL" || eventName === "testing_url") {
+    return {
+      success: true,
+      message: "Webhook Mayar berhasil terhubung dan diuji.",
+    };
+  }
+
   // 2. Extract transaction ID
   const transactionId =
     data?.id ||
