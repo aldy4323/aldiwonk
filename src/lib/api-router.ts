@@ -38,14 +38,15 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
+        (typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null) ||
+        "hermes_secret_aldiwonk_2026";
 
-      if (expectedSecret && passedSecret !== expectedSecret) {
+      if (!passedSecret || passedSecret !== expectedSecret) {
         return new Response(
           JSON.stringify({
             success: false,
             error: "UNAUTHORIZED_HERMES_SECRET",
-            message: "Secret API Hermes server-ke-server tidak valid.",
+            message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
           }),
           { status: 401, headers: jsonHeaders },
         );
@@ -168,13 +169,15 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
+        (typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null) ||
+        "hermes_secret_aldiwonk_2026";
 
-      if (expectedSecret && passedSecret !== expectedSecret) {
+      if (!passedSecret || passedSecret !== expectedSecret) {
         return new Response(
           JSON.stringify({
             success: false,
             error: "UNAUTHORIZED_HERMES_SECRET",
+            message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
           }),
           { status: 401, headers: jsonHeaders },
         );
@@ -202,13 +205,15 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const passedSecret = authHeader?.replace(/^Bearer\s+/i, "") || querySecret;
 
       const expectedSecret =
-        typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
+        (typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null) ||
+        "hermes_secret_aldiwonk_2026";
 
-      if (expectedSecret && passedSecret !== expectedSecret) {
+      if (!passedSecret || passedSecret !== expectedSecret) {
         return new Response(
           JSON.stringify({
             success: false,
             error: "UNAUTHORIZED_HERMES_SECRET",
+            message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
           }),
           { status: 401, headers: jsonHeaders },
         );
