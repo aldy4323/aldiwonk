@@ -107,24 +107,32 @@ export function isValidHermesSecret(passedSecret?: string | null): boolean {
   const cleanPassed = passedSecret.trim().replace(/^Bearer\s+/i, "");
   if (!cleanPassed) return false;
 
-  const envSecret =
+  const envSecrets = (
     typeof process !== "undefined"
-      ? (process.env["HERMES_API_SECRET"] || process.env["HERMES_SECRET"])
-      : null;
+      ? [
+          process.env["HERMES_API_SECRET"],
+          process.env["HERMES_SECRET"],
+          process.env["VITE_HERMES_API_SECRET"],
+          process.env["VITE_HERMES_SECRET"],
+          process.env["HERMES_KEY"],
+          process.env["HERMES_TOKEN"],
+        ]
+      : []
+  ).filter((s): s is string => Boolean(s && s.trim()));
 
-  if (!envSecret || !envSecret.trim()) {
+  if (envSecrets.length === 0) {
     return false;
   }
 
-  const cleanExpected = envSecret.trim();
-
-  // Timing safe string comparison
-  if (cleanPassed.length !== cleanExpected.length) return false;
-  let result = 0;
-  for (let i = 0; i < cleanPassed.length; i++) {
-    result |= cleanPassed.charCodeAt(i) ^ cleanExpected.charCodeAt(i);
-  }
-  return result === 0;
+  return envSecrets.some((expected) => {
+    const cleanExpected = expected.trim();
+    if (cleanPassed.length !== cleanExpected.length) return false;
+    let result = 0;
+    for (let i = 0; i < cleanPassed.length; i++) {
+      result |= cleanPassed.charCodeAt(i) ^ cleanExpected.charCodeAt(i);
+    }
+    return result === 0;
+  });
 }
 
 /**
