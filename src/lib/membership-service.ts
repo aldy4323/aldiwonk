@@ -100,6 +100,25 @@ export function normalizePhoneNumber(phone: string): string {
 }
 
 /**
+ * Sanitizes WhatsApp group invite URLs by stripping any query parameters like ?mode=gi_t
+ * that can cause WhatsApp app to reject group join codes.
+ */
+export function sanitizeGroupInviteUrl(urlStr?: string | null): string {
+  const fallback = "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899";
+  if (!urlStr) return fallback;
+  const trimmed = urlStr.trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    parsed.search = "";
+    return parsed.toString().replace(/\/$/, "");
+  } catch {
+    return trimmed.split("?")[0] || fallback;
+  }
+}
+
+
+/**
  * Validates Hermes API secret strictly against server environment variables without any hardcoded secrets or fallbacks.
  */
 export function isValidHermesSecret(passedSecret?: string | null): boolean {
@@ -792,6 +811,41 @@ export async function unblockCustomer(membershipId: string): Promise<boolean> {
 }
 
 /**
+ * Delete Customer Record permanently
+ */
+export async function deleteCustomer(membershipId: string): Promise<boolean> {
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.id === membershipId);
+  if (!target) return false;
+
+  if (supabase) {
+    const { error } = await supabase
+      .from("memberships")
+      .delete()
+      .eq("id", membershipId);
+
+    if (error) {
+      console.error("Gagal menghapus membership di Supabase:", error);
+    }
+  }
+
+  const localList = getLocalItem<MembershipRecord[]>(
+    LOCAL_STORAGE_MEMBERSHIPS_KEY,
+    INITIAL_SEED_MEMBERSHIPS,
+  );
+  const updatedList = localList.filter((m) => m.id !== membershipId);
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedList);
+
+  await logAdminAction("DELETE_CUSTOMER", target.customer_id, {
+    name: target.name,
+    phone_number: target.phone_number,
+    deleted_at: new Date().toISOString(),
+  });
+
+  return true;
+}
+
+/**
  * Fetch Transactions
  */
 export async function fetchMembershipTransactions(): Promise<MembershipTransaction[]> {
@@ -1057,9 +1111,9 @@ export async function triggerHermesBot(log: HermesSyncLog): Promise<{
       ? process.env["HERMES_BOT_URL"] || process.env["HERMES_WEBHOOK_URL"]
       : null;
 
-  const DEFAULT_GROUP_INVITE =
-    (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
-    "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+  const rawInvite =
+    typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
+  const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
   const isGrant = log.action === "grant_access";
   const payload = {
@@ -1425,23 +1479,33 @@ export async function processMayarWebhook(
   // 5. Map product to Package Days (7, 10, or 30 days)
   const mappings = await fetchMayarMappings();
   const matchedMapping = mappings.find((m) => {
-    if (!m.product_id) return false;
-    const cleanMappingId = m.product_id.trim().replace(/\/+$/, "");
-    const cleanProdId = String(productId).trim().replace(/\/+$/, "");
+    if (!m.product_id && !m.product_name) return false;
+    const cleanMappingId = (m.product_id || "").trim().replace(/\/+$/, "");
+    const cleanProdId = String(productId || "").trim().replace(/\/+$/, "");
 
-    if (cleanMappingId === cleanProdId) return true;
-    if (cleanProdId && (cleanMappingId.includes(cleanProdId) || cleanProdId.includes(cleanMappingId))) return true;
-    if (m.product_name && productName && productName.toLowerCase().includes(m.product_name.toLowerCase())) return true;
+    if (cleanMappingId && cleanProdId && cleanMappingId === cleanProdId) return true;
+    if (cleanProdId && cleanMappingId && (cleanMappingId.includes(cleanProdId) || cleanProdId.includes(cleanMappingId))) return true;
+
+    const normMapName = m.product_name ? m.product_name.toLowerCase().trim() : "";
+    const normProdName = productName ? productName.toLowerCase().trim() : "";
+    if (normMapName && normProdName && (normProdName.includes(normMapName) || normMapName.includes(normProdName))) return true;
+
     return false;
   });
 
   let packageDays: PackageDays = 30; // Default if unmapped
   if (matchedMapping) {
     packageDays = matchedMapping.package_days;
-  } else if (productName.includes("7") || String(productId).includes("7")) {
-    packageDays = 7;
-  } else if (productName.includes("10") || String(productId).includes("10")) {
-    packageDays = 10;
+  } else {
+    // Parse package duration from product name or URL slug strictly (never check raw UUID hashes for single digits!)
+    const targetText = `${productName} ${productId}`.toLowerCase();
+    if (/\b(30|30d|30-hari|30\s*hari)\b/i.test(targetText)) {
+      packageDays = 30;
+    } else if (/\b(10|10d|10-hari|10\s*hari)\b/i.test(targetText)) {
+      packageDays = 10;
+    } else if (/\b(7|7d|7-hari|7\s*hari)\b/i.test(targetText)) {
+      packageDays = 7;
+    }
   }
 
   // 6. Find or Create Customer Record (by phone or by email in notes)

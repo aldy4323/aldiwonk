@@ -7,6 +7,7 @@ import {
   processMayarWebhook,
   updateHermesLogStatus,
   retryHermesSync,
+  sanitizeGroupInviteUrl,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
 
@@ -129,9 +130,9 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
 
       const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
       const hasAccess = status === "active";
-      const DEFAULT_GROUP_INVITE =
-        (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
-        "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+      const rawInvite =
+        (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null);
+      const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
       return new Response(
         JSON.stringify({

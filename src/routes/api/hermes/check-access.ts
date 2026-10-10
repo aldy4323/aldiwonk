@@ -6,6 +6,7 @@ import {
   formatInWIB,
   calculateEffectiveStatus,
   isValidHermesSecret,
+  sanitizeGroupInviteUrl,
 } from "@/lib/membership-service";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
@@ -76,9 +77,8 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
 
     const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
     const hasAccess = status === "active";
-    const DEFAULT_GROUP_INVITE =
-      (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
-      "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+    const rawInvite = typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
+    const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
     return {
       found: true,

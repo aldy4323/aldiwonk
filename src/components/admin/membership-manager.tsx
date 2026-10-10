@@ -46,6 +46,7 @@ import {
   XCircle,
   HelpCircle,
   Calendar,
+  Trash2,
 } from "lucide-react";
 import {
   fetchMemberships,
@@ -54,6 +55,7 @@ import {
   updateCustomerPhone,
   blockCustomer,
   unblockCustomer,
+  deleteCustomer,
   fetchMembershipTransactions,
   fetchMayarMappings,
   saveMayarMapping,
@@ -95,6 +97,7 @@ export function MembershipManager() {
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
   const [isMappingModalOpen, setIsMappingModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const [selectedCustomer, setSelectedCustomer] = useState<MembershipRecord | null>(null);
 
@@ -250,6 +253,20 @@ export function MembershipManager() {
         setBlockReason("");
         loadAllData();
       }
+    }
+  };
+
+  const handleDeleteSubmit = async () => {
+    if (!selectedCustomer) return;
+
+    const success = await deleteCustomer(selectedCustomer.id);
+    if (success) {
+      toast.success(`Data pelanggan ${selectedCustomer.name} berhasil dihapus.`);
+      setIsDeleteModalOpen(false);
+      setSelectedCustomer(null);
+      loadAllData();
+    } else {
+      toast.error("Gagal menghapus data pelanggan");
     }
   };
 
@@ -698,6 +715,19 @@ export function MembershipManager() {
                             Blokir Akses
                           </Button>
                         )}
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedCustomer(cust);
+                            setIsDeleteModalOpen(true);
+                          }}
+                          className="text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60"
+                        >
+                          <Trash2 className="size-3.5 mr-1" />
+                          Hapus
+                        </Button>
                       </div>
                     </div>
                   </Card>
@@ -1226,6 +1256,45 @@ export function MembershipManager() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 6: DELETE CUSTOMER CONFIRMATION */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg text-destructive flex items-center gap-2">
+              <AlertTriangle className="size-5" /> Hapus Pelanggan
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Apakah Anda yakin ingin menghapus data pelanggan ini dari sistem?
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedCustomer && (
+            <div className="space-y-3 py-2">
+              <div className="rounded-lg bg-muted p-3 space-y-1 text-xs">
+                <p><strong>Nama:</strong> {selectedCustomer.name}</p>
+                <p><strong>ID Pelanggan:</strong> {selectedCustomer.customer_id}</p>
+                <p><strong>Nomor WA:</strong> {selectedCustomer.phone_number}</p>
+                <p><strong>Status:</strong> {selectedCustomer.status.toUpperCase()}</p>
+              </div>
+
+              <div className="rounded bg-destructive/10 border border-destructive/30 p-3 text-xs text-destructive">
+                <p className="font-semibold">⚠️ Peringatan:</p>
+                <p>Tindakan ini akan menghapus data pelanggan secara permanen dari basis data. Data yang telah dihapus tidak dapat dikembalikan.</p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="pt-2">
+            <Button type="button" variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
+              Batal
+            </Button>
+            <Button onClick={handleDeleteSubmit} variant="destructive" className="font-semibold">
+              <Trash2 className="size-3.5 mr-1.5" /> Hapus Permanen
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
