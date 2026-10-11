@@ -657,8 +657,8 @@ export function MembershipManager() {
                         )}
                       </div>
 
-                      {/* Right Side: Grid 2x2 Tombol Aksi (Simetris & Rapi) */}
-                      <div className="grid grid-cols-2 gap-2 shrink-0 border-t pt-4 lg:border-t-0 lg:pt-0 w-full sm:w-auto">
+                      {/* Right Side: 1 Baris Sejajar dengan Icon Button Hapus Minimalis (Opsi 1) */}
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 border-t pt-4 lg:border-t-0 lg:pt-0">
                         <Button
                           size="sm"
                           variant="outline"
@@ -667,7 +667,7 @@ export function MembershipManager() {
                             setExtendDays(cust.package_days || 30);
                             setIsExtendModalOpen(true);
                           }}
-                          className="text-xs border-gold/40 text-gold hover:bg-gold/10 justify-center h-8"
+                          className="text-xs border-gold/40 text-gold hover:bg-gold/10"
                         >
                           <Zap className="size-3.5 mr-1" />
                           Perpanjang Akses
@@ -681,7 +681,7 @@ export function MembershipManager() {
                             setNewPhoneNumber("");
                             setIsPhoneModalOpen(true);
                           }}
-                          className="text-xs justify-center h-8"
+                          className="text-xs"
                         >
                           <PhoneCall className="size-3.5 mr-1" />
                           Ubah WA
@@ -695,7 +695,7 @@ export function MembershipManager() {
                               setSelectedCustomer(cust);
                               setIsBlockModalOpen(true);
                             }}
-                            className="text-xs border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10 justify-center h-8"
+                            className="text-xs border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10"
                           >
                             <ShieldCheck className="size-3.5 mr-1" />
                             Buka Blokir
@@ -709,7 +709,7 @@ export function MembershipManager() {
                               setBlockReason("");
                               setIsBlockModalOpen(true);
                             }}
-                            className="text-xs border-destructive/50 text-destructive hover:bg-destructive/10 justify-center h-8"
+                            className="text-xs border-destructive/50 text-destructive hover:bg-destructive/10"
                           >
                             <Ban className="size-3.5 mr-1" />
                             Blokir Akses
@@ -723,10 +723,11 @@ export function MembershipManager() {
                             setSelectedCustomer(cust);
                             setIsDeleteModalOpen(true);
                           }}
-                          className="text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 justify-center h-8"
+                          className="text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 px-2.5 h-8"
+                          title="Hapus Data Pelanggan"
+                          aria-label="Hapus Data Pelanggan"
                         >
-                          <Trash2 className="size-3.5 mr-1" />
-                          Hapus
+                          <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </div>
