@@ -818,6 +818,21 @@ export async function deleteCustomer(membershipId: string): Promise<boolean> {
   const target = memberships.find((m) => m.id === membershipId);
   if (!target) return false;
 
+  // 1. Trigger Hermes WhatsApp bot to kick user & revoke consultation access immediately
+  try {
+    await addHermesLog({
+      membership_id: null, // Set to null so PostgreSQL CASCADE doesn't remove this audit log
+      customer_id: target.customer_id,
+      phone_number: target.phone_number,
+      action: "revoke_access",
+      wa_status: "pending",
+      group_action: `Pelanggan ${target.name} (${target.customer_id}) dihapus oleh admin. Akses dicabut & dikeluarkan dari grup WhatsApp.`,
+    });
+  } catch (err) {
+    console.error("[deleteCustomer] Hermes revoke trigger failed:", err);
+  }
+
+  // 2. Delete from Supabase
   if (supabase) {
     const { error } = await supabase
       .from("memberships")
