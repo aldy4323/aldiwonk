@@ -10,6 +10,18 @@ import {
   sanitizeGroupInviteUrl,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
+import {
+  sendEmail,
+  verifySmtp,
+  triggerLeadAutoresponder,
+} from "./email-service";
+import { supabase, isSupabaseConfigured } from "./supabase";
+import { getMarketingConfig } from "./content-store";
+import {
+  saveEmailBroadcast,
+  getEmailSeries,
+  addEmailDeliveryLog,
+} from "./email-series-store";
 
 export async function handleApiRoute(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
@@ -325,6 +337,255 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       return new Response(JSON.stringify(result), {
         status: result.success ? 200 : 400,
         headers: jsonHeaders,
+      });
+    }
+
+    // 5. ENDPOINT: /api/marketing/optin (Form Lead Magnet & Instant Autoresponder)
+    if (pathname === "/api/marketing/optin") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED" }),
+          { status: 405, headers: jsonHeaders }
+        );
+      }
+
+      const body = await request.json().catch(() => ({}));
+      const name = String(body.name || body.initial_name || "").trim();
+      const email = String(body.email || "").trim().toLowerCase();
+      const rawPhone = String(body.phone || body.phone_number || "").trim();
+      const phone = normalizePhoneNumber(rawPhone) || rawPhone || "-";
+      const sourceSlug = String(body.sourceSlug || body.slug || "landing-page").trim();
+      const sourceTitle = String(body.sourceTitle || body.title || "Landing Page").trim();
+
+      if (!name || !email) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_FIELDS",
+            message: "Nama dan Alamat Email wajib diisi.",
+          }),
+          { status: 400, headers: jsonHeaders }
+        );
+      }
+
+      // Basic email regex
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "INVALID_EMAIL",
+            message: "Format alamat email tidak valid.",
+          }),
+          { status: 400, headers: jsonHeaders }
+        );
+      }
+
+      // 1. Save or Upsert to Supabase leads table
+      if (isSupabaseConfigured && supabase) {
+        try {
+          await supabase.from("leads").upsert(
+            {
+              phone_number: phone !== "-" ? phone : `email-${email}`,
+              initial_name: name,
+              email: email,
+              status: "new",
+              notes: `Mendaftar dari landing page: ${sourceTitle} (/${sourceSlug})`,
+              last_activity_at: new Date().toISOString(),
+            },
+            { onConflict: "phone_number" }
+          );
+        } catch (dbErr: any) {
+          console.warn("[Optin DB notice]:", dbErr?.message);
+        }
+      }
+
+      // 2. Trigger Instant Autoresponder Email (Day 0)
+      const marketingConfig = getMarketingConfig();
+      const emailResult = await triggerLeadAutoresponder({
+        name,
+        email,
+        phone,
+        sourceTitle,
+        config: marketingConfig,
+      });
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message:
+            "Terima kasih! Pendaftaran berhasil dicatat. Akses materi dan link telah dikirimkan ke email Anda.",
+          emailDelivery: emailResult,
+        }),
+        { status: 200, headers: jsonHeaders }
+      );
+    }
+
+    // 6. ENDPOINT: /api/marketing/verify-smtp
+    if (pathname === "/api/marketing/verify-smtp") {
+      const body = await request.json().catch(() => ({}));
+      const config = body.config || getMarketingConfig();
+      const result = await verifySmtp(config);
+      return new Response(JSON.stringify(result), {
+        status: result.success ? 200 : 400,
+        headers: jsonHeaders,
+      });
+    }
+
+    // 7. ENDPOINT: /api/marketing/test-email
+    if (pathname === "/api/marketing/test-email") {
+      const body = await request.json().catch(() => ({}));
+      const targetEmail = String(body.targetEmail || "").trim();
+      const config = body.config || getMarketingConfig();
+
+      if (!targetEmail) {
+        return new Response(
+          JSON.stringify({ success: false, message: "Target email diperlukan untuk uji coba." }),
+          { status: 400, headers: jsonHeaders }
+        );
+      }
+
+      const result = await sendEmail({
+        to: targetEmail,
+        toName: "Admin Aldi Wonk",
+        subject: "[TEST EMAIL] Verifikasi Pengiriman Email Marketing Mandiri",
+        bodyContent:
+          "Halo Coach Aldi,\n\nIni adalah email uji coba dari sistem Email Marketing Mandiri website aldiwonkaksan.com.\n\nJika email ini sampai di kotak masuk Anda, artinya server SMTP Anda telah terkonfigurasi dengan sempurna dan siap melakukan pengiriman Autoresponder & Broadcast ke calon klien.\n\nSelamat berkarya!",
+        config,
+      });
+
+      return new Response(JSON.stringify(result), {
+        status: result.success ? 200 : 400,
+        headers: jsonHeaders,
+      });
+    }
+
+    // 8. ENDPOINT: /api/marketing/broadcast
+    if (pathname === "/api/marketing/broadcast") {
+      const body = await request.json().catch(() => ({}));
+      const subject = String(body.subject || "").trim();
+      const bodyContent = String(body.bodyContent || "").trim();
+      const ctaText = body.ctaText ? String(body.ctaText).trim() : undefined;
+      const ctaUrl = body.ctaUrl ? String(body.ctaUrl).trim() : undefined;
+
+      if (!subject || !bodyContent) {
+        return new Response(
+          JSON.stringify({ success: false, message: "Subjek dan Isi Pesan broadcast wajib diisi." }),
+          { status: 400, headers: jsonHeaders }
+        );
+      }
+
+      // Fetch all leads with valid emails from Supabase
+      let leadsList: { email: string; name: string }[] = [];
+
+      if (isSupabaseConfigured && supabase) {
+        const { data } = await supabase
+          .from("leads")
+          .select("email, initial_name")
+          .not("email", "is", null);
+
+        if (data && data.length > 0) {
+          leadsList = data
+            .filter((l) => l.email && l.email.includes("@") && l.email !== "-")
+            .map((l) => ({ email: l.email!, name: l.initial_name || "Sahabat" }));
+        }
+      }
+
+      // If no remote leads found, provide sample or abort
+      if (leadsList.length === 0) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            message: "Tidak ada kontak leads dengan email terdaftar di database untuk dibroadcast.",
+          }),
+          { status: 400, headers: jsonHeaders }
+        );
+      }
+
+      const config = getMarketingConfig();
+      let sentCount = 0;
+      let failCount = 0;
+
+      // Send to each lead with slight throttling
+      for (const lead of leadsList) {
+        const res = await sendEmail({
+          to: lead.email,
+          toName: lead.name,
+          subject,
+          bodyContent,
+          ctaText,
+          ctaUrl,
+          config,
+        });
+
+        if (res.success) {
+          sentCount++;
+        } else {
+          failCount++;
+        }
+      }
+
+      // Record broadcast history
+      saveEmailBroadcast({
+        id: `broadcast-${Date.now()}`,
+        title: subject,
+        subject,
+        bodyContent,
+        recipientsCount: sentCount,
+        status: "sent",
+        sentAt: new Date().toISOString(),
+      });
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: `Broadcast selesai! Terkirim ke ${sentCount} kontak${
+            failCount > 0 ? `, gagal: ${failCount}` : ""
+          }.`,
+          sentCount,
+          failCount,
+        }),
+        { status: 200, headers: jsonHeaders }
+      );
+    }
+
+    // 9. ENDPOINT: /api/marketing/unsubscribe
+    if (pathname === "/api/marketing/unsubscribe") {
+      const emailParam = url.searchParams.get("email") || "";
+      if (emailParam && isSupabaseConfigured && supabase) {
+        try {
+          await supabase
+            .from("leads")
+            .update({ status: "archived", notes: "Unsubscribed by user" })
+            .eq("email", emailParam);
+        } catch (_e) {}
+      }
+
+      const unsubscribeHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Berhasil Berhenti Berlangganan — Aldi Wonk Aksan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1329; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; text-align: center; }
+    .card { background: #111d3d; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 12px; padding: 40px 30px; max-width: 480px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    h1 { color: #d4af37; font-size: 22px; margin-bottom: 12px; }
+    p { color: #94a3b8; font-size: 14px; line-height: 1.6; }
+    a { display: inline-block; margin-top: 24px; background: #d4af37; color: #0b1329; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Berhenti Berlangganan Berhasil</h1>
+    <p>Alamat email Anda telah dihapus dari daftar email edukasi rutin kami. Anda tidak akan lagi menerima email series atau broadcast berikutnya.</p>
+    <a href="https://aldiwonkaksan.com">Kembali ke Beranda</a>
+  </div>
+</body>
+</html>`;
+
+      return new Response(unsubscribeHtml, {
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
       });
     }
 

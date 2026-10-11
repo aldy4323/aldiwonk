@@ -83,9 +83,19 @@ export interface MarketingConfig {
   whatsappNumber: string;
   waConsultTemplate: string;
   waFollowupTemplate: string;
-  emailProvider: "none" | "brevo" | "mailchimp" | "convertkit";
+  emailProvider: "none" | "self-hosted" | "brevo" | "mailchimp" | "convertkit";
   emailApiKey: string;
   emailListId: string;
+  // Self-hosted SMTP Configuration
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpSecure?: boolean;
+  smtpUser?: string;
+  smtpPass?: string;
+  senderEmail?: string;
+  senderName?: string;
+  ebookDownloadUrl?: string;
+  waGroupInviteUrl?: string;
 }
 
 export type TemplateId = "navy-authority" | "sage-minimal" | "rose-warm";
@@ -525,9 +535,18 @@ export const DEFAULT_MARKETING: MarketingConfig = {
     "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
     'Halo Kak {nama}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik {test} dengan hasil "{hasil}".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.',
-  emailProvider: "none",
+  emailProvider: "self-hosted",
   emailApiKey: "",
   emailListId: "",
+  smtpHost: "",
+  smtpPort: 465,
+  smtpSecure: true,
+  smtpUser: "",
+  smtpPass: "",
+  senderEmail: "halo@aldiwonkaksan.com",
+  senderName: "Aldi Wonk Aksan (CHt, CI)",
+  ebookDownloadUrl: "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf",
+  waGroupInviteUrl: "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899",
 };
 
 export const DEFAULT_TEMPLATE: TemplateId = "navy-authority";
