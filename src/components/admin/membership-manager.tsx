@@ -575,9 +575,9 @@ export function MembershipManager() {
                           : "border-emerald-500/30 bg-emerald-500/5"
                     }`}
                   >
-                    <div className="p-5 space-y-4">
-                      {/* Top Header Row: Customer ID & Status Badges (Kiri) + Tombol Hapus (Kanan) */}
-                      <div className="flex items-center justify-between gap-3 border-b border-border/40 pb-3">
+                    <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                      {/* Left Side: Info Pelanggan & Status */}
+                      <div className="space-y-2 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="outline" className="font-mono text-xs text-gold border-gold/40">
                             {cust.customer_id}
@@ -610,7 +610,112 @@ export function MembershipManager() {
                           )}
                         </div>
 
-                        {/* Tombol Hapus Pelanggan di Pojok Kanan Atas Kartu */}
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h3 className="font-display text-lg font-semibold text-foreground">
+                            {cust.name}
+                          </h3>
+                          <span className="text-xs font-mono text-muted-foreground flex items-center gap-1 bg-background px-2 py-1 rounded border">
+                            <Smartphone className="size-3 text-gold" />
+                            {cust.phone_number}
+                          </span>
+                        </div>
+
+                        {/* Validity Dates in Asia/Jakarta (WIB) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Calendar className="size-3.5 text-muted-foreground" />
+                            <span>Mulai: <strong className="text-foreground">{formatInWIB(cust.membership_start_at)}</strong></span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Clock className="size-3.5 text-muted-foreground" />
+                            <span>Berakhir: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong></span>
+                          </div>
+                        </div>
+
+                        {/* Old Phone Numbers History */}
+                        {Array.isArray(cust.old_phone_numbers) && cust.old_phone_numbers.length > 0 && (
+                          <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5">
+                            <History className="size-3 text-amber-500" />
+                            <span>Riwayat Nomor Lama: {cust.old_phone_numbers.join(", ")} (Akses dicabut)</span>
+                          </div>
+                        )}
+
+                        {/* Block Reason if blocked */}
+                        {isBlocked && (
+                          <div className="rounded bg-destructive/10 border border-destructive/30 p-2 text-xs text-destructive flex items-center gap-2">
+                            <AlertTriangle className="size-4 shrink-0" />
+                            <span>
+                              <strong>Alasan Blokir:</strong> {cust.blocked_reason || "Tidak ada alasan spesifik"} ({formatInWIB(cust.blocked_at)})
+                            </span>
+                          </div>
+                        )}
+
+                        {cust.notes && (
+                          <p className="text-xs text-muted-foreground italic">
+                            Catatan: "{cust.notes}"
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Right Side: Grid 2x2 Tombol Aksi (Simetris & Rapi) */}
+                      <div className="grid grid-cols-2 gap-2 shrink-0 border-t pt-4 lg:border-t-0 lg:pt-0 w-full sm:w-auto">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedCustomer(cust);
+                            setExtendDays(cust.package_days || 30);
+                            setIsExtendModalOpen(true);
+                          }}
+                          className="text-xs border-gold/40 text-gold hover:bg-gold/10 justify-center h-8"
+                        >
+                          <Zap className="size-3.5 mr-1" />
+                          Perpanjang Akses
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedCustomer(cust);
+                            setNewPhoneNumber("");
+                            setIsPhoneModalOpen(true);
+                          }}
+                          className="text-xs justify-center h-8"
+                        >
+                          <PhoneCall className="size-3.5 mr-1" />
+                          Ubah WA
+                        </Button>
+
+                        {cust.is_blocked ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedCustomer(cust);
+                              setIsBlockModalOpen(true);
+                            }}
+                            className="text-xs border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10 justify-center h-8"
+                          >
+                            <ShieldCheck className="size-3.5 mr-1" />
+                            Buka Blokir
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedCustomer(cust);
+                              setBlockReason("");
+                              setIsBlockModalOpen(true);
+                            }}
+                            className="text-xs border-destructive/50 text-destructive hover:bg-destructive/10 justify-center h-8"
+                          >
+                            <Ban className="size-3.5 mr-1" />
+                            Blokir Akses
+                          </Button>
+                        )}
+
                         <Button
                           size="sm"
                           variant="outline"
@@ -618,124 +723,11 @@ export function MembershipManager() {
                             setSelectedCustomer(cust);
                             setIsDeleteModalOpen(true);
                           }}
-                          className="h-7 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 shrink-0"
-                          title="Hapus Data Pelanggan"
+                          className="text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 justify-center h-8"
                         >
                           <Trash2 className="size-3.5 mr-1" />
                           Hapus
                         </Button>
-                      </div>
-
-                      {/* Main Row: Info Pelanggan & 3 Tombol Aksi Membership */}
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        {/* Info Pelanggan */}
-                        <div className="space-y-2 min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-3">
-                            <h3 className="font-display text-lg font-semibold text-foreground">
-                              {cust.name}
-                            </h3>
-                            <span className="text-xs font-mono text-muted-foreground flex items-center gap-1 bg-background px-2 py-1 rounded border">
-                              <Smartphone className="size-3 text-gold" />
-                              {cust.phone_number}
-                            </span>
-                          </div>
-
-                          {/* Validity Dates in Asia/Jakarta (WIB) */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                            <div className="flex items-center gap-1.5 text-muted-foreground">
-                              <Calendar className="size-3.5 text-muted-foreground" />
-                              <span>Mulai: <strong className="text-foreground">{formatInWIB(cust.membership_start_at)}</strong></span>
-                            </div>
-                            <div className="flex items-center gap-1.5 text-muted-foreground">
-                              <Clock className="size-3.5 text-muted-foreground" />
-                              <span>Berakhir: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong></span>
-                            </div>
-                          </div>
-
-                          {/* Old Phone Numbers History */}
-                          {Array.isArray(cust.old_phone_numbers) && cust.old_phone_numbers.length > 0 && (
-                            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5">
-                              <History className="size-3 text-amber-500" />
-                              <span>Riwayat Nomor Lama: {cust.old_phone_numbers.join(", ")} (Akses dicabut)</span>
-                            </div>
-                          )}
-
-                          {/* Block Reason if blocked */}
-                          {isBlocked && (
-                            <div className="rounded bg-destructive/10 border border-destructive/30 p-2 text-xs text-destructive flex items-center gap-2">
-                              <AlertTriangle className="size-4 shrink-0" />
-                              <span>
-                                <strong>Alasan Blokir:</strong> {cust.blocked_reason || "Tidak ada alasan spesifik"} ({formatInWIB(cust.blocked_at)})
-                              </span>
-                            </div>
-                          )}
-
-                          {cust.notes && (
-                            <p className="text-xs text-muted-foreground italic">
-                              Catatan: "{cust.notes}"
-                            </p>
-                          )}
-                        </div>
-
-                        {/* 3 Tombol Aksi Operasional (Sejajar Rapi) */}
-                        <div className="flex flex-wrap items-center gap-2 shrink-0 border-t pt-4 lg:border-t-0 lg:pt-0">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedCustomer(cust);
-                              setExtendDays(cust.package_days || 30);
-                              setIsExtendModalOpen(true);
-                            }}
-                            className="text-xs border-gold/40 text-gold hover:bg-gold/10"
-                          >
-                            <Zap className="size-3.5 mr-1" />
-                            Perpanjang Akses
-                          </Button>
-
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedCustomer(cust);
-                              setNewPhoneNumber("");
-                              setIsPhoneModalOpen(true);
-                            }}
-                            className="text-xs"
-                          >
-                            <PhoneCall className="size-3.5 mr-1" />
-                            Ubah WA
-                          </Button>
-
-                          {cust.is_blocked ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setSelectedCustomer(cust);
-                                setIsBlockModalOpen(true);
-                              }}
-                              className="text-xs border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10"
-                            >
-                              <ShieldCheck className="size-3.5 mr-1" />
-                              Buka Blokir
-                            </Button>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setSelectedCustomer(cust);
-                                setBlockReason("");
-                                setIsBlockModalOpen(true);
-                              }}
-                              className="text-xs border-destructive/50 text-destructive hover:bg-destructive/10"
-                            >
-                              <Ban className="size-3.5 mr-1" />
-                              Blokir Akses
-                            </Button>
-                          )}
-                        </div>
                       </div>
                     </div>
                   </Card>
