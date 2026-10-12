@@ -107,11 +107,12 @@ export function renderBrandedEmailHtml({
  * Creates a nodemailer transporter based on the user's config
  */
 export function getMailTransporter(config: MarketingConfig) {
-  const host = config.smtpHost || process.env.SMTP_HOST || "";
+  const host = (config.smtpHost || process.env.SMTP_HOST || "").trim();
   const port = Number(config.smtpPort || process.env.SMTP_PORT || 465);
   const secure = config.smtpSecure !== undefined ? config.smtpSecure : port === 465;
-  const user = config.smtpUser || process.env.SMTP_USER || "";
-  const pass = config.smtpPass || process.env.SMTP_PASS || "";
+  const user = (config.smtpUser || process.env.SMTP_USER || "").trim();
+  // Strip all whitespaces in password (Google App Passwords are shown with spaces like 'abcd efgh ijkl mnop')
+  const pass = (config.smtpPass || process.env.SMTP_PASS || "").replace(/\s+/g, "");
 
   if (!host || !user) {
     return null;
@@ -130,6 +131,25 @@ export function getMailTransporter(config: MarketingConfig) {
       rejectUnauthorized: false,
     },
   });
+}
+
+/**
+ * Human-friendly error translation for common SMTP errors
+ */
+function formatSmtpErrorMessage(rawError: string): string {
+  if (rawError.includes("535") || rawError.includes("BadCredentials") || rawError.includes("Username and Password not accepted")) {
+    return "Gagal Login (Bad Credentials): Google/Server menolak username atau password. Jika menggunakan Gmail, Anda WAJIB menggunakan 'Sandi Aplikasi (App Password)' 16 huruf dari Google (bukan password login biasa). Buka myaccount.google.com → Keamanan → Sandi Aplikasi.";
+  }
+  if (rawError.includes("553") || rawError.includes("not match the authenticated user")) {
+    return "Alamat Pengirim Ditolak: Server SMTP mengharuskan email pengirim sama dengan email login Anda.";
+  }
+  if (rawError.includes("ETIMEDOUT") || rawError.includes("ESOCKETTIMEDOUT")) {
+    return "Koneksi Timeout: Server tidak dapat menjangkau host SMTP. Coba ganti Port ke 465 (SSL) atau 587 (TLS).";
+  }
+  if (rawError.includes("ECONNREFUSED")) {
+    return "Koneksi Ditolak: Server SMTP tidak aktif di port tersebut.";
+  }
+  return rawError;
 }
 
 /**
@@ -152,9 +172,10 @@ export async function verifySmtp(config: MarketingConfig): Promise<{ success: bo
     };
   } catch (error: any) {
     console.error("[SMTP Verify Error]:", error);
+    const friendlyMsg = formatSmtpErrorMessage(error?.message || "Kesalahan otentikasi");
     return {
       success: false,
-      message: `Gagal terhubung ke SMTP: ${error?.message || "Kesalahan otentikasi"}`,
+      message: `Gagal terhubung ke SMTP: ${friendlyMsg}`,
     };
   }
 }
@@ -225,9 +246,16 @@ export async function sendEmail({
     };
   }
 
+  const isGmail = (config.smtpHost || "").toLowerCase().includes("gmail");
+  // For Gmail SMTP, 'from' address MUST match the authenticated Gmail user to avoid 553 error
+  const authenticatedUser = (config.smtpUser || "").trim();
+  const effectiveFromEmail = isGmail && authenticatedUser ? authenticatedUser : (config.senderEmail || authenticatedUser || "halo@aldiwonkaksan.com");
+  const replyToEmail = config.senderEmail || effectiveFromEmail;
+
   try {
     const info = await transporter.sendMail({
-      from: `"${senderName}" <${senderEmail}>`,
+      from: `"${senderName}" <${effectiveFromEmail}>`,
+      replyTo: replyToEmail,
       to: `"${sanitizedName}" <${to}>`,
       subject: parsedSubject,
       text: parsedBody,
@@ -246,6 +274,7 @@ export async function sendEmail({
     return { success: true, messageId: info.messageId };
   } catch (err: any) {
     console.error("[Send Email Error]:", err);
+    const friendlyError = formatSmtpErrorMessage(err?.message || "Gagal mengirim email");
     addEmailDeliveryLog({
       id: String(Date.now()),
       recipientEmail: to,
@@ -253,10 +282,10 @@ export async function sendEmail({
       subject: parsedSubject,
       status: "failed",
       sentAt: new Date().toISOString(),
-      errorMessage: err?.message || "Gagal mengirim email",
+      errorMessage: friendlyError,
     });
 
-    return { success: false, error: err?.message };
+    return { success: false, error: friendlyError };
   }
 }
 
