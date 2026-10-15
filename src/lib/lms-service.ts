@@ -421,12 +421,20 @@ export async function lmsLogin(rawPhone: string): Promise<{
   } else if (supabase) {
     // Check membership in Supabase table
     try {
+      const phoneVariants = [
+        phone,
+        phone.startsWith("62") ? "0" + phone.slice(2) : phone,
+        "+" + phone,
+      ];
+
       const { data: membership, error: memberErr } = await supabase
         .from("memberships")
         .select("name, phone_number, status, membership_end_at, package_days")
-        .eq("phone_number", phone)
+        .in("phone_number", phoneVariants)
         .eq("status", "active")
         .gt("membership_end_at", new Date().toISOString())
+        .order("membership_end_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
 
       if (memberErr) {
