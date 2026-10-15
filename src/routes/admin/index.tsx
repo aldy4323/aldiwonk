@@ -37,7 +37,9 @@ import {
   Globe,
   Activity,
   Crown,
+  BookOpen,
 } from "lucide-react";
+
 import {
   fetchDiagnosticSubmissions,
   updateSubmissionStatus,
@@ -54,6 +56,7 @@ import { TemplateSelector } from "@/components/admin/template-selector";
 import { LandingPageManager } from "@/components/admin/landing-page-manager";
 import { RealtimeAnalytics } from "@/components/admin/realtime-analytics";
 import { MembershipManager } from "@/components/admin/membership-manager";
+import { LmsManager } from "@/components/admin/lms-manager";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
 export const Route = createFileRoute("/admin/")({
@@ -78,7 +81,7 @@ function AdminDashboard() {
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "membership" | "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
+    "membership" | "lms" | "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
   >("membership");
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
@@ -420,6 +423,7 @@ function AdminDashboard() {
 
   const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
     { id: "membership", label: "Membership Konsultasi", icon: <Crown className="size-4" /> },
+    { id: "lms", label: "Pusat Edukasi (LMS)", icon: <BookOpen className="size-4 text-rose-500" /> },
     { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4 text-primary" /> },
     { id: "analytics", label: "Realtime Analytics", icon: <Activity className="size-4" /> },
     { id: "landing-pages", label: "Landing Page", icon: <Globe className="size-4" /> },
@@ -513,6 +517,7 @@ function AdminDashboard() {
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Non-CRM tabs */}
         {activeTab === "membership" && <MembershipManager />}
+        {activeTab === "lms" && <LmsManager />}
         {activeTab === "analytics" && <RealtimeAnalytics />}
         {activeTab === "landing-pages" && <LandingPageManager />}
         {activeTab === "content" && <ContentEditor />}
