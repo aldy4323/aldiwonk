@@ -2,8 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useCallback } from "react";
 import {
   getLmsSession,
+  setLmsSession,
   lmsLogin,
   lmsLogout,
+  getMemberDetails,
+  formatInWIB,
   getPublishedCourses,
   getModulesByCourse,
   getMemberProgress,
@@ -31,22 +34,52 @@ function LmsPortal() {
   const [selectedCourse, setSelectedCourse] = useState<LmsCourse | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<LmsLesson | null>(null);
 
+  const handleLogout = useCallback(async () => {
+    await lmsLogout();
+    setSession(null);
+    setMemberInfo(null);
+    setSelectedCourse(null);
+    setSelectedLesson(null);
+    setView("login");
+  }, []);
+
   useEffect(() => {
     if (session) {
       setView("dashboard");
-      // Reconstruct basic member info from session
+      // Initial optimistic member info from session
       setMemberInfo({
         name: session.member_name,
         phone_number: session.phone_number,
-        status: "active",
-        membership_end_at: session.expires_at,
-        package_days: 30,
-        is_active: true,
+        status: session.status || "active",
+        membership_end_at: session.membership_end_at || session.expires_at,
+        package_days: session.package_days || 30,
+        is_active: new Date(session.membership_end_at || session.expires_at).getTime() > Date.now(),
+      });
+
+      // Synchronize in real-time with actual membership record from DB
+      getMemberDetails(session.phone_number).then((liveInfo) => {
+        if (liveInfo) {
+          if (!liveInfo.is_active || liveInfo.status === "blocked") {
+            handleLogout();
+            return;
+          }
+          setMemberInfo(liveInfo);
+          const updatedSession = {
+            ...session,
+            member_name: liveInfo.name,
+            membership_end_at: liveInfo.membership_end_at,
+            package_days: liveInfo.package_days,
+            status: liveInfo.status,
+            expires_at: liveInfo.membership_end_at,
+          };
+          setSession(updatedSession);
+          setLmsSession(updatedSession);
+        }
       });
     } else {
       setView("login");
     }
-  }, [session]);
+  }, [session?.phone_number, handleLogout]);
 
   const handleLoginSuccess = useCallback(
     (info: MemberInfo, newSession: ReturnType<typeof getLmsSession>) => {
@@ -57,14 +90,7 @@ function LmsPortal() {
     []
   );
 
-  const handleLogout = useCallback(async () => {
-    await lmsLogout();
-    setSession(null);
-    setMemberInfo(null);
-    setSelectedCourse(null);
-    setSelectedLesson(null);
-    setView("login");
-  }, []);
+
 
   const handleOpenCourse = useCallback((course: LmsCourse) => {
     setSelectedCourse(course);
@@ -249,6 +275,7 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
     )
   );
 
+  const formattedEndDate = formatInWIB(member.membership_end_at, false);
   const firstName = member.name.split(" ")[0];
 
   return (
@@ -284,10 +311,19 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
           <div className="lms-membership-badge">
             <div className="lms-badge-top">
               <span className="lms-badge-icon">✨</span>
-              <span className="lms-badge-label">Member Aktif</span>
+              <span className="lms-badge-label">
+                {daysLeft > 0 ? "Member Aktif" : "Masa Aktif Berakhir"}
+              </span>
             </div>
             <div className="lms-badge-days">{daysLeft}</div>
-            <div className="lms-badge-sub">hari tersisa</div>
+            <div className="lms-badge-sub">
+              {daysLeft > 0 ? "hari tersisa" : "akses berakhir"}
+            </div>
+            {formattedEndDate && formattedEndDate !== "-" && (
+              <div className="lms-badge-date">
+                s/d {formattedEndDate}
+              </div>
+            )}
           </div>
         </div>
       </section>

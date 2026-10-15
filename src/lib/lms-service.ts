@@ -8,6 +8,9 @@
  */
 
 import { supabase } from "./supabase";
+import { fetchMemberships, formatInWIB } from "./membership-service";
+
+export { formatInWIB };
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -76,6 +79,9 @@ export interface LmsSession {
   session_token: string;
   member_name: string;
   expires_at: string;
+  membership_end_at?: string;
+  package_days?: number;
+  status?: string;
 }
 
 export interface MemberInfo {
@@ -353,7 +359,8 @@ export function getLmsSession(): LmsSession | null {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const session = JSON.parse(raw) as LmsSession;
-    if (new Date(session.expires_at) < new Date()) {
+    const expiry = session.membership_end_at || session.expires_at;
+    if (expiry && new Date(expiry).getTime() < Date.now()) {
       localStorage.removeItem(SESSION_KEY);
       return null;
     }
@@ -384,32 +391,20 @@ export function clearLmsSession() {
 // ── Authentication ────────────────────────────────────────────
 
 /**
- * Login with phone number — checks active membership, creates session
+ * Look up member details from Supabase or local storage fallback
  */
-export async function lmsLogin(rawPhone: string): Promise<{
-  success: boolean;
-  session?: LmsSession;
-  member?: MemberInfo;
-  error?: string;
-}> {
-  // Normalize phone number
+export async function getMemberDetails(
+  rawPhone: string
+): Promise<MemberInfo | null> {
+  if (!rawPhone) return null;
   let phone = rawPhone.replace(/\D/g, "");
   if (phone.startsWith("0")) phone = "62" + phone.slice(1);
   if (!phone.startsWith("62")) phone = "62" + phone;
 
   // Special tester / admin bypass phone
   const isDemoAdmin = phone === "628123456789" || phone === "628999999999";
-
-  let memberData: {
-    name: string;
-    phone_number: string;
-    status: string;
-    membership_end_at: string;
-    package_days: number;
-  } | null = null;
-
   if (isDemoAdmin) {
-    memberData = {
+    return {
       name: "Bunda Pembelajar (Demo VIP)",
       phone_number: phone,
       status: "active",
@@ -417,9 +412,12 @@ export async function lmsLogin(rawPhone: string): Promise<{
         Date.now() + 365 * 24 * 60 * 60 * 1000
       ).toISOString(),
       package_days: 365,
+      is_active: true,
     };
-  } else if (supabase) {
-    // Check membership in Supabase table
+  }
+
+  // 1. Direct query from Supabase memberships table
+  if (supabase) {
     try {
       const phoneVariants = [
         phone,
@@ -429,44 +427,117 @@ export async function lmsLogin(rawPhone: string): Promise<{
 
       const { data: membership, error: memberErr } = await supabase
         .from("memberships")
-        .select("name, phone_number, status, membership_end_at, package_days")
+        .select("name, phone_number, status, membership_end_at, package_days, is_blocked")
         .in("phone_number", phoneVariants)
-        .eq("status", "active")
-        .gt("membership_end_at", new Date().toISOString())
         .order("membership_end_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (memberErr) {
-        console.warn("[LMS] Membership check query warning:", memberErr);
-      }
-      if (membership) {
-        memberData = membership;
+      if (!memberErr && membership) {
+        const isExpired =
+          new Date(membership.membership_end_at).getTime() <= Date.now();
+        const effectiveStatus = membership.is_blocked
+          ? "blocked"
+          : isExpired
+          ? "expired"
+          : (membership.status || "active");
+
+        return {
+          name: membership.name,
+          phone_number: phone,
+          status: effectiveStatus,
+          membership_end_at: membership.membership_end_at,
+          package_days: Number(membership.package_days) || 30,
+          is_active: !membership.is_blocked && !isExpired,
+        };
       }
     } catch (err) {
-      console.warn("[LMS] Membership query exception:", err);
+      console.warn("[LMS] getMemberDetails Supabase error:", err);
     }
   }
 
-  if (!memberData) {
+  // 2. Fallback to fetchMemberships (includes localStorage & old_phone_numbers check)
+  try {
+    const list = await fetchMemberships();
+    const cleanInput = phone.replace(/\D/g, "");
+    const match = list.find((m) => {
+      const p = (m.phone_number || "").replace(/\D/g, "");
+      const oldMatch = (m.old_phone_numbers || []).some(
+        (oldP) => (oldP || "").replace(/\D/g, "") === cleanInput
+      );
+      return p === cleanInput || oldMatch;
+    });
+
+    if (match) {
+      const isExpired = new Date(match.membership_end_at).getTime() <= Date.now();
+      const effectiveStatus = match.is_blocked
+        ? "blocked"
+        : isExpired
+        ? "expired"
+        : (match.status || "active");
+
+      return {
+        name: match.name,
+        phone_number: match.phone_number,
+        status: effectiveStatus,
+        membership_end_at: match.membership_end_at,
+        package_days: Number(match.package_days) || 30,
+        is_active: !match.is_blocked && !isExpired,
+      };
+    }
+  } catch (err) {
+    console.warn("[LMS] fetchMemberships fallback error:", err);
+  }
+
+  return null;
+}
+
+/**
+ * Login with phone number — checks active membership, creates session
+ */
+export async function lmsLogin(rawPhone: string): Promise<{
+  success: boolean;
+  session?: LmsSession;
+  member?: MemberInfo;
+  error?: string;
+}> {
+  const member = await getMemberDetails(rawPhone);
+
+  if (!member) {
     return {
       success: false,
       error:
-        "Nomor HP tidak ditemukan atau membership belum aktif. Pastikan kamu menggunakan nomor yang sama saat mendaftar dan masa membership masih aktif.",
+        "Nomor HP tidak ditemukan. Pastikan kamu menggunakan nomor yang sama saat mendaftar dan membership masih aktif.",
     };
   }
 
-  // Create session
+  if (member.status === "blocked") {
+    return {
+      success: false,
+      error:
+        "Akses membership kamu saat ini dinonaktifkan. Silakan hubungi admin untuk informasi lebih lanjut.",
+    };
+  }
+
+  if (!member.is_active || member.status === "expired") {
+    return {
+      success: false,
+      error:
+        "Masa aktif membership kamu telah berakhir. Silakan perpanjang paket untuk melanjutkan akses kelas pemulihan.",
+    };
+  }
+
+  // Create session tied to membership active period
   let sessionToken =
     "token_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
-  let expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  let expiresAt = member.membership_end_at;
 
   if (supabase) {
     try {
       const { data: sessionData, error: sessionErr } = await supabase
         .from("lms_sessions")
         .insert({
-          phone_number: phone,
+          phone_number: member.phone_number,
           expires_at: expiresAt,
         })
         .select("session_token, expires_at")
@@ -474,7 +545,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
 
       if (!sessionErr && sessionData) {
         sessionToken = sessionData.session_token;
-        expiresAt = sessionData.expires_at;
+        expiresAt = sessionData.expires_at || expiresAt;
       }
     } catch {
       // Table lms_sessions may not exist yet, fallback gracefully to client token
@@ -482,22 +553,16 @@ export async function lmsLogin(rawPhone: string): Promise<{
   }
 
   const session: LmsSession = {
-    phone_number: phone,
+    phone_number: member.phone_number,
     session_token: sessionToken,
-    member_name: memberData.name,
+    member_name: member.name,
     expires_at: expiresAt,
+    membership_end_at: member.membership_end_at,
+    package_days: member.package_days,
+    status: member.status,
   };
 
   setLmsSession(session);
-
-  const member: MemberInfo = {
-    name: memberData.name,
-    phone_number: phone,
-    status: memberData.status,
-    membership_end_at: memberData.membership_end_at,
-    package_days: memberData.package_days || 30,
-    is_active: true,
-  };
 
   return { success: true, session, member };
 }

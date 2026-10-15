@@ -563,6 +563,9 @@ export function MembershipManager() {
                 const isBlocked = cust.is_blocked;
                 const isExpired = cust.status === "expired";
                 const isActive = cust.status === "active";
+                const nowMs = Date.now();
+                const endMs = new Date(cust.membership_end_at).getTime();
+                const diffDays = Math.max(0, Math.ceil((endMs - nowMs) / (1000 * 60 * 60 * 24)));
 
                 return (
                   <Card
@@ -603,6 +606,18 @@ export function MembershipManager() {
                             Paket Terakhir: {cust.package_days} Hari
                           </Badge>
 
+                          {isActive && !isBlocked && (
+                            <Badge variant="outline" className="text-[11px] font-mono bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                              ⏳ Sisa {diffDays} Hari
+                            </Badge>
+                          )}
+
+                          {isExpired && !isBlocked && (
+                            <Badge variant="outline" className="text-[11px] font-mono bg-amber-500/10 text-amber-600 border-amber-500/30">
+                              ⏳ Masa Aktif Habis
+                            </Badge>
+                          )}
+
                           {cust.is_test_data && (
                             <Badge variant="outline" className="text-[10px] text-purple-400 border-purple-400/40">
                               DATA UJI (TEST)
@@ -628,7 +643,14 @@ export function MembershipManager() {
                           </div>
                           <div className="flex items-center gap-1.5 text-muted-foreground">
                             <Clock className="size-3.5 text-muted-foreground" />
-                            <span>Berakhir: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong></span>
+                            <span>
+                              Berakhir: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong>{" "}
+                              {isExpired ? (
+                                <span className="text-amber-600 font-semibold">(Sudah berakhir)</span>
+                              ) : (
+                                <span className="text-emerald-600 font-semibold">({diffDays} hari lagi)</span>
+                              )}
+                            </span>
                           </div>
                         </div>
 

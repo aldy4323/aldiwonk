@@ -347,6 +347,23 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
         old_phone_numbers: Array.isArray(m.old_phone_numbers) ? m.old_phone_numbers : [],
         status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
       }));
+
+      // Async sync: update status in Supabase for any record whose effective status changed
+      const outOfDate = data.filter((m: any) => {
+        const eff = calculateEffectiveStatus(m.membership_end_at, m.is_blocked);
+        return m.status !== eff;
+      });
+      if (outOfDate.length > 0) {
+        Promise.all(
+          outOfDate.map((o: any) => {
+            const eff = calculateEffectiveStatus(o.membership_end_at, o.is_blocked);
+            return supabase
+              .from("memberships")
+              .update({ status: eff, updated_at: new Date().toISOString() })
+              .eq("id", o.id);
+          })
+        ).catch(() => {});
+      }
     }
   }
 
@@ -1493,17 +1510,54 @@ export async function processMayarWebhook(
 
   // 5. Map product to Package Days (7, 10, or 30 days)
   const mappings = await fetchMayarMappings();
+
+  const getSlugWords = (str: string): string[] => {
+    if (!str) return [];
+    try {
+      if (str.includes("myr.id") || str.startsWith("http")) {
+        const u = new URL(str);
+        const parts = u.pathname.split("/").filter(Boolean);
+        str = parts[parts.length - 1] || str;
+      }
+    } catch {}
+    return str
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 1);
+  };
+
+  const cleanProdId = String(productId || "").trim().toLowerCase();
+  const cleanProdName = String(productName || "").trim().toLowerCase();
+  const prodDesc = String(data?.productDescription || "").toLowerCase();
+  const combinedProductText = `${cleanProdName} ${cleanProdId} ${prodDesc} ${data?.linkSlug || ""} ${data?.linkUrl || ""}`.toLowerCase();
+
   const matchedMapping = mappings.find((m) => {
     if (!m.product_id && !m.product_name) return false;
-    const cleanMappingId = (m.product_id || "").trim().replace(/\/+$/, "");
-    const cleanProdId = String(productId || "").trim().replace(/\/+$/, "");
+    const mapId = (m.product_id || "").trim().toLowerCase();
+    const mapName = (m.product_name || "").trim().toLowerCase();
 
-    if (cleanMappingId && cleanProdId && cleanMappingId === cleanProdId) return true;
-    if (cleanProdId && cleanMappingId && (cleanMappingId.includes(cleanProdId) || cleanProdId.includes(cleanMappingId))) return true;
+    // 1. Direct ID / URL match
+    if (mapId && cleanProdId && (mapId === cleanProdId || cleanProdId.includes(mapId) || mapId.includes(cleanProdId))) {
+      return true;
+    }
 
-    const normMapName = m.product_name ? m.product_name.toLowerCase().trim() : "";
-    const normProdName = productName ? productName.toLowerCase().trim() : "";
-    if (normMapName && normProdName && (normProdName.includes(normMapName) || normMapName.includes(normProdName))) return true;
+    // 2. Slug match: e.g. "pendampingan-10-hari-konsultasi-luka-batin"
+    const slugWords = getSlugWords(mapId);
+    if (slugWords.length >= 2) {
+      const matchCount = slugWords.filter((w) => combinedProductText.includes(w)).length;
+      if (matchCount / slugWords.length >= 0.5) return true;
+    }
+
+    // 3. Name match
+    if (mapName && cleanProdName) {
+      if (cleanProdName.includes(mapName) || mapName.includes(cleanProdName)) return true;
+      const nameWords = mapName.split(/\s+/).filter((w) => w.length > 2);
+      if (nameWords.length >= 2) {
+        const matchCount = nameWords.filter((w) => cleanProdName.includes(w)).length;
+        if (matchCount / nameWords.length >= 0.6) return true;
+      }
+    }
 
     return false;
   });
@@ -1512,14 +1566,13 @@ export async function processMayarWebhook(
   if (matchedMapping) {
     packageDays = matchedMapping.package_days;
   } else {
-    // Parse package duration from product name or URL slug strictly (never check raw UUID hashes for single digits!)
-    const targetText = `${productName} ${productId}`.toLowerCase();
-    if (/\b(30|30d|30-hari|30\s*hari)\b/i.test(targetText)) {
-      packageDays = 30;
-    } else if (/\b(10|10d|10-hari|10\s*hari)\b/i.test(targetText)) {
+    // Robust duration parser covering Indonesian day/week/month descriptions
+    if (/\b(10|10d|10-hari|10\s*hari|sepuluh\s*hari)\b/i.test(combinedProductText)) {
       packageDays = 10;
-    } else if (/\b(7|7d|7-hari|7\s*hari)\b/i.test(targetText)) {
+    } else if (/\b(7|7d|7-hari|7\s*hari|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText)) {
       packageDays = 7;
+    } else if (/\b(30|30d|30-hari|30\s*hari|tiga\s*puluh\s*hari|1\s*bulan|sebulan|vip|monthly)\b/i.test(combinedProductText)) {
+      packageDays = 30;
     }
   }
 
