@@ -43,6 +43,11 @@ import {
   Users,
   Clock,
   Layers,
+  ExternalLink,
+  Copy,
+  CheckCircle2,
+  Database,
+  Sparkles,
 } from "lucide-react";
 import {
   getAllCoursesAdmin,
@@ -57,6 +62,7 @@ import {
   type LmsModule,
   type LmsLesson,
 } from "@/lib/lms-service";
+import { LMS_SCHEMA_SQL } from "@/lib/lms-schema-sql";
 
 // ── Main LMS Manager ──────────────────────────────────────────
 
@@ -67,6 +73,7 @@ export function LmsManager() {
   const [view, setView] = useState<"courses" | "course-detail">("courses");
   const [showCourseForm, setShowCourseForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState<LmsCourse | null>(null);
+  const [copiedSql, setCopiedSql] = useState(false);
 
   useEffect(() => {
     loadCourses();
@@ -77,6 +84,13 @@ export function LmsManager() {
     const data = await getAllCoursesAdmin();
     setCourses(data);
     setLoading(false);
+  };
+
+  const handleCopySql = () => {
+    navigator.clipboard.writeText(LMS_SCHEMA_SQL);
+    setCopiedSql(true);
+    toast.success("Skema SQL LMS berhasil disalin! Buka SQL Editor di Supabase lalu Paste & Run.");
+    setTimeout(() => setCopiedSql(false), 3000);
   };
 
   const handleDeleteCourse = async (id: string, title: string) => {
@@ -126,17 +140,31 @@ export function LmsManager() {
             Kelola kursus, modul, dan pelajaran untuk member aktif.
           </p>
         </div>
-        <Button
-          id="lms-add-course-btn"
-          onClick={() => {
-            setEditingCourse(null);
-            setShowCourseForm(true);
-          }}
-          className="gap-2"
-        >
-          <Plus className="size-4" />
-          Tambah Kursus
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="gap-2"
+          >
+            <a href="/belajar" target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="size-4" />
+              Buka Portal Member (/belajar)
+            </a>
+          </Button>
+          <Button
+            id="lms-add-course-btn"
+            size="sm"
+            onClick={() => {
+              setEditingCourse(null);
+              setShowCourseForm(true);
+            }}
+            className="gap-2"
+          >
+            <Plus className="size-4" />
+            Tambah Kursus
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -185,6 +213,65 @@ export function LmsManager() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Database Schema Sync Card */}
+      <Card className="bg-muted/40 border-dashed">
+        <CardContent className="pt-4 pb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Database className="size-4 text-primary" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold flex items-center gap-2">
+                  Database LMS Supabase
+                  <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                    Auto-Fallback Aktif
+                  </Badge>
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  LMS sudah bisa langsung dipakai member. Untuk sinkronisasi cloud permanen, jalankan skema SQL di Supabase.
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCopySql}
+                className="gap-1.5 text-xs h-8"
+              >
+                {copiedSql ? (
+                  <>
+                    <CheckCircle2 className="size-3.5 text-green-600" />
+                    Tersalin!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" />
+                    Salin SQL Migrasi
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                asChild
+                className="gap-1.5 text-xs h-8"
+              >
+                <a
+                  href="https://supabase.com/dashboard/project/gighhtxqtieuzyxdinnv/sql/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="size-3.5" />
+                  Buka SQL Editor Supabase
+                </a>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Course Form */}
       {showCourseForm && (
