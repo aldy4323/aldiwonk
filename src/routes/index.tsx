@@ -189,29 +189,29 @@ function Index() {
     const element = document.getElementById("diagnostik");
     if (element) {
       const yOffset = -76;
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
 
   return (
-    <main className="bg-background text-foreground">
+    <main id="main-content" className="bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <Navbar onOpenDiagnostic={(testId) => setActiveTest(testId ?? "luka-batin")} />
       {/* ============ 1. HERO ============ */}
-      <section id="hero" className="relative overflow-hidden bg-navy text-ivory">
+      <section id="hero" className="relative overflow-hidden bg-navy text-ivory scroll-mt-20">
         <div className="mx-auto grid max-w-6xl gap-10 sm:gap-14 px-4 sm:px-6 py-12 sm:py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
             <p className="inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-sm border border-gold/40 px-2.5 sm:px-3 py-1.5 font-mono text-[9px] sm:text-[11px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase leading-normal sm:leading-relaxed break-words">
-              <Lock className="size-3.5 shrink-0" /> <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
+              <Lock aria-hidden="true" className="size-3.5 shrink-0" /> <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
             </p>
 
             {/* [Headline H1] */}
-            <h1 className="mt-6 sm:mt-8 text-3xl leading-[1.12] sm:leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl">
+            <h1 className="mt-6 sm:mt-8 text-3xl leading-[1.12] sm:leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl text-balance">
               Pemulihan Trauma Perselingkuhan Eksklusif{" "}
               <span className="block text-gold">Bagi High-Profile Client & Eksekutif</span>
             </h1>
@@ -232,7 +232,7 @@ function Index() {
                 onClick={scrollToDiagnostik}
                 className="h-11 sm:h-12 bg-gold px-5 sm:px-7 text-sm sm:text-base text-navy hover:bg-gold-soft justify-center"
               >
-                Akses Test Diagnostik Mandiri — Gratis <ArrowRight className="size-4 ml-1" />
+                Akses Test Diagnostik Mandiri — Gratis <ArrowRight aria-hidden="true" className="size-4 ml-1" />
               </Button>
               <Button
                 asChild
@@ -246,7 +246,7 @@ function Index() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle className="size-4 mr-2" /> Konsultasi Privat 1-on-1
+                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Konsultasi Privat 1-on-1
                 </a>
               </Button>
             </div>
@@ -270,7 +270,7 @@ function Index() {
               ))}
             </div>
             <p className="mt-6 flex items-center gap-2 text-xs text-ivory/55">
-              <ShieldCheck className="size-4 text-gold shrink-0" />
+              <ShieldCheck aria-hidden="true" className="size-4 text-gold shrink-0" />
               <span>
                 Terikat komitmen kerahasiaan (non-disclosure). Cerita Anda berhenti di ruang sesi.
               </span>
@@ -279,7 +279,7 @@ function Index() {
 
           <div className="lg:col-span-5">
             <div className="relative">
-              <div className="absolute -inset-3 border border-gold/25" aria-hidden />
+              <div className="absolute -inset-3 border border-gold/25" aria-hidden="true" />
               <picture>
                 <source
                   media="(max-width: 767px)"
@@ -311,11 +311,11 @@ function Index() {
       </section>
 
       {/* ============ 2. EMPATHY & AGITATION ============ */}
-      <section id="cermin" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
+      <section id="cermin" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Eyebrow>02 — Cermin Kebenaran</Eyebrow>
-            <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
               Dari luar Anda terlihat kuat. Di dalam, pikiran Anda tidak pernah benar-benar
               beristirahat.
             </h2>
@@ -348,7 +348,7 @@ function Index() {
                 },
               ].map(({ icon: Icon, t, d }) => (
                 <div key={t} className="bg-card p-7">
-                  <Icon className="size-5 text-accent" />
+                  <Icon aria-hidden="true" className="size-5 text-accent" />
                   <h3 className="mt-4 font-display text-xl">{t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
                 </div>
@@ -415,13 +415,13 @@ function Index() {
       </section>
 
       {/* ============ 3. LEAD MAGNET ============ */}
-      <section id="diagnostik" className="bg-navy text-ivory">
+      <section id="diagnostik" className="bg-navy text-ivory scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="max-w-3xl">
             <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
               03 — Diagnostik Mandiri
             </p>
-            <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
               {content.diagnostik.sectionTitle}
             </h2>
             <p className="mt-5 leading-relaxed text-ivory/80">{content.diagnostik.sectionDesc}</p>
@@ -457,7 +457,7 @@ function Index() {
                 {activeAssessments.map((t) => (
                   <div
                     key={t.id}
-                    className={`group relative flex flex-col justify-between rounded-xl border p-7 sm:p-8 transition-all duration-300 ${
+                    className={`group relative flex flex-col justify-between rounded-xl border p-7 sm:p-8 transition-[border-color,box-shadow,background-color] duration-300 ${
                       t.recommended
                         ? "border-gold bg-gradient-to-b from-gold/10 via-navy-soft to-navy-soft shadow-xl shadow-gold/10 ring-1 ring-gold/40"
                         : "border-ivory/15 bg-navy-soft/90 backdrop-blur-sm hover:border-gold/50 hover:shadow-lg hover:shadow-gold/5"
@@ -526,14 +526,14 @@ function Index() {
                       <Button
                         size="lg"
                         onClick={() => handleOpenDiagnostic(t.id)}
-                        className={`w-full h-11 text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+                        className={`w-full h-11 text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2 ${
                           t.recommended
                             ? "bg-gold text-navy hover:bg-gold-soft shadow-md shadow-gold/20"
                             : "bg-gold text-navy hover:bg-gold-soft"
                         }`}
                       >
                         <span>Mulai Test Sekarang</span>
-                        <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
+                        <ArrowRight aria-hidden="true" className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
                       </Button>
                     </div>
                   </div>
@@ -556,10 +556,10 @@ function Index() {
       </section>
 
       {/* ============ 4. FRAMEWORK ============ */}
-      <section id="metode" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
+      <section id="metode" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
         <div className="max-w-2xl">
           <Eyebrow>04 — Metodologi</Eyebrow>
-          <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+          <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
             {content.metodologi.sectionTitle}
           </h2>
           <p className="mt-5 leading-relaxed text-muted-foreground">
@@ -589,17 +589,17 @@ function Index() {
       </section>
 
       {/* ============ 5. PRACTITIONER ============ */}
-      <section id="praktisi" className="border-y border-border bg-secondary">
+      <section id="praktisi" className="border-y border-border bg-secondary scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left Column: Photo & Credentials */}
             <div className="lg:col-span-5 space-y-8">
               <div>
                 <Eyebrow>05 — Praktisi</Eyebrow>
-                <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+                <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
                   {content.praktisi.name}
                 </h2>
-                <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground">
+                <p className="mt-2 font-mono text-sm tracking-wide text-muted-foreground tabular-nums">
                   {content.praktisi.credentials}
                 </p>
               </div>
@@ -608,7 +608,7 @@ function Index() {
               <div className="relative group overflow-hidden border border-border bg-card p-2 shadow-sm">
                 <div
                   className="absolute -inset-2 border border-accent/20 pointer-events-none"
-                  aria-hidden
+                  aria-hidden="true"
                 />
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
                   <img
@@ -670,10 +670,10 @@ function Index() {
       </section>
 
       {/* ============ 6. CASE STUDIES ============ */}
-      <section id="studi-kasus" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
+      <section id="studi-kasus" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
         <div className="max-w-2xl">
           <Eyebrow>06 — Studi Kasus Anonim</Eyebrow>
-          <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+          <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
             Transformasi nyata, identitas tetap terlindungi.
           </h2>
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
@@ -709,14 +709,14 @@ function Index() {
       </section>
 
       {/* ============ 7. FINAL CONVERSION ============ */}
-      <section id="faq" className="bg-navy text-ivory">
+      <section id="faq" className="bg-navy text-ivory scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
                 07 — Langkah Anda Berikutnya
               </p>
-              <h2 className="mt-6 text-3xl leading-[1.12] font-semibold tracking-tight md:text-5xl">
+              <h2 className="mt-6 text-3xl leading-[1.12] font-semibold tracking-tight md:text-5xl text-balance">
                 Anda sudah cukup lama bertahan sendirian.
                 <span className="block text-gold">Sekarang giliran Anda dipulihkan.</span>
               </h2>
@@ -738,7 +738,7 @@ function Index() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <MessageCircle /> Chat Privat via WhatsApp
+                    <MessageCircle aria-hidden="true" /> Chat Privat via WhatsApp
                   </a>
                 </Button>
                 <Button
@@ -753,7 +753,7 @@ function Index() {
 
               <div className="mt-9 border border-gold/30 p-5">
                 <p className="flex items-center gap-2 font-display text-lg text-gold">
-                  <ShieldCheck className="size-5" /> Non-Disclosure Guarantee
+                  <ShieldCheck aria-hidden="true" className="size-5" /> Non-Disclosure Guarantee
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ivory/70">
                   Seluruh isi percakapan, identitas, dan rekam sesi Anda bersifat rahasia dan

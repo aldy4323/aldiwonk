@@ -529,7 +529,7 @@ h3,
 .lms-lesson-title { font-family:var(--lms-font-display);font-size:1.5rem;font-weight:600;color:#3d2929;margin:0 0 0.5rem;line-height:1.3; }
 .lms-lesson-desc { font-size:0.9rem;color:var(--lms-warm-gray);margin:0;line-height:1.6; }
 
-.lms-complete-btn { flex-shrink:0;padding:0.625rem 1.25rem;background:var(--lms-gradient-btn);color:#fff;border:none;border-radius:var(--lms-radius-sm);font-family:var(--lms-font-body);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 6px 20px rgba(232,115,122,0.3);white-space:nowrap; }
+.lms-complete-btn { flex-shrink:0;padding:0.625rem 1.25rem;background:var(--lms-gradient-btn);color:#fff;border:none;border-radius:var(--lms-radius-sm);font-family:var(--lms-font-body);font-size:0.875rem;font-weight:600;cursor:pointer;transition:transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;box-shadow:0 6px 20px rgba(232,115,122,0.3);white-space:nowrap; }
 .lms-complete-btn:hover:not(:disabled) { transform:translateY(-2px);box-shadow:0 10px 28px rgba(232,115,122,0.5); }
 .lms-complete-done { background:linear-gradient(135deg,#34d399,#10b981) !important;box-shadow:0 6px 20px rgba(16,185,129,0.3) !important;cursor:default !important; }
 
@@ -568,3 +568,14 @@ h3,
   .lms-login-card { padding:1.75rem 1.25rem; }
   .lms-login-title { font-size:1.5rem; }
 }
+
+/* Accessibility: Honor prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

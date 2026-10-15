@@ -197,13 +197,16 @@ function LmsLogin({ onSuccess }: LoginProps) {
               <span className="lms-input-prefix">📱</span>
               <input
                 id="lms-phone-input"
+                name="phone"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                spellCheck={false}
                 className="lms-input"
-                placeholder="0812-3456-7890"
+                placeholder="0812-3456-7890…"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 disabled={loading}
-                autoFocus
               />
             </div>
             <p className="lms-input-hint">
@@ -212,7 +215,7 @@ function LmsLogin({ onSuccess }: LoginProps) {
           </div>
 
           {error && (
-            <div className="lms-error-box">
+            <div className="lms-error-box" role="alert" aria-live="polite">
               <span>⚠️</span>
               <span>{error}</span>
             </div>
@@ -407,13 +410,29 @@ function CourseCard({
   };
 
   return (
-    <div className="lms-course-card" onClick={onOpen} role="button" tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onOpen()}
+    <div
+      className="lms-course-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
     >
       {/* Cover */}
       <div className="lms-course-cover">
         {course.cover_image_url ? (
-          <img src={course.cover_image_url} alt={course.title} className="lms-cover-img" />
+          <img
+            src={course.cover_image_url}
+            alt={course.title}
+            width={360}
+            height={200}
+            loading="lazy"
+            className="lms-cover-img"
+          />
         ) : (
           <div className="lms-cover-placeholder">
             <span>📖</span>
@@ -434,12 +453,12 @@ function CourseCard({
         <div className="lms-course-meta">
           <span>📂 {course.total_modules} modul</span>
           {course.total_duration_minutes > 0 && (
-            <span>⏱ {formatDuration(course.total_duration_minutes)}</span>
+            <span className="tabular-nums">⏱ {formatDuration(course.total_duration_minutes)}</span>
           )}
         </div>
-        <button className="lms-btn-outline lms-course-btn">
+        <span className="lms-btn-outline lms-course-btn inline-block text-center">
           Mulai Belajar →
-        </button>
+        </span>
       </div>
     </div>
   );

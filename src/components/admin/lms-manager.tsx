@@ -316,10 +316,13 @@ export function LmsManager() {
                       <img
                         src={course.cover_image_url}
                         alt={course.title}
+                        width={64}
+                        height={64}
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <BookOpen className="size-7 text-muted-foreground/40" />
+                      <BookOpen aria-hidden="true" className="size-7 text-muted-foreground/40" />
                     )}
                   </div>
 

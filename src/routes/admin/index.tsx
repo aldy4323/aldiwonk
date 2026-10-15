@@ -329,11 +329,15 @@ function AdminDashboard() {
             {loginMode === "supabase" && isSupabaseConfigured ? (
               <form onSubmit={handleSupabaseLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">
+                  <label htmlFor="admin-email" className="text-xs font-medium text-foreground">
                     Email Admin Supabase
                   </label>
                   <Input
+                    id="admin-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    spellCheck={false}
                     placeholder="aldyaksan@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -341,9 +345,12 @@ function AdminDashboard() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">Password Admin</label>
+                  <label htmlFor="admin-password" className="text-xs font-medium text-foreground">Password Admin</label>
                   <Input
+                    id="admin-password"
+                    name="password"
                     type="password"
+                    autoComplete="current-password"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -355,19 +362,23 @@ function AdminDashboard() {
                   disabled={isAuthenticating}
                   className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold"
                 >
-                  <KeyRound className="size-4 mr-2" />
-                  {isAuthenticating ? "Memverifikasi..." : "Masuk ke Dashboard Admin"}
+                  <KeyRound aria-hidden="true" className="size-4 mr-2" />
+                  {isAuthenticating ? "Memverifikasi…" : "Masuk ke Dashboard Admin"}
                 </Button>
               </form>
             ) : (
               <form onSubmit={handlePasscodeLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">
+                  <label htmlFor="admin-passcode" className="text-xs font-medium text-foreground">
                     Kode Keamanan Admin (Passcode)
                   </label>
                   <Input
+                    id="admin-passcode"
+                    name="passcode"
                     type="password"
-                    placeholder="Masukkan kode akses admin..."
+                    autoComplete="current-password"
+                    spellCheck={false}
+                    placeholder="Masukkan kode akses admin…"
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     required
@@ -378,8 +389,8 @@ function AdminDashboard() {
                   disabled={isAuthenticating}
                   className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold"
                 >
-                  <KeyRound className="size-4 mr-2" />
-                  {isAuthenticating ? "Memverifikasi..." : "Masuk ke Dashboard Praktisi"}
+                  <KeyRound aria-hidden="true" className="size-4 mr-2" />
+                  {isAuthenticating ? "Memverifikasi…" : "Masuk ke Dashboard Praktisi"}
                 </Button>
               </form>
             )}
@@ -593,9 +604,10 @@ function AdminDashboard() {
             <Card className="p-4">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Cari inisial nama, nomor WhatsApp, atau hasil..."
+                    aria-label="Cari inisial nama, nomor WhatsApp, atau hasil"
+                    placeholder="Cari inisial nama, nomor WhatsApp, atau hasil…"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-9"
@@ -647,8 +659,8 @@ function AdminDashboard() {
 
               {isLoading ? (
                 <Card className="p-12 text-center text-muted-foreground">
-                  <RefreshCw className="size-6 animate-spin mx-auto mb-2 opacity-50" />
-                  Memuat data lead...
+                  <RefreshCw aria-hidden="true" className="size-6 animate-spin mx-auto mb-2 opacity-50" />
+                  Memuat data lead…
                 </Card>
               ) : filteredSubmissions.length === 0 ? (
                 <Card className="p-12 text-center text-muted-foreground space-y-2">
@@ -677,7 +689,7 @@ function AdminDashboard() {
                       return (
                         <Card
                           key={sub.id}
-                          className={`transition-all ${
+                          className={`transition-colors ${
                             isHighRisk ? "border-amber-500/40 bg-amber-500/5" : ""
                           }`}
                         >
@@ -742,7 +754,7 @@ function AdminDashboard() {
                                 {editingNoteId === sub.id ? (
                                   <div className="space-y-2 max-w-xl">
                                     <Textarea
-                                      placeholder="Tulis catatan perkembangan klien di sini..."
+                                      placeholder="Tulis catatan perkembangan klien di sini…"
                                       value={noteText}
                                       onChange={(e) => setNoteText(e.target.value)}
                                       className="text-xs"

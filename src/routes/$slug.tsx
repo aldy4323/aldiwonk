@@ -70,7 +70,7 @@ function DynamicLandingPageRoute() {
       <div className="flex min-h-screen items-center justify-center bg-[#0b1329] text-white font-sans">
         <div className="text-center space-y-3">
           <div className="size-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-slate-400">Memuat landing page...</p>
+          <p className="text-sm text-slate-400">Memuat landing page…</p>
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ function DynamicLandingPageRoute() {
           <div className="mt-6">
             <Link
               to="/"
-              className="inline-flex items-center justify-center rounded-md bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+              className="inline-flex items-center justify-center rounded-md bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1329]"
             >
               Kembali ke Beranda
             </Link>

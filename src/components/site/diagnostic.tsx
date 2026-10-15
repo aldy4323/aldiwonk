@@ -534,16 +534,16 @@ export function DiagnosticDialog({
                 <button
                   key={s.label}
                   onClick={() => answer(s.value)}
-                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-accent hover:bg-secondary min-h-[44px]"
+                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-accent hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent min-h-[44px]"
                 >
                   <span>{s.label}</span>
-                  <ArrowRight className="size-4 opacity-40 shrink-0 ml-2" />
+                  <ArrowRight aria-hidden="true" className="size-4 opacity-40 shrink-0 ml-2" />
                 </button>
               ))}
             </div>
             {step > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setStep((s) => s - 1)}>
-                <ArrowLeft /> Kembali
+                <ArrowLeft aria-hidden="true" /> Kembali
               </Button>
             )}
           </div>
@@ -643,11 +643,13 @@ export function DiagnosticDialog({
                   </Label>
                   <Input
                     id="nama"
-                    placeholder="Contoh: Bu Maya / Ani / R.S."
+                    name="nama"
+                    autoComplete="given-name"
+                    spellCheck={false}
+                    placeholder="Contoh: Bu Maya / Ani / R.S.…"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="text-sm"
-                    autoFocus
                     maxLength={40}
                   />
                 </div>
@@ -657,9 +659,9 @@ export function DiagnosticDialog({
                     href={currentWaHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700 font-semibold h-auto min-h-[50px] py-3 text-sm sm:text-base px-4 leading-snug text-center animate-pulse shadow-lg transition-transform active:scale-95"
+                    className="w-full inline-flex items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700 font-semibold h-auto min-h-[50px] py-3 text-sm sm:text-base px-4 leading-snug text-center animate-pulse shadow-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
                   >
-                    <CheckCircle2 className="size-5 mr-2 shrink-0" />
+                    <CheckCircle2 aria-hidden="true" className="size-5 mr-2 shrink-0" />
                     KLIK DI SINI UNTUK BUKA WHATSAPP SEKARANG
                   </a>
                 ) : (
@@ -670,7 +672,7 @@ export function DiagnosticDialog({
                     onClick={handleCompleteAndOpenWA}
                   >
                     {isSaving ? (
-                      <><Loader2 className="size-4 animate-spin mr-2" /> Menyiapkan &amp; Buka WhatsApp...</>
+                      <><Loader2 aria-hidden="true" className="size-4 animate-spin mr-2" /> Menyiapkan &amp; Buka WhatsApp…</>
                     ) : isFreeLead ? (
                       "Klaim Hasil Diagnosa & E-Book Mandiri via WA"
                     ) : (

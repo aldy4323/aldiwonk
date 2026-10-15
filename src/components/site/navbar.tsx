@@ -51,14 +51,14 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
     const element = document.getElementById(id);
     if (element) {
       const yOffset = -76;
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow,padding] duration-300 ${
         scrolled
           ? "bg-navy/95 backdrop-blur-md border-b border-ivory/15 shadow-lg shadow-black/20 text-ivory py-2.5 sm:py-3"
           : "bg-navy border-b border-ivory/10 text-ivory py-3 sm:py-4"
@@ -72,7 +72,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             e.preventDefault();
             handleNavClick("hero");
           }}
-          className="group flex items-center gap-2 sm:gap-3 focus:outline-none min-w-0 pr-1 sm:pr-0"
+          className="group flex items-center gap-2 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded min-w-0 pr-1 sm:pr-0"
         >
           <img
             src={logoImg}
@@ -97,7 +97,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             <button
               key={item.id}
               onClick={() => handleNavClick(item.id)}
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-gold focus:outline-none min-h-[36px]"
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold min-h-[36px]"
             >
               {item.label}
             </button>
@@ -111,7 +111,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             onClick={() => onOpenDiagnostic?.("luka-batin")}
             className="bg-gold text-navy font-semibold hover:bg-gold-soft shadow-sm"
           >
-            <Sparkles className="size-3.5 mr-1" /> Test Gratis
+            <Sparkles aria-hidden="true" className="size-3.5 mr-1" /> Test Gratis
           </Button>
 
           <Button
@@ -126,7 +126,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle className="size-3.5 mr-1 text-gold" /> Konsultasi WA
+              <MessageCircle aria-hidden="true" className="size-3.5 mr-1 text-gold" /> Konsultasi WA
             </a>
           </Button>
 
@@ -134,11 +134,12 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             asChild
             size="sm"
             variant="ghost"
-            className="text-ivory/70 hover:bg-ivory/10 hover:text-gold px-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
-            title="Admin Portal"
+            className="text-ivory/70 hover:bg-ivory/10 hover:text-gold px-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center focus-visible:ring-2 focus-visible:ring-gold"
+            aria-label="Portal Admin"
+            title="Portal Admin"
           >
-            <Link to="/admin">
-              <UserCheck className="size-4" />
+            <Link to="/admin" aria-label="Portal Admin">
+              <UserCheck aria-hidden="true" className="size-4" />
             </Link>
           </Button>
         </div>
@@ -155,13 +156,13 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center rounded-md p-1.5 sm:p-2 text-ivory hover:bg-ivory/10 focus:outline-none min-h-[38px] min-w-[38px] sm:min-h-[44px] sm:min-w-[44px]"
+            className="inline-flex items-center justify-center rounded-md p-1.5 sm:p-2 text-ivory hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold min-h-[38px] min-w-[38px] sm:min-h-[44px] sm:min-w-[44px]"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? (
-              <X className="size-5 sm:size-6 text-gold" />
+              <X aria-hidden="true" className="size-5 sm:size-6 text-gold" />
             ) : (
-              <Menu className="size-5 sm:size-6 text-ivory" />
+              <Menu aria-hidden="true" className="size-5 sm:size-6 text-ivory" />
             )}
           </button>
         </div>
@@ -175,10 +176,10 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className="flex items-center justify-between rounded-md px-3 py-2 text-left text-base font-medium text-ivory/90 hover:bg-navy hover:text-gold"
+                className="flex items-center justify-between rounded-md px-3 py-2 text-left text-base font-medium text-ivory/90 hover:bg-navy hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <span>{item.label}</span>
-                <span className="font-mono text-xs text-gold/60">→</span>
+                <span aria-hidden="true" className="font-mono text-xs text-gold/60">→</span>
               </button>
             ))}
 
@@ -196,20 +197,20 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle className="size-4 mr-2" /> Chat Privat via WhatsApp
+                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Chat Privat via WhatsApp
                 </a>
               </Button>
 
               <div className="flex items-center justify-between pt-2">
                 <span className="flex items-center gap-1.5 text-xs text-ivory/60">
-                  <ShieldCheck className="size-3.5 text-gold" /> 100% Privasi Terjaga
+                  <ShieldCheck aria-hidden="true" className="size-3.5 text-gold" /> 100% Privasi Terjaga
                 </span>
                 <Link
                   to="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-1 text-xs text-gold hover:underline"
+                  className="flex items-center gap-1 text-xs text-gold hover:underline focus-visible:ring-2 focus-visible:ring-gold rounded px-1"
                 >
-                  <UserCheck className="size-3.5" /> Portal Admin
+                  <UserCheck aria-hidden="true" className="size-3.5" /> Portal Admin
                 </Link>
               </div>
             </div>
