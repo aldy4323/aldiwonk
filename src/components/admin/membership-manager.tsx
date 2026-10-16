@@ -47,6 +47,8 @@ import {
   HelpCircle,
   Calendar,
   Trash2,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import {
   fetchMemberships,
@@ -326,225 +328,295 @@ export function MembershipManager() {
 
   return (
     <div className="space-y-8">
-      {/* Top Banner & Integration Status */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="border-gold/30 bg-gold/5">
-          <CardHeader className="py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Crown className="size-5 text-gold" />
-                <CardTitle className="text-base font-display">Integrasi Pembayaran Mayar.id</CardTitle>
-              </div>
-              <Badge variant="outline" className="text-[10px] font-mono border-amber-500/50 text-amber-500">
-                Webhook Siap / Belum Terhubung Token
-              </Badge>
+      {/* 1. Sleek, Collapsible Integration Status Bar (Tidy & Modern) */}
+      <details className="group rounded-xl border border-border/70 bg-card/60 transition-all overflow-hidden shadow-xs">
+        <summary className="flex items-center justify-between p-3 sm:px-4 cursor-pointer hover:bg-muted/40 transition-colors select-none list-none [&::-webkit-details-marker]:hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-7 rounded-lg bg-gold/10 text-gold flex items-center justify-center shrink-0">
+              <Radio className="size-3.5" />
             </div>
-            <CardDescription className="text-xs mt-1">
-              Webhook: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/webhooks/mayar</code>
-              <button
-                type="button"
-                onClick={() =>
-                  handleCopy(
-                    `${typeof window !== "undefined" ? window.location.origin : ""}/api/webhooks/mayar`,
-                    "URL Webhook Mayar",
-                  )
-                }
-                className="ml-2 text-gold hover:underline font-mono"
-              >
-                Copy URL
-              </button>
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground pt-0 space-y-1">
-            <p>• Notifikasi otomatis memetakan produk ke paket 7, 10, atau 30 hari.</p>
-            <p>• Idempotensi aktif: Setiap ID transaksi diproses tepat 1 kali.</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-blue-500/30 bg-blue-500/5">
-          <CardHeader className="py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Radio className="size-5 text-blue-400" />
-                <CardTitle className="text-base font-display">Integrasi Hermes WA Bridge (VPS)</CardTitle>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-foreground flex items-center gap-2">
+                <span>Integrasi Server & Webhook</span>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-500 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
+                  ● Mayar & Hermes Siap
+                </span>
               </div>
-              <Badge variant="outline" className="text-[10px] font-mono border-blue-500/50 text-blue-400">
-                API Server-to-Server Siap
-              </Badge>
+              <p className="text-[11px] text-muted-foreground truncate">
+                Klik untuk melihat endpoint webhook Mayar.id & bridge Hermes WA
+              </p>
             </div>
-            <CardDescription className="text-xs mt-1">
-              Check Access: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/hermes/check-access</code>
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground pt-0 space-y-1">
-            <p>• Otentikasi server-to-server via header <code className="text-gold">x-hermes-secret</code>.</p>
-            <p>• Pelanggan aktif mendapat akses & link grup. Expired/blocked dijadwalkan dikeluarkan.</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Metrics Row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Pelanggan</CardTitle>
-            <Users className="size-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-display">{memberships.length}</div>
-            <p className="text-xs text-muted-foreground mt-1">Pelanggan konsultasi terdaftar</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-emerald-500/30 bg-emerald-500/5">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-emerald-500">Membership Aktif</CardTitle>
-            <CheckCircle2 className="size-4 text-emerald-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-display text-emerald-500">{activeCount}</div>
-            <p className="text-xs text-muted-foreground mt-1">Akses grup & konsultasi terbuka</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-amber-500/30 bg-amber-500/5">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-amber-500">Kedaluwarsa (Expired)</CardTitle>
-            <Clock className="size-4 text-amber-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-display text-amber-500">{expiredCount}</div>
-            <p className="text-xs text-muted-foreground mt-1">Masa aktif telah berakhir</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-destructive/30 bg-destructive/5">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-destructive">Akses Diblokir</CardTitle>
-            <Ban className="size-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-display text-destructive">{blockedCount}</div>
-            <p className="text-xs text-muted-foreground mt-1">Blokir manual oleh admin</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Sub Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant={activeSubTab === "customers" ? "default" : "outline"}
-            onClick={() => setActiveSubTab("customers")}
-            className="text-xs"
-          >
-            <Users className="size-3.5 mr-1.5" /> Daftar Pelanggan ({memberships.length})
-          </Button>
-
-          <Button
-            size="sm"
-            variant={activeSubTab === "transactions" ? "default" : "outline"}
-            onClick={() => setActiveSubTab("transactions")}
-            className="text-xs"
-          >
-            <History className="size-3.5 mr-1.5" /> Riwayat Transaksi ({transactions.length})
-          </Button>
-
-          <Button
-            size="sm"
-            variant={activeSubTab === "mappings" ? "default" : "outline"}
-            onClick={() => setActiveSubTab("mappings")}
-            className="text-xs"
-          >
-            <Link2 className="size-3.5 mr-1.5" /> Pemetaan Produk Mayar ({mappings.length})
-          </Button>
-
-          <Button
-            size="sm"
-            variant={activeSubTab === "hermes" ? "default" : "outline"}
-            onClick={() => setActiveSubTab("hermes")}
-            className="text-xs"
-          >
-            <Radio className="size-3.5 mr-1.5" /> Status Hermes WA ({hermesLogs.length})
-          </Button>
-
-          <Button
-            size="sm"
-            variant={activeSubTab === "audit" ? "default" : "outline"}
-            onClick={() => setActiveSubTab("audit")}
-            className="text-xs"
-          >
-            <FileText className="size-3.5 mr-1.5" /> Log Tindakan Admin ({auditLogs.length})
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            onClick={() => setIsAddModalOpen(true)}
-            className="bg-gold text-navy hover:bg-gold-soft font-semibold text-xs"
-          >
-            <UserPlus className="size-3.5 mr-1.5" /> Pelanggan Baru
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={loadAllData}
-            disabled={isLoading}
-            className="text-xs"
-          >
-            <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </Button>
-        </div>
-      </div>
-
-      {/* 1. CUSTOMERS DIRECTORY TAB */}
-      {activeSubTab === "customers" && (
-        <div className="space-y-4">
-          {/* Search & Filter Bar */}
-          <Card className="p-4">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Cari ID Pelanggan (CUST-...), nama, atau nomor WhatsApp..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9 text-xs"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Filter className="size-3.5" /> Status:
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-foreground shrink-0 font-medium">
+            <span className="group-open:hidden text-[11px]">Buka Detail</span>
+            <span className="hidden group-open:inline text-[11px]">Tutup</span>
+            <ChevronDown className="size-3.5 group-open:rotate-180 transition-transform" />
+          </div>
+        </summary>
+        <div className="p-3 sm:p-4 pt-2 border-t border-border/50 grid gap-3 md:grid-cols-2 bg-muted/20 text-xs">
+          <Card className="border-gold/30 bg-gold/5 shadow-none">
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Crown className="size-4 text-gold" />
+                  <CardTitle className="text-sm font-display">Mayar.id Webhook</CardTitle>
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[140px] text-xs">
-                    <SelectValue placeholder="Semua Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Semua Status</SelectItem>
-                    <SelectItem value="active">🟢 Aktif</SelectItem>
-                    <SelectItem value="expired">🟡 Kedaluwarsa</SelectItem>
-                    <SelectItem value="blocked">🔴 Diblokir</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={dataTypeFilter} onValueChange={setDataTypeFilter}>
-                  <SelectTrigger className="w-[150px] text-xs">
-                    <SelectValue placeholder="Filter Data" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Semua Data</SelectItem>
-                    <SelectItem value="real">Transaksi Nyata</SelectItem>
-                    <SelectItem value="test">Data Uji (Test)</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Badge variant="outline" className="text-[10px] font-mono border-amber-500/50 text-amber-500">
+                  Siap
+                </Badge>
               </div>
-            </div>
+              <CardDescription className="text-xs mt-1">
+                Webhook: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/webhooks/mayar</code>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(
+                      `${typeof window !== "undefined" ? window.location.origin : ""}/api/webhooks/mayar`,
+                      "URL Webhook Mayar",
+                    )
+                  }
+                  className="ml-2 text-gold hover:underline font-mono"
+                >
+                  Copy URL
+                </button>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground px-4 pb-3 pt-0 space-y-1">
+              <p>• Notifikasi otomatis memetakan produk ke paket 7, 10, atau 30 hari.</p>
+              <p>• Idempotensi aktif: Setiap ID transaksi diproses tepat 1 kali.</p>
+            </CardContent>
           </Card>
+
+          <Card className="border-blue-500/30 bg-blue-500/5 shadow-none">
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Radio className="size-4 text-blue-400" />
+                  <CardTitle className="text-sm font-display">Hermes WA Bridge (VPS)</CardTitle>
+                </div>
+                <Badge variant="outline" className="text-[10px] font-mono border-blue-500/50 text-blue-400">
+                  Server-to-Server Siap
+                </Badge>
+              </div>
+              <CardDescription className="text-xs mt-1">
+                Check Access: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/hermes/check-access</code>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground px-4 pb-3 pt-0 space-y-1">
+              <p>• Header otentikasi: <code className="text-gold font-mono">x-hermes-secret</code>.</p>
+              <p>• Sinkronisasi otomatis status pelanggan aktif vs expired/blokir.</p>
+            </CardContent>
+          </Card>
+        </div>
+      </details>
+
+      {/* 2. Compact 2x2 Metrics Grid on Mobile, 4x1 on Desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <Card className="p-3 sm:p-4 border-border/70 hover:border-border transition-all">
+          <div className="flex items-center justify-between text-muted-foreground mb-1">
+            <span className="text-[11px] sm:text-xs font-medium truncate">Total Pelanggan</span>
+            <Users className="size-3.5 sm:size-4 text-gold shrink-0" />
+          </div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-foreground">{memberships.length}</div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Terdaftar di sistem</p>
+        </Card>
+
+        <Card className="p-3 sm:p-4 border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50 transition-all">
+          <div className="flex items-center justify-between text-emerald-500 mb-1">
+            <span className="text-[11px] sm:text-xs font-medium truncate">Membership Aktif</span>
+            <CheckCircle2 className="size-3.5 sm:size-4 text-emerald-500 shrink-0" />
+          </div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-emerald-500">{activeCount}</div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Akses aktif berjalan</p>
+        </Card>
+
+        <Card className="p-3 sm:p-4 border-amber-500/30 bg-amber-500/5 hover:border-amber-500/50 transition-all">
+          <div className="flex items-center justify-between text-amber-500 mb-1">
+            <span className="text-[11px] sm:text-xs font-medium truncate">Kedaluwarsa</span>
+            <Clock className="size-3.5 sm:size-4 text-amber-500 shrink-0" />
+          </div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-amber-500">{expiredCount}</div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Masa aktif habis</p>
+        </Card>
+
+        <Card className="p-3 sm:p-4 border-destructive/30 bg-destructive/5 hover:border-destructive/50 transition-all">
+          <div className="flex items-center justify-between text-destructive mb-1">
+            <span className="text-[11px] sm:text-xs font-medium truncate">Akses Diblokir</span>
+            <Ban className="size-3.5 sm:size-4 text-destructive shrink-0" />
+          </div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-destructive">{blockedCount}</div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Blokir manual admin</p>
+        </Card>
+      </div>
+
+      {/* 3. Action Toolbar & Sub-Navigation */}
+      <div className="space-y-3">
+        {/* Top Action Bar */}
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display font-semibold text-base sm:text-lg text-foreground">
+              Manajemen Membership
+            </h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">
+              Kelola data pelanggan, transaksi, dan integrasi WhatsApp
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => setIsAddModalOpen(true)}
+              className="bg-gold text-navy hover:bg-gold-soft font-semibold text-xs h-8.5 px-3"
+            >
+              <UserPlus className="size-3.5 mr-1.5" /> Pelanggan Baru
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={loadAllData}
+              disabled={isLoading}
+              className="text-xs h-8.5 w-8.5 p-0"
+              title="Refresh Data"
+              aria-label="Refresh Data"
+            >
+              <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+        </div>
+
+        {/* Scrollable Pill Navigation Strip */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 border-b border-border/60">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("customers")}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+              activeSubTab === "customers"
+                ? "bg-gold text-navy font-semibold shadow-xs"
+                : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Users className="size-3.5" />
+            <span>Pelanggan</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              activeSubTab === "customers" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+            }`}>
+              {memberships.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("transactions")}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+              activeSubTab === "transactions"
+                ? "bg-gold text-navy font-semibold shadow-xs"
+                : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <History className="size-3.5" />
+            <span>Transaksi</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              activeSubTab === "transactions" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+            }`}>
+              {transactions.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("mappings")}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+              activeSubTab === "mappings"
+                ? "bg-gold text-navy font-semibold shadow-xs"
+                : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Link2 className="size-3.5" />
+            <span>Pemetaan Produk</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              activeSubTab === "mappings" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+            }`}>
+              {mappings.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("hermes")}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+              activeSubTab === "hermes"
+                ? "bg-gold text-navy font-semibold shadow-xs"
+                : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Radio className="size-3.5" />
+            <span>Status Hermes</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              activeSubTab === "hermes" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+            }`}>
+              {hermesLogs.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("audit")}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+              activeSubTab === "audit"
+                ? "bg-gold text-navy font-semibold shadow-xs"
+                : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <FileText className="size-3.5" />
+            <span>Log Tindakan</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              activeSubTab === "audit" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+            }`}>
+              {auditLogs.length}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* 4. CUSTOMERS DIRECTORY TAB */}
+      {activeSubTab === "customers" && (
+        <div className="space-y-3">
+          {/* Search & Filter Bar */}
+          <div className="p-3 sm:p-4 rounded-xl border border-border/70 bg-card/60 space-y-2.5">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Cari ID Pelanggan, nama, atau no WA..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 h-9 text-xs bg-background/80"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="h-8.5 text-xs bg-background/80">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Status</SelectItem>
+                  <SelectItem value="active">🟢 Aktif</SelectItem>
+                  <SelectItem value="expired">🟡 Kedaluwarsa</SelectItem>
+                  <SelectItem value="blocked">🔴 Diblokir</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={dataTypeFilter} onValueChange={setDataTypeFilter}>
+                <SelectTrigger className="h-8.5 text-xs bg-background/80">
+                  <SelectValue placeholder="Filter Data" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Data</SelectItem>
+                  <SelectItem value="real">Transaksi Nyata</SelectItem>
+                  <SelectItem value="test">Data Uji (Test)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
           {/* Customer Cards List */}
           {isLoading ? (
@@ -558,7 +630,7 @@ export function MembershipManager() {
               <p className="text-xs">Coba sesuaikan kata kunci pencarian atau filter status.</p>
             </Card>
           ) : (
-            <div className="grid gap-4">
+            <div className="grid gap-3">
               {filteredCustomers.map((cust) => {
                 const isBlocked = cust.is_blocked;
                 const isExpired = cust.status === "expired";
@@ -566,133 +638,126 @@ export function MembershipManager() {
                 const nowMs = Date.now();
                 const endMs = new Date(cust.membership_end_at).getTime();
                 const diffDays = Math.max(0, Math.ceil((endMs - nowMs) / (1000 * 60 * 60 * 24)));
+                const cleanPhone = cust.phone_number.replace(/\D/g, "");
 
                 return (
-                  <Card
+                  <div
                     key={cust.id}
-                    className={`transition-all ${
+                    className={`rounded-xl border transition-all overflow-hidden bg-card/70 hover:bg-card shadow-xs ${
                       isBlocked
-                        ? "border-destructive/40 bg-destructive/5"
+                        ? "border-destructive/30 border-l-4 border-l-destructive"
                         : isExpired
-                          ? "border-amber-500/40 bg-amber-500/5"
-                          : "border-emerald-500/30 bg-emerald-500/5"
+                          ? "border-amber-500/30 border-l-4 border-l-amber-500"
+                          : "border-border/80 border-l-4 border-l-emerald-500 hover:border-gold/30"
                     }`}
                   >
-                    <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                      {/* Left Side: Info Pelanggan & Status */}
-                      <div className="space-y-2 min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="outline" className="font-mono text-xs text-gold border-gold/40">
-                            {cust.customer_id}
-                          </Badge>
+                    {/* Card Content Header */}
+                    <div className="p-3.5 sm:p-4 pb-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          {/* Tags row */}
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-mono text-[10px] text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded border border-border/40">
+                              {cust.customer_id}
+                            </span>
+                            {cust.is_test_data && (
+                              <span className="text-[10px] font-mono bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1.5 py-0.5 rounded">
+                                Data Uji
+                              </span>
+                            )}
+                            <span className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
+                              Paket {cust.package_days} Hari
+                            </span>
+                          </div>
 
-                          <Badge
-                            className={`text-xs font-semibold ${
-                              isBlocked
-                                ? "bg-destructive text-destructive-foreground"
-                                : isExpired
-                                  ? "bg-amber-500 text-black"
-                                  : "bg-emerald-600 text-white"
-                            }`}
-                          >
-                            {isBlocked
-                              ? "🔴 DIBLOKIR"
-                              : isExpired
-                                ? "🟡 KEDALUWARSA"
-                                : "🟢 MEMBERSHIP AKTIF"}
-                          </Badge>
-
-                          <Badge variant="secondary" className="text-[11px] font-mono">
-                            Paket Terakhir: {cust.package_days} Hari
-                          </Badge>
-
-                          {isActive && !isBlocked && (
-                            <Badge variant="outline" className="text-[11px] font-mono bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                              ⏳ Sisa {diffDays} Hari
-                            </Badge>
-                          )}
-
-                          {isExpired && !isBlocked && (
-                            <Badge variant="outline" className="text-[11px] font-mono bg-amber-500/10 text-amber-600 border-amber-500/30">
-                              ⏳ Masa Aktif Habis
-                            </Badge>
-                          )}
-
-                          {cust.is_test_data && (
-                            <Badge variant="outline" className="text-[10px] text-purple-400 border-purple-400/40">
-                              DATA UJI (TEST)
-                            </Badge>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <h3 className="font-display text-lg font-semibold text-foreground">
+                          {/* Customer Name */}
+                          <h3 className="font-display font-semibold text-base text-foreground mt-1 truncate">
                             {cust.name}
                           </h3>
-                          <span className="text-xs font-mono text-muted-foreground flex items-center gap-1 bg-background px-2 py-1 rounded border">
-                            <Smartphone className="size-3 text-gold" />
-                            {cust.phone_number}
-                          </span>
                         </div>
 
-                        {/* Validity Dates in Asia/Jakarta (WIB) */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                          <div className="flex items-center gap-1.5 text-muted-foreground">
-                            <Calendar className="size-3.5 text-muted-foreground" />
-                            <span>Mulai: <strong className="text-foreground">{formatInWIB(cust.membership_start_at)}</strong></span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-muted-foreground">
-                            <Clock className="size-3.5 text-muted-foreground" />
+                        {/* Consolidated Status Badge */}
+                        <div className="shrink-0">
+                          {isBlocked ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-destructive/15 text-destructive border border-destructive/30 px-2 py-0.5 rounded-full">
+                              <Ban className="size-3" /> Diblokir
+                            </span>
+                          ) : isExpired ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-500/15 text-amber-500 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                              <Clock className="size-3" /> Expired
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                              <CheckCircle2 className="size-3" /> Aktif · {diffDays}h lagi
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Customer Details: WhatsApp & Dates */}
+                      <div className="mt-2.5 space-y-1.5 text-xs text-muted-foreground">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <a
+                            href={`https://wa.me/${cleanPhone}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 font-mono text-foreground hover:text-emerald-500 transition-colors bg-muted/40 hover:bg-emerald-500/10 px-2 py-1 rounded border border-border/40 text-[11px]"
+                            title="Kirim Pesan WhatsApp"
+                          >
+                            <Smartphone className="size-3 text-emerald-500" />
+                            <span>{cust.phone_number}</span>
+                            <ExternalLink className="size-2.5 opacity-60 ml-0.5" />
+                          </a>
+
+                          <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
+                            <Calendar className="size-3 text-gold/70" />
                             <span>
-                              Berakhir: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong>{" "}
-                              {isExpired ? (
-                                <span className="text-amber-600 font-semibold">(Sudah berakhir)</span>
-                              ) : (
-                                <span className="text-emerald-600 font-semibold">({diffDays} hari lagi)</span>
-                              )}
+                              Exp: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong>
                             </span>
                           </div>
                         </div>
 
-                        {/* Old Phone Numbers History */}
+                        {/* Old phone note if any */}
                         {Array.isArray(cust.old_phone_numbers) && cust.old_phone_numbers.length > 0 && (
-                          <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5">
-                            <History className="size-3 text-amber-500" />
-                            <span>Riwayat Nomor Lama: {cust.old_phone_numbers.join(", ")} (Akses dicabut)</span>
-                          </div>
+                          <p className="text-[10px] text-muted-foreground/80 flex items-center gap-1">
+                            <History className="size-2.5 text-amber-500" />
+                            No. lama: {cust.old_phone_numbers.join(", ")}
+                          </p>
                         )}
 
-                        {/* Block Reason if blocked */}
+                        {/* Block reason if blocked */}
                         {isBlocked && (
-                          <div className="rounded bg-destructive/10 border border-destructive/30 p-2 text-xs text-destructive flex items-center gap-2">
-                            <AlertTriangle className="size-4 shrink-0" />
+                          <div className="rounded bg-destructive/10 border border-destructive/30 p-2 text-[11px] text-destructive flex items-center gap-1.5 mt-1">
+                            <AlertTriangle className="size-3.5 shrink-0" />
                             <span>
-                              <strong>Alasan Blokir:</strong> {cust.blocked_reason || "Tidak ada alasan spesifik"} ({formatInWIB(cust.blocked_at)})
+                              <strong>Alasan:</strong> {cust.blocked_reason || "Tidak ada alasan spesifik"} ({formatInWIB(cust.blocked_at)})
                             </span>
                           </div>
                         )}
 
+                        {/* Notes if any */}
                         {cust.notes && (
-                          <p className="text-xs text-muted-foreground italic">
-                            Catatan: "{cust.notes}"
+                          <p className="text-[11px] text-muted-foreground/90 italic bg-muted/30 px-2 py-1 rounded border border-border/30">
+                            "{cust.notes}"
                           </p>
                         )}
                       </div>
+                    </div>
 
-                      {/* Right Side: 1 Baris Sejajar dengan Icon Button Hapus Minimalis (Opsi 1) */}
-                      <div className="flex flex-wrap items-center gap-2 shrink-0 border-t pt-4 lg:border-t-0 lg:pt-0">
+                    {/* Action Buttons Row */}
+                    <div className="px-3.5 sm:px-4 py-2 bg-muted/20 border-t border-border/50 flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
                         <Button
                           size="sm"
-                          variant="outline"
                           onClick={() => {
                             setSelectedCustomer(cust);
                             setExtendDays(cust.package_days || 30);
                             setIsExtendModalOpen(true);
                           }}
-                          className="text-xs border-gold/40 text-gold hover:bg-gold/10"
+                          className="h-7.5 px-2.5 text-xs bg-gold/15 text-gold hover:bg-gold hover:text-navy border border-gold/30 font-medium"
                         >
-                          <Zap className="size-3.5 mr-1" />
-                          Perpanjang Akses
+                          <Zap className="size-3 mr-1" />
+                          Perpanjang
                         </Button>
 
                         <Button
@@ -703,9 +768,9 @@ export function MembershipManager() {
                             setNewPhoneNumber("");
                             setIsPhoneModalOpen(true);
                           }}
-                          className="text-xs"
+                          className="h-7.5 px-2.5 text-xs border-border/60"
                         >
-                          <PhoneCall className="size-3.5 mr-1" />
+                          <PhoneCall className="size-3 mr-1" />
                           Ubah WA
                         </Button>
 
@@ -717,9 +782,9 @@ export function MembershipManager() {
                               setSelectedCustomer(cust);
                               setIsBlockModalOpen(true);
                             }}
-                            className="text-xs border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10"
+                            className="h-7.5 px-2 text-xs border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10"
                           >
-                            <ShieldCheck className="size-3.5 mr-1" />
+                            <ShieldCheck className="size-3 mr-1" />
                             Buka Blokir
                           </Button>
                         ) : (
@@ -731,29 +796,29 @@ export function MembershipManager() {
                               setBlockReason("");
                               setIsBlockModalOpen(true);
                             }}
-                            className="text-xs border-destructive/50 text-destructive hover:bg-destructive/10"
+                            className="h-7.5 px-2 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
                           >
-                            <Ban className="size-3.5 mr-1" />
-                            Blokir Akses
+                            <Ban className="size-3 mr-1" />
+                            Blokir
                           </Button>
                         )}
-
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedCustomer(cust);
-                            setIsDeleteModalOpen(true);
-                          }}
-                          className="text-xs border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 px-2.5 h-8"
-                          title="Hapus Data Pelanggan"
-                          aria-label="Hapus Data Pelanggan"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
                       </div>
+
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedCustomer(cust);
+                          setIsDeleteModalOpen(true);
+                        }}
+                        className="h-7.5 w-7.5 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                        title="Hapus Data Pelanggan"
+                        aria-label="Hapus Data Pelanggan"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
                     </div>
-                  </Card>
+                  </div>
                 );
               })}
             </div>

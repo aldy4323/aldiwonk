@@ -38,7 +38,13 @@ import {
   Activity,
   Crown,
   BookOpen,
+  Menu,
+  X,
+  ExternalLink,
+  Sparkles,
+  LayoutDashboard,
 } from "lucide-react";
+import logoImg from "@/assets/logo.png";
 
 import {
   fetchDiagnosticSubmissions,
@@ -83,6 +89,7 @@ function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<
     "membership" | "lms" | "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
   >("membership");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -432,440 +439,746 @@ function AdminDashboard() {
     currentPage * PAGE_SIZE,
   );
 
-  const TABS: { id: typeof activeTab; label: string; icon: React.ReactNode }[] = [
-    { id: "membership", label: "Membership Konsultasi", icon: <Crown className="size-4" /> },
-    { id: "lms", label: "Pusat Edukasi (LMS)", icon: <BookOpen className="size-4 text-rose-500" /> },
-    { id: "crm", label: "CRM & Lead Pipeline", icon: <Users className="size-4 text-primary" /> },
-    { id: "analytics", label: "Realtime Analytics", icon: <Activity className="size-4" /> },
-    { id: "landing-pages", label: "Landing Page", icon: <Globe className="size-4" /> },
-    { id: "content", label: "Content Editor", icon: <FileText className="size-4" /> },
-    { id: "pixels", label: "Pixel & Tracking", icon: <Radio className="size-4" /> },
-    { id: "marketing", label: "Marketing", icon: <MessageCircle className="size-4" /> },
-    { id: "template", label: "Template", icon: <Palette className="size-4" /> },
+  type TabType =
+    | "membership"
+    | "lms"
+    | "crm"
+    | "analytics"
+    | "content"
+    | "pixels"
+    | "marketing"
+    | "template"
+    | "landing-pages";
+
+  interface NavItem {
+    id: TabType;
+    label: string;
+    description: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string | undefined;
+  }
+
+  interface NavGroup {
+    groupName: string;
+    items: NavItem[];
+  }
+
+  const NAV_GROUPS: NavGroup[] = [
+    {
+      groupName: "Operasional & Klien",
+      items: [
+        {
+          id: "membership",
+          label: "Membership & Akses",
+          description: "Masa aktif, data pelanggan & sinkronisasi WhatsApp",
+          icon: Crown,
+          badge: "VIP",
+        },
+        {
+          id: "crm",
+          label: "CRM Lead Pipeline",
+          description: "Hasil tes diagnostik mandiri & follow-up WhatsApp privat",
+          icon: Users,
+          badge: filteredSubmissions.length > 0 ? `${filteredSubmissions.length}` : undefined,
+        },
+        {
+          id: "lms",
+          label: "Pusat Edukasi (LMS)",
+          description: "Kurikulum pemulihan, modul video, materi audio mandiri",
+          icon: BookOpen,
+        },
+        {
+          id: "analytics",
+          label: "Realtime Analytics",
+          description: "Statistik pengunjung langsung, konversi & traffic live",
+          icon: Activity,
+        },
+      ],
+    },
+    {
+      groupName: "Website & Publikasi",
+      items: [
+        {
+          id: "landing-pages",
+          label: "Landing Page Studio",
+          description: "Generator landing page dinamis, tema & publikasi slug",
+          icon: Globe,
+        },
+        {
+          id: "content",
+          label: "Content Editor",
+          description: "Modifikasi narasi beranda, studi kasus anonim & FAQ",
+          icon: FileText,
+        },
+        {
+          id: "template",
+          label: "Pilihan Desain & Tema",
+          description: "Tema estetika visual, palet warna & tipografi authority",
+          icon: Palette,
+        },
+      ],
+    },
+    {
+      groupName: "Marketing & Integrasi",
+      items: [
+        {
+          id: "marketing",
+          label: "Marketing Broadcast",
+          description: "Otomasi email edukasi berkala & siaran pesan massal",
+          icon: MessageCircle,
+        },
+        {
+          id: "pixels",
+          label: "Pixel & Tracking",
+          description: "Konfigurasi Meta Pixel, Google Analytics 4, TikTok & GTM",
+          icon: Radio,
+        },
+      ],
+    },
   ];
 
+  const fallbackTab: NavItem = {
+    id: "membership",
+    label: "Membership & Akses",
+    description: "Masa aktif, data pelanggan & sinkronisasi WhatsApp",
+    icon: Crown,
+    badge: "VIP",
+  };
+
+  const currentTab: NavItem =
+    NAV_GROUPS.flatMap((g) => g.items).find((t) => t.id === activeTab) ?? fallbackTab;
+  const CurrentIcon = currentTab.icon;
+
+  const renderSidebarNavigation = (isMobile = false) => (
+    <div className="flex flex-col h-full">
+      {/* Brand & Identity Header */}
+      <div className="p-4 border-b border-ivory/10 space-y-3">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="flex items-center gap-3 p-1 rounded-lg hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          >
+            <img
+              src={logoImg}
+              alt="AWA Logo"
+              width={36}
+              height={36}
+              className="size-9 object-contain rounded-lg border border-gold/40 shadow-sm shrink-0"
+            />
+            <div className="min-w-0">
+              <span className="font-display font-bold text-sm tracking-tight text-ivory block truncate">
+                Aldi Wonk Aksan
+              </span>
+              <span className="font-mono text-[9px] text-gold uppercase tracking-wider block truncate">
+                Ruang Praktisi · VIP
+              </span>
+            </div>
+          </Link>
+
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="p-1.5 rounded-md text-ivory/70 hover:text-ivory hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              aria-label="Tutup menu"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Connection Status Pill */}
+        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-black/25 border border-ivory/5 text-[11px]">
+          <div className="flex items-center gap-2">
+            <span
+              className={`size-2 rounded-full shrink-0 ${
+                isSupabaseConfigured
+                  ? "bg-emerald-400 shadow-sm shadow-emerald-400/50 animate-pulse"
+                  : "bg-amber-400"
+              }`}
+            />
+            <span className="text-ivory/80 font-mono text-[10.5px]">
+              {isSupabaseConfigured ? "Supabase Cloud" : "Mode Lokal"}
+            </span>
+          </div>
+          <span className="text-[9.5px] text-ivory/40 uppercase font-mono">
+            {isSupabaseConfigured ? "Online" : "Offline"}
+          </span>
+        </div>
+      </div>
+
+      {/* Grouped Navigation Links */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.groupName} className="space-y-1">
+            <p className="px-3 text-[10px] font-mono uppercase tracking-wider text-ivory/40 font-semibold mb-1.5">
+              {group.groupName}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    if (isMobile) setIsMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    isActive
+                      ? "bg-gold text-navy font-semibold shadow-md shadow-gold/10"
+                      : "text-ivory/70 hover:text-ivory hover:bg-ivory/10"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`size-4 shrink-0 ${
+                        isActive ? "text-navy" : "text-ivory/70"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  {item.badge && (
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
+                        isActive
+                          ? "bg-navy/20 text-navy"
+                          : "bg-ivory/15 text-gold"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {/* Sidebar Footer */}
+      <div className="p-3 border-t border-ivory/10 space-y-1.5 bg-black/15">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start text-xs text-ivory/70 hover:text-gold hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        >
+          <a href="/" target="_blank" rel="noopener noreferrer">
+            <ExternalLink aria-hidden="true" className="size-3.5 mr-2 shrink-0" />
+            <span className="truncate">Lihat Web Publik</span>
+          </a>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleLogout}
+          className="w-full justify-start text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+        >
+          <LogOut aria-hidden="true" className="size-3.5 mr-2 shrink-0" />
+          <span className="truncate">Keluar Ruang Admin</span>
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Header */}
-      <header className="border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10">
-        <div className="mx-auto max-w-7xl px-6">
-          {/* Top bar */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <Link to="/" className="text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="size-5" />
-              </Link>
-              <div className="h-4 w-px bg-border" />
-              <div>
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* Desktop Fixed Left Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 bg-navy text-ivory border-r border-ivory/10 shadow-xl">
+        {renderSidebarNavigation(false)}
+      </aside>
+
+      {/* Mobile Drawer Overlay */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-200"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Mobile Sliding Drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-navy text-ivory border-r border-ivory/10 flex flex-col transform transition-transform duration-300 ease-in-out lg:hidden shadow-2xl ${
+          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {renderSidebarNavigation(true)}
+      </aside>
+
+      {/* Main Workspace Column */}
+      <div className="flex-1 flex flex-col lg:pl-64 xl:pl-72 min-h-screen">
+        {/* Workspace Top Bar */}
+        <header className="sticky top-0 z-20 border-b border-border/80 bg-card/85 backdrop-blur-md px-4 sm:px-6 py-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="lg:hidden p-2 rounded-lg border border-border text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="Toggle navigation menu"
+              >
+                <Menu aria-hidden="true" className="size-5" />
+              </button>
+
+              <div className="size-9 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold shrink-0 hidden sm:flex">
+                <CurrentIcon aria-hidden="true" className="size-4" />
+              </div>
+
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="font-display text-base font-semibold">
-                    Admin Panel — Aldi Wonk Aksan
+                  <h1 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+                    {currentTab.label}
                   </h1>
-                  <Badge
-                    variant="outline"
-                    className="font-mono text-[10px] text-gold border-gold/40"
-                  >
-                    <Shield className="size-3 mr-1" /> Ruang Praktisi
-                  </Badge>
+                  {currentTab.badge && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-mono border-gold/40 text-gold hidden xs:inline-flex"
+                    >
+                      {currentTab.badge}
+                    </Badge>
+                  )}
                 </div>
+                <p className="text-xs text-muted-foreground truncate hidden md:block">
+                  {currentTab.description}
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Badge
-                variant={isSupabaseConfigured ? "default" : "secondary"}
-                className="text-xs flex items-center gap-1.5"
-              >
-                <Database className="size-3" />
-                {isSupabaseConfigured ? "Supabase" : "Local Mode"}
-              </Badge>
+            <div className="flex items-center gap-2 shrink-0">
               {activeTab === "crm" && (
                 <>
-                  <Button size="sm" variant="outline" onClick={handleExportCSV}>
-                    <Download className="size-3.5 mr-1" />
-                    Export CSV
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleExportCSV}
+                    className="text-xs h-8 focus-visible:ring-2 focus-visible:ring-gold"
+                  >
+                    <Download aria-hidden="true" className="size-3.5 mr-1.5" />
+                    <span className="hidden sm:inline">Export CSV</span>
                   </Button>
-                  <Button size="sm" variant="outline" onClick={loadData} disabled={isLoading}>
-                    <RefreshCw className={`size-3.5 mr-1 ${isLoading ? "animate-spin" : ""}`} />
-                    Refresh
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={loadData}
+                    disabled={isLoading}
+                    className="text-xs h-8 focus-visible:ring-2 focus-visible:ring-gold"
+                  >
+                    <RefreshCw
+                      aria-hidden="true"
+                      className={`size-3.5 mr-1.5 ${isLoading ? "animate-spin" : ""}`}
+                    />
+                    <span className="hidden sm:inline">Refresh</span>
                   </Button>
                 </>
               )}
+
               <Button
+                asChild
                 size="sm"
-                variant="ghost"
-                onClick={handleLogout}
-                className="text-destructive hover:bg-destructive/10"
+                variant="outline"
+                className="text-xs h-8 hidden sm:inline-flex border-border/80 focus-visible:ring-2 focus-visible:ring-gold"
               >
-                <LogOut className="size-3.5 mr-1" />
-                Keluar
+                <a href="/" target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden="true" className="size-3.5 mr-1.5" />
+                  Web Publik
+                </a>
               </Button>
-            </div>
-          </div>
 
-          {/* Tab Navigation */}
-          <div className="flex gap-1 pb-0 overflow-x-auto">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors ${
-                  activeTab === tab.id
-                    ? "border-gold text-gold"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
+              <div
+                className="size-8 rounded-full bg-gold/20 border border-gold/40 flex items-center justify-center text-gold font-display text-xs font-bold shrink-0"
+                title="Praktisi Terotorisasi: Aldi Wonk Aksan"
               >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        {/* Non-CRM tabs */}
-        {activeTab === "membership" && <MembershipManager />}
-        {activeTab === "lms" && <LmsManager />}
-        {activeTab === "analytics" && <RealtimeAnalytics />}
-        {activeTab === "landing-pages" && <LandingPageManager />}
-        {activeTab === "content" && <ContentEditor />}
-        {activeTab === "pixels" && <PixelManager />}
-        {activeTab === "marketing" && <MarketingManager />}
-        {activeTab === "template" && <TemplateSelector />}
-
-        {/* CRM Tab */}
-        {activeTab === "crm" && (
-          <div className="space-y-8">
-            {/* Metrics Grid */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Total Test Masuk
-                  </CardTitle>
-                  <Users className="size-4 text-accent-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold font-display">{totalSubmissions}</div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Lead test diagnostik terdaftar
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-amber-500/30 bg-amber-500/5">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-amber-500">
-                    Kasus Luka Berat / Alert
-                  </CardTitle>
-                  <AlertTriangle className="size-4 text-amber-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold font-display text-amber-500">
-                    {highRiskCount}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Perlu empati & prioritas respon
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Sudah Di-Follow Up
-                  </CardTitle>
-                  <CheckCircle2 className="size-4 text-emerald-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold font-display">{contactedCount}</div>
-                  <p className="text-xs text-muted-foreground mt-1">Telah dihubungi via WhatsApp</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Jadwal Konsultasi
-                  </CardTitle>
-                  <Clock className="size-4 text-blue-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold font-display">{scheduledCount}</div>
-                  <p className="text-xs text-muted-foreground mt-1">Menunggu sesi 1-on-1</p>
-                </CardContent>
-              </Card>
+                AW
+              </div>
             </div>
+          </div>
+        </header>
 
-            {/* Filter Bar */}
-            <Card className="p-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="relative flex-1">
-                  <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    aria-label="Cari inisial nama, nomor WhatsApp, atau hasil"
-                    placeholder="Cari inisial nama, nomor WhatsApp, atau hasil…"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9"
-                  />
-                </div>
+        {/* Main Content Area */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          {/* Non-CRM Sub-Views */}
+          {activeTab === "membership" && <MembershipManager />}
+          {activeTab === "lms" && <LmsManager />}
+          {activeTab === "analytics" && <RealtimeAnalytics />}
+          {activeTab === "landing-pages" && <LandingPageManager />}
+          {activeTab === "content" && <ContentEditor />}
+          {activeTab === "pixels" && <PixelManager />}
+          {activeTab === "marketing" && <MarketingManager />}
+          {activeTab === "template" && <TemplateSelector />}
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Filter className="size-3.5" /> Filter:
+          {/* CRM Tab View */}
+          {activeTab === "crm" && (
+            <div className="space-y-6">
+              {/* Metrics Grid */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card className="border-border/80 shadow-xs hover:border-border transition-colors">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
+                      Total Test Masuk
+                    </CardTitle>
+                    <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                      <Users aria-hidden="true" className="size-4" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold font-display tabular-nums">
+                      {totalSubmissions}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Lead diagnostik terdata
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-amber-500/30 bg-amber-500/5 shadow-xs">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-xs font-medium text-amber-500 uppercase tracking-wider font-mono">
+                      Luka Berat / Alert
+                    </CardTitle>
+                    <div className="size-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-500">
+                      <AlertTriangle aria-hidden="true" className="size-4" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold font-display text-amber-500 tabular-nums">
+                      {highRiskCount}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Prioritas tinggi respon empati
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-emerald-500/30 bg-emerald-500/5 shadow-xs">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-xs font-medium text-emerald-600 uppercase tracking-wider font-mono">
+                      Sudah Di-Follow Up
+                    </CardTitle>
+                    <div className="size-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-600">
+                      <CheckCircle2 aria-hidden="true" className="size-4" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold font-display text-emerald-600 tabular-nums">
+                      {contactedCount}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Telah dihubungi via WhatsApp
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-blue-500/30 bg-blue-500/5 shadow-xs">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-xs font-medium text-blue-600 uppercase tracking-wider font-mono">
+                      Jadwal Konsultasi
+                    </CardTitle>
+                    <div className="size-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-600">
+                      <Clock aria-hidden="true" className="size-4" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold font-display text-blue-600 tabular-nums">
+                      {scheduledCount}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Menunggu sesi privat 1-on-1
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Filter & Search Bar */}
+              <Card className="p-4 border-border/80 shadow-xs">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div className="relative flex-1">
+                    <Search
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                      aria-label="Cari inisial nama, nomor WhatsApp, atau hasil"
+                      placeholder="Cari inisial nama, nomor WhatsApp, atau hasil…"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-9 text-xs sm:text-sm"
+                    />
                   </div>
-                  <Select value={testFilter} onValueChange={setTestFilter}>
-                    <SelectTrigger className="w-[160px] text-xs">
-                      <SelectValue placeholder="Jenis Test" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Semua Test</SelectItem>
-                      <SelectItem value="luka-batin">Luka Batin</SelectItem>
-                      <SelectItem value="pernikahan">Pernikahan</SelectItem>
-                    </SelectContent>
-                  </Select>
 
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[160px] text-xs">
-                      <SelectValue placeholder="Status Lead" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Semua Status</SelectItem>
-                      <SelectItem value="new">Baru (New)</SelectItem>
-                      <SelectItem value="contacted">Sudah Dihubungi</SelectItem>
-                      <SelectItem value="scheduled">Jadwal Sesi</SelectItem>
-                      <SelectItem value="completed">Selesai</SelectItem>
-                      <SelectItem value="archived">Diarsipkan</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono">
+                      <Filter aria-hidden="true" className="size-3.5" /> Filter:
+                    </div>
+                    <Select value={testFilter} onValueChange={setTestFilter}>
+                      <SelectTrigger className="w-[150px] text-xs h-9">
+                        <SelectValue placeholder="Jenis Test" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Semua Test</SelectItem>
+                        <SelectItem value="luka-batin">Luka Batin</SelectItem>
+                        <SelectItem value="pernikahan">Pernikahan</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="w-[150px] text-xs h-9">
+                        <SelectValue placeholder="Status Lead" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Semua Status</SelectItem>
+                        <SelectItem value="new">🔴 Baru (New)</SelectItem>
+                        <SelectItem value="contacted">🟡 Sudah Dihubungi</SelectItem>
+                        <SelectItem value="scheduled">🔵 Jadwal Sesi</SelectItem>
+                        <SelectItem value="completed">🟢 Selesai</SelectItem>
+                        <SelectItem value="archived">⚪ Diarsipkan</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
 
-            {/* Submissions List */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-semibold">
-                  Daftar Hasil Test Diagnostik Klien ({filteredSubmissions.length})
-                </h2>
-                <span className="text-xs text-muted-foreground font-mono">
-                  Halaman {currentPage} dari {totalPages}
-                </span>
-              </div>
+              {/* Submissions List */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-bold text-foreground">
+                    Daftar Hasil Test Diagnostik Klien ({filteredSubmissions.length})
+                  </h2>
+                  <span className="text-xs text-muted-foreground font-mono">
+                    Halaman {currentPage} dari {totalPages}
+                  </span>
+                </div>
 
-              {isLoading ? (
-                <Card className="p-12 text-center text-muted-foreground">
-                  <RefreshCw aria-hidden="true" className="size-6 animate-spin mx-auto mb-2 opacity-50" />
-                  Memuat data lead…
-                </Card>
-              ) : filteredSubmissions.length === 0 ? (
-                <Card className="p-12 text-center text-muted-foreground space-y-2">
-                  <p className="font-display text-lg">Belum Ada Submisi Lead</p>
-                  <p className="text-xs max-w-md mx-auto">
-                    Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di landing
-                    page, data hasil test akan otomatis muncul di sini.
-                  </p>
-                </Card>
-              ) : (
-                <>
-                  <div className="grid gap-4">
-                    {paginatedSubmissions.map((sub) => {
-                      const isHighRisk =
-                        sub.level_title.includes("Berat") ||
-                        sub.level_title.includes("Rendah") ||
-                        sub.level_title.includes("Sangat Tinggi");
+                {isLoading ? (
+                  <Card className="p-12 text-center text-muted-foreground">
+                    <RefreshCw
+                      aria-hidden="true"
+                      className="size-6 animate-spin mx-auto mb-2 opacity-50"
+                    />
+                    Memuat data lead…
+                  </Card>
+                ) : filteredSubmissions.length === 0 ? (
+                  <Card className="p-12 text-center text-muted-foreground space-y-2">
+                    <p className="font-display text-base font-semibold text-foreground">
+                      Belum Ada Submisi Lead
+                    </p>
+                    <p className="text-xs max-w-md mx-auto">
+                      Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di landing
+                      page, data hasil test akan otomatis muncul di sini.
+                    </p>
+                  </Card>
+                ) : (
+                  <>
+                    <div className="grid gap-3.5">
+                      {paginatedSubmissions.map((sub) => {
+                        const isHighRisk =
+                          sub.level_title.includes("Berat") ||
+                          sub.level_title.includes("Rendah") ||
+                          sub.level_title.includes("Sangat Tinggi");
 
-                      const formattedMsg = formatWaFollowupMessage({
-                        nama: sub.initial_name !== "-" ? sub.initial_name : "",
-                        test: sub.test_type,
-                        hasil: sub.level_title,
-                      });
-                      const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
+                        const formattedMsg = formatWaFollowupMessage({
+                          nama: sub.initial_name !== "-" ? sub.initial_name : "",
+                          test: sub.test_type,
+                          hasil: sub.level_title,
+                        });
+                        const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
 
-                      return (
-                        <Card
-                          key={sub.id}
-                          className={`transition-colors ${
-                            isHighRisk ? "border-amber-500/40 bg-amber-500/5" : ""
-                          }`}
-                        >
-                          <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            {/* Left: Client info & score */}
-                            <div className="space-y-2 max-w-2xl">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Badge
-                                  variant={sub.test_type === "luka-batin" ? "default" : "outline"}
-                                  className="text-xs font-mono"
-                                >
-                                  {sub.test_type === "luka-batin"
-                                    ? "LUKA BATIN"
-                                    : "AUDIT PERNIKAHAN"}
-                                </Badge>
+                        return (
+                          <Card
+                            key={sub.id}
+                            className={`transition-colors shadow-xs ${
+                              isHighRisk
+                                ? "border-amber-500/40 bg-amber-500/5"
+                                : "border-border/80 hover:border-border"
+                            }`}
+                          >
+                            <div className="p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                              {/* Left: Client info & score */}
+                              <div className="space-y-2.5 max-w-2xl">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Badge
+                                    variant={sub.test_type === "luka-batin" ? "default" : "outline"}
+                                    className="text-xs font-mono"
+                                  >
+                                    {sub.test_type === "luka-batin"
+                                      ? "LUKA BATIN"
+                                      : "AUDIT PERNIKAHAN"}
+                                  </Badge>
 
-                                <Badge
-                                  className={`text-xs ${
-                                    isHighRisk
-                                      ? "bg-amber-500 text-black font-semibold"
-                                      : "bg-secondary text-secondary-foreground"
-                                  }`}
-                                >
-                                  {sub.level_title}
-                                </Badge>
+                                  <Badge
+                                    className={`text-xs ${
+                                      isHighRisk
+                                        ? "bg-amber-500 text-black font-semibold"
+                                        : "bg-secondary text-secondary-foreground"
+                                    }`}
+                                  >
+                                    {sub.level_title}
+                                  </Badge>
 
-                                <span className="text-xs text-muted-foreground font-mono">
-                                  {new Date(sub.created_at).toLocaleDateString("id-ID", {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}
-                                </span>
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                                <h3 className="font-display text-lg font-semibold">
-                                  Nama:{" "}
-                                  <span className="text-gold font-bold">{sub.initial_name}</span>
-                                </h3>
-                                {sub.email && sub.email !== "-" && (
-                                  <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
-                                    📧 {sub.email}
+                                  <span className="text-xs text-muted-foreground font-mono">
+                                    {new Date(sub.created_at).toLocaleDateString("id-ID", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
                                   </span>
-                                )}
-                                <span className="text-sm font-mono text-muted-foreground">
-                                  WA: {sub.phone_number}
-                                </span>
-                                <span className="text-xs font-mono bg-background/80 px-2.5 py-1 rounded border">
-                                  Skor: {sub.score} / {sub.max_score}
-                                </span>
-                              </div>
+                                </div>
 
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                {sub.verdict}
-                              </p>
+                                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                                  <h3 className="font-display text-base font-semibold">
+                                    Klien:{" "}
+                                    <span className="text-gold font-bold">{sub.initial_name}</span>
+                                  </h3>
+                                  {sub.email && sub.email !== "-" && (
+                                    <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
+                                      📧 {sub.email}
+                                    </span>
+                                  )}
+                                  <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded border border-border">
+                                    WA: {sub.phone_number}
+                                  </span>
+                                  <span className="text-xs font-mono bg-background px-2.5 py-0.5 rounded border font-semibold tabular-nums">
+                                    Skor: {sub.score} / {sub.max_score}
+                                  </span>
+                                </div>
 
-                              {/* Practitioner Notes Section */}
-                              <div className="pt-2">
-                                {editingNoteId === sub.id ? (
-                                  <div className="space-y-2 max-w-xl">
-                                    <Textarea
-                                      placeholder="Tulis catatan perkembangan klien di sini…"
-                                      value={noteText}
-                                      onChange={(e) => setNoteText(e.target.value)}
-                                      className="text-xs"
-                                    />
-                                    <div className="flex items-center gap-2">
-                                      <Button size="sm" onClick={() => handleSaveNotes(sub.id)}>
-                                        Simpan Catatan
-                                      </Button>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  {sub.verdict}
+                                </p>
+
+                                {/* Practitioner Notes Section */}
+                                <div className="pt-1">
+                                  {editingNoteId === sub.id ? (
+                                    <div className="space-y-2 max-w-xl">
+                                      <Textarea
+                                        placeholder="Tulis catatan perkembangan klien di sini…"
+                                        value={noteText}
+                                        onChange={(e) => setNoteText(e.target.value)}
+                                        className="text-xs"
+                                      />
+                                      <div className="flex items-center gap-2">
+                                        <Button
+                                          size="sm"
+                                          onClick={() => handleSaveNotes(sub.id)}
+                                          className="text-xs h-7 bg-gold text-navy hover:bg-gold-soft font-semibold"
+                                        >
+                                          Simpan Catatan
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="ghost"
+                                          onClick={() => setEditingNoteId(null)}
+                                          className="text-xs h-7"
+                                        >
+                                          Batal
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2 text-xs">
+                                      <span className="text-muted-foreground italic">
+                                        {sub.notes ? `Catatan: "${sub.notes}"` : "Belum ada catatan."}
+                                      </span>
                                       <Button
                                         size="sm"
-                                        variant="ghost"
-                                        onClick={() => setEditingNoteId(null)}
+                                        variant="link"
+                                        className="h-auto p-0 text-xs text-gold font-medium"
+                                        onClick={() => {
+                                          setEditingNoteId(sub.id);
+                                          setNoteText(sub.notes || "");
+                                        }}
                                       >
-                                        Batal
+                                        {sub.notes ? "Edit Note" : "+ Tambah Note"}
                                       </Button>
                                     </div>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-2 text-xs">
-                                    <span className="text-muted-foreground italic">
-                                      {sub.notes ? `Catatan: "${sub.notes}"` : "Belum ada catatan."}
-                                    </span>
-                                    <Button
-                                      size="sm"
-                                      variant="link"
-                                      className="h-auto p-0 text-xs text-gold"
-                                      onClick={() => {
-                                        setEditingNoteId(sub.id);
-                                        setNoteText(sub.notes || "");
-                                      }}
-                                    >
-                                      {sub.notes ? "Edit Note" : "+ Tambah Note"}
-                                    </Button>
-                                  </div>
-                                )}
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Right: Actions & Status */}
+                              <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4 lg:border-t-0 lg:pt-0 shrink-0">
+                                <Select
+                                  value={sub.status}
+                                  onValueChange={(val) =>
+                                    handleStatusChange(sub.id, val as SubmissionStatus)
+                                  }
+                                >
+                                  <SelectTrigger className="w-[140px] text-xs h-9">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="new">🔴 Baru</SelectItem>
+                                    <SelectItem value="contacted">🟡 Dihubungi</SelectItem>
+                                    <SelectItem value="scheduled">🔵 Jadwal Sesi</SelectItem>
+                                    <SelectItem value="completed">🟢 Selesai</SelectItem>
+                                    <SelectItem value="archived">⚪ Arsip</SelectItem>
+                                  </SelectContent>
+                                </Select>
+
+                                <Button
+                                  asChild
+                                  size="sm"
+                                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium h-9 shadow-sm"
+                                >
+                                  <a
+                                    href={waFollowUpMsg}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <MessageCircle aria-hidden="true" className="size-4 mr-1.5" /> Follow Up WA
+                                  </a>
+                                </Button>
                               </div>
                             </div>
-
-                            {/* Right: Actions & Status */}
-                            <div className="flex flex-wrap items-center gap-3 border-t pt-4 lg:border-t-0 lg:pt-0">
-                              <Select
-                                value={sub.status}
-                                onValueChange={(val) =>
-                                  handleStatusChange(sub.id, val as SubmissionStatus)
-                                }
-                              >
-                                <SelectTrigger className="w-[150px] text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="new">🔴 Baru</SelectItem>
-                                  <SelectItem value="contacted">🟡 Dihubungi</SelectItem>
-                                  <SelectItem value="scheduled">🔵 Sesi Terjadwal</SelectItem>
-                                  <SelectItem value="completed">🟢 Selesai</SelectItem>
-                                  <SelectItem value="archived">⚪ Arsip</SelectItem>
-                                </SelectContent>
-                              </Select>
-
-                              <Button
-                                asChild
-                                size="sm"
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
-                              >
-                                <a href={waFollowUpMsg} target="_blank" rel="noopener noreferrer">
-                                  <MessageCircle className="size-4 mr-1.5" /> Follow Up WA
-                                </a>
-                              </Button>
-                            </div>
-                          </div>
-                        </Card>
-                      );
-                    })}
-                  </div>
-
-                  {/* Pagination Controls */}
-                  {totalPages > 1 && (
-                    <div className="flex items-center justify-between border-t border-border pt-4 mt-6">
-                      <p className="text-xs text-muted-foreground font-mono">
-                        Menampilkan {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
-                        {Math.min(currentPage * PAGE_SIZE, filteredSubmissions.length)} dari{" "}
-                        {filteredSubmissions.length} lead
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={currentPage === 1}
-                          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                        >
-                          <ChevronLeft className="size-4 mr-1" /> Sebelum
-                        </Button>
-                        <span className="text-xs font-mono font-medium px-2 py-1 bg-secondary rounded border">
-                          {currentPage} / {totalPages}
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={currentPage >= totalPages}
-                          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                        >
-                          Selanjutnya <ChevronRight className="size-4 ml-1" />
-                        </Button>
-                      </div>
+                          </Card>
+                        );
+                      })}
                     </div>
-                  )}
-                </>
-              )}
+
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && (
+                      <div className="flex items-center justify-between border-t border-border pt-4 mt-6">
+                        <p className="text-xs text-muted-foreground font-mono">
+                          Menampilkan {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
+                          {Math.min(currentPage * PAGE_SIZE, filteredSubmissions.length)} dari{" "}
+                          {filteredSubmissions.length} lead
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={currentPage === 1}
+                            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                            className="text-xs h-8"
+                          >
+                            <ChevronLeft aria-hidden="true" className="size-4 mr-1" /> Sebelum
+                          </Button>
+                          <span className="text-xs font-mono font-medium px-2.5 py-1 bg-secondary rounded border tabular-nums">
+                            {currentPage} / {totalPages}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={currentPage >= totalPages}
+                            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                            className="text-xs h-8"
+                          >
+                            Selanjutnya <ChevronRight aria-hidden="true" className="size-4 ml-1" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
