@@ -636,7 +636,8 @@ export function setSiteContent(data: SiteContent): void {
       })
       .then(
         ({ error }) => {
-          if (error) console.warn("[ContentStore] Supabase site_content sync warning:", error.message);
+          if (error)
+            console.warn("[ContentStore] Supabase site_content sync warning:", error.message);
         },
         (err: unknown) => console.warn("[ContentStore] Supabase site_content sync error:", err),
       );

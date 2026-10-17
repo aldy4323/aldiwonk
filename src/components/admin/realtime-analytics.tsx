@@ -216,7 +216,11 @@ export function RealtimeAnalytics() {
                 onClick={handleCopySql}
                 className="bg-gold text-navy hover:bg-gold-soft font-semibold text-xs h-8"
               >
-                {copiedSql ? <Check className="size-3.5 mr-1" /> : <Copy className="size-3.5 mr-1" />}
+                {copiedSql ? (
+                  <Check className="size-3.5 mr-1" />
+                ) : (
+                  <Copy className="size-3.5 mr-1" />
+                )}
                 {copiedSql ? "Tersalin!" : "Salin SQL"}
               </Button>
             </div>
@@ -511,7 +515,10 @@ export function RealtimeAnalytics() {
                       <span className="capitalize px-1.5 py-0.5 rounded bg-background/50 border border-border/40">
                         {evt.device_type}
                       </span>
-                      <span className="truncate max-w-[140px] hidden sm:inline" title={evt.referrer}>
+                      <span
+                        className="truncate max-w-[140px] hidden sm:inline"
+                        title={evt.referrer}
+                      >
                         {evt.referrer}
                       </span>
                       <span className="font-mono text-foreground font-semibold">{eventTime}</span>

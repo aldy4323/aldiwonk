@@ -62,9 +62,11 @@ export function LandingPageManager() {
   const [isPublished, setIsPublished] = useState(true);
 
   // Visual Builder Block States (Tribelio style)
-  const [builderHeadline, setBuilderHeadline] = useState("Sembuh & Bangkit Dari Luka Batin Perselingkuhan");
+  const [builderHeadline, setBuilderHeadline] = useState(
+    "Sembuh & Bangkit Dari Luka Batin Perselingkuhan",
+  );
   const [builderSubtitle, setBuilderSubtitle] = useState(
-    "Pelajari urutan psikologis melepaskan bayangan traumatik dan memulihkan kedaulatan diri Anda bersama Coach Aldi Wonk Aksan (CHt, CI)."
+    "Pelajari urutan psikologis melepaskan bayangan traumatik dan memulihkan kedaulatan diri Anda bersama Coach Aldi Wonk Aksan (CHt, CI).",
   );
   const [builderBannerUrl, setBuilderBannerUrl] = useState("");
   const [builderShowForm, setBuilderShowForm] = useState(true);
@@ -420,9 +422,13 @@ export function LandingPageManager() {
                   <div className="flex items-center justify-between pb-2 border-b border-border">
                     <div className="flex items-center gap-2">
                       <Layers className="size-4 text-gold" />
-                      <span className="text-xs font-semibold">Komponen Halaman (Tribelio Style)</span>
+                      <span className="text-xs font-semibold">
+                        Komponen Halaman (Tribelio Style)
+                      </span>
                     </div>
-                    <span className="text-[11px] text-muted-foreground">Susun blok dengan mudah</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Susun blok dengan mudah
+                    </span>
                   </div>
 
                   {/* Block 1: Headline & Subheadline */}
@@ -448,7 +454,8 @@ export function LandingPageManager() {
                   {/* Block 2: Media / Banner */}
                   <div className="space-y-2 p-3 rounded-md bg-secondary/30 border border-border">
                     <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                      <ImageIcon className="size-3.5 text-gold" /> Blok Media: URL Gambar Banner (Opsional)
+                      <ImageIcon className="size-3.5 text-gold" /> Blok Media: URL Gambar Banner
+                      (Opsional)
                     </label>
                     <Input
                       placeholder="https://domain.com/banner.jpg (Kosongkan jika tidak memakai gambar)"
@@ -462,7 +469,8 @@ export function LandingPageManager() {
                   <div className="space-y-3 p-3 rounded-md bg-gold/5 border border-gold/40">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-semibold text-gold flex items-center gap-1.5">
-                        <MailCheck className="size-4 text-gold" /> Blok Marketing: Signup Form (Nama, Email, No. HP)
+                        <MailCheck className="size-4 text-gold" /> Blok Marketing: Signup Form
+                        (Nama, Email, No. HP)
                       </label>
                       <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                         <input
@@ -477,7 +485,9 @@ export function LandingPageManager() {
                     {builderShowForm && (
                       <div className="grid gap-2 sm:grid-cols-2 pt-1">
                         <div>
-                          <label className="text-[11px] text-muted-foreground">Judul Formulir</label>
+                          <label className="text-[11px] text-muted-foreground">
+                            Judul Formulir
+                          </label>
                           <Input
                             value={builderFormTitle}
                             onChange={(e) => setBuilderFormTitle(e.target.value)}
@@ -485,7 +495,9 @@ export function LandingPageManager() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] text-muted-foreground">Teks Tombol Submit</label>
+                          <label className="text-[11px] text-muted-foreground">
+                            Teks Tombol Submit
+                          </label>
                           <Input
                             value={builderFormButton}
                             onChange={(e) => setBuilderFormButton(e.target.value)}
@@ -493,7 +505,8 @@ export function LandingPageManager() {
                           />
                         </div>
                         <p className="text-[11px] text-muted-foreground col-span-2 flex items-center gap-1 text-gold/90">
-                          ⚡ Form ini otomatis terhubung ke sistem autoresponder dan email series yang Anda atur di Admin Marketing.
+                          ⚡ Form ini otomatis terhubung ke sistem autoresponder dan email series
+                          yang Anda atur di Admin Marketing.
                         </p>
                       </div>
                     )}

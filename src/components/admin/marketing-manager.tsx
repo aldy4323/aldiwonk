@@ -113,7 +113,9 @@ export function MarketingManager() {
   const [isSendingTestMail, setIsSendingTestMail] = useState(false);
 
   // Delivery Logs
-  const [deliveryLogs, setDeliveryLogs] = useState<EmailDeliveryLog[]>(() => getEmailDeliveryLogs());
+  const [deliveryLogs, setDeliveryLogs] = useState<EmailDeliveryLog[]>(() =>
+    getEmailDeliveryLogs(),
+  );
 
   useEffect(() => {
     const handleSeriesUpdate = () => setSeriesSteps(getEmailSeries());
@@ -186,7 +188,9 @@ export function MarketingManager() {
       });
       const data = await res.json();
       if (data.success) {
-        toast.success(`Email uji coba berhasil dikirim ke ${testEmailTarget}! Periksa inbox/spam Anda.`);
+        toast.success(
+          `Email uji coba berhasil dikirim ke ${testEmailTarget}! Periksa inbox/spam Anda.`,
+        );
         setDeliveryLogs(getEmailDeliveryLogs());
       } else {
         toast.error(data.message || data.error || "Gagal mengirim email uji coba.");
@@ -246,7 +250,7 @@ export function MarketingManager() {
     }
 
     const confirmSend = window.confirm(
-      `Apakah Anda yakin ingin mengirim broadcast "${broadcastSubject}" ke seluruh daftar kontak leads aktif di database?`
+      `Apakah Anda yakin ingin mengirim broadcast "${broadcastSubject}" ke seluruh daftar kontak leads aktif di database?`,
     );
     if (!confirmSend) return;
 
@@ -437,7 +441,8 @@ export function MarketingManager() {
                   </p>
                   <p>
                     Anda tidak perlu membayar biaya langganan bulanan ke platform pihak ketiga.
-                    Sistem ini mengirimkan email langsung menggunakan protokol SMTP domain atau server VPS Anda dengan kapasitas kontak tak terbatas (unlimited).
+                    Sistem ini mengirimkan email langsung menggunakan protokol SMTP domain atau
+                    server VPS Anda dengan kapasitas kontak tak terbatas (unlimited).
                   </p>
                 </div>
               </div>
@@ -468,9 +473,7 @@ export function MarketingManager() {
                         <SelectItem value="self-hosted">
                           🚀 Self-Hosted / Server Sendiri (SMTP VPS / Domain) — Unlimited Kontak
                         </SelectItem>
-                        <SelectItem value="brevo">
-                          📧 Brevo (ex-Sendinblue) — API Key
-                        </SelectItem>
+                        <SelectItem value="brevo">📧 Brevo (ex-Sendinblue) — API Key</SelectItem>
                         <SelectItem value="mailchimp">📧 Mailchimp</SelectItem>
                         <SelectItem value="convertkit">📧 Kit (ConvertKit)</SelectItem>
                         <SelectItem value="none">— Matikan Pengiriman Email —</SelectItem>
@@ -492,7 +495,9 @@ export function MarketingManager() {
                           <Field
                             label="Port SMTP"
                             value={String(config.smtpPort || 465)}
-                            onChange={(v) => setConfig((c) => ({ ...c, smtpPort: Number(v) || 465 }))}
+                            onChange={(v) =>
+                              setConfig((c) => ({ ...c, smtpPort: Number(v) || 465 }))
+                            }
                             placeholder="465"
                             hint="Biasanya 465 (SSL) atau 587 (TLS)"
                           />
@@ -501,7 +506,9 @@ export function MarketingManager() {
                               <input
                                 type="checkbox"
                                 checked={config.smtpSecure !== false}
-                                onChange={(e) => setConfig((c) => ({ ...c, smtpSecure: e.target.checked }))}
+                                onChange={(e) =>
+                                  setConfig((c) => ({ ...c, smtpSecure: e.target.checked }))
+                                }
                                 className="rounded"
                               />
                               <span>Gunakan SSL/TLS</span>
@@ -561,7 +568,8 @@ export function MarketingManager() {
                           <Send className="size-3.5 text-gold" /> Uji Coba Kirim Email (Test Send)
                         </label>
                         <p className="text-[11px] text-muted-foreground">
-                          Kirimkan email contoh ke alamat email Anda untuk memastikan email masuk ke kotak masuk (inbox).
+                          Kirimkan email contoh ke alamat email Anda untuk memastikan email masuk ke
+                          kotak masuk (inbox).
                         </p>
                         <div className="flex gap-2">
                           <Input
@@ -647,19 +655,21 @@ export function MarketingManager() {
               {/* Variable Chips Helper */}
               <div className="p-3 rounded-md bg-secondary/30 border border-border text-xs flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground">Variabel Dinamis:</span>
-                {["{nama}", "{email}", "{link_ebook}", "{link_grup}", "{link_konsultasi}"].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(v);
-                      toast.success(`Variabel ${v} berhasil disalin!`);
-                    }}
-                    className="font-mono bg-card px-2 py-0.5 rounded border border-border text-gold hover:border-gold transition-colors text-[11px]"
-                  >
-                    {v}
-                  </button>
-                ))}
+                {["{nama}", "{email}", "{link_ebook}", "{link_grup}", "{link_konsultasi}"].map(
+                  (v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(v);
+                        toast.success(`Variabel ${v} berhasil disalin!`);
+                      }}
+                      className="font-mono bg-card px-2 py-0.5 rounded border border-border text-gold hover:border-gold transition-colors text-[11px]"
+                    >
+                      {v}
+                    </button>
+                  ),
+                )}
                 <span className="text-[10px] text-muted-foreground ml-auto">
                   (Klik untuk copy variabel)
                 </span>
@@ -672,14 +682,15 @@ export function MarketingManager() {
                     <CardHeader className="pb-3 bg-secondary/20">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="font-mono text-xs border-gold text-gold">
+                          <Badge
+                            variant="outline"
+                            className="font-mono text-xs border-gold text-gold"
+                          >
                             {step.delayDays === 0
                               ? "Hari ke-0 (Langsung Instan)"
                               : `Hari ke-${step.delayDays}`}
                           </Badge>
-                          <CardTitle className="text-sm font-semibold">
-                            {step.title}
-                          </CardTitle>
+                          <CardTitle className="text-sm font-semibold">{step.title}</CardTitle>
                         </div>
                         <div className="flex items-center gap-2">
                           <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
@@ -795,7 +806,10 @@ export function MarketingManager() {
                         Kirim pengumuman, refleksi, atau materi baru ke seluruh leads aktif.
                       </CardDescription>
                     </div>
-                    <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-xs">
+                    <Badge
+                      variant="outline"
+                      className="border-emerald-500/40 text-emerald-400 text-xs"
+                    >
                       ⚡ Unlimited Broadcast
                     </Badge>
                   </div>
@@ -872,7 +886,10 @@ export function MarketingManager() {
                               Terkirim pada: {new Date(b.sentAt || "").toLocaleString("id-ID")}
                             </p>
                           </div>
-                          <Badge variant="outline" className="font-mono text-[11px] text-gold border-gold/40">
+                          <Badge
+                            variant="outline"
+                            className="font-mono text-[11px] text-gold border-gold/40"
+                          >
                             {b.recipientsCount} Penerima
                           </Badge>
                         </div>
@@ -909,7 +926,8 @@ export function MarketingManager() {
               <CardContent>
                 {deliveryLogs.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-8">
-                    Belum ada catatan pengiriman email. Begitu form di landing page disubmit, status pengiriman akan tercatat di sini.
+                    Belum ada catatan pengiriman email. Begitu form di landing page disubmit, status
+                    pengiriman akan tercatat di sini.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">

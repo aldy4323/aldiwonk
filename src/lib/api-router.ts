@@ -10,18 +10,10 @@ import {
   sanitizeGroupInviteUrl,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
-import {
-  sendEmail,
-  verifySmtp,
-  triggerLeadAutoresponder,
-} from "./email-service";
+import { sendEmail, verifySmtp, triggerLeadAutoresponder } from "./email-service";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { getMarketingConfig } from "./content-store";
-import {
-  saveEmailBroadcast,
-  getEmailSeries,
-  addEmailDeliveryLog,
-} from "./email-series-store";
+import { saveEmailBroadcast, getEmailSeries, addEmailDeliveryLog } from "./email-series-store";
 
 export async function handleApiRoute(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
@@ -75,7 +67,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             message:
               "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -87,8 +79,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         if (
           normalizedPhone &&
           (m.phone_number === normalizedPhone ||
-            (Array.isArray(m.old_phone_numbers) &&
-              m.old_phone_numbers.includes(normalizedPhone)))
+            (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))
         ) {
           return true;
         }
@@ -111,7 +102,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             direct_add_required: false,
             kick_required: false,
           }),
-          { status: 200, headers: jsonHeaders }
+          { status: 200, headers: jsonHeaders },
         );
       }
 
@@ -136,14 +127,14 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             direct_add_required: false,
             kick_required: true,
           }),
-          { status: 200, headers: jsonHeaders }
+          { status: 200, headers: jsonHeaders },
         );
       }
 
       const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
       const hasAccess = status === "active";
       const rawInvite =
-        (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null);
+        typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
       const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
       return new Response(
@@ -170,7 +161,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               ? "revoke_access_and_kick_group_blocked"
               : "revoke_access_and_kick_group_expired",
         }),
-        { status: 200, headers: jsonHeaders }
+        { status: 200, headers: jsonHeaders },
       );
     }
 
@@ -202,7 +193,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
 
       const pendingActions = uniquePendingLogs.map((l) => {
         const customer = memberships.find(
-          (m) => m.customer_id === l.customer_id || m.phone_number === l.phone_number
+          (m) => m.customer_id === l.customer_id || m.phone_number === l.phone_number,
         );
         return {
           id: l.id,
@@ -215,9 +206,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           package_days: customer?.package_days || 7,
           package_info: customer?.notes || `Paket ${customer?.package_days || 7} hari`,
           group_invite_url:
-            l.action === "grant_access" || l.action === "retry_sync"
-              ? DEFAULT_GROUP_INVITE
-              : null,
+            l.action === "grant_access" || l.action === "retry_sync" ? DEFAULT_GROUP_INVITE : null,
           created_at: l.created_at,
         };
       });
@@ -229,7 +218,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           pending_actions: pendingActions,
           timestamp: new Date().toISOString(),
         }),
-        { status: 200, headers: jsonHeaders }
+        { status: 200, headers: jsonHeaders },
       );
     }
 
@@ -256,7 +245,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "MISSING_PARAMETERS",
             message: "log_id dan wa_status wajib diberikan.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -271,7 +260,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           success: true,
           message: `Status log Hermes ID ${log_id} diperbarui menjadi '${wa_status}'.`,
         }),
-        { status: 200, headers: jsonHeaders }
+        { status: 200, headers: jsonHeaders },
       );
     }
 
@@ -296,7 +285,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "MISSING_LOG_ID",
             message: "Parameter 'log_id' wajib diberikan untuk memicu bot WhatsApp.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -309,7 +298,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             ? `Pemicu WhatsApp bot untuk Log ID ${log_id} berhasil dijalankan.`
             : `Pemicu WhatsApp bot untuk Log ID ${log_id} gagal atau bot tidak merespons.`,
         }),
-        { status: success ? 200 : 500, headers: jsonHeaders }
+        { status: success ? 200 : 500, headers: jsonHeaders },
       );
     }
 
@@ -323,7 +312,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             webhook_verification: "ready",
             message: "Webhook Mayar aktif dan siap menerima notifikasi pembayaran otomatis.",
           }),
-          { status: 200, headers: jsonHeaders }
+          { status: 200, headers: jsonHeaders },
         );
       }
 
@@ -343,15 +332,17 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
     // 5. ENDPOINT: /api/marketing/optin (Form Lead Magnet & Instant Autoresponder)
     if (pathname === "/api/marketing/optin") {
       if (request.method !== "POST") {
-        return new Response(
-          JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED" }),
-          { status: 405, headers: jsonHeaders }
-        );
+        return new Response(JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED" }), {
+          status: 405,
+          headers: jsonHeaders,
+        });
       }
 
       const body = await request.json().catch(() => ({}));
       const name = String(body.name || body.initial_name || "").trim();
-      const email = String(body.email || "").trim().toLowerCase();
+      const email = String(body.email || "")
+        .trim()
+        .toLowerCase();
       const rawPhone = String(body.phone || body.phone_number || "").trim();
       const phone = normalizePhoneNumber(rawPhone) || rawPhone || "-";
       const sourceSlug = String(body.sourceSlug || body.slug || "landing-page").trim();
@@ -364,7 +355,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "MISSING_FIELDS",
             message: "Nama dan Alamat Email wajib diisi.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -376,7 +367,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             error: "INVALID_EMAIL",
             message: "Format alamat email tidak valid.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -392,7 +383,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               notes: `Mendaftar dari landing page: ${sourceTitle} (/${sourceSlug})`,
               last_activity_at: new Date().toISOString(),
             },
-            { onConflict: "phone_number" }
+            { onConflict: "phone_number" },
           );
         } catch (dbErr: any) {
           console.warn("[Optin DB notice]:", dbErr?.message);
@@ -416,7 +407,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             "Terima kasih! Pendaftaran berhasil dicatat. Akses materi dan link telah dikirimkan ke email Anda.",
           emailDelivery: emailResult,
         }),
-        { status: 200, headers: jsonHeaders }
+        { status: 200, headers: jsonHeaders },
       );
     }
 
@@ -440,7 +431,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       if (!targetEmail) {
         return new Response(
           JSON.stringify({ success: false, message: "Target email diperlukan untuk uji coba." }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -469,8 +460,11 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
 
       if (!subject || !bodyContent) {
         return new Response(
-          JSON.stringify({ success: false, message: "Subjek dan Isi Pesan broadcast wajib diisi." }),
-          { status: 400, headers: jsonHeaders }
+          JSON.stringify({
+            success: false,
+            message: "Subjek dan Isi Pesan broadcast wajib diisi.",
+          }),
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -497,7 +491,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             success: false,
             message: "Tidak ada kontak leads dengan email terdaftar di database untuk dibroadcast.",
           }),
-          { status: 400, headers: jsonHeaders }
+          { status: 400, headers: jsonHeaders },
         );
       }
 
@@ -544,7 +538,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           sentCount,
           failCount,
         }),
-        { status: 200, headers: jsonHeaders }
+        { status: 200, headers: jsonHeaders },
       );
     }
 
@@ -596,7 +590,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         error: "NOT_FOUND",
         message: `Endpoint API '${pathname}' tidak ditemukan.`,
       }),
-      { status: 404, headers: jsonHeaders }
+      { status: 404, headers: jsonHeaders },
     );
   } catch (err: any) {
     console.error(`[API Router Exception on ${pathname}]:`, err);
@@ -606,7 +600,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         error: "INTERNAL_SERVER_ERROR",
         message: err?.message || "Terjadi kesalahan internal pada server API.",
       }),
-      { status: 500, headers: jsonHeaders }
+      { status: 500, headers: jsonHeaders },
     );
   }
 }

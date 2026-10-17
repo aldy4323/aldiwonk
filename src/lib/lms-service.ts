@@ -27,6 +27,7 @@ export interface LmsCourse {
   total_duration_minutes: number;
   is_published: boolean;
   is_featured: boolean;
+  access_tier?: "free" | "vip";
   required_membership_days: number | null;
   sort_order: number;
   tags: string[];
@@ -59,6 +60,7 @@ export interface LmsLesson {
   thumbnail_url: string | null;
   is_preview: boolean;
   is_published: boolean;
+  access_tier?: "free" | "vip";
   sort_order: number;
   progress?: LmsProgress | null;
 }
@@ -82,6 +84,8 @@ export interface LmsSession {
   membership_end_at?: string;
   package_days?: number;
   status?: string;
+  tier?: "free" | "vip";
+  source?: string;
 }
 
 export interface MemberInfo {
@@ -91,11 +95,35 @@ export interface MemberInfo {
   membership_end_at: string;
   package_days: number;
   is_active: boolean;
+  tier?: "free" | "vip";
+  source?: string;
 }
 
 // ── Default Curated Content for Bunda Pemulihan Luka Batin ───
 
 export const DEFAULT_COURSES: LmsCourse[] = [
+  {
+    id: "course-starter-kit",
+    title: "🌸 Starter Kit: 3 Langkah Awal Menemukan Ruang Tenang Batin",
+    slug: "starter-kit-pemulihan",
+    description:
+      "Materi sambutan spesial untuk bunda di grup komunitas. Ruang aman untuk melepas sesak di dada, menenangkan sistem saraf yang lelah, dan memahami kebutuhan diri tanpa rasa bersalah.",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop",
+    instructor_name: "Aldi Wonk Aksan",
+    level: "beginner",
+    category: "starter-kit",
+    total_modules: 3,
+    total_duration_minutes: 35,
+    is_published: true,
+    is_featured: true,
+    access_tier: "free",
+    required_membership_days: null,
+    sort_order: 0,
+    tags: ["Starter Kit", "Grup Sambutan", "Audio Tenang", "Free Access"],
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
   {
     id: "course-inner-child",
     title: "Memeluk Inner Child: Langkah Pertama Menuju Pulih & Damai",
@@ -110,7 +138,8 @@ export const DEFAULT_COURSES: LmsCourse[] = [
     total_modules: 3,
     total_duration_minutes: 115,
     is_published: true,
-    is_featured: true,
+    is_featured: false,
+    access_tier: "vip",
     required_membership_days: null,
     sort_order: 1,
     tags: ["Inner Child", "Luka Batin", "Regulasi Emosi", "Self Compassion"],
@@ -132,6 +161,7 @@ export const DEFAULT_COURSES: LmsCourse[] = [
     total_duration_minutes: 85,
     is_published: true,
     is_featured: false,
+    access_tier: "vip",
     required_membership_days: null,
     sort_order: 2,
     tags: ["Healthy Boundaries", "Komunikasi Asertif", "Harga Diri"],
@@ -141,6 +171,119 @@ export const DEFAULT_COURSES: LmsCourse[] = [
 ];
 
 export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
+  "course-starter-kit": [
+    {
+      id: "mod-start-1",
+      course_id: "course-starter-kit",
+      title: "Langkah 1: Menyapa Hatimu yang Lelah (Selamat Datang Bunda)",
+      description:
+        "Pesan sambutan hangat dari Mas Aldi Wonk Aksan. Mengenali bahwa kelelahan batin dan overthinking bunda bukanlah kegagalan.",
+      sort_order: 1,
+      is_published: true,
+      lessons: [
+        {
+          id: "les-start-1",
+          module_id: "mod-start-1",
+          course_id: "course-starter-kit",
+          title: "Bunda, Kamu Tidak Sendirian: Pesan Sambutan dari Mas Aldi",
+          description:
+            "Video pengantar khusus anggota baru grup. Memahami cara kerja ruang pemulihan ini dan langkah pertama yang perlu kamu ambil hari ini.",
+          content_type: "video",
+          video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          video_duration_minutes: 12,
+          article_content: null,
+          pdf_url: null,
+          audio_url: null,
+          thumbnail_url: null,
+          is_preview: true,
+          is_published: true,
+          access_tier: "free",
+          sort_order: 1,
+        },
+      ],
+    },
+    {
+      id: "mod-start-2",
+      course_id: "course-starter-kit",
+      title: "Langkah 2: Menenangkan Sistem Saraf dalam 5 Menit",
+      description:
+        "Latihan terarah untuk menurunkan detak jantung, meredakan sesak di dada, dan mengembalikan rasa aman ke dalam tubuh.",
+      sort_order: 2,
+      is_published: true,
+      lessons: [
+        {
+          id: "les-start-2",
+          module_id: "mod-start-2",
+          course_id: "course-starter-kit",
+          title: "Audio Panduan: Relaksasi Saraf Vagus & Pernapasan Tenang",
+          description:
+            "Putar audio ini saat merasa cemas, kewalahan menghadapi anak, atau overthinking di malam hari.",
+          content_type: "audio",
+          video_url: null,
+          video_duration_minutes: 8,
+          article_content: null,
+          pdf_url: null,
+          audio_url: "https://actions.google.com/sounds/v1/water/gentle_stream_and_birds.ogg",
+          thumbnail_url: null,
+          is_preview: true,
+          is_published: true,
+          access_tier: "free",
+          sort_order: 1,
+        },
+      ],
+    },
+    {
+      id: "mod-start-3",
+      course_id: "course-starter-kit",
+      title: "Langkah 3: Lembar Refleksi Diri 3 Hari",
+      description:
+        "Mengenali tombol pemicu (trigger) emosi harian dan pesan tersembunyi di balik amarah atau rasa bersalah.",
+      sort_order: 3,
+      is_published: true,
+      lessons: [
+        {
+          id: "les-start-3",
+          module_id: "mod-start-3",
+          course_id: "course-starter-kit",
+          title: "Lembar Jurnal: Mengurai Pemicu Emosi Tanpa Menghakimi Diri",
+          description:
+            "Panduan bacaan & refleksi interaktif untuk menemukan apa yang sebenarnya batinmu butuhkan saat ini.",
+          content_type: "article",
+          video_url: null,
+          video_duration_minutes: 15,
+          article_content: `<div class="space-y-4 text-base leading-relaxed text-stone-700">
+            <div class="p-4 bg-rose-50/80 rounded-2xl border border-rose-200/80 mb-4">
+              <span class="inline-block px-3 py-1 bg-rose-600 text-white rounded-full text-xs font-bold uppercase tracking-wider mb-2">🎁 Starter Kit Komunitas</span>
+              <h3 class="text-xl font-semibold text-rose-950">🌿 Menemukan Akar Pemicu Emosi Bunda</h3>
+              <p class="text-sm text-stone-600 mt-1">Gunakan panduan ini kapan pun bunda merasa ingin meledak atau tiba-tiba merasa sangat hampa.</p>
+            </div>
+            
+            <p>Bunda yang terkasih, saat kita mudah tersulut emosi oleh hal kecil (misalnya anak menumpahkan susu atau pasangan tidak merespons), biasanya yang merespons bukanlah diri kita yang dewasa, melainkan <strong>bagian diri kita yang terluka di masa lalu</strong> yang merasa tidak dihargai atau diabaikan.</p>
+
+            <div class="p-5 bg-white/90 rounded-2xl border border-rose-100 shadow-sm space-y-3">
+              <h4 class="font-bold text-rose-900">3 Pertanyaan Refleksi Hari Ini:</h4>
+              <ul class="list-disc list-inside space-y-2 text-stone-700">
+                <li><strong>Saat emosi memuncak tadi:</strong> Apa kalimat yang terlintas di kepalamu? ("Aku tidak dihargai", "Semua beban harus aku yang pikul", atau "Aku sendirian"?)</li>
+                <li><strong>Tubuhmu berbicara:</strong> Di mana rasa tidak nyaman itu menetap? Apakah di leher yang tegang, rahang mengatup, atau perut mual?</li>
+                <li><strong>Kebutuhan sejati:</strong> Jika ada satu hal yang paling batinmu butuhkan saat ini, apakah itu istirahat 15 menit tanpa gangguan, pelukan tanpa tuntutan, atau didengarkan tanpa diceramahi?</li>
+              </ul>
+            </div>
+
+            <p class="italic text-rose-900/90 font-medium bg-rose-50/60 p-4 rounded-xl border-l-4 border-rose-500">
+              “Pemulihan batin tidak dimulai dengan menjadi orang yang sempurna. Pemulihan batin dimulai saat kamu berhenti menghukum dirimu atas luka yang bukan salahmu.” — Aldi Wonk Aksan
+            </p>
+          </div>`,
+          pdf_url: null,
+          audio_url: null,
+          thumbnail_url: null,
+          is_preview: true,
+          is_published: true,
+          access_tier: "free",
+          sort_order: 1,
+        },
+      ],
+    },
+  ],
   "course-inner-child": [
     {
       id: "mod-1-1",
@@ -223,8 +366,7 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
       id: "mod-1-2",
       course_id: "course-inner-child",
       title: "Bab 2: Menenangkan Sistem Saraf & Melepas Mom Guilt",
-      description:
-        "Latihan praktis saat amarah atau ketakutan mulai memuncak saat mengasuh anak.",
+      description: "Latihan praktis saat amarah atau ketakutan mulai memuncak saat mengasuh anak.",
       sort_order: 2,
       is_published: true,
       lessons: [
@@ -240,8 +382,7 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
           video_duration_minutes: 8,
           article_content: null,
           pdf_url: null,
-          audio_url:
-            "https://actions.google.com/sounds/v1/water/gentle_stream_and_birds.ogg",
+          audio_url: "https://actions.google.com/sounds/v1/water/gentle_stream_and_birds.ogg",
           thumbnail_url: null,
           is_preview: false,
           is_published: true,
@@ -271,8 +412,7 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
       id: "mod-1-3",
       course_id: "course-inner-child",
       title: "Bab 3: Menjadi Rumah Aman untuk Diri Sendiri (Re-Parenting)",
-      description:
-        "Membangun kehangatan batin baru dan rutinitas pemulihan harian yang realistis.",
+      description: "Membangun kehangatan batin baru dan rutinitas pemulihan harian yang realistis.",
       sort_order: 3,
       is_published: true,
       lessons: [
@@ -306,8 +446,7 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
           video_duration_minutes: 15,
           article_content: null,
           pdf_url: null,
-          audio_url:
-            "https://actions.google.com/sounds/v1/water/rain_on_roof.ogg",
+          audio_url: "https://actions.google.com/sounds/v1/water/rain_on_roof.ogg",
           thumbnail_url: null,
           is_preview: false,
           is_published: true,
@@ -393,9 +532,7 @@ export function clearLmsSession() {
 /**
  * Look up member details from Supabase or local storage fallback
  */
-export async function getMemberDetails(
-  rawPhone: string
-): Promise<MemberInfo | null> {
+export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | null> {
   if (!rawPhone) return null;
   let phone = rawPhone.replace(/\D/g, "");
   if (phone.startsWith("0")) phone = "62" + phone.slice(1);
@@ -408,9 +545,7 @@ export async function getMemberDetails(
       name: "Bunda Pembelajar (Demo VIP)",
       phone_number: phone,
       status: "active",
-      membership_end_at: new Date(
-        Date.now() + 365 * 24 * 60 * 60 * 1000
-      ).toISOString(),
+      membership_end_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
       package_days: 365,
       is_active: true,
     };
@@ -434,13 +569,12 @@ export async function getMemberDetails(
         .maybeSingle();
 
       if (!memberErr && membership) {
-        const isExpired =
-          new Date(membership.membership_end_at).getTime() <= Date.now();
+        const isExpired = new Date(membership.membership_end_at).getTime() <= Date.now();
         const effectiveStatus = membership.is_blocked
           ? "blocked"
           : isExpired
-          ? "expired"
-          : (membership.status || "active");
+            ? "expired"
+            : membership.status || "active";
 
         return {
           name: membership.name,
@@ -463,7 +597,7 @@ export async function getMemberDetails(
     const match = list.find((m) => {
       const p = (m.phone_number || "").replace(/\D/g, "");
       const oldMatch = (m.old_phone_numbers || []).some(
-        (oldP) => (oldP || "").replace(/\D/g, "") === cleanInput
+        (oldP) => (oldP || "").replace(/\D/g, "") === cleanInput,
       );
       return p === cleanInput || oldMatch;
     });
@@ -473,8 +607,8 @@ export async function getMemberDetails(
       const effectiveStatus = match.is_blocked
         ? "blocked"
         : isExpired
-        ? "expired"
-        : (match.status || "active");
+          ? "expired"
+          : match.status || "active";
 
       return {
         name: match.name,
@@ -489,7 +623,178 @@ export async function getMemberDetails(
     console.warn("[LMS] fetchMemberships fallback error:", err);
   }
 
+  // 3. Fallback to prospect leads for Free Community / Welcoming Group Members
+  try {
+    const leads = getProspectLeads();
+    const cleanInput = phone.replace(/\D/g, "");
+    const leadMatch = leads.find((l) => (l.phone_number || "").replace(/\D/g, "") === cleanInput);
+    if (leadMatch) {
+      const oneYearExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      return {
+        name: leadMatch.name,
+        phone_number: phone,
+        status: "free_prospect",
+        tier: "free",
+        membership_end_at: oneYearExpiry,
+        package_days: 0,
+        is_active: true,
+        source: leadMatch.source || "welcoming_group",
+      };
+    }
+  } catch (err) {
+    console.warn("[LMS] prospect leads check error:", err);
+  }
+
   return null;
+}
+
+// ── Prospect Leads Management (Free Community / Welcoming Group) ─
+
+export const PROSPECT_LEADS_KEY = "lms_prospect_leads";
+
+export interface ProspectLead {
+  name: string;
+  phone_number: string;
+  source: string;
+  created_at: string;
+}
+
+export function getProspectLeads(): ProspectLead[] {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = localStorage.getItem(PROSPECT_LEADS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveProspectLead(lead: ProspectLead) {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const existing = getProspectLeads();
+    const cleanPhone = normalizePhone(lead.phone_number);
+    const idx = existing.findIndex((l) => normalizePhone(l.phone_number) === cleanPhone);
+    if (idx >= 0) {
+      existing[idx] = { ...existing[idx], ...lead, phone_number: cleanPhone };
+    } else {
+      existing.unshift({ ...lead, phone_number: cleanPhone });
+    }
+    localStorage.setItem(PROSPECT_LEADS_KEY, JSON.stringify(existing));
+  } catch {
+    // Ignore
+  }
+}
+
+/**
+ * Claim Free Starter Kit Access for Prospect Clients from Welcoming Group
+ */
+export async function claimFreeProspectAccess(data: {
+  name: string;
+  rawPhone: string;
+  source?: string;
+}): Promise<{
+  success: boolean;
+  session?: LmsSession;
+  member?: MemberInfo;
+  isExistingVip?: boolean;
+  error?: string;
+}> {
+  const cleanPhone = normalizePhone(data.rawPhone);
+  if (!cleanPhone || cleanPhone.length < 9) {
+    return {
+      success: false,
+      error: "Nomor WhatsApp tidak valid. Masukkan minimal 9 digit angka.",
+    };
+  }
+
+  const cleanName = data.name.trim();
+  if (!cleanName) {
+    return {
+      success: false,
+      error: "Mohon masukkan nama Bunda.",
+    };
+  }
+
+  // 1. Check if user ALREADY has an active VIP membership!
+  const existingVip = await getMemberDetails(cleanPhone);
+  if (
+    existingVip &&
+    existingVip.tier !== "free" &&
+    existingVip.is_active &&
+    existingVip.status !== "blocked"
+  ) {
+    const vipLogin = await lmsLogin(cleanPhone);
+    if (vipLogin.success && vipLogin.session && vipLogin.member) {
+      return {
+        success: true,
+        session: vipLogin.session,
+        member: vipLogin.member,
+        isExistingVip: true,
+      };
+    }
+  }
+
+  // 2. Save to local storage & Supabase (prospect_leads)
+  const newLead: ProspectLead = {
+    name: cleanName,
+    phone_number: cleanPhone,
+    source: data.source || "welcoming_group",
+    created_at: new Date().toISOString(),
+  };
+  saveProspectLead(newLead);
+
+  if (supabase) {
+    try {
+      await supabase.from("prospect_leads").upsert(
+        {
+          name: cleanName,
+          phone_number: cleanPhone,
+          source: data.source || "welcoming_group",
+          created_at: newLead.created_at,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "phone_number" },
+      );
+    } catch {
+      // Supabase table might not exist yet, fallback cleanly
+    }
+  }
+
+  // 3. Create Free Session
+  const sessionToken = "free_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+  const oneYearExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+
+  const session: LmsSession = {
+    phone_number: cleanPhone,
+    session_token: sessionToken,
+    member_name: cleanName,
+    expires_at: oneYearExpiry,
+    membership_end_at: oneYearExpiry,
+    package_days: 0,
+    status: "free_prospect",
+    tier: "free",
+    source: data.source || "welcoming_group",
+  };
+
+  const member: MemberInfo = {
+    name: cleanName,
+    phone_number: cleanPhone,
+    status: "free_prospect",
+    tier: "free",
+    membership_end_at: oneYearExpiry,
+    package_days: 0,
+    is_active: true,
+    source: data.source || "welcoming_group",
+  };
+
+  setLmsSession(session);
+
+  return {
+    success: true,
+    session,
+    member,
+  };
 }
 
 /**
@@ -507,7 +812,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
     return {
       success: false,
       error:
-        "Nomor HP tidak ditemukan. Pastikan kamu menggunakan nomor yang sama saat mendaftar dan membership masih aktif.",
+        "Nomor HP tidak ditemukan. Jika Bunda anggota baru grup komunitas, silakan gunakan tab 'Klaim Akses Gratis'.",
     };
   }
 
@@ -519,6 +824,25 @@ export async function lmsLogin(rawPhone: string): Promise<{
     };
   }
 
+  // Allow free prospects to log in smoothly
+  if (member.tier === "free" || member.status === "free_prospect") {
+    const sessionToken =
+      "free_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const session: LmsSession = {
+      phone_number: member.phone_number,
+      session_token: sessionToken,
+      member_name: member.name,
+      expires_at: member.membership_end_at,
+      membership_end_at: member.membership_end_at,
+      package_days: 0,
+      status: "free_prospect",
+      tier: "free",
+      source: member.source,
+    };
+    setLmsSession(session);
+    return { success: true, session, member };
+  }
+
   if (!member.is_active || member.status === "expired") {
     return {
       success: false,
@@ -528,8 +852,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
   }
 
   // Create session tied to membership active period
-  let sessionToken =
-    "token_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+  let sessionToken = "token_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
   let expiresAt = member.membership_end_at;
 
   if (supabase) {
@@ -560,6 +883,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
     membership_end_at: member.membership_end_at,
     package_days: member.package_days,
     status: member.status,
+    tier: "vip",
   };
 
   setLmsSession(session);
@@ -571,10 +895,7 @@ export async function lmsLogout() {
   const session = getLmsSession();
   if (session && supabase) {
     try {
-      await supabase
-        .from("lms_sessions")
-        .delete()
-        .eq("session_token", session.session_token);
+      await supabase.from("lms_sessions").delete().eq("session_token", session.session_token);
     } catch {
       // Ignore if table missing
     }
@@ -604,9 +925,7 @@ export async function getPublishedCourses(): Promise<LmsCourse[]> {
   return DEFAULT_COURSES;
 }
 
-export async function getCourseBySlug(
-  slug: string
-): Promise<LmsCourse | null> {
+export async function getCourseBySlug(slug: string): Promise<LmsCourse | null> {
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -645,7 +964,7 @@ export async function getAllCoursesAdmin(): Promise<LmsCourse[]> {
 }
 
 export async function upsertCourse(
-  course: Partial<LmsCourse> & { title: string; slug: string }
+  course: Partial<LmsCourse> & { title: string; slug: string },
 ): Promise<{ success: boolean; data?: LmsCourse; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
 
@@ -669,9 +988,7 @@ export async function upsertCourse(
   }
 }
 
-export async function deleteCourse(
-  id: string
-): Promise<{ success: boolean; error?: string }> {
+export async function deleteCourse(id: string): Promise<{ success: boolean; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
   try {
     const { error } = await supabase.from("lms_courses").delete().eq("id", id);
@@ -687,17 +1004,17 @@ export async function deleteCourse(
 
 // ── Modules ───────────────────────────────────────────────────
 
-export async function getModulesByCourse(
-  courseId: string
-): Promise<LmsModule[]> {
+export async function getModulesByCourse(courseId: string): Promise<LmsModule[]> {
   if (supabase) {
     try {
       const { data, error } = await supabase
         .from("lms_modules")
-        .select(`
+        .select(
+          `
           *,
           lessons:lms_lessons(*)
-        `)
+        `,
+        )
         .eq("course_id", courseId)
         .eq("is_published", true)
         .order("sort_order", { ascending: true });
@@ -724,10 +1041,12 @@ export async function getModulesAdmin(courseId: string): Promise<LmsModule[]> {
     try {
       const { data, error } = await supabase
         .from("lms_modules")
-        .select(`
+        .select(
+          `
           *,
           lessons:lms_lessons(*)
-        `)
+        `,
+        )
         .eq("course_id", courseId)
         .order("sort_order", { ascending: true });
 
@@ -735,7 +1054,7 @@ export async function getModulesAdmin(courseId: string): Promise<LmsModule[]> {
         return data.map((m) => ({
           ...m,
           lessons: (m.lessons || []).sort(
-            (a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order
+            (a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order,
           ),
         }));
       }
@@ -747,7 +1066,7 @@ export async function getModulesAdmin(courseId: string): Promise<LmsModule[]> {
 }
 
 export async function upsertModule(
-  mod: Partial<LmsModule> & { course_id: string; title: string }
+  mod: Partial<LmsModule> & { course_id: string; title: string },
 ): Promise<{ success: boolean; data?: LmsModule; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
   try {
@@ -766,9 +1085,7 @@ export async function upsertModule(
   }
 }
 
-export async function deleteModule(
-  id: string
-): Promise<{ success: boolean; error?: string }> {
+export async function deleteModule(id: string): Promise<{ success: boolean; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
   try {
     const { error } = await supabase.from("lms_modules").delete().eq("id", id);
@@ -789,7 +1106,7 @@ export async function upsertLesson(
     module_id: string;
     course_id: string;
     title: string;
-  }
+  },
 ): Promise<{ success: boolean; data?: LmsLesson; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
   try {
@@ -808,9 +1125,7 @@ export async function upsertLesson(
   }
 }
 
-export async function deleteLesson(
-  id: string
-): Promise<{ success: boolean; error?: string }> {
+export async function deleteLesson(id: string): Promise<{ success: boolean; error?: string }> {
   if (!supabase) return { success: false, error: "Database tidak tersedia" };
   try {
     const { error } = await supabase.from("lms_lessons").delete().eq("id", id);
@@ -830,7 +1145,7 @@ const LOCAL_PROGRESS_PREFIX = "lms_progress_";
 
 export async function getMemberProgress(
   phoneNumber: string,
-  courseId: string
+  courseId: string,
 ): Promise<LmsProgress[]> {
   if (supabase) {
     try {
@@ -859,7 +1174,7 @@ export async function getMemberProgress(
 export async function markLessonComplete(
   phoneNumber: string,
   lessonId: string,
-  courseId: string
+  courseId: string,
 ): Promise<{ success: boolean; error?: string }> {
   // Always update local storage first for instant snappy response
   if (typeof window !== "undefined" && window.localStorage) {
@@ -899,7 +1214,7 @@ export async function markLessonComplete(
           is_completed: true,
           completed_at: new Date().toISOString(),
         },
-        { onConflict: "phone_number,lesson_id" }
+        { onConflict: "phone_number,lesson_id" },
       );
     } catch {
       // Ignore if table not created yet
@@ -913,7 +1228,7 @@ export async function updateLessonPosition(
   phoneNumber: string,
   lessonId: string,
   courseId: string,
-  lastPositionSeconds: number
+  lastPositionSeconds: number,
 ): Promise<void> {
   if (!supabase) return;
   try {
@@ -924,7 +1239,7 @@ export async function updateLessonPosition(
         course_id: courseId,
         last_position_seconds: lastPositionSeconds,
       },
-      { onConflict: "phone_number,lesson_id" }
+      { onConflict: "phone_number,lesson_id" },
     );
   } catch {
     // Ignore
@@ -940,9 +1255,7 @@ export function formatDuration(minutes: number): string {
   return m > 0 ? `${h} jam ${m} menit` : `${h} jam`;
 }
 
-export function getLevelLabel(
-  level: "beginner" | "intermediate" | "advanced"
-): string {
+export function getLevelLabel(level: "beginner" | "intermediate" | "advanced"): string {
   const map = {
     beginner: "Pemula",
     intermediate: "Menengah",
@@ -951,9 +1264,7 @@ export function getLevelLabel(
   return map[level] || level;
 }
 
-export function getLevelColor(
-  level: "beginner" | "intermediate" | "advanced"
-): string {
+export function getLevelColor(level: "beginner" | "intermediate" | "advanced"): string {
   const map = {
     beginner: "#10b981",
     intermediate: "#f59e0b",

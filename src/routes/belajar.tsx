@@ -1,9 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect, useCallback } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   getLmsSession,
   setLmsSession,
   lmsLogin,
+  claimFreeProspectAccess,
   lmsLogout,
   getMemberDetails,
   formatInWIB,
@@ -47,16 +48,19 @@ function LmsPortal() {
     if (session) {
       setView("dashboard");
       // Initial optimistic member info from session
+      const isFree = session.tier === "free" || session.status === "free_prospect";
       setMemberInfo({
         name: session.member_name,
         phone_number: session.phone_number,
-        status: session.status || "active",
+        status: session.status || (isFree ? "free_prospect" : "active"),
+        tier: isFree ? "free" : "vip",
         membership_end_at: session.membership_end_at || session.expires_at,
-        package_days: session.package_days || 30,
-        is_active: new Date(session.membership_end_at || session.expires_at).getTime() > Date.now(),
+        package_days: session.package_days || 0,
+        is_active: true,
+        source: session.source,
       });
 
-      // Synchronize in real-time with actual membership record from DB
+      // Synchronize in real-time with actual membership record from DB / leads
       getMemberDetails(session.phone_number).then((liveInfo) => {
         if (liveInfo) {
           if (!liveInfo.is_active || liveInfo.status === "blocked") {
@@ -70,6 +74,7 @@ function LmsPortal() {
             membership_end_at: liveInfo.membership_end_at,
             package_days: liveInfo.package_days,
             status: liveInfo.status,
+            tier: liveInfo.tier,
             expires_at: liveInfo.membership_end_at,
           };
           setSession(updatedSession);
@@ -87,10 +92,8 @@ function LmsPortal() {
       setMemberInfo(info);
       setView("dashboard");
     },
-    []
+    [],
   );
-
-
 
   const handleOpenCourse = useCallback((course: LmsCourse) => {
     setSelectedCourse(course);
@@ -103,6 +106,10 @@ function LmsPortal() {
     setSelectedCourse(null);
     setSelectedLesson(null);
   }, []);
+
+  const isFreeUser = useMemo(() => {
+    return memberInfo?.tier === "free" || memberInfo?.status === "free_prospect";
+  }, [memberInfo]);
 
   return (
     <div className="lms-portal">
@@ -117,6 +124,7 @@ function LmsPortal() {
       {view === "dashboard" && memberInfo && (
         <LmsDashboard
           member={memberInfo}
+          isFreeUser={isFreeUser}
           onOpenCourse={handleOpenCourse}
           onLogout={handleLogout}
         />
@@ -126,6 +134,7 @@ function LmsPortal() {
           course={selectedCourse}
           phoneNumber={session.phone_number}
           memberName={session.member_name}
+          isFreeUser={isFreeUser}
           selectedLesson={selectedLesson}
           onSelectLesson={setSelectedLesson}
           onBack={handleBackToDashboard}
@@ -137,114 +146,306 @@ function LmsPortal() {
 }
 
 // ══════════════════════════════════════════════
-// LOGIN SCREEN
+// LOGIN & WELCOMING REGISTRATION SCREEN
 // ══════════════════════════════════════════════
 interface LoginProps {
   onSuccess: (info: MemberInfo, session: ReturnType<typeof getLmsSession>) => void;
 }
 
 function LmsLogin({ onSuccess }: LoginProps) {
-  const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  // Check URL query parameters (e.g. ?ref=welcoming or ?tab=free)
+  const isWelcomingParam =
+    typeof window !== "undefined" &&
+    (window.location.search.includes("welcoming") ||
+      window.location.search.includes("free") ||
+      window.location.search.includes("starter"));
+
+  const [activeTab, setActiveTab] = useState<"free" | "vip">(() =>
+    isWelcomingParam ? "free" : "free",
+  );
+
+  // Free claim state
+  const [name, setName] = useState("");
+  const [freePhone, setFreePhone] = useState("");
+  const [freeLoading, setFreeLoading] = useState(false);
+  const [freeError, setFreeError] = useState("");
+
+  // VIP login state
+  const [vipPhone, setVipPhone] = useState("");
+  const [vipLoading, setVipLoading] = useState(false);
+  const [vipError, setVipError] = useState("");
   const [step, setStep] = useState<"input" | "verifying">("input");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Handle Free Starter Kit Claim
+  const handleFreeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.trim()) return;
-    setLoading(true);
-    setError("");
-    setStep("verifying");
+    if (!name.trim() || !freePhone.trim()) return;
+    setFreeLoading(true);
+    setFreeError("");
 
     try {
-      const result = await lmsLogin(phone.trim());
+      const result = await claimFreeProspectAccess({
+        name: name.trim(),
+        rawPhone: freePhone.trim(),
+        source: isWelcomingParam ? "welcoming_group" : "free_claim",
+      });
+
       if (result.success && result.session && result.member) {
         onSuccess(result.member, getLmsSession());
       } else {
-        setError(result.error || "Login gagal");
+        setFreeError(result.error || "Gagal mengklaim akses gratis.");
+      }
+    } catch {
+      setFreeError("Terjadi kesalahan. Silakan coba lagi.");
+    } finally {
+      setFreeLoading(false);
+    }
+  };
+
+  // Handle VIP Member Login
+  const handleVipSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!vipPhone.trim()) return;
+    setVipLoading(true);
+    setVipError("");
+    setStep("verifying");
+
+    try {
+      const result = await lmsLogin(vipPhone.trim());
+      if (result.success && result.session && result.member) {
+        onSuccess(result.member, getLmsSession());
+      } else {
+        setVipError(result.error || "Login gagal.");
         setStep("input");
       }
     } catch {
-      setError("Terjadi kesalahan. Coba lagi.");
+      setVipError("Terjadi kesalahan. Coba lagi.");
       setStep("input");
     } finally {
-      setLoading(false);
+      setVipLoading(false);
     }
   };
 
   return (
     <div className="lms-login-wrap">
       <div className="lms-login-card">
-        {/* Header */}
-        <div className="lms-login-header">
-          <div className="lms-logo-ring">
-            <span className="lms-logo-icon">🌸</span>
-          </div>
-          <h1 className="lms-login-title">Pusat Edukasi</h1>
-          <p className="lms-login-subtitle">Pemulihan Luka Batin</p>
-          <p className="lms-login-desc">
-            Selamat datang, Bunda 💛 Masukkan nomor HP aktif kamu untuk mengakses kelas eksklusif member.
-          </p>
-        </div>
-
-        {/* Form */}
-        <form className="lms-login-form" onSubmit={handleSubmit}>
-          <div className="lms-input-group">
-            <label className="lms-label" htmlFor="lms-phone-input">
-              Nomor HP / WhatsApp
-            </label>
-            <div className="lms-input-wrap">
-              <span className="lms-input-prefix">📱</span>
-              <input
-                id="lms-phone-input"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                spellCheck={false}
-                className="lms-input"
-                placeholder="0812-3456-7890…"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            <p className="lms-input-hint">
-              Gunakan nomor yang sama saat kamu membeli membership.
+        {/* Welcoming Group Special Banner */}
+        {isWelcomingParam && (
+          <div className="lms-welcoming-notice">
+            <span className="lms-welcoming-badge">🌸 Anggota Baru Grup Komunitas</span>
+            <p className="lms-welcoming-text">
+              Selamat datang, Bunda! Silakan klaim Starter Kit Pemulihan Batin gratis di bawah ini.
             </p>
           </div>
+        )}
 
-          {error && (
-            <div className="lms-error-box" role="alert" aria-live="polite">
-              <span>⚠️</span>
-              <span>{error}</span>
-            </div>
-          )}
-
-          {step === "verifying" && (
-            <div className="lms-verifying-box">
-              <div className="lms-spinner" />
-              <span>Sedang memverifikasi membership kamu…</span>
-            </div>
-          )}
-
+        {/* Tab Switcher */}
+        <div className="lms-login-tabs" role="tablist">
           <button
-            id="lms-login-btn"
-            type="submit"
-            className="lms-btn-primary"
-            disabled={loading || !phone.trim()}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "free"}
+            className={`lms-tab-btn ${activeTab === "free" ? "active" : ""}`}
+            onClick={() => setActiveTab("free")}
           >
-            {loading ? "Memverifikasi…" : "Masuk ke Kelas ✨"}
+            <span className="lms-tab-icon">🎁</span>
+            <span>Klaim Akses Gratis</span>
           </button>
-        </form>
-
-        {/* Footer */}
-        <div className="lms-login-footer">
-          <p>Belum punya membership?</p>
-          <Link to="/" className="lms-link">
-            Lihat paket membership →
-          </Link>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "vip"}
+            className={`lms-tab-btn ${activeTab === "vip" ? "active" : ""}`}
+            onClick={() => setActiveTab("vip")}
+          >
+            <span className="lms-tab-icon">⭐</span>
+            <span>Member VIP</span>
+          </button>
         </div>
+
+        {/* TAB 1: FREE PROSPECT CLAIM */}
+        {activeTab === "free" && (
+          <div className="lms-tab-content">
+            <div className="lms-login-header">
+              <div className="lms-logo-ring">
+                <span className="lms-logo-icon">🌿</span>
+              </div>
+              <h1 className="lms-login-title">Starter Kit Pemulihan</h1>
+              <p className="lms-login-subtitle">Akses Gratis Anggota Komunitas</p>
+              <p className="lms-login-desc">
+                Ruang aman bagi bunda untuk mulai mengurai lelah batin, menenangkan cemas, dan
+                memeluk diri. Masukkan nama & nomor WhatsApp untuk membuka 3 materi pengantar.
+              </p>
+            </div>
+
+            <form className="lms-login-form" onSubmit={handleFreeSubmit}>
+              <div className="lms-input-group">
+                <label className="lms-label" htmlFor="lms-free-name">
+                  Nama Bunda
+                </label>
+                <div className="lms-input-wrap">
+                  <span className="lms-input-prefix">🌷</span>
+                  <input
+                    id="lms-free-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Contoh: Bunda Sarah…"
+                    className="lms-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    disabled={freeLoading}
+                  />
+                </div>
+              </div>
+
+              <div className="lms-input-group">
+                <label className="lms-label" htmlFor="lms-free-phone">
+                  Nomor WhatsApp Aktif
+                </label>
+                <div className="lms-input-wrap">
+                  <span className="lms-input-prefix">📱</span>
+                  <input
+                    id="lms-free-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    placeholder="0812-3456-7890…"
+                    className="lms-input"
+                    value={freePhone}
+                    onChange={(e) => setFreePhone(e.target.value)}
+                    disabled={freeLoading}
+                  />
+                </div>
+                <p className="lms-input-hint">
+                  Akses langsung aktif seketika tanpa password & tanpa biaya apapun.
+                </p>
+              </div>
+
+              {/* Free Benefits Checklist */}
+              <div className="lms-free-perks-box">
+                <div className="lms-free-perk-item">
+                  <span>🎧</span>
+                  <span>Audio Relaksasi Saraf Vagus 5 Menit</span>
+                </div>
+                <div className="lms-free-perk-item">
+                  <span>📝</span>
+                  <span>Lembar Jurnal Pemicu Emosi 3 Hari</span>
+                </div>
+                <div className="lms-free-perk-item">
+                  <span>🎥</span>
+                  <span>Video Sambutan & Ruang Aman Mas Aldi</span>
+                </div>
+              </div>
+
+              {freeError && (
+                <div className="lms-error-box" role="alert">
+                  <span>⚠️</span>
+                  <span>{freeError}</span>
+                </div>
+              )}
+
+              <button
+                id="lms-claim-free-btn"
+                type="submit"
+                className="lms-btn-primary"
+                disabled={freeLoading || !name.trim() || !freePhone.trim()}
+              >
+                {freeLoading ? "Membuka Akses…" : "Mulai Akses Starter Kit Gratis ✨"}
+              </button>
+            </form>
+
+            <div className="lms-login-footer">
+              <p>Sudah terdaftar sebagai Member VIP?</p>
+              <button type="button" className="lms-link-btn" onClick={() => setActiveTab("vip")}>
+                Masuk lewat tab Member VIP →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: VIP MEMBER LOGIN */}
+        {activeTab === "vip" && (
+          <div className="lms-tab-content">
+            <div className="lms-login-header">
+              <div className="lms-logo-ring">
+                <span className="lms-logo-icon">⭐</span>
+              </div>
+              <h1 className="lms-login-title">Portal Member VIP</h1>
+              <p className="lms-login-subtitle">Kelas Eksklusif Pemulihan</p>
+              <p className="lms-login-desc">
+                Selamat datang kembali, Bunda 💛 Masukkan nomor HP yang terdaftar pada saat membeli
+                paket membership.
+              </p>
+            </div>
+
+            <form className="lms-login-form" onSubmit={handleVipSubmit}>
+              <div className="lms-input-group">
+                <label className="lms-label" htmlFor="lms-vip-phone">
+                  Nomor HP / WhatsApp
+                </label>
+                <div className="lms-input-wrap">
+                  <span className="lms-input-prefix">📱</span>
+                  <input
+                    id="lms-vip-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="0812-3456-7890…"
+                    className="lms-input"
+                    value={vipPhone}
+                    onChange={(e) => setVipPhone(e.target.value)}
+                    disabled={vipLoading}
+                  />
+                </div>
+                <p className="lms-input-hint">
+                  Gunakan nomor yang sama saat kamu membeli paket membership.
+                </p>
+              </div>
+
+              {vipError && (
+                <div className="lms-error-box" role="alert">
+                  <span>⚠️</span>
+                  <span>{vipError}</span>
+                </div>
+              )}
+
+              {step === "verifying" && (
+                <div className="lms-verifying-box">
+                  <div className="lms-spinner" />
+                  <span>Sedang memverifikasi membership kamu…</span>
+                </div>
+              )}
+
+              <button
+                id="lms-login-btn"
+                type="submit"
+                className="lms-btn-primary"
+                disabled={vipLoading || !vipPhone.trim()}
+              >
+                {vipLoading ? "Memverifikasi…" : "Masuk ke Kelas VIP ✨"}
+              </button>
+            </form>
+
+            <div className="lms-login-footer">
+              <p>Belum punya membership VIP?</p>
+              <div className="flex flex-col gap-1 items-center">
+                <button
+                  type="button"
+                  className="lms-link-btn text-rose-600 font-semibold"
+                  onClick={() => setActiveTab("free")}
+                >
+                  ← Klaim Akses Gratis Starter Kit
+                </button>
+                <Link to="/" className="lms-link text-xs">
+                  Lihat paket membership berbayar →
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -255,13 +456,16 @@ function LmsLogin({ onSuccess }: LoginProps) {
 // ══════════════════════════════════════════════
 interface DashboardProps {
   member: MemberInfo;
+  isFreeUser: boolean;
   onOpenCourse: (course: LmsCourse) => void;
   onLogout: () => void;
 }
 
-function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
+function LmsDashboard({ member, isFreeUser, onOpenCourse, onLogout }: DashboardProps) {
   const [courses, setCourses] = useState<LmsCourse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [copiedWelcome, setCopiedWelcome] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   useEffect(() => {
     getPublishedCourses().then((data) => {
@@ -272,14 +476,27 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
 
   const daysLeft = Math.max(
     0,
-    Math.ceil(
-      (new Date(member.membership_end_at).getTime() - Date.now()) /
-        (1000 * 60 * 60 * 24)
-    )
+    Math.ceil((new Date(member.membership_end_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
   );
 
   const formattedEndDate = formatInWIB(member.membership_end_at, false);
-  const firstName = member.name.split(" ")[0];
+  const firstName = member.name.split(" ")[0] || "Bunda";
+
+  // Welcoming WhatsApp template generator
+  const welcomingText = `🌸 *Selamat Datang Bunda di Komunitas Pemulihan Batin!* 🌸
+
+Terima kasih sudah bergabung di ruang aman ini 💛 Sebagai langkah awal, Mas Aldi Wonk Aksan sudah menyiapkan *LMS Starter Kit Pemulihan Batin* gratis untuk Bunda:
+
+👉 Klik untuk mulai belajar: https://aldiwonk.com/belajar?ref=welcoming
+(Cukup masukkan nama & nomor WA Bunda, modul video & audio relaksasi langsung bisa diputar ✨)
+
+Semoga ruang ini memeluk lelahnya hati Bunda ya. Salam hangat, Aldi Wonk Aksan.`;
+
+  const handleCopyWelcoming = () => {
+    navigator.clipboard.writeText(welcomingText);
+    setCopiedWelcome(true);
+    setTimeout(() => setCopiedWelcome(false), 3000);
+  };
 
   return (
     <div className="lms-dashboard">
@@ -288,8 +505,22 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
         <div className="lms-nav-brand">
           <span className="lms-nav-logo">🌸</span>
           <span className="lms-nav-title">Pusat Edukasi</span>
+          {isFreeUser ? (
+            <span className="lms-tier-pill free">Free Starter</span>
+          ) : (
+            <span className="lms-tier-pill vip">⭐ Member VIP</span>
+          )}
         </div>
         <div className="lms-nav-right">
+          <button
+            type="button"
+            className="lms-share-wa-btn"
+            onClick={() => setShowShareModal(true)}
+            title="Bagikan link ke grup WhatsApp"
+          >
+            <span>📱</span>
+            <span className="hidden sm:inline">Link Sambutan Grup</span>
+          </button>
           <div className="lms-nav-user">
             <div className="lms-avatar">{firstName[0]?.toUpperCase()}</div>
             <span className="lms-nav-name">{firstName}</span>
@@ -300,36 +531,136 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
         </div>
       </nav>
 
+      {/* Share Modal Dialog */}
+      {showShareModal && (
+        <div className="lms-modal-backdrop" onClick={() => setShowShareModal(false)}>
+          <div className="lms-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="lms-modal-header">
+              <h3 className="text-lg font-bold text-stone-900">
+                📱 Template Pesan Sambutan Grup WA
+              </h3>
+              <button
+                type="button"
+                className="lms-modal-close"
+                onClick={() => setShowShareModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-sm text-stone-600 mb-3">
+              Salin teks ini dan kirimkan setiap kali ada member / prospect baru bergabung ke grup
+              WhatsApp atau Telegram:
+            </p>
+            <textarea
+              readOnly
+              className="w-full h-44 p-3 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-800 font-mono leading-relaxed resize-none focus:outline-none"
+              value={welcomingText}
+            />
+            <div className="flex gap-2 mt-4 justify-end">
+              <button
+                type="button"
+                className="lms-btn-ghost text-xs"
+                onClick={() => setShowShareModal(false)}
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                className="lms-btn-primary text-xs"
+                onClick={handleCopyWelcoming}
+              >
+                {copiedWelcome ? "✅ Berhasil Disalin!" : "📋 Salin Pesan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero / Welcome */}
       <section className="lms-welcome">
         <div className="lms-welcome-inner">
           <div className="lms-welcome-text">
-            <h2 className="lms-welcome-greeting">
-              Halo, {firstName} 🌷
-            </h2>
+            <h2 className="lms-welcome-greeting">Halo, Bunda {firstName} 🌷</h2>
             <p className="lms-welcome-sub">
-              Kamu luar biasa karena memilih untuk pulih. Setiap langkah kecil membawamu lebih dekat ke versi terbaikmu.
+              {isFreeUser
+                ? "Selamat datang di ruang aman pemulihan batin. Nikmati Starter Kit gratis yang disiapkan khusus untuk menemani langkah awal Bunda menemukan rasa damai."
+                : "Kamu luar biasa karena memilih untuk pulih. Setiap langkah kecil membawamu lebih dekat ke versi terbaikmu."}
             </p>
           </div>
-          <div className="lms-membership-badge">
+
+          <div className={`lms-membership-badge ${isFreeUser ? "lms-badge-free" : ""}`}>
             <div className="lms-badge-top">
-              <span className="lms-badge-icon">✨</span>
+              <span className="lms-badge-icon">{isFreeUser ? "🌿" : "✨"}</span>
               <span className="lms-badge-label">
-                {daysLeft > 0 ? "Member Aktif" : "Masa Aktif Berakhir"}
+                {isFreeUser ? "Akses Komunitas" : "Member VIP"}
               </span>
             </div>
-            <div className="lms-badge-days">{daysLeft}</div>
-            <div className="lms-badge-sub">
-              {daysLeft > 0 ? "hari tersisa" : "akses berakhir"}
-            </div>
-            {formattedEndDate && formattedEndDate !== "-" && (
-              <div className="lms-badge-date">
-                s/d {formattedEndDate}
-              </div>
+            <div className="lms-badge-days">{isFreeUser ? "Free" : daysLeft}</div>
+            <div className="lms-badge-sub">{isFreeUser ? "Starter Kit Aktif" : "hari tersisa"}</div>
+            {formattedEndDate && formattedEndDate !== "-" && !isFreeUser && (
+              <div className="lms-badge-date">s/d {formattedEndDate}</div>
             )}
           </div>
         </div>
       </section>
+
+      {/* UPGRADE TEASER CARD FOR FREE USERS */}
+      {isFreeUser && (
+        <section className="lms-upgrade-banner-section">
+          <div className="lms-upgrade-card">
+            <div className="lms-upgrade-content">
+              <div className="lms-upgrade-tag">
+                <span>🌟</span> Ruang Pemulihan Batin Intensif
+              </div>
+              <h3 className="lms-upgrade-title">
+                Siap Menuntaskan Akar Luka Batin & Overthinking?
+              </h3>
+              <p className="lms-upgrade-desc">
+                Bunda saat ini memiliki akses ke <strong>Starter Kit</strong>. Untuk bimbingan
+                terstruktur, audio afirmasi mendalam, dan konsultasi mingguan bersama{" "}
+                <strong>Aldi Wonk Aksan</strong>, buka kelas penuh dengan Membership VIP.
+              </p>
+
+              <div className="lms-upgrade-perks">
+                <div className="lms-upgrade-perk">
+                  <span>✅</span>
+                  <span>Akses Penuh Kelas "Memeluk Inner Child" & "Batasan Sehat"</span>
+                </div>
+                <div className="lms-upgrade-perk">
+                  <span>✅</span>
+                  <span>10+ Audio Terapi Relaksasi Saraf & Meditasi Malam</span>
+                </div>
+                <div className="lms-upgrade-perk">
+                  <span>✅</span>
+                  <span>Workbook Jurnal Terapi Reflektif Terpandu</span>
+                </div>
+                <div className="lms-upgrade-perk">
+                  <span>✅</span>
+                  <span>Sesi Tanya Jawab Langsung & Grup Intim Pemulihan</span>
+                </div>
+              </div>
+
+              <div className="lms-upgrade-actions">
+                <a
+                  href="/#pricing"
+                  className="lms-btn-primary lms-upgrade-btn"
+                  id="lms-upgrade-cta"
+                >
+                  Buka Seluruh Kelas VIP Sekarang ✨
+                </a>
+                <a
+                  href="https://wa.me/6281234567890?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lms-btn-ghost lms-upgrade-wa"
+                >
+                  💬 Konsultasi via WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Stats bar */}
       <div className="lms-stats-bar">
@@ -339,23 +670,25 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
         </div>
         <div className="lms-stat-divider" />
         <div className="lms-stat">
-          <div className="lms-stat-value">
-            {courses.reduce((a, c) => a + c.total_modules, 0)}
-          </div>
+          <div className="lms-stat-value">{courses.reduce((a, c) => a + c.total_modules, 0)}</div>
           <div className="lms-stat-label">Modul</div>
         </div>
         <div className="lms-stat-divider" />
         <div className="lms-stat">
-          <div className="lms-stat-value">{daysLeft}h</div>
-          <div className="lms-stat-label">Sisa Akses</div>
+          <div className="lms-stat-value">{isFreeUser ? "Aktif" : `${daysLeft}h`}</div>
+          <div className="lms-stat-label">{isFreeUser ? "Status Akses" : "Sisa Akses"}</div>
         </div>
       </div>
 
       {/* Courses Grid */}
       <section className="lms-courses-section">
         <div className="lms-section-header">
-          <h3 className="lms-section-title">📚 Kelas yang Tersedia</h3>
-          <p className="lms-section-sub">Mulai perjalanan pemulihan kamu dari sini.</p>
+          <h3 className="lms-section-title">📚 Kurikulum & Kelas Pembelajaran</h3>
+          <p className="lms-section-sub">
+            {isFreeUser
+              ? "Pilih kelas di bawah ini. Materi Starter Kit terbuka penuh, dan materi VIP memiliki video pratinjau gratis."
+              : "Mulai perjalanan pemulihan kamu dari sini."}
+          </p>
         </div>
 
         {loading ? (
@@ -375,6 +708,7 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
               <CourseCard
                 key={course.id}
                 course={course}
+                isFreeUser={isFreeUser}
                 onOpen={() => onOpenCourse(course)}
               />
             ))}
@@ -398,9 +732,11 @@ function LmsDashboard({ member, onOpenCourse, onLogout }: DashboardProps) {
 // ── Course Card ───────────────────────────────
 function CourseCard({
   course,
+  isFreeUser,
   onOpen,
 }: {
   course: LmsCourse;
+  isFreeUser: boolean;
   onOpen: () => void;
 }) {
   const levelColors: Record<string, string> = {
@@ -409,9 +745,13 @@ function CourseCard({
     advanced: "lms-badge-red",
   };
 
+  const isFreeStarter = course.access_tier === "free" || course.id === "course-starter-kit";
+
   return (
     <div
-      className="lms-course-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className={`lms-course-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        !isFreeStarter && isFreeUser ? "lms-course-vip-locked" : ""
+      }`}
       onClick={onOpen}
       role="button"
       tabIndex={0}
@@ -438,9 +778,16 @@ function CourseCard({
             <span>📖</span>
           </div>
         )}
-        {course.is_featured && (
+
+        {/* Tier / Featured Badge */}
+        {isFreeStarter ? (
+          <span className="lms-starter-free-badge">🎁 Akses Penuh (Gratis)</span>
+        ) : isFreeUser ? (
+          <span className="lms-vip-locked-badge">🔒 Khusus Member VIP</span>
+        ) : course.is_featured ? (
           <span className="lms-featured-badge">⭐ Featured</span>
-        )}
+        ) : null}
+
         <span className={`lms-level-badge ${levelColors[course.level] || ""}`}>
           {getLevelLabel(course.level as "beginner" | "intermediate" | "advanced")}
         </span>
@@ -456,21 +803,35 @@ function CourseCard({
             <span className="tabular-nums">⏱ {formatDuration(course.total_duration_minutes)}</span>
           )}
         </div>
-        <span className="lms-btn-outline lms-course-btn inline-block text-center">
-          Mulai Belajar →
-        </span>
+
+        <div className="lms-card-footer-action">
+          {isFreeStarter ? (
+            <span className="lms-btn-outline lms-course-btn inline-block text-center">
+              Mulai Belajar Gratis →
+            </span>
+          ) : isFreeUser ? (
+            <span className="lms-btn-outline lms-course-btn lms-vip-preview-btn inline-block text-center">
+              Buka Modul (Ada Pratinjau) 🔒
+            </span>
+          ) : (
+            <span className="lms-btn-outline lms-course-btn inline-block text-center">
+              Mulai Belajar →
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 // ══════════════════════════════════════════════
-// COURSE VIEW (Lesson Player)
+// COURSE VIEW (Curriculum & Lesson Player)
 // ══════════════════════════════════════════════
 interface CourseViewProps {
   course: LmsCourse;
   phoneNumber: string;
   memberName: string;
+  isFreeUser: boolean;
   selectedLesson: LmsLesson | null;
   onSelectLesson: (lesson: LmsLesson) => void;
   onBack: () => void;
@@ -481,6 +842,7 @@ function LmsCourseView({
   course,
   phoneNumber,
   memberName,
+  isFreeUser,
   selectedLesson,
   onSelectLesson,
   onBack,
@@ -491,40 +853,40 @@ function LmsCourseView({
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
+  const isCourseVip = course.access_tier === "vip" || course.id !== "course-starter-kit";
+
   useEffect(() => {
     setLoading(true);
-    Promise.all([
-      getModulesByCourse(course.id),
-      getMemberProgress(phoneNumber, course.id),
-    ]).then(([mods, prog]) => {
-      setModules(mods);
-      setProgress(prog);
-      // Auto-select first lesson if none selected
-      if (!selectedLesson && mods.length > 0 && mods[0].lessons?.length) {
-        onSelectLesson(mods[0].lessons[0]);
-      }
-      setLoading(false);
-    });
+    Promise.all([getModulesByCourse(course.id), getMemberProgress(phoneNumber, course.id)]).then(
+      ([mods, prog]) => {
+        setModules(mods);
+        setProgress(prog);
+        // Auto-select first lesson if none selected
+        if (!selectedLesson && mods.length > 0 && mods[0].lessons?.length) {
+          onSelectLesson(mods[0].lessons[0]);
+        }
+        setLoading(false);
+      },
+    );
   }, [course.id]);
 
-  const totalLessons = modules.reduce(
-    (a, m) => a + (m.lessons?.length || 0),
-    0
-  );
+  const totalLessons = modules.reduce((a, m) => a + (m.lessons?.length || 0), 0);
   const completedLessons = progress.filter((p) => p.is_completed).length;
-  const progressPct =
-    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const progressPct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
   const isCompleted = (lessonId: string) =>
     progress.some((p) => p.lesson_id === lessonId && p.is_completed);
 
+  // Determine if a lesson is locked for free users
+  const isLessonLocked = (lesson: LmsLesson) => {
+    if (!isFreeUser) return false;
+    if (!isCourseVip) return false; // Starter kit is always free
+    return !lesson.is_preview; // If not preview, it's locked for free users
+  };
+
   const handleMarkComplete = async () => {
     if (!selectedLesson) return;
-    const result = await markLessonComplete(
-      phoneNumber,
-      selectedLesson.id,
-      course.id
-    );
+    const result = await markLessonComplete(phoneNumber, selectedLesson.id, course.id);
     if (result.success) {
       setProgress((prev) => {
         const existing = prev.find((p) => p.lesson_id === selectedLesson.id);
@@ -532,7 +894,7 @@ function LmsCourseView({
           return prev.map((p) =>
             p.lesson_id === selectedLesson.id
               ? { ...p, is_completed: true, completed_at: new Date().toISOString() }
-              : p
+              : p,
           );
         }
         return [
@@ -552,6 +914,10 @@ function LmsCourseView({
     }
   };
 
+  const selectedIsLocked = selectedLesson ? isLessonLocked(selectedLesson) : false;
+  const selectedIsPreview =
+    isFreeUser && isCourseVip && selectedLesson ? selectedLesson.is_preview : false;
+
   return (
     <div className="lms-course-view">
       {/* Top Nav */}
@@ -562,19 +928,19 @@ function LmsCourseView({
         <div className="lms-course-nav-center">
           <span className="lms-course-nav-title">{course.title}</span>
           <div className="lms-progress-pill">
-            <div
-              className="lms-progress-fill"
-              style={{ width: `${progressPct}%` }}
-            />
+            <div className="lms-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
           <span className="lms-progress-text">
             {completedLessons}/{totalLessons} selesai
           </span>
         </div>
         <div className="lms-course-nav-right">
-          <div className="lms-avatar lms-avatar-sm">
-            {memberName[0]?.toUpperCase()}
-          </div>
+          {isFreeUser && (
+            <a href="/#pricing" className="lms-nav-upgrade-pill hidden sm:inline-flex">
+              ⭐ Upgrade VIP
+            </a>
+          )}
+          <div className="lms-avatar lms-avatar-sm">{memberName[0]?.toUpperCase()}</div>
           <button
             id="lms-course-logout-btn"
             className="lms-btn-ghost lms-btn-sm"
@@ -613,25 +979,31 @@ function LmsCourseView({
                     <span className="lms-module-name">{mod.title}</span>
                   </div>
                   <div className="lms-sidebar-lessons">
-                    {(mod.lessons || []).map((lesson, li) => {
+                    {(mod.lessons || []).map((lesson) => {
                       const done = isCompleted(lesson.id);
                       const active = selectedLesson?.id === lesson.id;
+                      const locked = isLessonLocked(lesson);
+
                       return (
                         <button
                           key={lesson.id}
                           id={`lms-lesson-${lesson.id}`}
-                          className={`lms-sidebar-lesson ${active ? "lms-lesson-active" : ""} ${done ? "lms-lesson-done" : ""}`}
+                          className={`lms-sidebar-lesson ${
+                            active ? "lms-lesson-active" : ""
+                          } ${done ? "lms-lesson-done" : ""} ${
+                            locked ? "lms-lesson-locked-sidebar" : ""
+                          }`}
                           onClick={() => onSelectLesson(lesson)}
                         >
                           <span className="lms-lesson-status">
-                            {done ? "✅" : active ? "▶️" : "○"}
+                            {locked ? "🔒" : done ? "✅" : active ? "▶️" : "○"}
                           </span>
                           <span className="lms-lesson-name">{lesson.title}</span>
-                          {lesson.video_duration_minutes > 0 && (
-                            <span className="lms-lesson-dur">
-                              {lesson.video_duration_minutes}m
-                            </span>
-                          )}
+                          {locked ? (
+                            <span className="lms-lesson-locked-pill">VIP</span>
+                          ) : lesson.video_duration_minutes > 0 ? (
+                            <span className="lms-lesson-dur">{lesson.video_duration_minutes}m</span>
+                          ) : null}
                         </button>
                       );
                     })}
@@ -649,10 +1021,13 @@ function LmsCourseView({
               <span>📖</span>
               <p>Pilih pelajaran dari menu di sebelah kiri untuk mulai belajar.</p>
             </div>
+          ) : selectedIsLocked ? (
+            <LockedLessonTeaser lesson={selectedLesson} course={course} />
           ) : (
             <LessonPlayer
               lesson={selectedLesson}
               isCompleted={isCompleted(selectedLesson.id)}
+              isPreview={selectedIsPreview}
               onMarkComplete={handleMarkComplete}
             />
           )}
@@ -662,21 +1037,102 @@ function LmsCourseView({
   );
 }
 
+// ── Locked Lesson Teaser (Freemium Upsell) ────
+function LockedLessonTeaser({ lesson, course }: { lesson: LmsLesson; course: LmsCourse }) {
+  return (
+    <div className="lms-locked-container">
+      <div className="lms-locked-card">
+        <div className="lms-locked-icon-wrap">
+          <span className="lms-locked-icon">🔒</span>
+        </div>
+        <span className="lms-locked-tag">Materi Khusus Member VIP</span>
+        <h2 className="lms-locked-title">{lesson.title}</h2>
+        <p className="lms-locked-sub">
+          {lesson.description ||
+            `Pelajaran ini merupakan bagian dari kelas lanjutan "${course.title}". Dirancang untuk mendampingi bunda memproses akar luka batin secara mendalam dan terarah.`}
+        </p>
+
+        {lesson.video_duration_minutes > 0 && (
+          <div className="lms-locked-duration">
+            ⏱ Durasi materi: {lesson.video_duration_minutes} menit pembelajaran terpandu
+          </div>
+        )}
+
+        <div className="lms-locked-perks">
+          <h4 className="lms-locked-perks-title">
+            Yang Akan Bunda Dapatkan dengan Membership VIP:
+          </h4>
+          <ul className="lms-locked-perks-list">
+            <li>
+              <span>🌸</span>
+              <div>
+                <strong>Akses Penuh Semua Kelas Pemulihan:</strong> Bimbingan komprehensif mengurai
+                inner child & luka relasi keluarga.
+              </div>
+            </li>
+            <li>
+              <span>🎧</span>
+              <div>
+                <strong>Audio Terapi & Relaksasi Saraf:</strong> Panduan audio menenangkan hati saat
+                cemas, marah, atau mom guilt melanda.
+              </div>
+            </li>
+            <li>
+              <span>📝</span>
+              <div>
+                <strong>Workbook Jurnal Refleksi Mandiri:</strong> Lembar kerja terarah untuk
+                mengidentifikasi pola pemicu emosi.
+              </div>
+            </li>
+            <li>
+              <span>💬</span>
+              <div>
+                <strong>Ruang Diskusi & Sesi Tanya Jawab:</strong> Bimbingan langsung bersama Aldi
+                Wonk Aksan.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div className="lms-locked-actions">
+          <a
+            href="/#pricing"
+            className="lms-btn-primary lms-locked-cta"
+            id="lms-upgrade-from-lesson-btn"
+          >
+            Buka Akses Penuh Membership VIP ✨
+          </a>
+          <a
+            href="https://wa.me/6281234567890?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lms-btn-ghost lms-locked-wa"
+          >
+            💬 Konsultasi via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Lesson Player ─────────────────────────────
 function LessonPlayer({
   lesson,
   isCompleted,
+  isPreview,
   onMarkComplete,
 }: {
   lesson: LmsLesson;
   isCompleted: boolean;
+  isPreview?: boolean;
   onMarkComplete: () => void;
 }) {
   // Convert YouTube URL to embed format
   const getYoutubeEmbed = (url: string) => {
     if (!url) return null;
     const match = url.match(
-      /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]+)/
+      /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]+)/,
     );
     if (match) return `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
     if (url.includes("youtube.com/embed/")) return url;
@@ -687,6 +1143,20 @@ function LessonPlayer({
 
   return (
     <div className="lms-lesson-player">
+      {/* Free Preview Notice Banner */}
+      {isPreview && (
+        <div className="lms-preview-gift-banner">
+          <span className="lms-preview-icon">🎁</span>
+          <div className="lms-preview-text">
+            <strong>Pratinjau Gratis Anggota Komunitas:</strong> Nikmati bagian pembuka kelas ini
+            secara cuma-cuma. Untuk membuka sisa modul lanjutan, silakan upgrade ke Member VIP.
+          </div>
+          <a href="/#pricing" className="lms-preview-upgrade-link">
+            Upgrade VIP →
+          </a>
+        </div>
+      )}
+
       {/* Video */}
       {lesson.content_type === "video" && embedUrl && (
         <div className="lms-video-wrap">
@@ -704,6 +1174,14 @@ function LessonPlayer({
       {lesson.content_type === "audio" && lesson.audio_url && (
         <div className="lms-audio-wrap">
           <div className="lms-audio-art">🎧</div>
+          <div className="text-center mb-2">
+            <span className="text-xs font-semibold text-rose-800 uppercase tracking-wider">
+              Audio Panduan Pemulihan
+            </span>
+            <p className="text-sm text-stone-600 mt-1">
+              Pasang earphone dan nikmati ruang tenang ini dalam posisi rileks.
+            </p>
+          </div>
           <audio controls className="lms-audio" src={lesson.audio_url} />
         </div>
       )}
@@ -718,7 +1196,7 @@ function LessonPlayer({
             className="lms-btn-primary"
             id="lms-pdf-open-btn"
           >
-            📄 Buka PDF
+            📄 Buka Lembar Panduan PDF
           </a>
         </div>
       )}
@@ -728,9 +1206,7 @@ function LessonPlayer({
         <div className="lms-lesson-header">
           <div>
             <h2 className="lms-lesson-title">{lesson.title}</h2>
-            {lesson.description && (
-              <p className="lms-lesson-desc">{lesson.description}</p>
-            )}
+            {lesson.description && <p className="lms-lesson-desc">{lesson.description}</p>}
           </div>
           <button
             id="lms-mark-complete-btn"
@@ -754,8 +1230,8 @@ function LessonPlayer({
         <div className="lms-encouragement">
           <span>💛</span>
           <p>
-            Kamu sedang dalam perjalanan yang luar biasa. Teruslah belajar dan
-            ingat — setiap langkah kecil berarti besar.
+            Bunda sedang dalam perjalanan yang luar biasa. Berikan ruang kasih sayang untuk dirimu
+            hari ini, karena setiap langkah kecil berarti besar.
           </p>
         </div>
       </div>

@@ -1,10 +1,6 @@
 import nodemailer from "nodemailer";
 import { type MarketingConfig, getMarketingConfig } from "./content-store";
-import {
-  getEmailSeries,
-  addEmailDeliveryLog,
-  type EmailSeriesStep,
-} from "./email-series-store";
+import { getEmailSeries, addEmailDeliveryLog, type EmailSeriesStep } from "./email-series-store";
 
 export interface SendMailOptions {
   to: string;
@@ -34,7 +30,10 @@ export function renderBrandedEmailHtml({
   // Convert newlines to paragraphs / linebreaks
   const formattedBody = bodyContent
     .split("\n\n")
-    .map((paragraph) => `<p style="margin: 0 0 16px 0; line-height: 1.7; color: #334155;">${paragraph.replace(/\n/g, "<br/>")}</p>`)
+    .map(
+      (paragraph) =>
+        `<p style="margin: 0 0 16px 0; line-height: 1.7; color: #334155;">${paragraph.replace(/\n/g, "<br/>")}</p>`,
+    )
     .join("");
 
   const ctaButtonHtml =
@@ -137,7 +136,11 @@ export function getMailTransporter(config: MarketingConfig) {
  * Human-friendly error translation for common SMTP errors
  */
 function formatSmtpErrorMessage(rawError: string): string {
-  if (rawError.includes("535") || rawError.includes("BadCredentials") || rawError.includes("Username and Password not accepted")) {
+  if (
+    rawError.includes("535") ||
+    rawError.includes("BadCredentials") ||
+    rawError.includes("Username and Password not accepted")
+  ) {
     return "Gagal Login (Bad Credentials): Google/Server menolak username atau password. Jika menggunakan Gmail, Anda WAJIB menggunakan 'Sandi Aplikasi (App Password)' 16 huruf dari Google (bukan password login biasa). Buka myaccount.google.com → Keamanan → Sandi Aplikasi.";
   }
   if (rawError.includes("553") || rawError.includes("not match the authenticated user")) {
@@ -155,7 +158,9 @@ function formatSmtpErrorMessage(rawError: string): string {
 /**
  * Verifies if the configured SMTP connection is valid
  */
-export async function verifySmtp(config: MarketingConfig): Promise<{ success: boolean; message: string }> {
+export async function verifySmtp(
+  config: MarketingConfig,
+): Promise<{ success: boolean; message: string }> {
   try {
     const transporter = getMailTransporter(config);
     if (!transporter) {
@@ -197,13 +202,12 @@ export async function sendEmail({
 
   // Interpolate variables
   const sanitizedName = toName || "Sahabat";
-  const ebookUrl = config.ebookDownloadUrl || "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf";
+  const ebookUrl =
+    config.ebookDownloadUrl || "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf";
   const groupUrl = config.waGroupInviteUrl || "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899";
   const consultUrl = `https://wa.me/${config.whatsappNumber}?text=Halo%20Coach%20Aldi,%20saya%20ingin%20konsultasi`;
 
-  const parsedSubject = subject
-    .replace(/{nama}/g, sanitizedName)
-    .replace(/{email}/g, to);
+  const parsedSubject = subject.replace(/{nama}/g, sanitizedName).replace(/{email}/g, to);
 
   let parsedBody = bodyContent
     .replace(/{nama}/g, sanitizedName)
@@ -229,7 +233,9 @@ export async function sendEmail({
   const transporter = getMailTransporter(config);
 
   if (!transporter) {
-    console.warn(`[Email Service Simulated] No active SMTP transporter configured. Email to ${to} (${parsedSubject}) logged.`);
+    console.warn(
+      `[Email Service Simulated] No active SMTP transporter configured. Email to ${to} (${parsedSubject}) logged.`,
+    );
     addEmailDeliveryLog({
       id: String(Date.now()),
       recipientEmail: to,
@@ -237,7 +243,8 @@ export async function sendEmail({
       subject: parsedSubject,
       status: "sent",
       sentAt: new Date().toISOString(),
-      errorMessage: "Mode Simulasi (SMTP belum dikonfigurasi). Email berhasil diproses secara internal.",
+      errorMessage:
+        "Mode Simulasi (SMTP belum dikonfigurasi). Email berhasil diproses secara internal.",
     });
 
     return {
@@ -249,7 +256,10 @@ export async function sendEmail({
   const isGmail = (config.smtpHost || "").toLowerCase().includes("gmail");
   // For Gmail SMTP, 'from' address MUST match the authenticated Gmail user to avoid 553 error
   const authenticatedUser = (config.smtpUser || "").trim();
-  const effectiveFromEmail = isGmail && authenticatedUser ? authenticatedUser : (config.senderEmail || authenticatedUser || "halo@aldiwonkaksan.com");
+  const effectiveFromEmail =
+    isGmail && authenticatedUser
+      ? authenticatedUser
+      : config.senderEmail || authenticatedUser || "halo@aldiwonkaksan.com";
   const replyToEmail = config.senderEmail || effectiveFromEmail;
 
   try {

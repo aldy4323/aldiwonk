@@ -12,8 +12,7 @@ export default eventHandler(async (event) => {
     const authHeader = getHeader(event, "x-hermes-secret") || getHeader(event, "authorization");
     const passedSecret = authHeader?.replace(/^Bearer\s+/i, "");
 
-    const expectedSecret =
-      typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
+    const expectedSecret = typeof process !== "undefined" ? process.env?.HERMES_API_SECRET : null;
 
     if (expectedSecret && passedSecret !== expectedSecret) {
       return new Response(

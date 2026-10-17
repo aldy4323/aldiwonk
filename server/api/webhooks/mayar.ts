@@ -6,7 +6,7 @@ export default eventHandler(async (event) => {
     if (event.method === "GET") {
       const isConfigured = Boolean(
         typeof process !== "undefined" &&
-          (process.env?.MAYAR_WEBHOOK_TOKEN || process.env?.MAYAR_API_KEY),
+        (process.env?.MAYAR_WEBHOOK_TOKEN || process.env?.MAYAR_API_KEY),
       );
 
       return {

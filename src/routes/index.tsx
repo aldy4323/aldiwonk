@@ -24,15 +24,11 @@ import practitionerImage from "@/assets/hero-aldi-new.jpg";
 import { toast } from "sonner";
 import type { TestId } from "@/components/site/diagnostic";
 const DiagnosticDialog = lazy(() =>
-  import("@/components/site/diagnostic").then((m) => ({ default: m.DiagnosticDialog }))
+  import("@/components/site/diagnostic").then((m) => ({ default: m.DiagnosticDialog })),
 );
 import { Navbar } from "@/components/site/navbar";
 import { getWaConsultLink } from "@/lib/site";
-import {
-  useSiteContent,
-  getActiveTemplate,
-  useMarketingConfig,
-} from "@/lib/content-store";
+import { useSiteContent, getActiveTemplate, useMarketingConfig } from "@/lib/content-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -60,7 +56,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "512" },
       { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan" },
+      {
+        name: "twitter:title",
+        content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan",
+      },
       {
         name: "twitter:description",
         content:
@@ -207,7 +206,8 @@ function Index() {
           <div className="lg:col-span-7">
             {/* [Pre-headline] */}
             <p className="inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-sm border border-gold/40 px-2.5 sm:px-3 py-1.5 font-mono text-[9px] sm:text-[11px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase leading-normal sm:leading-relaxed break-words">
-              <Lock aria-hidden="true" className="size-3.5 shrink-0" /> <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
+              <Lock aria-hidden="true" className="size-3.5 shrink-0" />{" "}
+              <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
             </p>
 
             {/* [Headline H1] */}
@@ -232,7 +232,8 @@ function Index() {
                 onClick={scrollToDiagnostik}
                 className="h-11 sm:h-12 bg-gold px-5 sm:px-7 text-sm sm:text-base text-navy hover:bg-gold-soft justify-center"
               >
-                Akses Test Diagnostik Mandiri — Gratis <ArrowRight aria-hidden="true" className="size-4 ml-1" />
+                Akses Test Diagnostik Mandiri — Gratis{" "}
+                <ArrowRight aria-hidden="true" className="size-4 ml-1" />
               </Button>
               <Button
                 asChild
@@ -246,7 +247,8 @@ function Index() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Konsultasi Privat 1-on-1
+                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Konsultasi Privat
+                  1-on-1
                 </a>
               </Button>
             </div>
@@ -311,7 +313,10 @@ function Index() {
       </section>
 
       {/* ============ 2. EMPATHY & AGITATION ============ */}
-      <section id="cermin" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
+      <section
+        id="cermin"
+        className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
+      >
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Eyebrow>02 — Cermin Kebenaran</Eyebrow>
@@ -533,7 +538,10 @@ function Index() {
                         }`}
                       >
                         <span>Mulai Test Sekarang</span>
-                        <ArrowRight aria-hidden="true" className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="size-4 group-hover:translate-x-1 transition-transform duration-200"
+                        />
                       </Button>
                     </div>
                   </div>
@@ -556,7 +564,10 @@ function Index() {
       </section>
 
       {/* ============ 4. FRAMEWORK ============ */}
-      <section id="metode" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
+      <section
+        id="metode"
+        className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
+      >
         <div className="max-w-2xl">
           <Eyebrow>04 — Metodologi</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
@@ -639,7 +650,9 @@ function Index() {
                     <span className="w-28 sm:w-36 shrink-0 font-display text-xs sm:text-sm font-semibold text-accent-foreground">
                       {k}
                     </span>
-                    <span className="text-xs sm:text-sm leading-relaxed text-muted-foreground">{v}</span>
+                    <span className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                      {v}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -670,7 +683,10 @@ function Index() {
       </section>
 
       {/* ============ 6. CASE STUDIES ============ */}
-      <section id="studi-kasus" className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20">
+      <section
+        id="studi-kasus"
+        className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
+      >
         <div className="max-w-2xl">
           <Eyebrow>06 — Studi Kasus Anonim</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">

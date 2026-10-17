@@ -86,7 +86,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
       {
         name: "description",
-        content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+        content:
+          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
       },
       { name: "author", content: "Aldi Wonk Aksan" },
       { property: "og:site_name", content: "Aldi Wonk Aksan" },
@@ -94,7 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
       {
         property: "og:description",
-        content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+        content:
+          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://aldiwonkaksan.com/logo.png" },
@@ -105,7 +107,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
       {
         name: "twitter:description",
-        content: "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+        content:
+          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
       },
       { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
@@ -150,40 +153,42 @@ function RootShell({ children }: { children: ReactNode }) {
       {
         "@type": "WebSite",
         "@id": "https://aldiwonkaksan.com/#website",
-        "name": "Aldi Wonk Aksan — Trauma Recovery Specialist",
-        "url": "https://aldiwonkaksan.com",
-        "publisher": { "@id": "https://aldiwonkaksan.com/#organization" },
-        "inLanguage": "id"
+        name: "Aldi Wonk Aksan — Trauma Recovery Specialist",
+        url: "https://aldiwonkaksan.com",
+        publisher: { "@id": "https://aldiwonkaksan.com/#organization" },
+        inLanguage: "id",
       },
       {
         "@type": "ProfessionalService",
         "@id": "https://aldiwonkaksan.com/#organization",
-        "name": "Aldi Wonk Aksan — Trauma Recovery & Clinical Hypnotherapy",
-        "url": "https://aldiwonkaksan.com",
-        "logo": "https://aldiwonkaksan.com/logo.png",
-        "image": "https://aldiwonkaksan.com/logo.png",
-        "description": "Layanan pemulihan trauma perselingkuhan & hipnoterapi klinis privat untuk eksekutif & high-profile clients.",
-        "priceRange": "$$$",
-        "address": {
+        name: "Aldi Wonk Aksan — Trauma Recovery & Clinical Hypnotherapy",
+        url: "https://aldiwonkaksan.com",
+        logo: "https://aldiwonkaksan.com/logo.png",
+        image: "https://aldiwonkaksan.com/logo.png",
+        description:
+          "Layanan pemulihan trauma perselingkuhan & hipnoterapi klinis privat untuk eksekutif & high-profile clients.",
+        priceRange: "$$$",
+        address: {
           "@type": "PostalAddress",
-          "addressCountry": "ID"
+          addressCountry: "ID",
         },
-        "knowsLanguage": ["id", "en"],
-        "areaServed": "Indonesia"
+        knowsLanguage: ["id", "en"],
+        areaServed: "Indonesia",
       },
       {
         "@type": "Person",
         "@id": "https://aldiwonkaksan.com/#practitioner",
-        "name": "Aldi Wonk Aksan",
-        "honorificSuffix": "CHt, CI, C.LC",
-        "jobTitle": "Trauma Recovery Specialist & Clinical Hypnotherapist",
-        "worksFor": {
-          "@id": "https://aldiwonkaksan.com/#organization"
+        name: "Aldi Wonk Aksan",
+        honorificSuffix: "CHt, CI, C.LC",
+        jobTitle: "Trauma Recovery Specialist & Clinical Hypnotherapist",
+        worksFor: {
+          "@id": "https://aldiwonkaksan.com/#organization",
         },
-        "url": "https://aldiwonkaksan.com",
-        "description": "Praktisi pemulihan trauma perselingkuhan & hipnoterapi klinis tersertifikasi."
-      }
-    ]
+        url: "https://aldiwonkaksan.com",
+        description:
+          "Praktisi pemulihan trauma perselingkuhan & hipnoterapi klinis tersertifikasi.",
+      },
+    ],
   };
 
   return (

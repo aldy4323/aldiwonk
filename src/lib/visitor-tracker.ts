@@ -45,10 +45,18 @@ export function getDeviceType(): "mobile" | "tablet" | "desktop" {
   const ua = navigator.userAgent || "";
   const width = window.innerWidth;
 
-  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua) || (width >= 640 && width < 1024)) {
+  if (
+    /(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua) ||
+    (width >= 640 && width < 1024)
+  ) {
     return "tablet";
   }
-  if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/i.test(ua) || width < 640) {
+  if (
+    /Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/i.test(
+      ua,
+    ) ||
+    width < 640
+  ) {
     return "mobile";
   }
   return "desktop";
@@ -130,7 +138,10 @@ export async function trackPageView(path: string, pageTitle?: string): Promise<s
       .single();
 
     if (error) {
-      console.warn("[VisitorTracker] Supabase insert warning (falling back to local):", error.message);
+      console.warn(
+        "[VisitorTracker] Supabase insert warning (falling back to local):",
+        error.message,
+      );
       return tempId;
     }
 
@@ -164,10 +175,7 @@ export async function pingActiveSession(pageViewId: string | null, path: string)
 
   try {
     if (pageViewId && !pageViewId.startsWith("pv_")) {
-      await supabase
-        .from("page_views")
-        .update({ last_ping_at: nowStr })
-        .eq("id", pageViewId);
+      await supabase.from("page_views").update({ last_ping_at: nowStr }).eq("id", pageViewId);
     } else {
       // Ping latest row by session_id
       await supabase
@@ -347,7 +355,7 @@ export function subscribeToRealtimeVisits(onNewVisit: (visit: PageViewRecord) =>
           if (payload.new) {
             onNewVisit(payload.new as PageViewRecord);
           }
-        }
+        },
       )
       .subscribe();
 

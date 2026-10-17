@@ -10,7 +10,15 @@ import {
 } from "@/lib/membership-service";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
-  .validator((data: { phone?: string; phone_number?: string; email?: string; identifier?: string; secret?: string }) => data)
+  .validator(
+    (data: {
+      phone?: string;
+      phone_number?: string;
+      email?: string;
+      identifier?: string;
+      secret?: string;
+    }) => data,
+  )
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
 
@@ -27,7 +35,8 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       return {
         success: false,
         error: "MISSING_PARAMETER",
-        message: "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
+        message:
+          "Parameter 'phone' atau 'email' atau 'identifier' diperlukan untuk pengecekan akses.",
       };
     }
 
@@ -36,7 +45,11 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
     const memberships = await fetchMemberships();
 
     const customer = memberships.find((m) => {
-      if (normalizedPhone && (m.phone_number === normalizedPhone || (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))) {
+      if (
+        normalizedPhone &&
+        (m.phone_number === normalizedPhone ||
+          (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))
+      ) {
         return true;
       }
       if (m.customer_id.toLowerCase() === queryLower) return true;
@@ -77,7 +90,8 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
 
     const status = calculateEffectiveStatus(customer.membership_end_at, customer.is_blocked);
     const hasAccess = status === "active";
-    const rawInvite = typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
+    const rawInvite =
+      typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
     const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
     return {
@@ -113,6 +127,13 @@ export const Route = createFileRoute("/api/hermes/check-access")({
     const identifier = searchParams.get("identifier");
     const secret = searchParams.get("secret");
 
-    return checkHermesAccessFn({ data: { phone: phone || "", email: email || "", identifier: identifier || "", secret: secret || "" } });
+    return checkHermesAccessFn({
+      data: {
+        phone: phone || "",
+        email: email || "",
+        identifier: identifier || "",
+        secret: secret || "",
+      },
+    });
   },
 });

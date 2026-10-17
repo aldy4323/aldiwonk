@@ -361,12 +361,18 @@ export function MembershipManager() {
                   <Crown className="size-4 text-gold" />
                   <CardTitle className="text-sm font-display">Mayar.id Webhook</CardTitle>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono border-amber-500/50 text-amber-500">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono border-amber-500/50 text-amber-500"
+                >
                   Siap
                 </Badge>
               </div>
               <CardDescription className="text-xs mt-1">
-                Webhook: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/webhooks/mayar</code>
+                Webhook:{" "}
+                <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">
+                  /api/webhooks/mayar
+                </code>
                 <button
                   type="button"
                   onClick={() =>
@@ -394,16 +400,24 @@ export function MembershipManager() {
                   <Radio className="size-4 text-blue-400" />
                   <CardTitle className="text-sm font-display">Hermes WA Bridge (VPS)</CardTitle>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono border-blue-500/50 text-blue-400">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono border-blue-500/50 text-blue-400"
+                >
                   Server-to-Server Siap
                 </Badge>
               </div>
               <CardDescription className="text-xs mt-1">
-                Check Access: <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">/api/hermes/check-access</code>
+                Check Access:{" "}
+                <code className="bg-background px-1.5 py-0.5 rounded text-[11px]">
+                  /api/hermes/check-access
+                </code>
               </CardDescription>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground px-4 pb-3 pt-0 space-y-1">
-              <p>• Header otentikasi: <code className="text-gold font-mono">x-hermes-secret</code>.</p>
+              <p>
+                • Header otentikasi: <code className="text-gold font-mono">x-hermes-secret</code>.
+              </p>
               <p>• Sinkronisasi otomatis status pelanggan aktif vs expired/blokir.</p>
             </CardContent>
           </Card>
@@ -417,7 +431,9 @@ export function MembershipManager() {
             <span className="text-[11px] sm:text-xs font-medium truncate">Total Pelanggan</span>
             <Users className="size-3.5 sm:size-4 text-gold shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-foreground">{memberships.length}</div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-foreground">
+            {memberships.length}
+          </div>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Terdaftar di sistem</p>
         </Card>
 
@@ -426,7 +442,9 @@ export function MembershipManager() {
             <span className="text-[11px] sm:text-xs font-medium truncate">Membership Aktif</span>
             <CheckCircle2 className="size-3.5 sm:size-4 text-emerald-500 shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-emerald-500">{activeCount}</div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-emerald-500">
+            {activeCount}
+          </div>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Akses aktif berjalan</p>
         </Card>
 
@@ -435,7 +453,9 @@ export function MembershipManager() {
             <span className="text-[11px] sm:text-xs font-medium truncate">Kedaluwarsa</span>
             <Clock className="size-3.5 sm:size-4 text-amber-500 shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-amber-500">{expiredCount}</div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-amber-500">
+            {expiredCount}
+          </div>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Masa aktif habis</p>
         </Card>
 
@@ -444,7 +464,9 @@ export function MembershipManager() {
             <span className="text-[11px] sm:text-xs font-medium truncate">Akses Diblokir</span>
             <Ban className="size-3.5 sm:size-4 text-destructive shrink-0" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-destructive">{blockedCount}</div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-destructive">
+            {blockedCount}
+          </div>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Blokir manual admin</p>
         </Card>
       </div>
@@ -496,9 +518,11 @@ export function MembershipManager() {
           >
             <Users className="size-3.5" />
             <span>Pelanggan</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-              activeSubTab === "customers" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
-            }`}>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                activeSubTab === "customers" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+              }`}
+            >
               {memberships.length}
             </span>
           </button>
@@ -514,9 +538,13 @@ export function MembershipManager() {
           >
             <History className="size-3.5" />
             <span>Transaksi</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-              activeSubTab === "transactions" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
-            }`}>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                activeSubTab === "transactions"
+                  ? "bg-navy/15 text-navy font-bold"
+                  : "bg-background/80"
+              }`}
+            >
               {transactions.length}
             </span>
           </button>
@@ -532,9 +560,11 @@ export function MembershipManager() {
           >
             <Link2 className="size-3.5" />
             <span>Pemetaan Produk</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-              activeSubTab === "mappings" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
-            }`}>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                activeSubTab === "mappings" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+              }`}
+            >
               {mappings.length}
             </span>
           </button>
@@ -550,9 +580,11 @@ export function MembershipManager() {
           >
             <Radio className="size-3.5" />
             <span>Status Hermes</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-              activeSubTab === "hermes" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
-            }`}>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                activeSubTab === "hermes" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+              }`}
+            >
               {hermesLogs.length}
             </span>
           </button>
@@ -568,9 +600,11 @@ export function MembershipManager() {
           >
             <FileText className="size-3.5" />
             <span>Log Tindakan</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-              activeSubTab === "audit" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
-            }`}>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                activeSubTab === "audit" ? "bg-navy/15 text-navy font-bold" : "bg-background/80"
+              }`}
+            >
               {auditLogs.length}
             </span>
           </button>
@@ -712,25 +746,31 @@ export function MembershipManager() {
                           <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
                             <Calendar className="size-3 text-gold/70" />
                             <span>
-                              Exp: <strong className="text-foreground">{formatInWIB(cust.membership_end_at)}</strong>
+                              Exp:{" "}
+                              <strong className="text-foreground">
+                                {formatInWIB(cust.membership_end_at)}
+                              </strong>
                             </span>
                           </div>
                         </div>
 
                         {/* Old phone note if any */}
-                        {Array.isArray(cust.old_phone_numbers) && cust.old_phone_numbers.length > 0 && (
-                          <p className="text-[10px] text-muted-foreground/80 flex items-center gap-1">
-                            <History className="size-2.5 text-amber-500" />
-                            No. lama: {cust.old_phone_numbers.join(", ")}
-                          </p>
-                        )}
+                        {Array.isArray(cust.old_phone_numbers) &&
+                          cust.old_phone_numbers.length > 0 && (
+                            <p className="text-[10px] text-muted-foreground/80 flex items-center gap-1">
+                              <History className="size-2.5 text-amber-500" />
+                              No. lama: {cust.old_phone_numbers.join(", ")}
+                            </p>
+                          )}
 
                         {/* Block reason if blocked */}
                         {isBlocked && (
                           <div className="rounded bg-destructive/10 border border-destructive/30 p-2 text-[11px] text-destructive flex items-center gap-1.5 mt-1">
                             <AlertTriangle className="size-3.5 shrink-0" />
                             <span>
-                              <strong>Alasan:</strong> {cust.blocked_reason || "Tidak ada alasan spesifik"} ({formatInWIB(cust.blocked_at)})
+                              <strong>Alasan:</strong>{" "}
+                              {cust.blocked_reason || "Tidak ada alasan spesifik"} (
+                              {formatInWIB(cust.blocked_at)})
                             </span>
                           </div>
                         )}
@@ -832,14 +872,22 @@ export function MembershipManager() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-semibold">Riwayat Transaksi & Payment Webhook</h3>
-                <p className="text-xs text-muted-foreground">Catatan setiap penambahan durasi dari Mayar.id atau input manual admin.</p>
+                <h3 className="font-display text-base font-semibold">
+                  Riwayat Transaksi & Payment Webhook
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Catatan setiap penambahan durasi dari Mayar.id atau input manual admin.
+                </p>
               </div>
-              <Badge variant="outline" className="font-mono text-xs">{transactions.length} Transaksi</Badge>
+              <Badge variant="outline" className="font-mono text-xs">
+                {transactions.length} Transaksi
+              </Badge>
             </div>
 
             {transactions.length === 0 ? (
-              <div className="text-center py-8 text-xs text-muted-foreground">Belum ada riwayat transaksi.</div>
+              <div className="text-center py-8 text-xs text-muted-foreground">
+                Belum ada riwayat transaksi.
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
@@ -864,17 +912,30 @@ export function MembershipManager() {
                         </td>
                         <td className="p-2.5">
                           <Badge variant="outline" className="text-[10px] font-mono">
-                            {tx.payment_channel === "mayar_webhook" ? "Mayar Webhook" : "Admin Manual"}
+                            {tx.payment_channel === "mayar_webhook"
+                              ? "Mayar Webhook"
+                              : "Admin Manual"}
                           </Badge>
                         </td>
-                        <td className="p-2.5 font-semibold text-emerald-400">+{tx.package_days} Hari</td>
+                        <td className="p-2.5 font-semibold text-emerald-400">
+                          +{tx.package_days} Hari
+                        </td>
                         <td className="p-2.5 font-mono">{formatInWIB(tx.new_end_at)}</td>
-                        <td className="p-2.5 font-mono text-muted-foreground">{formatInWIB(tx.created_at)}</td>
+                        <td className="p-2.5 font-mono text-muted-foreground">
+                          {formatInWIB(tx.created_at)}
+                        </td>
                         <td className="p-2.5">
                           {tx.is_test_data ? (
-                            <Badge variant="outline" className="text-[10px] text-purple-400 border-purple-400/40">Data Uji</Badge>
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] text-purple-400 border-purple-400/40"
+                            >
+                              Data Uji
+                            </Badge>
                           ) : (
-                            <Badge variant="secondary" className="text-[10px]">Real</Badge>
+                            <Badge variant="secondary" className="text-[10px]">
+                              Real
+                            </Badge>
                           )}
                         </td>
                       </tr>
@@ -893,9 +954,15 @@ export function MembershipManager() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-display text-base font-semibold">Pemetaan Produk Mayar.id</h3>
-              <p className="text-xs text-muted-foreground">Petakan ID Produk atau Payment Link Mayar ke durasi paket 7, 10, atau 30 hari.</p>
+              <p className="text-xs text-muted-foreground">
+                Petakan ID Produk atau Payment Link Mayar ke durasi paket 7, 10, atau 30 hari.
+              </p>
             </div>
-            <Button size="sm" onClick={() => setIsMappingModalOpen(true)} className="text-xs bg-gold text-navy hover:bg-gold-soft font-semibold">
+            <Button
+              size="sm"
+              onClick={() => setIsMappingModalOpen(true)}
+              className="text-xs bg-gold text-navy hover:bg-gold-soft font-semibold"
+            >
               + Tambah Pemetaan Produk
             </Button>
           </div>
@@ -910,7 +977,9 @@ export function MembershipManager() {
                     </Badge>
                     <h4 className="font-display font-semibold text-sm mt-1">{map.product_name}</h4>
                   </div>
-                  <Badge className="bg-emerald-600 text-white text-xs">{map.package_days} Hari</Badge>
+                  <Badge className="bg-emerald-600 text-white text-xs">
+                    {map.package_days} Hari
+                  </Badge>
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
@@ -936,10 +1005,17 @@ export function MembershipManager() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-semibold">Status Tindakan Hermes WhatsApp Bridge</h3>
-                <p className="text-xs text-muted-foreground">Daftar tindakan sinkronisasi WhatsApp (penambahan/pencabutan akses, undang/keluar grup).</p>
+                <h3 className="font-display text-base font-semibold">
+                  Status Tindakan Hermes WhatsApp Bridge
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Daftar tindakan sinkronisasi WhatsApp (penambahan/pencabutan akses, undang/keluar
+                  grup).
+                </p>
               </div>
-              <Badge variant="outline" className="font-mono text-xs">{hermesLogs.length} Log Status</Badge>
+              <Badge variant="outline" className="font-mono text-xs">
+                {hermesLogs.length} Log Status
+              </Badge>
             </div>
 
             <div className="overflow-x-auto">
@@ -961,7 +1037,9 @@ export function MembershipManager() {
 
                     return (
                       <tr key={log.id} className="hover:bg-muted/30">
-                        <td className="p-2.5 font-mono text-muted-foreground">{formatInWIB(log.created_at)}</td>
+                        <td className="p-2.5 font-mono text-muted-foreground">
+                          {formatInWIB(log.created_at)}
+                        </td>
                         <td className="p-2.5">
                           <div className="font-medium text-foreground">{log.customer_id}</div>
                           <div className="text-[11px] font-mono text-gold">{log.phone_number}</div>
@@ -1021,8 +1099,12 @@ export function MembershipManager() {
         <Card className="p-4">
           <div className="space-y-4">
             <div>
-              <h3 className="font-display text-base font-semibold">Riwayat & Audit Log Actions Admin</h3>
-              <p className="text-xs text-muted-foreground">Catatan tidak dapat diubah (immutable log) untuk seluruh tindakan pengelola admin.</p>
+              <h3 className="font-display text-base font-semibold">
+                Riwayat & Audit Log Actions Admin
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Catatan tidak dapat diubah (immutable log) untuk seluruh tindakan pengelola admin.
+              </p>
             </div>
 
             <div className="overflow-x-auto">
@@ -1039,10 +1121,15 @@ export function MembershipManager() {
                 <tbody className="divide-y divide-border">
                   {auditLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-muted/30">
-                      <td className="p-2.5 font-mono text-muted-foreground">{formatInWIB(log.created_at)}</td>
+                      <td className="p-2.5 font-mono text-muted-foreground">
+                        {formatInWIB(log.created_at)}
+                      </td>
                       <td className="p-2.5 font-medium">{log.admin_email}</td>
                       <td className="p-2.5">
-                        <Badge variant="outline" className="text-[10px] font-mono text-gold border-gold/30">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] font-mono text-gold border-gold/30"
+                        >
                           {log.action_type}
                         </Badge>
                       </td>
@@ -1065,7 +1152,9 @@ export function MembershipManager() {
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">Mendaftarkan Pelanggan Manual</DialogTitle>
+            <DialogTitle className="font-display text-lg">
+              Mendaftarkan Pelanggan Manual
+            </DialogTitle>
             <DialogDescription className="text-xs">
               Input data pelanggan baru untuk diberikan akses membership konsultasi premium.
             </DialogDescription>
@@ -1089,14 +1178,18 @@ export function MembershipManager() {
                 onChange={(e) => setAddForm({ ...addForm, phone_number: e.target.value })}
                 required
               />
-              <span className="text-[11px] text-muted-foreground">Otomatis diubah ke format standar 62...</span>
+              <span className="text-[11px] text-muted-foreground">
+                Otomatis diubah ke format standar 62...
+              </span>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium">Paket Membership</label>
               <Select
                 value={String(addForm.package_days)}
-                onValueChange={(val) => setAddForm({ ...addForm, package_days: Number(val) as PackageDays })}
+                onValueChange={(val) =>
+                  setAddForm({ ...addForm, package_days: Number(val) as PackageDays })
+                }
               >
                 <SelectTrigger className="text-xs">
                   <SelectValue />
@@ -1148,9 +1241,12 @@ export function MembershipManager() {
       <Dialog open={isExtendModalOpen} onOpenChange={setIsExtendModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">Perpanjang Membership Konsultasi</DialogTitle>
+            <DialogTitle className="font-display text-lg">
+              Perpanjang Membership Konsultasi
+            </DialogTitle>
             <DialogDescription className="text-xs">
-              Pelanggan: <strong className="text-gold">{selectedCustomer?.name}</strong> ({selectedCustomer?.customer_id})
+              Pelanggan: <strong className="text-gold">{selectedCustomer?.name}</strong> (
+              {selectedCustomer?.customer_id})
             </DialogDescription>
           </DialogHeader>
 
@@ -1158,7 +1254,9 @@ export function MembershipManager() {
             <div className="rounded bg-destructive/10 border border-destructive/30 p-3 text-xs text-destructive flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" />
               <span>
-                <strong>Perhatian:</strong> Pelanggan ini sedang DIBLOKIR. Penambahan durasi akan menambahkan tanggal berakhir, tetapi status akses tetap DIBLOKIR hingga Anda membuka blokir.
+                <strong>Perhatian:</strong> Pelanggan ini sedang DIBLOKIR. Penambahan durasi akan
+                menambahkan tanggal berakhir, tetapi status akses tetap DIBLOKIR hingga Anda membuka
+                blokir.
               </span>
             </div>
           )}
@@ -1197,16 +1295,20 @@ export function MembershipManager() {
       <Dialog open={isPhoneModalOpen} onOpenChange={setIsPhoneModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">Ganti Nomor WhatsApp Pelanggan</DialogTitle>
+            <DialogTitle className="font-display text-lg">
+              Ganti Nomor WhatsApp Pelanggan
+            </DialogTitle>
             <DialogDescription className="text-xs">
-              Mengganti nomor WA untuk {selectedCustomer?.name} ({selectedCustomer?.phone_number}). Riwayat akan tetap tersimpan.
+              Mengganti nomor WA untuk {selectedCustomer?.name} ({selectedCustomer?.phone_number}).
+              Riwayat akan tetap tersimpan.
             </DialogDescription>
           </DialogHeader>
 
           <div className="rounded bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-500 flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" />
             <span>
-              Perubahan nomor akan otomatis mencabut akses konsultasi dan grup dari nomor lama ({selectedCustomer?.phone_number}).
+              Perubahan nomor akan otomatis mencabut akses konsultasi dan grup dari nomor lama (
+              {selectedCustomer?.phone_number}).
             </span>
           </div>
 
@@ -1247,7 +1349,8 @@ export function MembershipManager() {
 
           {selectedCustomer?.is_blocked ? (
             <p className="text-xs text-muted-foreground">
-              Membuka blokir akan mengembalikan status ke keanggotaan aktif jika tanggal berakhir membership masih berlaku.
+              Membuka blokir akan mengembalikan status ke keanggotaan aktif jika tanggal berakhir
+              membership masih berlaku.
             </p>
           ) : (
             <div className="space-y-3 py-2">
@@ -1276,7 +1379,10 @@ export function MembershipManager() {
             </Button>
 
             {selectedCustomer?.is_blocked ? (
-              <Button onClick={handleBlockToggle} className="bg-emerald-600 text-white hover:bg-emerald-700 font-semibold">
+              <Button
+                onClick={handleBlockToggle}
+                className="bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+              >
                 Buka Blokir Sekarang
               </Button>
             ) : (
@@ -1322,7 +1428,9 @@ export function MembershipManager() {
               <label className="text-xs font-medium">Paket Durasi yang Diberikan</label>
               <Select
                 value={String(mappingForm.package_days)}
-                onValueChange={(val) => setMappingForm({ ...mappingForm, package_days: Number(val) as PackageDays })}
+                onValueChange={(val) =>
+                  setMappingForm({ ...mappingForm, package_days: Number(val) as PackageDays })
+                }
               >
                 <SelectTrigger className="text-xs">
                   <SelectValue />
@@ -1362,15 +1470,26 @@ export function MembershipManager() {
           {selectedCustomer && (
             <div className="space-y-3 py-2">
               <div className="rounded-lg bg-muted p-3 space-y-1 text-xs">
-                <p><strong>Nama:</strong> {selectedCustomer.name}</p>
-                <p><strong>ID Pelanggan:</strong> {selectedCustomer.customer_id}</p>
-                <p><strong>Nomor WA:</strong> {selectedCustomer.phone_number}</p>
-                <p><strong>Status:</strong> {selectedCustomer.status.toUpperCase()}</p>
+                <p>
+                  <strong>Nama:</strong> {selectedCustomer.name}
+                </p>
+                <p>
+                  <strong>ID Pelanggan:</strong> {selectedCustomer.customer_id}
+                </p>
+                <p>
+                  <strong>Nomor WA:</strong> {selectedCustomer.phone_number}
+                </p>
+                <p>
+                  <strong>Status:</strong> {selectedCustomer.status.toUpperCase()}
+                </p>
               </div>
 
               <div className="rounded bg-destructive/10 border border-destructive/30 p-3 text-xs text-destructive">
                 <p className="font-semibold">⚠️ Peringatan:</p>
-                <p>Tindakan ini akan menghapus data pelanggan secara permanen dari basis data. Data yang telah dihapus tidak dapat dikembalikan.</p>
+                <p>
+                  Tindakan ini akan menghapus data pelanggan secara permanen dari basis data. Data
+                  yang telah dihapus tidak dapat dikembalikan.
+                </p>
               </div>
             </div>
           )}

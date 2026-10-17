@@ -9,13 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -141,12 +135,7 @@ export function LmsManager() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="gap-2"
-          >
+          <Button variant="outline" size="sm" asChild className="gap-2">
             <a href="/belajar" target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-4" />
               Buka Portal Member (/belajar)
@@ -225,12 +214,16 @@ export function LmsManager() {
               <div>
                 <div className="text-sm font-semibold flex items-center gap-2">
                   Database LMS Supabase
-                  <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
+                  >
                     Auto-Fallback Aktif
                   </Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  LMS sudah bisa langsung dipakai member. Untuk sinkronisasi cloud permanen, jalankan skema SQL di Supabase.
+                  LMS sudah bisa langsung dipakai member. Untuk sinkronisasi cloud permanen,
+                  jalankan skema SQL di Supabase.
                 </div>
               </div>
             </div>
@@ -253,12 +246,7 @@ export function LmsManager() {
                   </>
                 )}
               </Button>
-              <Button
-                variant="default"
-                size="sm"
-                asChild
-                className="gap-1.5 text-xs h-8"
-              >
+              <Button variant="default" size="sm" asChild className="gap-1.5 text-xs h-8">
                 <a
                   href="https://supabase.com/dashboard/project/gighhtxqtieuzyxdinnv/sql/new"
                   target="_blank"
@@ -307,7 +295,10 @@ export function LmsManager() {
       ) : (
         <div className="space-y-3">
           {courses.map((course) => (
-            <Card key={course.id} className="overflow-hidden hover:border-primary/40 transition-colors">
+            <Card
+              key={course.id}
+              className="overflow-hidden hover:border-primary/40 transition-colors"
+            >
               <CardContent className="p-0">
                 <div className="flex items-center gap-4 p-4">
                   {/* Cover */}
@@ -331,7 +322,10 @@ export function LmsManager() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-sm truncate">{course.title}</h3>
                       {course.is_featured && (
-                        <Badge variant="outline" className="text-amber-600 border-amber-300 text-[10px]">
+                        <Badge
+                          variant="outline"
+                          className="text-amber-600 border-amber-300 text-[10px]"
+                        >
                           <Star className="size-3 mr-1" /> Featured
                         </Badge>
                       )}
@@ -344,22 +338,36 @@ export function LmsManager() {
                         }
                       >
                         {course.is_published ? (
-                          <><Eye className="size-3 mr-1" /> Publik</>
+                          <>
+                            <Eye className="size-3 mr-1" /> Publik
+                          </>
                         ) : (
-                          <><EyeOff className="size-3 mr-1" /> Draft</>
+                          <>
+                            <EyeOff className="size-3 mr-1" /> Draft
+                          </>
                         )}
                       </Badge>
                       <Badge variant="outline" className="text-[10px] capitalize">
-                        {course.level === "beginner" ? "Pemula" : course.level === "intermediate" ? "Menengah" : "Lanjutan"}
+                        {course.level === "beginner"
+                          ? "Pemula"
+                          : course.level === "intermediate"
+                            ? "Menengah"
+                            : "Lanjutan"}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
                       {course.description || "Tidak ada deskripsi"}
                     </p>
                     <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                      <span><Layers className="size-3 inline mr-1" />{course.total_modules} modul</span>
+                      <span>
+                        <Layers className="size-3 inline mr-1" />
+                        {course.total_modules} modul
+                      </span>
                       {course.total_duration_minutes > 0 && (
-                        <span><Clock className="size-3 inline mr-1" />{course.total_duration_minutes} menit</span>
+                        <span>
+                          <Clock className="size-3 inline mr-1" />
+                          {course.total_duration_minutes} menit
+                        </span>
                       )}
                     </div>
                   </div>
@@ -494,7 +502,9 @@ function CourseForm({
               <label className="text-sm font-medium">Level</label>
               <Select
                 value={form.level}
-                onValueChange={(v) => setForm((f) => ({ ...f, level: v as "beginner" | "intermediate" | "advanced" }))}
+                onValueChange={(v) =>
+                  setForm((f) => ({ ...f, level: v as "beginner" | "intermediate" | "advanced" }))
+                }
               >
                 <SelectTrigger id="lms-course-level">
                   <SelectValue />
@@ -513,7 +523,9 @@ function CourseForm({
                 type="number"
                 min={0}
                 value={form.total_duration_minutes}
-                onChange={(e) => setForm((f) => ({ ...f, total_duration_minutes: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, total_duration_minutes: Number(e.target.value) }))
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -670,7 +682,9 @@ function CourseDetailView({
         <h3 className="font-semibold flex items-center gap-2">
           <Layers className="size-4 text-primary" />
           Modul & Pelajaran
-          <span className="text-muted-foreground text-sm font-normal">({modules.length} modul)</span>
+          <span className="text-muted-foreground text-sm font-normal">
+            ({modules.length} modul)
+          </span>
         </h3>
         <Button
           id="lms-add-module-btn"
@@ -693,7 +707,9 @@ function CourseDetailView({
           courseId={course.id}
           sortOrder={modules.length}
           onSave={async (data) => {
-            const result = await upsertModule(data as LmsModule & { course_id: string; title: string });
+            const result = await upsertModule(
+              data as LmsModule & { course_id: string; title: string },
+            );
             if (result.success) {
               toast.success(editingModule ? "Modul diperbarui" : "Modul ditambahkan");
               setShowModuleForm(false);
@@ -754,7 +770,10 @@ function CourseDetailView({
                     {(mod.lessons || []).length} pelajaran
                   </p>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                <div
+                  className="flex items-center gap-2 flex-shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Button
                     size="sm"
                     variant="ghost"
@@ -832,7 +851,10 @@ function ModuleForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.title.trim()) { toast.error("Judul wajib diisi"); return; }
+    if (!form.title.trim()) {
+      toast.error("Judul wajib diisi");
+      return;
+    }
     setSaving(true);
     await onSave(form as Partial<LmsModule> & { course_id: string; title: string });
     setSaving(false);
@@ -885,7 +907,13 @@ function ModuleForm({
             Publikasikan modul
           </label>
           <div className="flex gap-2">
-            <Button id="lms-save-module-btn" type="submit" size="sm" disabled={saving} className="gap-1.5">
+            <Button
+              id="lms-save-module-btn"
+              type="submit"
+              size="sm"
+              disabled={saving}
+              className="gap-1.5"
+            >
               <Save className="size-3.5" />
               {saving ? "Menyimpan…" : "Simpan"}
             </Button>
@@ -919,7 +947,9 @@ function LessonList({
   const [showForm, setShowForm] = useState(false);
   const [editingLesson, setEditingLesson] = useState<LmsLesson | null>(null);
 
-  const handleSaveLesson = async (data: Partial<LmsLesson> & { module_id: string; course_id: string; title: string }) => {
+  const handleSaveLesson = async (
+    data: Partial<LmsLesson> & { module_id: string; course_id: string; title: string },
+  ) => {
     const result = await upsertLesson(data);
     if (result.success) {
       toast.success(editingLesson ? "Pelajaran diperbarui" : "Pelajaran ditambahkan");
@@ -948,11 +978,15 @@ function LessonList({
             </span>
           )}
           {lesson.is_preview && (
-            <Badge variant="outline" className="text-[10px] text-blue-500 border-blue-300">Preview</Badge>
+            <Badge variant="outline" className="text-[10px] text-blue-500 border-blue-300">
+              Preview
+            </Badge>
           )}
           <Badge
             variant="outline"
-            className={lesson.is_published ? "text-green-600 border-green-300 text-[10px]" : "text-[10px]"}
+            className={
+              lesson.is_published ? "text-green-600 border-green-300 text-[10px]" : "text-[10px]"
+            }
           >
             {lesson.is_published ? "Publik" : "Draft"}
           </Badge>
@@ -1029,7 +1063,9 @@ function LessonForm({
   moduleId: string;
   courseId: string;
   sortOrder: number;
-  onSave: (data: Partial<LmsLesson> & { module_id: string; course_id: string; title: string }) => Promise<void>;
+  onSave: (
+    data: Partial<LmsLesson> & { module_id: string; course_id: string; title: string },
+  ) => Promise<void>;
   onCancel: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -1052,9 +1088,14 @@ function LessonForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.title.trim()) { toast.error("Judul pelajaran wajib diisi"); return; }
+    if (!form.title.trim()) {
+      toast.error("Judul pelajaran wajib diisi");
+      return;
+    }
     setSaving(true);
-    await onSave(form as Partial<LmsLesson> & { module_id: string; course_id: string; title: string });
+    await onSave(
+      form as Partial<LmsLesson> & { module_id: string; course_id: string; title: string },
+    );
     setSaving(false);
   };
 
@@ -1078,7 +1119,9 @@ function LessonForm({
               <label className="text-xs font-medium">Tipe Konten</label>
               <Select
                 value={form.content_type}
-                onValueChange={(v) => setForm((f) => ({ ...f, content_type: v as LmsLesson["content_type"] }))}
+                onValueChange={(v) =>
+                  setForm((f) => ({ ...f, content_type: v as LmsLesson["content_type"] }))
+                }
               >
                 <SelectTrigger id="lms-lesson-type" className="h-8 text-xs">
                   <SelectValue />
@@ -1111,7 +1154,9 @@ function LessonForm({
                   type="number"
                   min={0}
                   value={form.video_duration_minutes}
-                  onChange={(e) => setForm((f) => ({ ...f, video_duration_minutes: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, video_duration_minutes: Number(e.target.value) }))
+                  }
                   className="text-xs h-8"
                 />
               </div>
@@ -1189,11 +1234,23 @@ function LessonForm({
           </div>
 
           <div className="flex gap-2">
-            <Button id="lms-save-lesson-btn" type="submit" size="sm" disabled={saving} className="gap-1 h-7 text-xs">
+            <Button
+              id="lms-save-lesson-btn"
+              type="submit"
+              size="sm"
+              disabled={saving}
+              className="gap-1 h-7 text-xs"
+            >
               <Save className="size-3" />
               {saving ? "Menyimpan…" : "Simpan"}
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={onCancel} className="h-7 text-xs">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={onCancel}
+              className="h-7 text-xs"
+            >
               Batal
             </Button>
           </div>

@@ -4,7 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { ShieldCheck, Lock, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Unlock } from "lucide-react";
+import {
+  ShieldCheck,
+  Lock,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  CheckCircle2,
+  Unlock,
+} from "lucide-react";
 import { waLink } from "@/lib/site";
 import { useMarketingConfig, getSiteContent, useSiteContent } from "@/lib/content-store";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
@@ -399,8 +407,10 @@ export function DiagnosticDialog({
         return s - 1;
       });
     }, 1000);
-    return () => { if (urgencyRef.current) clearInterval(urgencyRef.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      if (urgencyRef.current) clearInterval(urgencyRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished]);
 
   function answer(value: number) {
@@ -562,7 +572,9 @@ export function DiagnosticDialog({
             )}
 
             <div className="rounded-sm border border-accent/40 bg-secondary p-5">
-              <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">HASIL ANALISIS DIAGNOSTIK</p>
+              <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">
+                HASIL ANALISIS DIAGNOSTIK
+              </p>
               <p className="mt-2 font-display text-2xl">{band?.level}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Skor Indikatif: {coreScore} dari {coreTotal * 3}
@@ -577,7 +589,10 @@ export function DiagnosticDialog({
                   }}
                 />
               </div>
-              <p className="mt-3 text-xs text-gold italic">↓ Ada 1 pola tersembunyi di balik skor ini yang perlu dibahas privat bersama Coach Aldi.</p>
+              <p className="mt-3 text-xs text-gold italic">
+                ↓ Ada 1 pola tersembunyi di balik skor ini yang perlu dibahas privat bersama Coach
+                Aldi.
+              </p>
             </div>
 
             <div className="flex items-center justify-between gap-2 rounded-md border border-red-500/25 bg-red-500/8 px-3.5 py-2.5 flex-wrap">
@@ -586,17 +601,26 @@ export function DiagnosticDialog({
                 Slot konsultasi privat minggu ini:{" "}
                 <strong className="text-red-300">{remainingSlots} sisa</strong>
               </div>
-              <span className="font-mono text-xs text-red-300/80 tracking-wider">{urgencyMins}:{urgencySecs}</span>
+              <span className="font-mono text-xs text-red-300/80 tracking-wider">
+                {urgencyMins}:{urgencySecs}
+              </span>
             </div>
 
             {isFreeLead ? (
               <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-2">
-                <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">📚 Panduan &amp; Hasil Analisis Mandiri via WhatsApp:</p>
-                <p className="text-muted-foreground leading-relaxed">Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book &amp; Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.</p>
+                <p className="font-semibold text-amber-500 uppercase tracking-wider text-[11px]">
+                  📚 Panduan &amp; Hasil Analisis Mandiri via WhatsApp:
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book
+                  &amp; Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.
+                </p>
               </div>
             ) : (
               <div className="rounded-md border border-gold/30 bg-gold/5 p-4 text-xs space-y-2">
-                <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">👑 Layanan Konsultasi Prioritas VIP (Direct Access):</p>
+                <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">
+                  👑 Layanan Konsultasi Prioritas VIP (Direct Access):
+                </p>
                 <ul className="space-y-1.5 text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="size-3.5 text-gold shrink-0" />
@@ -617,7 +641,10 @@ export function DiagnosticDialog({
             {!unlocked && (
               <div className="space-y-3">
                 <p className="text-[13px] text-muted-foreground leading-relaxed border-l-2 border-gold/50 pl-3">
-                  Coach Aldi akan jelaskan <strong className="text-foreground">pola spesifik</strong> di balik skor Anda &mdash; dan langkah pertama yang paling efektif untuk kondisi Anda &mdash; via obrolan privat.
+                  Coach Aldi akan jelaskan{" "}
+                  <strong className="text-foreground">pola spesifik</strong> di balik skor Anda
+                  &mdash; dan langkah pertama yang paling efektif untuk kondisi Anda &mdash; via
+                  obrolan privat.
                 </p>
                 <Button
                   size="lg"
@@ -639,7 +666,9 @@ export function DiagnosticDialog({
                 <div className="space-y-1.5">
                   <Label htmlFor="nama" className="text-xs font-semibold text-foreground">
                     Nama Panggilan <span className="text-destructive">*</span>
-                    <span className="text-muted-foreground font-normal ml-1">(cukup nama/inisial, privasi terjaga)</span>
+                    <span className="text-muted-foreground font-normal ml-1">
+                      (cukup nama/inisial, privasi terjaga)
+                    </span>
                   </Label>
                   <Input
                     id="nama"
@@ -672,7 +701,10 @@ export function DiagnosticDialog({
                     onClick={handleCompleteAndOpenWA}
                   >
                     {isSaving ? (
-                      <><Loader2 aria-hidden="true" className="size-4 animate-spin mr-2" /> Menyiapkan &amp; Buka WhatsApp…</>
+                      <>
+                        <Loader2 aria-hidden="true" className="size-4 animate-spin mr-2" />{" "}
+                        Menyiapkan &amp; Buka WhatsApp…
+                      </>
                     ) : isFreeLead ? (
                       "Klaim Hasil Diagnosa & E-Book Mandiri via WA"
                     ) : (
@@ -684,7 +716,12 @@ export function DiagnosticDialog({
                 <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground bg-muted/30 rounded px-3 py-2">
                   <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-gold" />
                   <span>
-                    Coach Aldi <strong className="text-foreground">tidak akan menghubungi Anda terlebih dahulu</strong>. Obrolan dimulai dari Anda — 100% di kendali Anda. Tidak ada follow-up otomatis atau broadcast.
+                    Coach Aldi{" "}
+                    <strong className="text-foreground">
+                      tidak akan menghubungi Anda terlebih dahulu
+                    </strong>
+                    . Obrolan dimulai dari Anda — 100% di kendali Anda. Tidak ada follow-up otomatis
+                    atau broadcast.
                   </span>
                 </p>
               </div>

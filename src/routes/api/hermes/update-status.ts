@@ -3,7 +3,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { updateHermesLogStatus, isValidHermesSecret } from "@/lib/membership-service";
 
 export const updateHermesLogStatusFn = createServerFn({ method: "POST" })
-  .validator((data: { log_id: string; wa_status: "pending" | "success" | "failed"; error_message?: string; secret?: string }) => data)
+  .validator(
+    (data: {
+      log_id: string;
+      wa_status: "pending" | "success" | "failed";
+      error_message?: string;
+      secret?: string;
+    }) => data,
+  )
   .handler(async ({ data }) => {
     const passedSecret = data?.secret;
 
@@ -40,7 +47,8 @@ export const Route = createFileRoute("/api/hermes/update-status")({
   loader: async ({ location }) => {
     const searchParams = new URLSearchParams(location.search);
     const log_id = searchParams.get("log_id") || "";
-    const wa_status = (searchParams.get("wa_status") || "pending") as "pending" | "success" | "failed";
+    const wa_status = (searchParams.get("wa_status") || "pending") as
+      "pending" | "success" | "failed";
     const secret = searchParams.get("secret") || "";
 
     return updateHermesLogStatusFn({

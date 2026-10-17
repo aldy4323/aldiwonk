@@ -112,7 +112,9 @@ export function DeferredTrackingPixels({
           if (activeTestCode) {
             w.fbq("option", "testEventCode", activeTestCode);
             w.fbq("track", "PageView", {}, { test_event_code: activeTestCode });
-            console.log(`[Analytics] Meta Pixel PageView tracked with Test Event Code: ${activeTestCode}`);
+            console.log(
+              `[Analytics] Meta Pixel PageView tracked with Test Event Code: ${activeTestCode}`,
+            );
           } else {
             w.fbq("track", "PageView");
             console.log("[Analytics] Meta Pixel loaded dynamically.");

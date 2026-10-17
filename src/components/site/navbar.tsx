@@ -179,7 +179,9 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
                 className="flex items-center justify-between rounded-md px-3 py-2 text-left text-base font-medium text-ivory/90 hover:bg-navy hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <span>{item.label}</span>
-                <span aria-hidden="true" className="font-mono text-xs text-gold/60">→</span>
+                <span aria-hidden="true" className="font-mono text-xs text-gold/60">
+                  →
+                </span>
               </button>
             ))}
 
@@ -197,13 +199,15 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Chat Privat via WhatsApp
+                  <MessageCircle aria-hidden="true" className="size-4 mr-2" /> Chat Privat via
+                  WhatsApp
                 </a>
               </Button>
 
               <div className="flex items-center justify-between pt-2">
                 <span className="flex items-center gap-1.5 text-xs text-ivory/60">
-                  <ShieldCheck aria-hidden="true" className="size-3.5 text-gold" /> 100% Privasi Terjaga
+                  <ShieldCheck aria-hidden="true" className="size-3.5 text-gold" /> 100% Privasi
+                  Terjaga
                 </span>
                 <Link
                   to="/admin"

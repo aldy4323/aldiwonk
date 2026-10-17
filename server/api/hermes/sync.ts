@@ -13,7 +13,8 @@ export default eventHandler(async (event) => {
         JSON.stringify({
           success: false,
           error: "UNAUTHORIZED_HERMES_SECRET",
-          message: "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
+          message:
+            "Header x-hermes-secret atau query parameter ?secret= wajib diberikan dan harus valid.",
         }),
         { status: 401, headers: { "Content-Type": "application/json" } },
       );

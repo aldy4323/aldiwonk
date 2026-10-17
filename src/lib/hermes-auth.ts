@@ -9,22 +9,20 @@ const CORS_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "Content-Type, Authorization, x-hermes-api-key, x-hermes-secret, x-api-key",
+  "access-control-allow-headers":
+    "Content-Type, Authorization, x-hermes-api-key, x-hermes-secret, x-api-key",
 };
 
 /**
-  * Centralized Authentication Helper for Hermes API Server-to-Server Endpoints.
-  * Checks standard headers:
-  * - x-hermes-api-key
-  * - x-hermes-secret
-  * - x-api-key
-  * - Authorization: Bearer <secret>
-  * Also supports query string ?secret= and request body secret as fallback.
-  */
-export function validateHermesAuth(
-  request: Request,
-  bodySecret?: string | null
-): HermesAuthResult {
+ * Centralized Authentication Helper for Hermes API Server-to-Server Endpoints.
+ * Checks standard headers:
+ * - x-hermes-api-key
+ * - x-hermes-secret
+ * - x-api-key
+ * - Authorization: Bearer <secret>
+ * Also supports query string ?secret= and request body secret as fallback.
+ */
+export function validateHermesAuth(request: Request, bodySecret?: string | null): HermesAuthResult {
   const apiKeyHeader = request.headers.get("x-hermes-api-key");
   const secretHeader = request.headers.get("x-hermes-secret");
   const xApiKeyHeader = request.headers.get("x-api-key");
@@ -72,7 +70,7 @@ export function validateHermesAuth(
         {
           status: 401,
           headers: CORS_HEADERS,
-        }
+        },
       ),
     };
   }

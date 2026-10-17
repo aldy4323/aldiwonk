@@ -122,7 +122,7 @@ export function saveEmailSeries(steps: EmailSeriesStep[]): void {
           cta_url: s.ctaUrl || null,
           updated_at: new Date().toISOString(),
         })),
-        { onConflict: "id" }
+        { onConflict: "id" },
       )
       .then(({ error }) => {
         if (error) console.warn("Supabase email_sequences sync notice:", error.message);

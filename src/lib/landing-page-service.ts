@@ -671,9 +671,21 @@ export function generateVisualLandingPageHtml(params: {
 }): string {
   const activeNumber = params.activeWaNumber || getActiveWhatsappNumber();
   const defaultBenefits = [
-    { number: "01", title: "Bebas Penghakiman", desc: "Setiap sesi didesain untuk mendengarkan tanpa menghakimi kondisi masa lalu Anda." },
-    { number: "02", title: "Target Pikiran Bawah Sadar", desc: "Melepaskan muatan trauma di tempat memori emosional tersimpan." },
-    { number: "03", title: "Pemulihan Kedaulatan Diri", desc: "Mengambil kembali kendali atas masa depan dan ketenangan tidur Anda." },
+    {
+      number: "01",
+      title: "Bebas Penghakiman",
+      desc: "Setiap sesi didesain untuk mendengarkan tanpa menghakimi kondisi masa lalu Anda.",
+    },
+    {
+      number: "02",
+      title: "Target Pikiran Bawah Sadar",
+      desc: "Melepaskan muatan trauma di tempat memori emosional tersimpan.",
+    },
+    {
+      number: "03",
+      title: "Pemulihan Kedaulatan Diri",
+      desc: "Mengambil kembali kendali atas masa depan dan ketenangan tidur Anda.",
+    },
   ];
   const benefits = params.benefits || defaultBenefits;
 
@@ -724,13 +736,19 @@ export function generateVisualLandingPageHtml(params: {
         ${params.subheadline}
       </p>
 
-      ${params.bannerImageUrl ? `
+      ${
+        params.bannerImageUrl
+          ? `
       <div class="max-w-2xl mx-auto mb-10 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
         <img src="${params.bannerImageUrl}" alt="Banner" class="w-full h-auto object-cover max-h-[360px]">
       </div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${params.showSignupForm ? `
+      ${
+        params.showSignupForm
+          ? `
       <!-- Signup Form Block -->
       <div id="form-container" class="bg-slate-900/95 border border-gold/40 rounded-2xl p-6 md:p-8 max-w-lg mx-auto shadow-2xl text-left my-6">
         <h2 class="font-serif-title text-xl font-semibold text-white mb-2 text-center">${params.formTitle}</h2>
@@ -754,28 +772,40 @@ export function generateVisualLandingPageHtml(params: {
         </form>
         <p class="text-xs text-slate-400 text-center mt-3">🔒 Privasi 100% Terjaga · Materi dikirim seketika ke email Anda</p>
       </div>
-      ` : ""}
+      `
+          : ""
+      }
     </section>
 
-    ${params.showBenefits ? `
+    ${
+      params.showBenefits
+        ? `
     <!-- Benefits Grid -->
     <section class="border-t border-white/10 bg-slate-950/70 py-16 px-6">
       <div class="max-w-5xl mx-auto">
         <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-center text-white mb-12">Poin Manfaat Utama</h2>
         <div class="grid md:grid-cols-3 gap-8">
-          ${benefits.map((b) => `
+          ${benefits
+            .map(
+              (b) => `
           <div class="bg-slate-900/90 border border-white/10 p-6 rounded-xl">
             <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold mb-4">${b.number}</div>
             <h3 class="font-serif-title font-semibold text-lg text-white mb-2">${b.title}</h3>
             <p class="text-slate-400 text-sm leading-relaxed">${b.desc}</p>
           </div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     </section>
-    ` : ""}
+    `
+        : ""
+    }
 
-    ${params.showWhatsappCta ? `
+    ${
+      params.showWhatsappCta
+        ? `
     <!-- Final CTA -->
     <section class="max-w-3xl mx-auto px-6 py-16 text-center">
       <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-gold/40 p-8 md:p-12 rounded-2xl shadow-2xl">
@@ -788,7 +818,9 @@ export function generateVisualLandingPageHtml(params: {
         </a>
       </div>
     </section>
-    ` : ""}
+    `
+        : ""
+    }
   </main>
 
   <!-- Footer -->

@@ -161,13 +161,18 @@ export function PixelManager() {
             <label className="font-semibold text-foreground flex items-center justify-between">
               <span>Meta Test Event Code (Uji Peristiwa)</span>
               {config.metaTestEventCode && (
-                <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/30">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/30"
+                >
                   Mode Uji Aktif
                 </Badge>
               )}
             </label>
             <p className="text-[11px] text-muted-foreground">
-              Sertakan kode ini dari tab <strong>Uji Peristiwa</strong> di Meta Events Manager (contoh: <code className="bg-muted px-1 rounded">TEST39112</code>). Kosongkan jika sudah selesai uji coba.
+              Sertakan kode ini dari tab <strong>Uji Peristiwa</strong> di Meta Events Manager
+              (contoh: <code className="bg-muted px-1 rounded">TEST39112</code>). Kosongkan jika
+              sudah selesai uji coba.
             </p>
             <Input
               placeholder="e.g. TEST39112"

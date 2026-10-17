@@ -87,7 +87,15 @@ function AdminDashboard() {
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "membership" | "lms" | "crm" | "analytics" | "content" | "pixels" | "marketing" | "template" | "landing-pages"
+    | "membership"
+    | "lms"
+    | "crm"
+    | "analytics"
+    | "content"
+    | "pixels"
+    | "marketing"
+    | "template"
+    | "landing-pages"
   >("membership");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -352,7 +360,9 @@ function AdminDashboard() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="admin-password" className="text-xs font-medium text-foreground">Password Admin</label>
+                  <label htmlFor="admin-password" className="text-xs font-medium text-foreground">
+                    Password Admin
+                  </label>
                   <Input
                     id="admin-password"
                     name="password"
@@ -633,18 +643,14 @@ function AdminDashboard() {
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`size-4 shrink-0 ${
-                        isActive ? "text-navy" : "text-ivory/70"
-                      }`}
+                      className={`size-4 shrink-0 ${isActive ? "text-navy" : "text-ivory/70"}`}
                     />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge && (
                     <span
                       className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
-                        isActive
-                          ? "bg-navy/20 text-navy"
-                          : "bg-ivory/15 text-gold"
+                        isActive ? "bg-navy/20 text-navy" : "bg-ivory/15 text-gold"
                       }`}
                     >
                       {item.badge}
@@ -827,9 +833,7 @@ function AdminDashboard() {
                     <div className="text-3xl font-bold font-display tabular-nums">
                       {totalSubmissions}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Lead diagnostik terdata
-                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">Lead diagnostik terdata</p>
                   </CardContent>
                 </Card>
 
@@ -965,8 +969,8 @@ function AdminDashboard() {
                       Belum Ada Submisi Lead
                     </p>
                     <p className="text-xs max-w-md mx-auto">
-                      Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di landing
-                      page, data hasil test akan otomatis muncul di sini.
+                      Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di
+                      landing page, data hasil test akan otomatis muncul di sini.
                     </p>
                   </Card>
                 ) : (
@@ -1081,7 +1085,9 @@ function AdminDashboard() {
                                   ) : (
                                     <div className="flex items-center gap-2 text-xs">
                                       <span className="text-muted-foreground italic">
-                                        {sub.notes ? `Catatan: "${sub.notes}"` : "Belum ada catatan."}
+                                        {sub.notes
+                                          ? `Catatan: "${sub.notes}"`
+                                          : "Belum ada catatan."}
                                       </span>
                                       <Button
                                         size="sm"
@@ -1124,12 +1130,9 @@ function AdminDashboard() {
                                   size="sm"
                                   className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium h-9 shadow-sm"
                                 >
-                                  <a
-                                    href={waFollowUpMsg}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    <MessageCircle aria-hidden="true" className="size-4 mr-1.5" /> Follow Up WA
+                                  <a href={waFollowUpMsg} target="_blank" rel="noopener noreferrer">
+                                    <MessageCircle aria-hidden="true" className="size-4 mr-1.5" />{" "}
+                                    Follow Up WA
                                   </a>
                                 </Button>
                               </div>

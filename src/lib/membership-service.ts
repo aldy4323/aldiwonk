@@ -117,7 +117,6 @@ export function sanitizeGroupInviteUrl(urlStr?: string | null): string {
   }
 }
 
-
 /**
  * Validates Hermes API secret strictly against server environment variables without any hardcoded secrets or fallbacks.
  */
@@ -158,22 +157,21 @@ export function isValidHermesSecret(passedSecret?: string | null): boolean {
 /**
  * Formats ISO Date to Asia/Jakarta (WIB) string format
  */
-export function formatInWIB(
-  isoDateStr: string | null | undefined,
-  includeTime = true,
-): string {
+export function formatInWIB(isoDateStr: string | null | undefined, includeTime = true): string {
   if (!isoDateStr) return "-";
   try {
     const d = new Date(isoDateStr);
-    return d.toLocaleString("id-ID", {
-      timeZone: "Asia/Jakarta",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: includeTime ? "2-digit" : undefined,
-      minute: includeTime ? "2-digit" : undefined,
-      hour12: false,
-    }) + (includeTime ? " WIB" : "");
+    return (
+      d.toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: includeTime ? "2-digit" : undefined,
+        minute: includeTime ? "2-digit" : undefined,
+        hour12: false,
+      }) + (includeTime ? " WIB" : "")
+    );
   } catch (_e) {
     return isoDateStr;
   }
@@ -361,7 +359,7 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
               .from("memberships")
               .update({ status: eff, updated_at: new Date().toISOString() })
               .eq("id", o.id);
-          })
+          }),
         ).catch(() => {});
       }
     }
@@ -639,7 +637,8 @@ export async function updateCustomerPhone(
     : [oldPhone];
 
   // Hermes actions: Revoke access for old phone, schedule access for new phone if active
-  const isCurrentlyActive = calculateEffectiveStatus(target.membership_end_at, target.is_blocked) === "active";
+  const isCurrentlyActive =
+    calculateEffectiveStatus(target.membership_end_at, target.is_blocked) === "active";
 
   if (supabase) {
     const { error } = await supabase
@@ -708,10 +707,7 @@ export async function updateCustomerPhone(
  * Block Customer Access
  * Rule: Block status overrides active membership.
  */
-export async function blockCustomer(
-  membershipId: string,
-  reason: string,
-): Promise<boolean> {
+export async function blockCustomer(membershipId: string, reason: string): Promise<boolean> {
   const memberships = await fetchMemberships();
   const target = memberships.find((m) => m.id === membershipId);
   if (!target) return false;
@@ -851,10 +847,7 @@ export async function deleteCustomer(membershipId: string): Promise<boolean> {
 
   // 2. Delete from Supabase
   if (supabase) {
-    const { error } = await supabase
-      .from("memberships")
-      .delete()
-      .eq("id", membershipId);
+    const { error } = await supabase.from("memberships").delete().eq("id", membershipId);
 
     if (error) {
       console.error("Gagal menghapus membership di Supabase:", error);
@@ -1136,15 +1129,13 @@ export async function triggerHermesBot(log: HermesSyncLog): Promise<{
   message: string;
   error?: string;
 }> {
-  const secret =
-    typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
+  const secret = typeof process !== "undefined" ? process.env["HERMES_API_SECRET"] : null;
   const botEndpoint =
     typeof process !== "undefined"
       ? process.env["HERMES_BOT_URL"] || process.env["HERMES_WEBHOOK_URL"]
       : null;
 
-  const rawInvite =
-    typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
+  const rawInvite = typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
   const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
   const isGrant = log.action === "grant_access";
@@ -1364,7 +1355,9 @@ export async function processMayarWebhook(
   const passedToken = authTokenOrHeader?.replace(/^Bearer\s+/i, "");
 
   if (expectedToken && passedToken && passedToken !== expectedToken) {
-    console.warn(`[Mayar Webhook] Token mismatch. Expected: ${expectedToken.slice(0, 8)}..., Passed: ${passedToken?.slice(0, 8)}...`);
+    console.warn(
+      `[Mayar Webhook] Token mismatch. Expected: ${expectedToken.slice(0, 8)}..., Passed: ${passedToken?.slice(0, 8)}...`,
+    );
     // Note: If explicit token header passed is wrong, reject.
     return {
       success: false,
@@ -1527,10 +1520,15 @@ export async function processMayarWebhook(
       .filter((w) => w.length > 1);
   };
 
-  const cleanProdId = String(productId || "").trim().toLowerCase();
-  const cleanProdName = String(productName || "").trim().toLowerCase();
+  const cleanProdId = String(productId || "")
+    .trim()
+    .toLowerCase();
+  const cleanProdName = String(productName || "")
+    .trim()
+    .toLowerCase();
   const prodDesc = String(data?.productDescription || "").toLowerCase();
-  const combinedProductText = `${cleanProdName} ${cleanProdId} ${prodDesc} ${data?.linkSlug || ""} ${data?.linkUrl || ""}`.toLowerCase();
+  const combinedProductText =
+    `${cleanProdName} ${cleanProdId} ${prodDesc} ${data?.linkSlug || ""} ${data?.linkUrl || ""}`.toLowerCase();
 
   const matchedMapping = mappings.find((m) => {
     if (!m.product_id && !m.product_name) return false;
@@ -1538,7 +1536,11 @@ export async function processMayarWebhook(
     const mapName = (m.product_name || "").trim().toLowerCase();
 
     // 1. Direct ID / URL match
-    if (mapId && cleanProdId && (mapId === cleanProdId || cleanProdId.includes(mapId) || mapId.includes(cleanProdId))) {
+    if (
+      mapId &&
+      cleanProdId &&
+      (mapId === cleanProdId || cleanProdId.includes(mapId) || mapId.includes(cleanProdId))
+    ) {
       return true;
     }
 
@@ -1569,9 +1571,17 @@ export async function processMayarWebhook(
     // Robust duration parser covering Indonesian day/week/month descriptions
     if (/\b(10|10d|10-hari|10\s*hari|sepuluh\s*hari)\b/i.test(combinedProductText)) {
       packageDays = 10;
-    } else if (/\b(7|7d|7-hari|7\s*hari|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText)) {
+    } else if (
+      /\b(7|7d|7-hari|7\s*hari|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(
+        combinedProductText,
+      )
+    ) {
       packageDays = 7;
-    } else if (/\b(30|30d|30-hari|30\s*hari|tiga\s*puluh\s*hari|1\s*bulan|sebulan|vip|monthly)\b/i.test(combinedProductText)) {
+    } else if (
+      /\b(30|30d|30-hari|30\s*hari|tiga\s*puluh\s*hari|1\s*bulan|sebulan|vip|monthly)\b/i.test(
+        combinedProductText,
+      )
+    ) {
       packageDays = 30;
     }
   }
@@ -1609,9 +1619,10 @@ export async function processMayarWebhook(
           membership_end_at: newEndAt,
           package_days: packageDays,
           status: updatedStatus,
-          notes: customer.notes && !customer.notes.includes(transactionId)
-            ? `${customer.notes} | ${formattedNotes}`
-            : customer.notes || formattedNotes,
+          notes:
+            customer.notes && !customer.notes.includes(transactionId)
+              ? `${customer.notes} | ${formattedNotes}`
+              : customer.notes || formattedNotes,
           updated_at: new Date().toISOString(),
         })
         .eq("id", customer.id);
@@ -1628,7 +1639,10 @@ export async function processMayarWebhook(
             membership_end_at: newEndAt,
             package_days: packageDays,
             status: updatedStatus,
-            notes: m.notes && !m.notes.includes(transactionId) ? `${m.notes} | ${formattedNotes}` : m.notes || formattedNotes,
+            notes:
+              m.notes && !m.notes.includes(transactionId)
+                ? `${m.notes} | ${formattedNotes}`
+                : m.notes || formattedNotes,
             updated_at: new Date().toISOString(),
           }
         : m,
