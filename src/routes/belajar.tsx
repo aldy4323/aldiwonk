@@ -197,20 +197,6 @@ function LmsLogin({ onSuccess }: LoginProps) {
           </p>
         </div>
 
-        {/* Notice to redirect free welcoming group members */}
-        <div className="lms-welcoming-notice">
-          <span className="lms-welcoming-badge">🌸 Anggota Baru Grup Sambutan?</span>
-          <p className="lms-welcoming-text">
-            Materi video dan audio Starter Kit gratis dapat diakses langsung tanpa login di:
-          </p>
-          <Link
-            to="/sambutan"
-            className="inline-block mt-2 font-bold text-xs text-rose-700 bg-white/90 px-3 py-1.5 rounded-full border border-rose-300 hover:bg-rose-50 transition-colors"
-          >
-            Buka Ruang Sambutan & Starter Kit Gratis 🌸
-          </Link>
-        </div>
-
         {/* Form */}
         <form className="lms-login-form" onSubmit={handleSubmit}>
           <div className="lms-input-group">
