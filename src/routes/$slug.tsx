@@ -101,10 +101,9 @@ function DynamicLandingPageRoute() {
   }
 
   // Dynamically replace any hardcoded wa.me/XXXXXX numbers in the generated HTML with the active WhatsApp number from Dashboard
-  const processedHtml = currentPage.html_content.replace(
-    /wa\.me\/[0-9]+/g,
-    `wa.me/${activeWaNumber}`,
-  );
+  const processedHtml = activeWaNumber
+    ? currentPage.html_content.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+    : currentPage.html_content;
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically
   return (

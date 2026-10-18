@@ -88,9 +88,11 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
     return null; // Not a landing page, pass through to TanStack Start
   }
 
-  // Replace dynamic WhatsApp numbers
+  // Replace dynamic WhatsApp numbers if active number is configured
   const activeWaNumber = getActiveWhatsappNumber();
-  const processedHtml = htmlContent.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`);
+  const processedHtml = activeWaNumber
+    ? htmlContent.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+    : htmlContent;
 
   // Cache in memory
   memoryCache.set(slug, {
