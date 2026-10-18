@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleApiRoute } from "./lib/api-router";
+import { handleLandingPageRoute } from "./lib/landing-page-server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -50,6 +51,12 @@ export default {
       const apiResponse = await handleApiRoute(request);
       if (apiResponse) {
         return apiResponse;
+      }
+
+      // Direct Ultra-Fast Standalone Landing Page Routing (100% Mobile PageSpeed)
+      const landingResponse = await handleLandingPageRoute(request);
+      if (landingResponse) {
+        return landingResponse;
       }
 
       const handler = await getServerEntry();
