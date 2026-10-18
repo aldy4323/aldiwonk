@@ -153,299 +153,122 @@ interface LoginProps {
 }
 
 function LmsLogin({ onSuccess }: LoginProps) {
-  // Check URL query parameters (e.g. ?ref=welcoming or ?tab=free)
-  const isWelcomingParam =
-    typeof window !== "undefined" &&
-    (window.location.search.includes("welcoming") ||
-      window.location.search.includes("free") ||
-      window.location.search.includes("starter"));
-
-  const [activeTab, setActiveTab] = useState<"free" | "vip">(() =>
-    isWelcomingParam ? "free" : "free",
-  );
-
-  // Free claim state
-  const [name, setName] = useState("");
-  const [freePhone, setFreePhone] = useState("");
-  const [freeLoading, setFreeLoading] = useState(false);
-  const [freeError, setFreeError] = useState("");
-
-  // VIP login state
-  const [vipPhone, setVipPhone] = useState("");
-  const [vipLoading, setVipLoading] = useState(false);
-  const [vipError, setVipError] = useState("");
+  const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [step, setStep] = useState<"input" | "verifying">("input");
 
-  // Handle Free Starter Kit Claim
-  const handleFreeSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !freePhone.trim()) return;
-    setFreeLoading(true);
-    setFreeError("");
-
-    try {
-      const result = await claimFreeProspectAccess({
-        name: name.trim(),
-        rawPhone: freePhone.trim(),
-        source: isWelcomingParam ? "welcoming_group" : "free_claim",
-      });
-
-      if (result.success && result.session && result.member) {
-        onSuccess(result.member, getLmsSession());
-      } else {
-        setFreeError(result.error || "Gagal mengklaim akses gratis.");
-      }
-    } catch {
-      setFreeError("Terjadi kesalahan. Silakan coba lagi.");
-    } finally {
-      setFreeLoading(false);
-    }
-  };
-
-  // Handle VIP Member Login
-  const handleVipSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!vipPhone.trim()) return;
-    setVipLoading(true);
-    setVipError("");
+    if (!phone.trim()) return;
+    setLoading(true);
+    setError("");
     setStep("verifying");
 
     try {
-      const result = await lmsLogin(vipPhone.trim());
+      const result = await lmsLogin(phone.trim());
       if (result.success && result.session && result.member) {
         onSuccess(result.member, getLmsSession());
       } else {
-        setVipError(result.error || "Login gagal.");
+        setError(result.error || "Login gagal.");
         setStep("input");
       }
     } catch {
-      setVipError("Terjadi kesalahan. Coba lagi.");
+      setError("Terjadi kesalahan. Coba lagi.");
       setStep("input");
     } finally {
-      setVipLoading(false);
+      setLoading(false);
     }
   };
 
   return (
     <div className="lms-login-wrap">
       <div className="lms-login-card">
-        {/* Welcoming Group Special Banner */}
-        {isWelcomingParam && (
-          <div className="lms-welcoming-notice">
-            <span className="lms-welcoming-badge">🌸 Anggota Baru Grup Komunitas</span>
-            <p className="lms-welcoming-text">
-              Selamat datang, Bunda! Silakan klaim Starter Kit Pemulihan Batin gratis di bawah ini.
-            </p>
+        {/* Header */}
+        <div className="lms-login-header">
+          <div className="lms-logo-ring">
+            <span className="lms-logo-icon">⭐</span>
           </div>
-        )}
-
-        {/* Tab Switcher */}
-        <div className="lms-login-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "free"}
-            className={`lms-tab-btn ${activeTab === "free" ? "active" : ""}`}
-            onClick={() => setActiveTab("free")}
-          >
-            <span className="lms-tab-icon">🎁</span>
-            <span>Klaim Akses Gratis</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "vip"}
-            className={`lms-tab-btn ${activeTab === "vip" ? "active" : ""}`}
-            onClick={() => setActiveTab("vip")}
-          >
-            <span className="lms-tab-icon">⭐</span>
-            <span>Member VIP</span>
-          </button>
+          <h1 className="lms-login-title">Pusat Edukasi VIP</h1>
+          <p className="lms-login-subtitle">Kelas Eksklusif Pemulihan Batin</p>
+          <p className="lms-login-desc">
+            Selamat datang kembali, Bunda 💛 Masukkan nomor HP aktif kamu untuk mengakses kelas
+            bimbingan member.
+          </p>
         </div>
 
-        {/* TAB 1: FREE PROSPECT CLAIM */}
-        {activeTab === "free" && (
-          <div className="lms-tab-content">
-            <div className="lms-login-header">
-              <div className="lms-logo-ring">
-                <span className="lms-logo-icon">🌿</span>
-              </div>
-              <h1 className="lms-login-title">Starter Kit Pemulihan</h1>
-              <p className="lms-login-subtitle">Akses Gratis Anggota Komunitas</p>
-              <p className="lms-login-desc">
-                Ruang aman bagi bunda untuk mulai mengurai lelah batin, menenangkan cemas, dan
-                memeluk diri. Masukkan nama & nomor WhatsApp untuk membuka 3 materi pengantar.
-              </p>
+        {/* Notice to redirect free welcoming group members */}
+        <div className="lms-welcoming-notice">
+          <span className="lms-welcoming-badge">🌸 Anggota Baru Grup Sambutan?</span>
+          <p className="lms-welcoming-text">
+            Materi video dan audio Starter Kit gratis dapat diakses langsung tanpa login di:
+          </p>
+          <Link
+            to="/sambutan"
+            className="inline-block mt-2 font-bold text-xs text-rose-700 bg-white/90 px-3 py-1.5 rounded-full border border-rose-300 hover:bg-rose-50 transition-colors"
+          >
+            Buka Ruang Sambutan & Starter Kit Gratis 🌸
+          </Link>
+        </div>
+
+        {/* Form */}
+        <form className="lms-login-form" onSubmit={handleSubmit}>
+          <div className="lms-input-group">
+            <label className="lms-label" htmlFor="lms-phone-input">
+              Nomor HP / WhatsApp Terdaftar
+            </label>
+            <div className="lms-input-wrap">
+              <span className="lms-input-prefix">📱</span>
+              <input
+                id="lms-phone-input"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                spellCheck={false}
+                className="lms-input"
+                placeholder="0812-3456-7890…"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                disabled={loading}
+              />
             </div>
-
-            <form className="lms-login-form" onSubmit={handleFreeSubmit}>
-              <div className="lms-input-group">
-                <label className="lms-label" htmlFor="lms-free-name">
-                  Nama Bunda
-                </label>
-                <div className="lms-input-wrap">
-                  <span className="lms-input-prefix">🌷</span>
-                  <input
-                    id="lms-free-name"
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="Contoh: Bunda Sarah…"
-                    className="lms-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    disabled={freeLoading}
-                  />
-                </div>
-              </div>
-
-              <div className="lms-input-group">
-                <label className="lms-label" htmlFor="lms-free-phone">
-                  Nomor WhatsApp Aktif
-                </label>
-                <div className="lms-input-wrap">
-                  <span className="lms-input-prefix">📱</span>
-                  <input
-                    id="lms-free-phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    required
-                    placeholder="0812-3456-7890…"
-                    className="lms-input"
-                    value={freePhone}
-                    onChange={(e) => setFreePhone(e.target.value)}
-                    disabled={freeLoading}
-                  />
-                </div>
-                <p className="lms-input-hint">
-                  Akses langsung aktif seketika tanpa password & tanpa biaya apapun.
-                </p>
-              </div>
-
-              {/* Free Benefits Checklist */}
-              <div className="lms-free-perks-box">
-                <div className="lms-free-perk-item">
-                  <span>🎧</span>
-                  <span>Audio Relaksasi Saraf Vagus 5 Menit</span>
-                </div>
-                <div className="lms-free-perk-item">
-                  <span>📝</span>
-                  <span>Lembar Jurnal Pemicu Emosi 3 Hari</span>
-                </div>
-                <div className="lms-free-perk-item">
-                  <span>🎥</span>
-                  <span>Video Sambutan & Ruang Aman Mas Aldi</span>
-                </div>
-              </div>
-
-              {freeError && (
-                <div className="lms-error-box" role="alert">
-                  <span>⚠️</span>
-                  <span>{freeError}</span>
-                </div>
-              )}
-
-              <button
-                id="lms-claim-free-btn"
-                type="submit"
-                className="lms-btn-primary"
-                disabled={freeLoading || !name.trim() || !freePhone.trim()}
-              >
-                {freeLoading ? "Membuka Akses…" : "Mulai Akses Starter Kit Gratis ✨"}
-              </button>
-            </form>
-
-            <div className="lms-login-footer">
-              <p>Sudah terdaftar sebagai Member VIP?</p>
-              <button type="button" className="lms-link-btn" onClick={() => setActiveTab("vip")}>
-                Masuk lewat tab Member VIP →
-              </button>
-            </div>
+            <p className="lms-input-hint">
+              Gunakan nomor yang sama saat Bunda membeli paket membership.
+            </p>
           </div>
-        )}
 
-        {/* TAB 2: VIP MEMBER LOGIN */}
-        {activeTab === "vip" && (
-          <div className="lms-tab-content">
-            <div className="lms-login-header">
-              <div className="lms-logo-ring">
-                <span className="lms-logo-icon">⭐</span>
-              </div>
-              <h1 className="lms-login-title">Portal Member VIP</h1>
-              <p className="lms-login-subtitle">Kelas Eksklusif Pemulihan</p>
-              <p className="lms-login-desc">
-                Selamat datang kembali, Bunda 💛 Masukkan nomor HP yang terdaftar pada saat membeli
-                paket membership.
-              </p>
+          {error && (
+            <div className="lms-error-box" role="alert" aria-live="polite">
+              <span>⚠️</span>
+              <span>{error}</span>
             </div>
+          )}
 
-            <form className="lms-login-form" onSubmit={handleVipSubmit}>
-              <div className="lms-input-group">
-                <label className="lms-label" htmlFor="lms-vip-phone">
-                  Nomor HP / WhatsApp
-                </label>
-                <div className="lms-input-wrap">
-                  <span className="lms-input-prefix">📱</span>
-                  <input
-                    id="lms-vip-phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="0812-3456-7890…"
-                    className="lms-input"
-                    value={vipPhone}
-                    onChange={(e) => setVipPhone(e.target.value)}
-                    disabled={vipLoading}
-                  />
-                </div>
-                <p className="lms-input-hint">
-                  Gunakan nomor yang sama saat kamu membeli paket membership.
-                </p>
-              </div>
-
-              {vipError && (
-                <div className="lms-error-box" role="alert">
-                  <span>⚠️</span>
-                  <span>{vipError}</span>
-                </div>
-              )}
-
-              {step === "verifying" && (
-                <div className="lms-verifying-box">
-                  <div className="lms-spinner" />
-                  <span>Sedang memverifikasi membership kamu…</span>
-                </div>
-              )}
-
-              <button
-                id="lms-login-btn"
-                type="submit"
-                className="lms-btn-primary"
-                disabled={vipLoading || !vipPhone.trim()}
-              >
-                {vipLoading ? "Memverifikasi…" : "Masuk ke Kelas VIP ✨"}
-              </button>
-            </form>
-
-            <div className="lms-login-footer">
-              <p>Belum punya membership VIP?</p>
-              <div className="flex flex-col gap-1 items-center">
-                <button
-                  type="button"
-                  className="lms-link-btn text-rose-600 font-semibold"
-                  onClick={() => setActiveTab("free")}
-                >
-                  ← Klaim Akses Gratis Starter Kit
-                </button>
-                <Link to="/" className="lms-link text-xs">
-                  Lihat paket membership berbayar →
-                </Link>
-              </div>
+          {step === "verifying" && (
+            <div className="lms-verifying-box">
+              <div className="lms-spinner" />
+              <span>Sedang memverifikasi membership kamu…</span>
             </div>
-          </div>
-        )}
+          )}
+
+          <button
+            id="lms-login-btn"
+            type="submit"
+            className="lms-btn-primary"
+            disabled={loading || !phone.trim()}
+          >
+            {loading ? "Memverifikasi…" : "Masuk ke Kelas VIP ✨"}
+          </button>
+        </form>
+
+        {/* Footer */}
+        <div className="lms-login-footer">
+          <p>Belum punya membership VIP?</p>
+          <Link to="/" className="lms-link">
+            Lihat paket membership berbayar →
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as BelajarRouteImport } from './routes/belajar'
+import { Route as SambutanRouteImport } from './routes/sambutan'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as ApiHermesCheckAccessRouteImport } from './routes/api/hermes/check-access'
 import { Route as ApiHermesSyncRouteImport } from './routes/api/hermes/sync'
@@ -31,6 +32,11 @@ const SlugRoute = SlugRouteImport.update({
 const BelajarRoute = BelajarRouteImport.update({
   id: '/belajar',
   path: '/belajar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SambutanRoute = SambutanRouteImport.update({
+  id: '/sambutan',
+  path: '/sambutan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/belajar': typeof BelajarRoute
+  '/sambutan': typeof SambutanRoute
   '/admin/': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/belajar': typeof BelajarRoute
+  '/sambutan': typeof SambutanRoute
   '/admin': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/belajar': typeof BelajarRoute
+  '/sambutan': typeof SambutanRoute
   '/admin/': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/belajar'
+    | '/sambutan'
     | '/admin/'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/belajar'
+    | '/sambutan'
     | '/admin'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/belajar'
+    | '/sambutan'
     | '/admin/'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
   BelajarRoute: typeof BelajarRoute
+  SambutanRoute: typeof SambutanRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ApiHermesCheckAccessRoute: typeof ApiHermesCheckAccessRoute
   ApiHermesSyncRoute: typeof ApiHermesSyncRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/belajar'
       fullPath: '/belajar'
       preLoaderRoute: typeof BelajarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sambutan': {
+      id: '/sambutan'
+      path: '/sambutan'
+      fullPath: '/sambutan'
+      preLoaderRoute: typeof SambutanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
   BelajarRoute: BelajarRoute,
+  SambutanRoute: SambutanRoute,
   AdminIndexRoute: AdminIndexRoute,
   ApiHermesCheckAccessRoute: ApiHermesCheckAccessRoute,
   ApiHermesSyncRoute: ApiHermesSyncRoute,

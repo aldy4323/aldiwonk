@@ -63,6 +63,7 @@ import { LandingPageManager } from "@/components/admin/landing-page-manager";
 import { RealtimeAnalytics } from "@/components/admin/realtime-analytics";
 import { MembershipManager } from "@/components/admin/membership-manager";
 import { LmsManager } from "@/components/admin/lms-manager";
+import { SambutanManager } from "@/components/admin/sambutan-manager";
 import { formatWaFollowupMessage } from "@/lib/content-store";
 
 export const Route = createFileRoute("/admin/")({
@@ -88,6 +89,7 @@ function AdminDashboard() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
     | "membership"
+    | "sambutan"
     | "lms"
     | "crm"
     | "analytics"
@@ -498,6 +500,13 @@ function AdminDashboard() {
           icon: BookOpen,
         },
         {
+          id: "sambutan",
+          label: "Ruang Sambutan WA",
+          description: "Video pembuka, audio relaksasi & lead calon klien grup",
+          icon: Sparkles,
+          badge: "Free",
+        },
+        {
           id: "analytics",
           label: "Realtime Analytics",
           description: "Statistik pengunjung langsung, konversi & traffic live",
@@ -808,6 +817,7 @@ function AdminDashboard() {
           {/* Non-CRM Sub-Views */}
           {activeTab === "membership" && <MembershipManager />}
           {activeTab === "lms" && <LmsManager />}
+          {activeTab === "sambutan" && <SambutanManager />}
           {activeTab === "analytics" && <RealtimeAnalytics />}
           {activeTab === "landing-pages" && <LandingPageManager />}
           {activeTab === "content" && <ContentEditor />}
