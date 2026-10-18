@@ -8,7 +8,7 @@ interface CachedLandingPage {
 }
 
 const memoryCache = new Map<string, CachedLandingPage>();
-const CACHE_TTL_MS = 60 * 1000; // 60 seconds in-memory cache
+const CACHE_TTL_MS = 5 * 1000; // 5 seconds in-memory cache
 
 // Reserved top-level paths that MUST be handled by TanStack Start / React app
 const RESERVED_PREFIXES = [
@@ -106,7 +106,7 @@ function createLandingPageResponse(html: string, slug: string): Response {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=60, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=10, stale-while-revalidate=30",
       "X-Landing-Page": slug,
       "X-Render-Mode": "standalone-fast",
     },
