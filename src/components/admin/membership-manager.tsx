@@ -305,22 +305,31 @@ export function MembershipManager() {
     }
   };
 
-  // Filtered customer logic
-  const filteredCustomers = memberships.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.customer_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.phone_number.includes(searchTerm);
+  // Filtered & sorted customer logic
+  const filteredCustomers = memberships
+    .filter((item) => {
+      const searchLower = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !searchLower ||
+        item.name.toLowerCase().includes(searchLower) ||
+        item.customer_id.toLowerCase().includes(searchLower) ||
+        item.phone_number.includes(searchLower) ||
+        (item.notes && item.notes.toLowerCase().includes(searchLower));
 
-    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+      const matchesStatus = statusFilter === "all" || item.status === statusFilter;
 
-    const matchesDataType =
-      dataTypeFilter === "all" ||
-      (dataTypeFilter === "real" && !item.is_test_data) ||
-      (dataTypeFilter === "test" && item.is_test_data);
+      const matchesDataType =
+        dataTypeFilter === "all" ||
+        (dataTypeFilter === "real" && !item.is_test_data) ||
+        (dataTypeFilter === "test" && item.is_test_data);
 
-    return matchesSearch && matchesStatus && matchesDataType;
-  });
+      return matchesSearch && matchesStatus && matchesDataType;
+    })
+    .sort((a, b) => {
+      const timeA = new Date(a.updated_at || a.created_at).getTime();
+      const timeB = new Date(b.updated_at || b.created_at).getTime();
+      return timeB - timeA;
+    });
 
   const activeCount = memberships.filter((m) => m.status === "active").length;
   const expiredCount = memberships.filter((m) => m.status === "expired").length;

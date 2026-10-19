@@ -577,6 +577,12 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
   }
 
   const merged = Array.from(map.values());
+  merged.sort((a, b) => {
+    const timeA = new Date(a.updated_at || a.created_at).getTime();
+    const timeB = new Date(b.updated_at || b.created_at).getTime();
+    return timeB - timeA;
+  });
+
   return merged.map((m) => ({
     ...m,
     status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
@@ -1867,10 +1873,13 @@ export async function processMayarWebhook(
 
     const updatedStatus = isBlocked ? "blocked" : "active";
 
+    const effectiveName = rawName && rawName !== "Pelanggan Mayar" ? rawName : customer.name;
+
     if (supabase) {
       await supabase
         .from("memberships")
         .update({
+          name: effectiveName,
           phone_number: customer.phone_number,
           old_phone_numbers: customer.old_phone_numbers || [],
           membership_end_at: newEndAt,
@@ -1893,6 +1902,7 @@ export async function processMayarWebhook(
       m.id === customer!.id || m.phone_number === normalizedPhone
         ? {
             ...m,
+            name: effectiveName,
             phone_number: customer!.phone_number,
             old_phone_numbers: customer!.old_phone_numbers || [],
             membership_end_at: newEndAt,
