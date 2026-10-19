@@ -458,7 +458,7 @@ Semoga ruang ini memeluk lelahnya hati Bunda ya. Salam hangat, Aldi Wonk Aksan.`
                   Buka Seluruh Kelas VIP Sekarang ✨
                 </a>
                 <a
-                  href="https://wa.me/6281234567890?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
+                  href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="lms-btn-ghost lms-upgrade-wa"
@@ -912,7 +912,7 @@ function LockedLessonTeaser({ lesson, course }: { lesson: LmsLesson; course: Lms
             Buka Akses Penuh Membership VIP ✨
           </a>
           <a
-            href="https://wa.me/6281234567890?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
+            href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
             target="_blank"
             rel="noopener noreferrer"
             className="lms-btn-ghost lms-locked-wa"

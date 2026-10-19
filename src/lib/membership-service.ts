@@ -85,18 +85,212 @@ const LOCAL_STORAGE_AUDIT_KEY = "aldiwonk_audit_logs_v1";
 
 /**
  * Phone Number Normalization
- * Converts e.g. "08123456789" -> "628123456789", removes non-digits except leading plus handling
+ * Converts e.g. "0821-1889-6714" -> "6282118896714", "+62 821-1889-6714" -> "6282118896714", "6282118896714" -> "6282118896714"
  */
 export function normalizePhoneNumber(phone: string): string {
   if (!phone) return "";
-  let cleaned = phone.trim().replace(/[^\d+]/g, "");
-  if (cleaned.startsWith("+")) {
-    cleaned = cleaned.substring(1);
+  let digits = String(phone).trim().replace(/\D/g, "");
+  if (digits.startsWith("0")) {
+    digits = "62" + digits.slice(1);
+  } else if (digits.startsWith("8")) {
+    digits = "62" + digits;
   }
-  if (cleaned.startsWith("0")) {
-    cleaned = "62" + cleaned.substring(1);
+  return digits;
+}
+
+const DUMMY_EXAMPLE_PHONES = new Set([
+  "6281234567890",
+  "081234567890",
+  "628123456789",
+  "08123456789",
+  "62812345678",
+  "628000000000",
+  "6280000000000",
+  "6280000000001",
+  "6289999999999",
+  "6281111111111",
+]);
+
+/**
+ * Validates Indonesian mobile phone number:
+ * - Must start with 628
+ * - Total length must be 11 to 14 digits
+ * - Must not be a placeholder/dummy example number
+ */
+export function isValidIndonesianPhoneNumber(phone: string): boolean {
+  if (!phone) return false;
+  const normalized = normalizePhoneNumber(phone);
+  if (!/^628\d{8,11}$/.test(normalized)) {
+    return false;
   }
-  return cleaned;
+  if (DUMMY_EXAMPLE_PHONES.has(normalized)) {
+    return false;
+  }
+  const suffix = normalized.slice(3);
+  if (suffix === "1234567890" || suffix === "123456789") {
+    return false;
+  }
+  if (/^(\d)\1+$/.test(suffix)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Robustly extract customer phone number from Mayar payment payload across all verified payload keys.
+ */
+export function extractPhoneFromMayarPayload(
+  data: any,
+  payload: any,
+): { phone: string; sourceField: string } {
+  const fieldList: Array<[string, any]> = [
+    ["data.customerMobile", data?.customerMobile],
+    ["data.customer_mobile", data?.customer_mobile],
+    ["data.customerPhone", data?.customerPhone],
+    ["data.customer_phone", data?.customer_phone],
+    ["data.customer.mobile", data?.customer?.mobile],
+    ["data.customer.phone", data?.customer?.phone],
+    ["data.customer.mobileNumber", data?.customer?.mobileNumber],
+    ["data.customer.phone_number", data?.customer?.phone_number],
+    ["data.mobile", data?.mobile],
+    ["data.phone", data?.phone],
+    ["data.mobileVia", data?.mobileVia],
+    ["data.phoneNumber", data?.phoneNumber],
+    ["data.mobileNumber", data?.mobileNumber],
+    ["payload.customerMobile", payload?.customerMobile],
+    ["payload.mobile", payload?.mobile],
+    ["payload.phone", payload?.phone],
+    ["payload.customer.mobile", payload?.customer?.mobile],
+    ["payload.customer.phone", payload?.customer?.phone],
+    ["data.extraData.customerMobile", data?.extraData?.customerMobile],
+    ["data.extraData.mobile", data?.extraData?.mobile],
+    ["data.extraData.phone", data?.extraData?.phone],
+    ["data.metadata.customerMobile", data?.metadata?.customerMobile],
+    ["data.metadata.mobile", data?.metadata?.mobile],
+    ["data.metadata.phone", data?.metadata?.phone],
+  ];
+
+  for (const [name, val] of fieldList) {
+    if (val && typeof val === "string" && val.trim()) {
+      return { phone: val.trim(), sourceField: name };
+    }
+    if (val && typeof val === "number") {
+      return { phone: String(val), sourceField: name };
+    }
+  }
+
+  if (Array.isArray(data?.customFields)) {
+    for (const cf of data.customFields) {
+      const key = String(cf?.name || cf?.key || cf?.label || "").toLowerCase();
+      if (
+        key.includes("wa") ||
+        key.includes("whatsapp") ||
+        key.includes("hp") ||
+        key.includes("phone") ||
+        key.includes("mobile") ||
+        key.includes("telepon") ||
+        key.includes("nomor")
+      ) {
+        const val = cf?.value || cf?.val;
+        if (val) {
+          return {
+            phone: String(val).trim(),
+            sourceField: `data.customFields.${cf?.name || cf?.key || "phone"}`,
+          };
+        }
+      }
+    }
+  }
+
+  return { phone: "", sourceField: "none" };
+}
+
+/**
+ * Validate payment against Mayar API before granting access
+ * Ensures transaction status is truly SUCCESS/PAID/SETTLED on Mayar server
+ */
+export async function verifyMayarTransactionWithApi(
+  transactionId: string,
+): Promise<{
+  verified: boolean;
+  verifiedData?: any;
+  error?: string;
+  source?: string;
+}> {
+  const apiKey =
+    typeof process !== "undefined"
+      ? process.env["MAYAR_API_KEY"] ||
+        process.env["MAYAR_API_TOKEN"] ||
+        process.env["VITE_MAYAR_API_KEY"]
+      : null;
+
+  if (!apiKey || !apiKey.trim()) {
+    // If no Mayar API key is set on server, fallback to webhook signature/token authentication
+    return {
+      verified: true,
+      source: "webhook_token_fallback",
+    };
+  }
+
+  try {
+    const endpoints = [
+      `https://api.mayar.id/hl/v1/payment/${encodeURIComponent(transactionId)}`,
+      `https://api.mayar.id/hl/v1/invoice/${encodeURIComponent(transactionId)}`,
+    ];
+
+    for (const url of endpoints) {
+      const res = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${apiKey.trim()}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        const data = json?.data || json;
+        const status = String(
+          data?.status || data?.paymentStatus || json?.status || "",
+        ).toUpperCase();
+
+        const isSuccess =
+          data?.status === true ||
+          status === "SUCCESS" ||
+          status === "SETTLED" ||
+          status === "PAID" ||
+          status === "COMPLETED" ||
+          status === "TRUE";
+
+        if (isSuccess) {
+          return {
+            verified: true,
+            verifiedData: data,
+            source: "mayar_api_verified",
+          };
+        } else {
+          return {
+            verified: false,
+            error: `Status transaksi di API Mayar adalah '${status}' (bukan status pembayaran sukses)`,
+            source: "mayar_api",
+          };
+        }
+      }
+    }
+
+    return {
+      verified: false,
+      error: `Verifikasi pembayaran ke API Mayar gagal (HTTP error atau transaksi tidak ditemukan)`,
+      source: "mayar_api",
+    };
+  } catch (err: any) {
+    console.error("[Mayar API Verification Failed]:", err?.message);
+    return {
+      verified: false,
+      error: `Gagal menghubungi API Mayar: ${err?.message}`,
+      source: "mayar_api_error",
+    };
+  }
 }
 
 /**
@@ -1426,7 +1620,24 @@ export async function processMayarWebhook(
     };
   }
 
-  // 3. Idempotency Check — Check if transaction ID has already been processed
+  // 3. Idempotency Check — Check if transaction ID has already been processed in DB or local state
+  if (supabase) {
+    const { data: existingTx } = await supabase
+      .from("membership_transactions")
+      .select("id, transaction_id, customer_id, phone_number")
+      .eq("transaction_id", String(transactionId))
+      .maybeSingle();
+
+    if (existingTx) {
+      return {
+        success: true,
+        message: `Transaksi Mayar ID ${transactionId} sudah pernah diproses sebelumnya.`,
+        already_processed: true,
+        customer_id: existingTx.customer_id,
+      };
+    }
+  }
+
   const existingTransactions = await fetchMembershipTransactions();
   const alreadyProcessed = existingTransactions.some(
     (t) => t.transaction_id === String(transactionId),
@@ -1440,49 +1651,63 @@ export async function processMayarWebhook(
     };
   }
 
+  // 3b. Verify Transaction against Mayar API (server-to-server check)
+  const apiVerification = await verifyMayarTransactionWithApi(String(transactionId));
+  if (!apiVerification.verified) {
+    await logAdminAction("MAYAR_WEBHOOK_VERIFY_FAILED", String(transactionId), {
+      transaction_id: transactionId,
+      error: apiVerification.error,
+    });
+    return {
+      success: false,
+      message: apiVerification.error || "Verifikasi status transaksi ke API Mayar gagal",
+      error: "MAYAR_API_VERIFICATION_FAILED",
+    };
+  }
+
+  // If Mayar API returned verified transaction data, merge any additional verified customer info
+  const verifiedData = apiVerification.verifiedData || {};
+  const effectiveData = { ...data, ...verifiedData };
+
   // 4. Extract Customer Name, Mobile, & Email Info across all known Mayar payload keys
   const rawEmail =
-    data?.customerEmail ||
-    data?.customer_email ||
-    data?.customer?.email ||
-    data?.email ||
+    effectiveData?.customerEmail ||
+    effectiveData?.customer_email ||
+    effectiveData?.customer?.email ||
+    effectiveData?.email ||
     payload?.email ||
     "";
 
   const rawName =
-    data?.customerName ||
-    data?.customer_name ||
-    data?.customer?.name ||
-    data?.name ||
+    effectiveData?.customerName ||
+    effectiveData?.customer_name ||
+    effectiveData?.customer?.name ||
+    effectiveData?.name ||
     (rawEmail ? rawEmail.split("@")[0] : "Pelanggan Mayar");
 
-  const rawMobile =
-    data?.customerMobile ||
-    data?.customerPhone ||
-    data?.customer_mobile ||
-    data?.customer_phone ||
-    data?.customer?.mobile ||
-    data?.customer?.phone ||
-    data?.customer?.mobileNumber ||
-    data?.customer?.phone_number ||
-    data?.mobileVia ||
-    data?.mobile ||
-    data?.phone ||
-    data?.mobileNumber ||
-    data?.phoneNumber ||
-    payload?.mobile ||
-    "";
+  // Extract phone number from verified Mayar customer fields
+  const extractedPhone = extractPhoneFromMayarPayload(effectiveData, payload);
+  const normalizedPhone = normalizePhoneNumber(extractedPhone.phone);
 
-  let normalizedPhone = normalizePhoneNumber(rawMobile);
+  // Validate phone: must be valid Indonesian phone number and NOT a placeholder/dummy example
+  const isValidPhone = isValidIndonesianPhoneNumber(normalizedPhone);
 
-  // If mobile is not present, generate a safe fallback phone number so registration doesn't fail
-  if (!normalizedPhone) {
-    const numericTx = String(transactionId).replace(/\D/g, "");
-    if (numericTx.length >= 6) {
-      normalizedPhone = "628" + numericTx.slice(-9);
-    } else {
-      normalizedPhone = "628" + Date.now().toString().slice(-9);
-    }
+  if (!isValidPhone) {
+    await logAdminAction("INVALID_CUSTOMER_PHONE_IN_WEBHOOK", String(transactionId), {
+      transaction_id: transactionId,
+      raw_phone_extracted: extractedPhone.phone,
+      source_field: extractedPhone.sourceField,
+      normalized_phone: normalizedPhone,
+      email: rawEmail,
+      name: rawName,
+      status: "held_for_admin_review",
+    });
+
+    return {
+      success: false,
+      message: `Nomor WhatsApp pelanggan (${extractedPhone.phone || "kosong"}) tidak valid atau merupakan nomor contoh. Aktivasi keanggotaan ditahan untuk ditinjau admin.`,
+      error: "INVALID_CUSTOMER_PHONE",
+    };
   }
 
   const productId =
@@ -1586,13 +1811,43 @@ export async function processMayarWebhook(
     }
   }
 
-  // 6. Find or Create Customer Record (by phone or by email in notes)
+  // 6. Find or Create Customer Record (Primary lookup: WhatsApp phone number)
   const memberships = await fetchMemberships();
   let customer = memberships.find((m) => {
     if (normalizedPhone && m.phone_number === normalizedPhone) return true;
-    if (rawEmail && m.notes && m.notes.toLowerCase().includes(rawEmail.toLowerCase())) return true;
     return false;
   });
+
+  // Secondary lookup: check if customer already exists by email to prevent duplicate accounts
+  if (!customer && rawEmail) {
+    const emailMatch = memberships.find((m) => {
+      if (!m.notes) return false;
+      const notesLower = m.notes.toLowerCase();
+      return (
+        notesLower.includes(`email: ${rawEmail.toLowerCase()}`) ||
+        notesLower.includes(rawEmail.toLowerCase())
+      );
+    });
+
+    if (emailMatch) {
+      customer = emailMatch;
+      // If customer had an old phone or changed phone, update to new normalized phone
+      if (customer.phone_number !== normalizedPhone) {
+        const oldNumbers = Array.isArray(customer.old_phone_numbers)
+          ? [...customer.old_phone_numbers]
+          : [];
+        // Only archive previous phone if it was a real valid phone (not dummy example)
+        if (
+          isValidIndonesianPhoneNumber(customer.phone_number) &&
+          !oldNumbers.includes(customer.phone_number)
+        ) {
+          oldNumbers.push(customer.phone_number);
+        }
+        customer.old_phone_numbers = oldNumbers;
+        customer.phone_number = normalizedPhone;
+      }
+    }
+  }
 
   let customerId: string;
   let prevEndAt: string;
@@ -1616,6 +1871,8 @@ export async function processMayarWebhook(
       await supabase
         .from("memberships")
         .update({
+          phone_number: customer.phone_number,
+          old_phone_numbers: customer.old_phone_numbers || [],
           membership_end_at: newEndAt,
           package_days: packageDays,
           status: updatedStatus,
@@ -1636,6 +1893,8 @@ export async function processMayarWebhook(
       m.id === customer!.id || m.phone_number === normalizedPhone
         ? {
             ...m,
+            phone_number: customer!.phone_number,
+            old_phone_numbers: customer!.old_phone_numbers || [],
             membership_end_at: newEndAt,
             package_days: packageDays,
             status: updatedStatus,
