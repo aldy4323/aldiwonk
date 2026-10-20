@@ -204,7 +204,7 @@ export async function sendEmail({
   const sanitizedName = toName || "Sahabat";
   const ebookUrl =
     config.ebookDownloadUrl || "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf";
-  const groupUrl = config.waGroupInviteUrl || "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899";
+  const groupUrl = config.waGroupInviteUrl || "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo";
   const consultUrl = `https://wa.me/${config.whatsappNumber}?text=Halo%20Coach%20Aldi,%20saya%20ingin%20konsultasi`;
 
   const parsedSubject = subject.replace(/{nama}/g, sanitizedName).replace(/{email}/g, to);

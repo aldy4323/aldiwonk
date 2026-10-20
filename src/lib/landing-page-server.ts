@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { getActiveWhatsappNumber } from "./site";
+import { getActiveWhatsappNumber, getActiveGroupInviteUrl, DEFAULT_GROUP_INVITE_URL } from "./site";
 import { DEFAULT_LANDING_PAGES } from "./landing-page-service";
 
 interface CachedLandingPage {
@@ -9,6 +9,34 @@ interface CachedLandingPage {
 
 const memoryCache = new Map<string, CachedLandingPage>();
 const CACHE_TTL_MS = 5 * 1000; // 5 seconds in-memory cache
+
+let cachedGroupUrl: { url: string; timestamp: number } | null = null;
+const GROUP_URL_TTL_MS = 15 * 1000;
+
+export async function getLatestGroupInviteUrlAsync(): Promise<string> {
+  const now = Date.now();
+  if (cachedGroupUrl && now - cachedGroupUrl.timestamp < GROUP_URL_TTL_MS) {
+    return cachedGroupUrl.url;
+  }
+  let url = getActiveGroupInviteUrl();
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("site_content")
+        .eq("id", "default")
+        .maybeSingle();
+      const sc = (data?.site_content as Record<string, unknown>) || {};
+      if (sc.wa_group_invite_url && typeof sc.wa_group_invite_url === "string" && sc.wa_group_invite_url.trim()) {
+        url = sc.wa_group_invite_url.trim();
+      }
+    } catch (_e) {
+      // ignore
+    }
+  }
+  cachedGroupUrl = { url: url || DEFAULT_GROUP_INVITE_URL, timestamp: now };
+  return cachedGroupUrl.url;
+}
 
 // Reserved top-level paths that MUST be handled by TanStack Start / React app
 const RESERVED_PREFIXES = [
@@ -47,6 +75,24 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   const slug = pathname.replace(/^\/+|\/+$/g, "").toLowerCase().trim();
   if (!slug) {
     return null;
+  }
+
+  // Smart WhatsApp Group Instant Redirects (e.g. /join-group, /gabung-grup, /grup-wa)
+  if (
+    slug === "join-group" ||
+    slug === "gabung-grup" ||
+    slug === "grup-wa" ||
+    slug === "group-wa" ||
+    slug === "komunitas-wa"
+  ) {
+    const targetUrl = await getLatestGroupInviteUrlAsync();
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: targetUrl,
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+      },
+    });
   }
 
   const now = Date.now();
@@ -90,9 +136,19 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
 
   // Replace dynamic WhatsApp numbers if active number is configured
   const activeWaNumber = getActiveWhatsappNumber();
-  const processedHtml = activeWaNumber
+  const activeGroupUrl = await getLatestGroupInviteUrlAsync();
+
+  let processedHtml = activeWaNumber
     ? htmlContent.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
     : htmlContent;
+
+  if (activeGroupUrl) {
+    // Dynamically replace any WhatsApp group invite links with the activeGroupUrl
+    processedHtml = processedHtml.replace(
+      /https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?[^\s"'>]*)?/g,
+      activeGroupUrl,
+    );
+  }
 
   // Cache in memory
   memoryCache.set(slug, {

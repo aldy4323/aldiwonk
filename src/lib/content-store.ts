@@ -546,7 +546,7 @@ export const DEFAULT_MARKETING: MarketingConfig = {
   senderEmail: "halo@aldiwonkaksan.com",
   senderName: "Aldi Wonk Aksan (CHt, CI)",
   ebookDownloadUrl: "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf",
-  waGroupInviteUrl: "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899",
+  waGroupInviteUrl: "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo",
 };
 
 export const DEFAULT_TEMPLATE: TemplateId = "navy-authority";
@@ -787,22 +787,35 @@ export function setMarketingConfig(data: MarketingConfig): void {
   if (isSupabaseConfigured && supabase) {
     supabase
       .from("site_settings")
-      .upsert({
-        id: "default",
-        whatsapp_number: normalizedData.whatsappNumber,
-        wa_consult_template: normalizedData.waConsultTemplate,
-        wa_followup_template: normalizedData.waFollowupTemplate,
-        email_provider: normalizedData.emailProvider,
-        email_api_key: normalizedData.emailApiKey,
-        email_list_id: normalizedData.emailListId,
-        updated_at: new Date().toISOString(),
-      })
-      .then(
-        ({ error }) => {
-          if (error) console.warn("[ContentStore] Supabase marketing sync warning:", error.message);
-        },
-        (err: unknown) => console.warn("[ContentStore] Supabase marketing sync error:", err),
-      );
+      .select("site_content")
+      .eq("id", "default")
+      .maybeSingle()
+      .then(({ data: existing }) => {
+        const currentSiteContent = (existing?.site_content as Record<string, unknown>) || {};
+        supabase
+          .from("site_settings")
+          .upsert({
+            id: "default",
+            whatsapp_number: normalizedData.whatsappNumber,
+            wa_consult_template: normalizedData.waConsultTemplate,
+            wa_followup_template: normalizedData.waFollowupTemplate,
+            email_provider: normalizedData.emailProvider,
+            email_api_key: normalizedData.emailApiKey,
+            email_list_id: normalizedData.emailListId,
+            site_content: {
+              ...currentSiteContent,
+              wa_group_invite_url: normalizedData.waGroupInviteUrl,
+              ebook_download_url: normalizedData.ebookDownloadUrl,
+            },
+            updated_at: new Date().toISOString(),
+          })
+          .then(
+            ({ error }) => {
+              if (error) console.warn("[ContentStore] Supabase marketing sync warning:", error.message);
+            },
+            (err: unknown) => console.warn("[ContentStore] Supabase marketing sync error:", err),
+          );
+      });
   }
 }
 
@@ -827,6 +840,7 @@ export function useMarketingConfig(): MarketingConfig {
         .then(
           ({ data, error }) => {
             if (!error && data && data.whatsapp_number) {
+              const sc = (data.site_content as Record<string, unknown>) || {};
               const remoteConfig: MarketingConfig = {
                 whatsappNumber: data.whatsapp_number,
                 waConsultTemplate: data.wa_consult_template || DEFAULT_MARKETING.waConsultTemplate,
@@ -835,6 +849,8 @@ export function useMarketingConfig(): MarketingConfig {
                 emailProvider: data.email_provider || DEFAULT_MARKETING.emailProvider,
                 emailApiKey: data.email_api_key || "",
                 emailListId: data.email_list_id || "",
+                ebookDownloadUrl: (sc.ebook_download_url as string) || DEFAULT_MARKETING.ebookDownloadUrl,
+                waGroupInviteUrl: (sc.wa_group_invite_url as string) || DEFAULT_MARKETING.waGroupInviteUrl,
               };
               save(KEYS.marketing, remoteConfig);
               setConfig(remoteConfig);

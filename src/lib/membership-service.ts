@@ -298,7 +298,7 @@ export async function verifyMayarTransactionWithApi(
  * that can cause WhatsApp app to reject group join codes.
  */
 export function sanitizeGroupInviteUrl(urlStr?: string | null): string {
-  const fallback = "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899";
+  const fallback = "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo";
   if (!urlStr) return fallback;
   const trimmed = urlStr.trim();
   if (!trimmed) return fallback;

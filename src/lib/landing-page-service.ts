@@ -162,7 +162,7 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
             '<p style="color: #cbd5e1; font-size: 14px; line-height: 1.6; margin-bottom: 18px;">' +
               'Terima kasih Kak <strong>' + name + '</strong>. Link materi & grup edukasi telah dikirimkan ke <strong>' + email + '</strong> Anda.' +
             '</p>' +
-            '<a href="https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899" target="_blank" style="display: inline-block; background-color: #25d366; color: #ffffff; padding: 12px 24px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px;">' +
+            '<a href="https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo" target="_blank" style="display: inline-block; background-color: #25d366; color: #ffffff; padding: 12px 24px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px;">' +
               'Masuk ke Grup WhatsApp Sekarang →' +
             '</a>' +
           '</div>';

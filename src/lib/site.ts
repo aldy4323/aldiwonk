@@ -50,3 +50,18 @@ export function getWaConsultLink(customMessage?: string, customConfig?: Marketin
 }
 
 export const WA_CONSULT = getWaConsultLink();
+
+export const DEFAULT_GROUP_INVITE_URL = "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo";
+
+export function getActiveGroupInviteUrl(customConfig?: MarketingConfig): string {
+  try {
+    const config = customConfig || getMarketingConfig();
+    if (config?.waGroupInviteUrl && config.waGroupInviteUrl.trim()) {
+      return config.waGroupInviteUrl.trim();
+    }
+  } catch (_e) {
+    // fallback
+  }
+  return DEFAULT_GROUP_INVITE_URL;
+}
+

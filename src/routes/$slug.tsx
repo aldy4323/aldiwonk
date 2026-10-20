@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fetchLandingPageBySlug, type LandingPage } from "@/lib/landing-page-service";
 import { useMarketingConfig } from "@/lib/content-store";
-import { getActiveWhatsappNumber } from "@/lib/site";
+import { getActiveWhatsappNumber, getActiveGroupInviteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -101,9 +101,17 @@ function DynamicLandingPageRoute() {
   }
 
   // Dynamically replace any hardcoded wa.me/XXXXXX numbers in the generated HTML with the active WhatsApp number from Dashboard
-  const processedHtml = activeWaNumber
+  let processedHtml = activeWaNumber
     ? currentPage.html_content.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
     : currentPage.html_content;
+
+  const activeGroupInvite = getActiveGroupInviteUrl(marketingConfig);
+  if (activeGroupInvite) {
+    processedHtml = processedHtml.replace(
+      /https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?[^\s"'>]*)?/g,
+      activeGroupInvite,
+    );
+  }
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically
   return (

@@ -294,12 +294,14 @@ function LmsDashboard({ member, isFreeUser, onOpenCourse, onLogout }: DashboardP
   // Welcoming WhatsApp template generator
   const welcomingText = `🌸 *Selamat Datang Bunda di Komunitas Pemulihan Batin!* 🌸
 
-Terima kasih sudah bergabung di ruang aman ini 💛 Sebagai langkah awal, Mas Aldi Wonk Aksan sudah menyiapkan *LMS Starter Kit Pemulihan Batin* gratis untuk Bunda:
+Terima kasih sudah melangkah ke ruang aman ini 💛 Sebagai hadiah sambutan, Mas Aldi Wonk Aksan sudah menyiapkan *Starter Kit & Ruang Sambutan Pemulihan Batin* gratis khusus untuk Bunda:
 
-👉 Klik untuk mulai belajar: https://aldiwonk.com/belajar?ref=welcoming
-(Cukup masukkan nama & nomor WA Bunda, modul video & audio relaksasi langsung bisa diputar ✨)
+👉 *Akses materi gratis Bunda di sini:*
+https://www.aldiwonkaksan.com/sambutan
 
-Semoga ruang ini memeluk lelahnya hati Bunda ya. Salam hangat, Aldi Wonk Aksan.`;
+(Bunda bisa langsung akses video panduan & audio afirmasi/relaksasi gratis tanpa perlu login member VIP ✨)
+
+Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bunda. Salam hangat, Mas Aldi Wonk Aksan.`;
 
   const handleCopyWelcoming = () => {
     navigator.clipboard.writeText(welcomingText);

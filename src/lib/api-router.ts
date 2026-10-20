@@ -189,7 +189,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const memberships = await fetchMemberships();
       const DEFAULT_GROUP_INVITE =
         (typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null) ||
-        "https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899?mode=gi_t";
+        "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo";
 
       const pendingActions = uniquePendingLogs.map((l) => {
         const customer = memberships.find(

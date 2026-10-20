@@ -608,8 +608,8 @@ export function MarketingManager() {
                       label="Link Undangan Grup WhatsApp / Komunitas"
                       value={config.waGroupInviteUrl || ""}
                       onChange={(v) => setConfig((c) => ({ ...c, waGroupInviteUrl: v }))}
-                      placeholder="https://chat.whatsapp.com/LN7yMvnvud74QngC1hq899"
-                      hint="Link ini menggantikan variabel {link_grup} di template email"
+                      placeholder="https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo"
+                      hint="Link ini otomatis mengupdate seluruh landing page & autoresponder. Anda juga bisa membagikan link pintar https://aldiwonkaksan.com/join-group"
                     />
                   </div>
                 </CardContent>
