@@ -33,7 +33,7 @@ import { useSiteContent, getActiveTemplate, useMarketingConfig } from "@/lib/con
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan (CHt, CI)" },
+      { title: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan (CHt, CI)" },
       {
         name: "description",
         content:
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       {
         property: "og:title",
-        content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan",
+        content: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan",
       },
       {
         property: "og:description",
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:title",
-        content: "Pemulihan Trauma Perselingkuhan Eksklusif — Aldi Wonk Aksan",
+        content: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan",
       },
       {
         name: "twitter:description",
@@ -212,8 +212,8 @@ function Index() {
 
             {/* [Headline H1] */}
             <h1 className="mt-6 sm:mt-8 text-3xl leading-[1.12] sm:leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl text-balance">
-              Pemulihan Trauma Perselingkuhan Eksklusif{" "}
-              <span className="block text-gold">Bagi High-Profile Client & Eksekutif</span>
+              Bangkit Dari Luka Batin{" "}
+              <span className="block text-gold">Akibat Perselingkuhan</span>
             </h1>
 
             {/* [Sub-headline] */}
