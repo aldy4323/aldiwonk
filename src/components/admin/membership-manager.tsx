@@ -66,12 +66,14 @@ import {
   retryHermesSync,
   fetchAdminAuditLogs,
   formatInWIB,
+  resolveEntitlementType,
   type MembershipRecord,
   type MembershipTransaction,
   type MayarProductMapping,
   type HermesSyncLog,
   type AdminAuditLog,
   type PackageDays,
+  type EntitlementType,
 } from "@/lib/membership-service";
 import { toast } from "sonner";
 
@@ -92,6 +94,7 @@ export function MembershipManager() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [dataTypeFilter, setDataTypeFilter] = useState<string>("all"); // all, real, test
+  const [entitlementFilter, setEntitlementFilter] = useState<string>("all"); // all, premium_companion, lms_only
 
   // Dialog states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -108,12 +111,14 @@ export function MembershipManager() {
     name: string;
     phone_number: string;
     package_days: PackageDays;
+    entitlement_type: EntitlementType;
     notes: string;
     is_test_data: boolean;
   }>({
     name: "",
     phone_number: "",
-    package_days: 30,
+    package_days: 7,
+    entitlement_type: "premium_companion",
     notes: "",
     is_test_data: false,
   });
@@ -126,10 +131,12 @@ export function MembershipManager() {
     product_id: string;
     product_name: string;
     package_days: PackageDays;
+    entitlement_type: EntitlementType;
   }>({
     product_id: "",
     product_name: "",
-    package_days: 30,
+    package_days: 7,
+    entitlement_type: "premium_companion",
   });
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -184,7 +191,8 @@ export function MembershipManager() {
       setAddForm({
         name: "",
         phone_number: "",
-        package_days: 30,
+        package_days: 7,
+        entitlement_type: "premium_companion",
         notes: "",
         is_test_data: false,
       });
@@ -283,7 +291,12 @@ export function MembershipManager() {
     if (success) {
       toast.success("Pemetaan produk Mayar berhasil disimpan");
       setIsMappingModalOpen(false);
-      setMappingForm({ product_id: "", product_name: "", package_days: 30 });
+      setMappingForm({
+        product_id: "",
+        product_name: "",
+        package_days: 7,
+        entitlement_type: "premium_companion",
+      });
       loadAllData();
     }
   };
@@ -323,7 +336,11 @@ export function MembershipManager() {
         (dataTypeFilter === "real" && !item.is_test_data) ||
         (dataTypeFilter === "test" && item.is_test_data);
 
-      return matchesSearch && matchesStatus && matchesDataType;
+      const ent = item.entitlement_type || resolveEntitlementType(item);
+      const matchesEntitlement =
+        entitlementFilter === "all" || ent === entitlementFilter;
+
+      return matchesSearch && matchesStatus && matchesDataType && matchesEntitlement;
     })
     .sort((a, b) => {
       const timeA = new Date(a.updated_at || a.created_at).getTime();
@@ -635,7 +652,7 @@ export function MembershipManager() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="h-8.5 text-xs bg-background/80">
                   <SelectValue placeholder="Status" />
@@ -645,6 +662,17 @@ export function MembershipManager() {
                   <SelectItem value="active">🟢 Aktif</SelectItem>
                   <SelectItem value="expired">🟡 Kedaluwarsa</SelectItem>
                   <SelectItem value="blocked">🔴 Diblokir</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={entitlementFilter} onValueChange={setEntitlementFilter}>
+                <SelectTrigger className="h-8.5 text-xs bg-background/80">
+                  <SelectValue placeholder="Entitlement" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Entitlement</SelectItem>
+                  <SelectItem value="premium_companion">⭐ Special Bonus (Premium)</SelectItem>
+                  <SelectItem value="lms_only">🌿 Mandiri (LMS Only)</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -682,6 +710,7 @@ export function MembershipManager() {
                 const endMs = new Date(cust.membership_end_at).getTime();
                 const diffDays = Math.max(0, Math.ceil((endMs - nowMs) / (1000 * 60 * 60 * 24)));
                 const cleanPhone = cust.phone_number.replace(/\D/g, "");
+                const custEntitlement = cust.entitlement_type || resolveEntitlementType(cust);
 
                 return (
                   <div
@@ -711,6 +740,15 @@ export function MembershipManager() {
                             <span className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
                               Paket {cust.package_days} Hari
                             </span>
+                            {custEntitlement === "lms_only" ? (
+                              <span className="text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30 px-1.5 py-0.5 rounded font-medium">
+                                🌿 Mandiri (LMS Only)
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium">
+                                ⭐ Special Bonus (Premium)
+                              </span>
+                            )}
                           </div>
 
                           {/* Customer Name */}
@@ -976,34 +1014,57 @@ export function MembershipManager() {
             </Button>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {mappings.map((map) => (
-              <Card key={map.id} className="p-4 space-y-3 border-gold/20">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <Badge variant="outline" className="font-mono text-xs text-gold border-gold/30">
-                      {map.product_id}
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {mappings.map((map) => {
+              const isMandiri =
+                map.entitlement_type === "lms_only" ||
+                map.product_name.toLowerCase().includes("mandiri") ||
+                map.product_id.toLowerCase().includes("mandiri");
+              return (
+                <Card key={map.id} className="p-4 space-y-3 border-gold/20 hover:border-gold/40 transition-all">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/30 max-w-full truncate block" title={map.product_id}>
+                        {map.product_id}
+                      </Badge>
+                      <h4 className="font-display font-semibold text-sm leading-snug break-words">
+                        {map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "")}
+                      </h4>
+                    </div>
+                    <Badge className="bg-emerald-600 text-white text-xs shrink-0">
+                      {map.package_days} Hari
                     </Badge>
-                    <h4 className="font-display font-semibold text-sm mt-1">{map.product_name}</h4>
                   </div>
-                  <Badge className="bg-emerald-600 text-white text-xs">
-                    {map.package_days} Hari
-                  </Badge>
-                </div>
 
-                <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
-                  <span className="text-muted-foreground font-mono">Status: Aktif</span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => handleDeleteMapping(map.id)}
-                    className="h-auto p-0 text-destructive hover:underline text-xs"
-                  >
-                    Hapus
-                  </Button>
-                </div>
-              </Card>
-            ))}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {isMandiri ? (
+                      <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-normal">
+                        📖 Mandiri (LMS Only)
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-normal">
+                        👑 Special Bonus (Premium)
+                      </Badge>
+                    )}
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      {isMandiri ? "Tolak Bot WA" : "Lolos Bot WA"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
+                    <span className="text-muted-foreground font-mono text-[11px]">Status: Aktif</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleDeleteMapping(map.id)}
+                      className="h-auto p-0 text-destructive hover:underline text-xs"
+                    >
+                      Hapus
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1193,7 +1254,32 @@ export function MembershipManager() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Paket Membership</label>
+              <label className="text-xs font-medium">Tipe Entitlement (Paket)</label>
+              <Select
+                value={addForm.entitlement_type}
+                onValueChange={(val) =>
+                  setAddForm({ ...addForm, entitlement_type: val as EntitlementType })
+                }
+              >
+                <SelectTrigger className="text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="premium_companion">
+                    ⭐ Paket 7 Hari Special Bonus (Rp97.000 — Pendampingan Penuh)
+                  </SelectItem>
+                  <SelectItem value="lms_only">
+                    🌿 Program Pemulihan Mandiri 7 Hari (Rp56.000 — LMS Only)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-[11px] text-muted-foreground">
+                Menentukan izin gerbang bot WhatsApp (Special Bonus lolos, Mandiri ditolak).
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium">Durasi Membership</label>
               <Select
                 value={String(addForm.package_days)}
                 onValueChange={(val) =>
@@ -1204,9 +1290,9 @@ export function MembershipManager() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="7">Paket 7 Hari</SelectItem>
-                  <SelectItem value="10">Paket 10 Hari</SelectItem>
-                  <SelectItem value="30">Paket 30 Hari</SelectItem>
+                  <SelectItem value="7">7 Hari (Standar Penawaran)</SelectItem>
+                  <SelectItem value="10">10 Hari</SelectItem>
+                  <SelectItem value="30">30 Hari</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1409,7 +1495,7 @@ export function MembershipManager() {
           <DialogHeader>
             <DialogTitle className="font-display text-lg">Tambah Pemetaan Produk Mayar</DialogTitle>
             <DialogDescription className="text-xs">
-              Hubungkan ID Produk / Link Mayar dengan durasi paket membership.
+              Hubungkan ID Produk / Link Mayar dengan durasi paket dan jenis entitlement hak akses WhatsApp.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveMappingSubmit} className="space-y-4 py-2">
@@ -1426,11 +1512,36 @@ export function MembershipManager() {
             <div className="space-y-1.5">
               <label className="text-xs font-medium">Nama Deskripsi Produk</label>
               <Input
-                placeholder="Contoh: Konsultasi Pemulihan 7 Hari"
+                placeholder="Contoh: Paket 7 Hari Special Bonus"
                 value={mappingForm.product_name}
                 onChange={(e) => setMappingForm({ ...mappingForm, product_name: e.target.value })}
                 required
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium">Jenis Entitlement (Hak Akses Bot WhatsApp)</label>
+              <Select
+                value={mappingForm.entitlement_type}
+                onValueChange={(val) =>
+                  setMappingForm({ ...mappingForm, entitlement_type: val as EntitlementType })
+                }
+              >
+                <SelectTrigger className="text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="premium_companion">
+                    👑 Paket Special Bonus (premium_companion) — Lolos Bot & Pendampingan Penuh
+                  </SelectItem>
+                  <SelectItem value="lms_only">
+                    📖 Pemulihan Mandiri (lms_only) — LMS Mandiri Saja (Ditolak di Bot)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-[10px] text-muted-foreground">
+                Tipe ini otomatis tersimpan ke data pembeli saat checkout/webhook dan dikirim ke endpoint gerbang bot.
+              </p>
             </div>
 
             <div className="space-y-1.5">

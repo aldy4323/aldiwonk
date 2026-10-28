@@ -258,6 +258,7 @@ CREATE TABLE IF NOT EXISTS public.memberships (
     membership_start_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     membership_end_at TIMESTAMPTZ NOT NULL,
     package_days INT NOT NULL CONSTRAINT chk_package_days CHECK (package_days IN (7, 10, 30)),
+    entitlement_type TEXT NOT NULL DEFAULT 'premium_companion' CONSTRAINT chk_membership_entitlement_type CHECK (entitlement_type IN ('lms_only', 'premium_companion')),
     notes TEXT,
     is_test_data BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -282,6 +283,7 @@ CREATE TABLE IF NOT EXISTS public.membership_transactions (
     amount NUMERIC(12, 2) DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'success',
     package_days INT NOT NULL CONSTRAINT chk_tx_package_days CHECK (package_days IN (7, 10, 30)),
+    entitlement_type TEXT DEFAULT 'premium_companion',
     days_added INT NOT NULL,
     prev_end_at TIMESTAMPTZ,
     new_end_at TIMESTAMPTZ NOT NULL,
@@ -296,6 +298,7 @@ CREATE TABLE IF NOT EXISTS public.mayar_product_mappings (
     product_id TEXT UNIQUE NOT NULL,
     product_name TEXT NOT NULL,
     package_days INT NOT NULL CONSTRAINT chk_map_package_days CHECK (package_days IN (7, 10, 30)),
+    entitlement_type TEXT DEFAULT 'premium_companion',
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

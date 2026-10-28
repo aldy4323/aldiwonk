@@ -8,6 +8,9 @@ import {
   updateHermesLogStatus,
   retryHermesSync,
   sanitizeGroupInviteUrl,
+  resolveEntitlementType,
+  createOrRenewMembershipCheckout,
+  type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
 import { sendEmail, verifySmtp, triggerLeadAutoresponder } from "./email-service";
@@ -36,6 +39,78 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
   }
 
   try {
+    // 0. ENDPOINT: /api/membership/checkout & /api/checkout
+    if (pathname === "/api/membership/checkout" || pathname === "/api/checkout") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "METHOD_NOT_ALLOWED",
+            message: "Gunakan method POST untuk pendaftaran / perpanjangan checkout.",
+          }),
+          { status: 405, headers: jsonHeaders },
+        );
+      }
+
+      const body = await request.json().catch(() => ({}));
+      const name = body?.name || body?.customer_name || "";
+      const phone = body?.phone || body?.phone_number || body?.whatsapp || "";
+      const email = body?.email || "";
+      const plan = (body?.plan || body?.entitlement_type || body?.product_type || "").toString().toLowerCase();
+      const amount = Number(body?.amount || 0);
+
+      const entitlementType: EntitlementType =
+        plan === "mandiri" || plan === "lms_only" || plan === "lms" || amount === 56000
+          ? "lms_only"
+          : "premium_companion";
+
+      const checkoutResult = await createOrRenewMembershipCheckout({
+        name,
+        phone_number: phone,
+        email,
+        entitlement_type: entitlementType,
+        amount: amount || (entitlementType === "lms_only" ? 56000 : 97000),
+        payment_channel: body?.payment_channel || "checkout_page",
+        is_test_data: Boolean(body?.is_test_data),
+      });
+
+      if (!checkoutResult.success) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: checkoutResult.error || "CHECKOUT_FAILED",
+            message: checkoutResult.error || "Pendaftaran checkout gagal.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      const packageName =
+        entitlementType === "lms_only"
+          ? "Program Pemulihan Mandiri 7 Hari"
+          : "Paket 7 Hari Special Bonus";
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          customer_id: checkoutResult.customer_id,
+          name: checkoutResult.customer?.name,
+          phone_number: checkoutResult.customer?.phone_number,
+          entitlement_type: entitlementType,
+          access_type: entitlementType,
+          product_type: entitlementType,
+          package_name: packageName,
+          package_days: 7,
+          is_renewal: checkoutResult.is_renewal,
+          membership_end_at: checkoutResult.customer?.membership_end_at,
+          membership_end_at_wib: formatInWIB(checkoutResult.customer?.membership_end_at || ""),
+          redirect_url: `/belajar?phone=${encodeURIComponent(checkoutResult.customer?.phone_number || "")}&registered=true`,
+          message: checkoutResult.message,
+        }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
+
     // 1. ENDPOINT: /api/hermes/check-access
     if (pathname === "/api/hermes/check-access") {
       let body: any = {};
@@ -96,6 +171,9 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             query: queryParam,
             has_access: false,
             status: "not_found",
+            entitlement_type: null,
+            access_type: null,
+            product_type: null,
             message:
               "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
             action_required: "deny_consultation",
@@ -122,6 +200,9 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
             current_active_phone: customer.phone_number,
             has_access: false,
             status: "phone_replaced",
+            entitlement_type: resolveEntitlementType(customer),
+            access_type: resolveEntitlementType(customer),
+            product_type: resolveEntitlementType(customer),
             message: `Nomor ${normalizedPhone} telah diganti dengan nomor baru ${customer.phone_number}. Akses nomor lama dicabut.`,
             action_required: "revoke_access_and_kick_group",
             direct_add_required: false,
@@ -137,29 +218,50 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
       const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
+      // Entitlement resolution: mandatory lms_only vs premium_companion
+      const entitlementType: EntitlementType = resolveEntitlementType(customer);
+      const isBotAccessAllowed = hasAccess && entitlementType === "premium_companion";
+      const packageName =
+        entitlementType === "lms_only"
+          ? "Program Pemulihan Mandiri 7 Hari"
+          : "Paket 7 Hari Special Bonus";
+
       return new Response(
         JSON.stringify({
           found: true,
           customer_id: customer.customer_id,
           name: customer.name,
           phone_number: customer.phone_number,
+          entitlement_type: entitlementType,
+          access_type: entitlementType,
+          product_type: entitlementType,
+          package_name: packageName,
+          package_days: customer.package_days || 7,
           notes: customer.notes || null,
           has_access: hasAccess,
           status: status,
+          bot_access_allowed: isBotAccessAllowed,
+          bot_access_message: isBotAccessAllowed
+            ? "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
+            : entitlementType === "lms_only"
+              ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
+              : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
           is_blocked: customer.is_blocked,
           blocked_reason: customer.blocked_reason || null,
           membership_start_at_wib: formatInWIB(customer.membership_start_at),
           membership_end_at_wib: formatInWIB(customer.membership_end_at),
           membership_end_at_iso: customer.membership_end_at,
-          group_invite_url: hasAccess ? DEFAULT_GROUP_INVITE : null,
-          direct_add_required: hasAccess,
-          kick_required: !hasAccess,
-          group_action_type: hasAccess ? "direct_add_or_invite" : "kick_participant",
-          action_required: hasAccess
+          group_invite_url: isBotAccessAllowed ? DEFAULT_GROUP_INVITE : null,
+          direct_add_required: isBotAccessAllowed,
+          kick_required: !hasAccess || entitlementType === "lms_only",
+          group_action_type: isBotAccessAllowed ? "direct_add_or_invite" : "kick_participant",
+          action_required: isBotAccessAllowed
             ? "grant_access_and_direct_add_group"
             : customer.is_blocked
               ? "revoke_access_and_kick_group_blocked"
-              : "revoke_access_and_kick_group_expired",
+              : !hasAccess
+                ? "revoke_access_and_kick_group_expired"
+                : "deny_bot_consultation_lms_only",
         }),
         { status: 200, headers: jsonHeaders },
       );

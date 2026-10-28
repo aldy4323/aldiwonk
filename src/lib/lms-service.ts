@@ -8,7 +8,7 @@
  */
 
 import { supabase } from "./supabase";
-import { fetchMemberships, formatInWIB } from "./membership-service";
+import { fetchMemberships, formatInWIB, resolveEntitlementType, type EntitlementType } from "./membership-service";
 
 export { formatInWIB };
 
@@ -81,11 +81,12 @@ export interface LmsSession {
   session_token: string;
   member_name: string;
   expires_at: string;
-  membership_end_at?: string;
-  package_days?: number;
-  status?: string;
-  tier?: "free" | "vip";
-  source?: string;
+  membership_end_at?: string | undefined;
+  package_days?: number | undefined;
+  status?: string | undefined;
+  tier?: "free" | "vip" | undefined;
+  source?: string | undefined;
+  entitlement_type?: EntitlementType | undefined;
 }
 
 export interface MemberInfo {
@@ -95,8 +96,9 @@ export interface MemberInfo {
   membership_end_at: string;
   package_days: number;
   is_active: boolean;
-  tier?: "free" | "vip";
-  source?: string;
+  tier?: "free" | "vip" | undefined;
+  source?: string | undefined;
+  entitlement_type?: EntitlementType | undefined;
 }
 
 // ── Default Curated Content for Bunda Pemulihan Luka Batin ───
@@ -562,7 +564,7 @@ export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | n
 
       const { data: membership, error: memberErr } = await supabase
         .from("memberships")
-        .select("name, phone_number, status, membership_end_at, package_days, is_blocked")
+        .select("name, phone_number, status, membership_end_at, package_days, is_blocked, notes")
         .in("phone_number", phoneVariants)
         .order("membership_end_at", { ascending: false })
         .limit(1)
@@ -583,6 +585,7 @@ export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | n
           membership_end_at: membership.membership_end_at,
           package_days: Number(membership.package_days) || 30,
           is_active: !membership.is_blocked && !isExpired,
+          entitlement_type: resolveEntitlementType(membership as any),
         };
       }
     } catch (err) {
@@ -617,6 +620,7 @@ export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | n
         membership_end_at: match.membership_end_at,
         package_days: Number(match.package_days) || 30,
         is_active: !match.is_blocked && !isExpired,
+        entitlement_type: resolveEntitlementType(match),
       };
     }
   } catch (err) {
@@ -887,6 +891,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
     package_days: member.package_days,
     status: member.status,
     tier: "vip",
+    entitlement_type: member.entitlement_type,
   };
 
   setLmsSession(session);

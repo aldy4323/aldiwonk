@@ -1382,8 +1382,8 @@
           <div class="option-details">
             <div class="plan-header-row">
               <div class="plan-title-box">
-                <span class="plan-name">Paket Ruang Terapi Mandiri</span>
-                <span class="plan-type-tag">Materi Mandiri • Tanpa Pendampingan Chat</span>
+                <span class="plan-name">Program Pemulihan Mandiri 7 Hari</span>
+                <span class="plan-type-tag">Akses LMS 7 hari • Belajar mandiri • Tanpa pendampingan</span>
               </div>
               <div class="plan-standard-price">
                 <span class="currency">Rp</span>
@@ -1391,12 +1391,12 @@
               </div>
             </div>
             <p class="option-desc">
-              Akses penuh Video Teknik 30 Menit Melepaskan Luka Batin + Audio Penenang Tidur Jam 2 Dini Hari. Dipelajari mandiri di kamar tidur kapan saja.
+              Akses LMS 7 hari penuh: Video Teknik 30 Menit Melepaskan Luka Batin + Audio Penenang Tidur Jam 2 Dini Hari. Belajar mandiri tanpa pendampingan chat / bot WhatsApp (Entitlement: lms_only).
             </p>
           </div>
         </label>
 
-        <!-- OPSI 2: 97RB LENGKAP DENGAN TEMAN SIAGA 24 JAM (BEST DEAL) -->
+        <!-- OPSI 2: 97RB SPECIAL BONUS (BEST DEAL) -->
         <label class="pricing-option selected" id="opt-didampingi" onclick="selectPlan('didampingi')">
           <input type="radio" name="plan" id="radio-didampingi" class="option-radio" checked>
           <div class="option-details">
@@ -1406,13 +1406,13 @@
               <span class="badge-best-deal">
                 <span class="badge-icon">⭐</span> REKOMENDASI UTAMA • BEST DEAL
               </span>
-              <span class="badge-hemat-pill">HEMAT 95%</span>
+              <span class="badge-hemat-pill">PENDAMPINGAN PENUH</span>
             </div>
 
             <!-- PACKAGE TITLE & SUBTITLE -->
             <div class="deal-header">
-              <div class="deal-main-title">Paket Lengkap + Teman Siaga 24 Jam</div>
-              <div class="deal-sub-title">Akses Penuh Video Terapi + 7 Hari Didampingi Menemani Curhat Jam 2 Dini Hari</div>
+              <div class="deal-main-title">Paket 7 Hari Special Bonus</div>
+              <div class="deal-sub-title">Akses LMS 7 hari yang sama, Plus pendampingan penuh akar luka batin + konsultasi japri via nomor premium</div>
             </div>
 
             <!-- HERO PRICE SPOTLIGHT CARD -->
@@ -1513,8 +1513,8 @@
       </div>
 
       <!-- TOMBOL CHECKOUT -->
-      <a href="https://mayar.link" id="btn-checkout" target="_blank" class="btn-submit">
-        Mulai Pemulihan + Teman Siaga — Rp 97.000
+      <a href="/belajar?plan=premium_companion" id="btn-checkout" class="btn-submit">
+        Pilih Paket 7 Hari Special Bonus — Rp 97.000
       </a>
 
       <div class="guarantee-pills">
@@ -1586,15 +1586,15 @@
         optMandiri.classList.add('selected');
         optDidampingi.classList.remove('selected');
         radioMandiri.checked = true;
-        btnCheckout.innerText = "Ambil Paket Mandiri — Rp 56.000";
-        btnCheckout.href = "https://mayar.link";
+        btnCheckout.innerText = "Ambil Program Pemulihan Mandiri 7 Hari — Rp 56.000";
+        btnCheckout.href = "/belajar?plan=lms_only";
         floatingPrice.innerText = "Rp 56.000";
       } else {
         optDidampingi.classList.add('selected');
         optMandiri.classList.remove('selected');
         radioDidampingi.checked = true;
-        btnCheckout.innerText = "Mulai Pemulihan + Teman Siaga — Rp 97.000";
-        btnCheckout.href = "https://mayar.link";
+        btnCheckout.innerText = "Pilih Paket 7 Hari Special Bonus — Rp 97.000";
+        btnCheckout.href = "/belajar?plan=premium_companion";
         floatingPrice.innerText = "Rp 97.000";
       }
     }

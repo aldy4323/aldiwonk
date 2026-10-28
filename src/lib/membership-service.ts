@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 export type PackageDays = 7 | 10 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
 export type HermesWaStatus = "pending" | "success" | "failed";
+export type EntitlementType = "lms_only" | "premium_companion";
 
 export interface MembershipRecord {
   id: string;
@@ -11,6 +12,7 @@ export interface MembershipRecord {
   phone_number: string;
   old_phone_numbers: string[];
   status: MembershipStatus;
+  entitlement_type?: EntitlementType;
   is_blocked: boolean;
   blocked_reason?: string | null;
   blocked_at?: string | null;
@@ -35,6 +37,7 @@ export interface MembershipTransaction {
   amount: number;
   status: string;
   package_days: PackageDays;
+  entitlement_type?: EntitlementType;
   days_added: number;
   prev_end_at?: string | null;
   new_end_at: string;
@@ -48,6 +51,7 @@ export interface MayarProductMapping {
   product_id: string;
   product_name: string;
   package_days: PackageDays;
+  entitlement_type?: EntitlementType;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -404,8 +408,42 @@ export function addDaysToISO(baseDateISO: string, days: number): string {
   return end.toISOString();
 }
 
-// Initial Default Seed Data for Local Fallback Mode
+// Initial Default Seed Data for Local Fallback Mode & E2E Testing
 const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
+  {
+    id: "mem-test-lms-only",
+    customer_id: "CUST-TEST-MANDIRI-56K",
+    name: "Uji Coba Mandiri (LMS Only)",
+    phone_number: "6281288880001",
+    old_phone_numbers: [],
+    status: "active",
+    entitlement_type: "lms_only",
+    is_blocked: false,
+    membership_start_at: new Date().toISOString(),
+    membership_end_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+    package_days: 7,
+    notes: "[Entitlement: lms_only] Program Pemulihan Mandiri 7 Hari — Akses LMS 7 hari tanpa pendampingan bot (Data Uji)",
+    is_test_data: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "mem-test-premium",
+    customer_id: "CUST-TEST-BONUS-97K",
+    name: "Uji Coba Special Bonus (Premium)",
+    phone_number: "6281288880002",
+    old_phone_numbers: [],
+    status: "active",
+    entitlement_type: "premium_companion",
+    is_blocked: false,
+    membership_start_at: new Date().toISOString(),
+    membership_end_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+    package_days: 7,
+    notes: "[Entitlement: premium_companion] Paket 7 Hari Special Bonus — Akses LMS + Pendampingan Bot Premium (Data Uji)",
+    is_test_data: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
   {
     id: "mem-seed-1",
     customer_id: "CUST-1001",
@@ -413,6 +451,7 @@ const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
     phone_number: "6280000000001",
     old_phone_numbers: [],
     status: "active",
+    entitlement_type: "premium_companion",
     is_blocked: false,
     membership_start_at: new Date().toISOString(),
     membership_end_at: new Date(Date.now() + 30 * 86400000).toISOString(),
@@ -429,6 +468,7 @@ const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
     phone_number: "6289876543210",
     old_phone_numbers: [],
     status: "active",
+    entitlement_type: "premium_companion",
     is_blocked: false,
     membership_start_at: new Date(Date.now() - 5 * 86400000).toISOString(),
     membership_end_at: new Date(Date.now() + 2 * 86400000).toISOString(),
@@ -442,10 +482,31 @@ const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
 
 const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
   {
+    id: "map-mandiri-7d",
+    product_id: "https://aldi-wonk-aksan.myr.id/pl/program-pemulihan-mandiri-7-hari",
+    product_name: "Program Pemulihan Mandiri 7 Hari (Rp56.000)",
+    package_days: 7,
+    entitlement_type: "lms_only",
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "map-special-bonus-7d",
+    product_id: "https://aldi-wonk-aksan.myr.id/pl/paket-7-hari-special-bonus",
+    product_name: "Paket 7 Hari Special Bonus (Rp97.000)",
+    package_days: 7,
+    entitlement_type: "premium_companion",
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
     id: "map-starter-7d",
     product_id: "https://aldi-wonk-aksan.myr.id/pl/membership-starter-teman-move-on/",
     product_name: "Membership Starter Teman Move On (7 Hari)",
     package_days: 7,
+    entitlement_type: "premium_companion",
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -455,6 +516,7 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
     product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-10-hari-konsultasi-luka-batin",
     product_name: "Pendampingan 10 Hari Konsultasi Luka Batin (10 Hari)",
     package_days: 10,
+    entitlement_type: "premium_companion",
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -464,6 +526,7 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
     product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin",
     product_name: "Pendampingan 30 Hari Konsultasi Luka Batin (30 Hari)",
     package_days: 30,
+    entitlement_type: "premium_companion",
     is_active: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -545,11 +608,12 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
         const eff = calculateEffectiveStatus(m.membership_end_at, m.is_blocked);
         return m.status !== eff;
       });
-      if (outOfDate.length > 0) {
+      if (outOfDate.length > 0 && supabase) {
+        const client = supabase;
         Promise.all(
           outOfDate.map((o: any) => {
             const eff = calculateEffectiveStatus(o.membership_end_at, o.is_blocked);
-            return supabase
+            return client
               .from("memberships")
               .update({ status: eff, updated_at: new Date().toISOString() })
               .eq("id", o.id);
@@ -586,7 +650,295 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
   return merged.map((m) => ({
     ...m,
     status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
+    entitlement_type: resolveEntitlementType(m),
   }));
+}
+
+/**
+ * Safely resolves member's entitlement type:
+ * - Returns "lms_only" if explicitly set or if notes indicate Mandiri/lms_only
+ * - Returns "premium_companion" if explicitly set or if notes indicate Special Bonus/companion/didampingi
+ * - Fallback to "premium_companion" per business rule:
+ *   "nilai lain di luar lms_only|lms|mandiri akan diperlakukan premium oleh gerbang bot"
+ */
+export function resolveEntitlementType(m: {
+  entitlement_type?: string | null;
+  notes?: string | null;
+}): EntitlementType {
+  const rawType = (m.entitlement_type || "").trim().toLowerCase();
+  if (rawType === "lms_only" || rawType === "lms" || rawType === "mandiri") {
+    return "lms_only";
+  }
+  if (rawType === "premium_companion") {
+    return "premium_companion";
+  }
+
+  const notes = m.notes || "";
+  // Check for the most recent [Entitlement: ...] tag in the notes history
+  const tagMatches = Array.from(notes.matchAll(/\[entitlement:\s*([a-zA-Z0-9_]+)\]/gi));
+  if (tagMatches.length > 0) {
+    const lastTag = tagMatches[tagMatches.length - 1]![1]!.toLowerCase().trim();
+    if (lastTag === "lms_only" || lastTag === "mandiri" || lastTag === "lms") {
+      return "lms_only";
+    }
+    if (lastTag === "premium_companion") {
+      return "premium_companion";
+    }
+  }
+
+  // Check the latest segment if notes has multiple entries separated by |
+  const notesLower = notes.toLowerCase();
+  const segments = notesLower.split("|").map((s) => s.trim()).filter(Boolean);
+  const lastSegment = segments[segments.length - 1] || notesLower;
+
+  if (
+    lastSegment.includes("pemulihan mandiri") ||
+    lastSegment.includes("paket mandiri") ||
+    lastSegment.includes("lms_only") ||
+    lastSegment.includes("56.000") ||
+    lastSegment.includes("56000")
+  ) {
+    return "lms_only";
+  }
+
+  if (
+    lastSegment.includes("special bonus") ||
+    lastSegment.includes("premium_companion") ||
+    lastSegment.includes("teman siaga") ||
+    lastSegment.includes("pendampingan") ||
+    lastSegment.includes("97.000") ||
+    lastSegment.includes("97000")
+  ) {
+    return "premium_companion";
+  }
+
+  if (
+    notesLower.includes("pemulihan mandiri") ||
+    notesLower.includes("paket mandiri") ||
+    notesLower.includes("lms_only")
+  ) {
+    return "lms_only";
+  }
+
+  // Fallback per rule: non-mandiri treated as premium
+  return "premium_companion";
+}
+
+/**
+ * Unified Direct Checkout & Renewal Function
+ * Born at checkout and carried through to API response.
+ * Handles both new purchases and renewals for:
+ * 1. Program Pemulihan Mandiri 7 Hari (Rp56.000 -> lms_only)
+ * 2. Paket 7 Hari Special Bonus (Rp97.000 -> premium_companion)
+ */
+export async function createOrRenewMembershipCheckout(input: {
+  name: string;
+  phone_number: string;
+  email?: string;
+  entitlement_type: EntitlementType;
+  amount?: number;
+  payment_channel?: string;
+  is_test_data?: boolean;
+}): Promise<{
+  success: boolean;
+  customer?: MembershipRecord;
+  customer_id?: string;
+  is_renewal?: boolean;
+  message?: string;
+  error?: string;
+}> {
+  const cleanName = (input.name || "Member").trim();
+  const normalizedPhone = normalizePhoneNumber(input.phone_number);
+
+  if (!normalizedPhone || !isValidIndonesianPhoneNumber(normalizedPhone)) {
+    return {
+      success: false,
+      error: "Nomor WhatsApp tidak valid. Gunakan format nomor Indonesia aktif (contoh: 0812-3456-7890).",
+    };
+  }
+
+  const entitlement: EntitlementType =
+    input.entitlement_type === "lms_only" ? "lms_only" : "premium_companion";
+  const packageName =
+    entitlement === "lms_only"
+      ? "Program Pemulihan Mandiri 7 Hari"
+      : "Paket 7 Hari Special Bonus";
+  const defaultAmount = entitlement === "lms_only" ? 56000 : 97000;
+  const effectiveAmount = input.amount || defaultAmount;
+  const packageDays: PackageDays = 7;
+
+  const memberships = await fetchMemberships();
+  const cleanPhoneInput = normalizedPhone.replace(/\D/g, "");
+  const existing = memberships.find((m) => {
+    const p = (m.phone_number || "").replace(/\D/g, "");
+    const oldP = (m.old_phone_numbers || []).some(
+      (old) => (old || "").replace(/\D/g, "") === cleanPhoneInput,
+    );
+    return p === cleanPhoneInput || oldP;
+  });
+
+  const now = new Date();
+  const isRenewal = Boolean(existing);
+  let customerId: string;
+  let prevEndAt: string;
+  let newEndAt: string;
+  const formattedNotes = `Checkout: ${packageName} (Rp ${effectiveAmount.toLocaleString("id-ID")})${input.email ? ` | Email: ${input.email}` : ""}`;
+
+  let finalCustomer: MembershipRecord;
+
+  if (existing) {
+    customerId = existing.customer_id;
+    prevEndAt = existing.membership_end_at;
+    // Per rule: Renewals add 7 days without altering existing valid active time
+    newEndAt = addDaysToISO(prevEndAt, packageDays);
+    const updatedStatus = existing.is_blocked ? "blocked" : "active";
+    const effectiveName = cleanName && cleanName !== "Member" ? cleanName : existing.name;
+
+    // Clean prior entitlement tag and prepend the new current entitlement tag
+    const cleanOldNotes = existing.notes
+      ? existing.notes.replace(/\[entitlement:\s*[^\]]+\]\s*/gi, "").trim()
+      : "";
+    const mergedNotes = `[Entitlement: ${entitlement}] ${cleanOldNotes ? `${cleanOldNotes} | ` : ""}${formattedNotes}`;
+
+    if (supabase) {
+      const updatePayload: any = {
+        name: effectiveName,
+        phone_number: normalizedPhone,
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        status: updatedStatus,
+        entitlement_type: entitlement,
+        notes: mergedNotes,
+        updated_at: now.toISOString(),
+      };
+
+      const { error } = await supabase
+        .from("memberships")
+        .update(updatePayload)
+        .eq("id", existing.id);
+
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete updatePayload.entitlement_type;
+        await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
+      }
+    }
+
+    finalCustomer = {
+      ...existing,
+      name: effectiveName,
+      phone_number: normalizedPhone,
+      membership_end_at: newEndAt,
+      package_days: packageDays,
+      status: updatedStatus,
+      entitlement_type: entitlement,
+      notes: mergedNotes,
+      updated_at: now.toISOString(),
+    };
+
+    const localList = getLocalItem<MembershipRecord[]>(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      INITIAL_SEED_MEMBERSHIPS,
+    );
+    const updatedLocal = localList.map((m) =>
+      m.id === existing!.id || m.phone_number === normalizedPhone ? finalCustomer : m,
+    );
+    setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedLocal);
+  } else {
+    // New customer purchase
+    customerId = generateCustomerId();
+    prevEndAt = now.toISOString();
+    newEndAt = addDaysToISO(prevEndAt, packageDays);
+
+    finalCustomer = {
+      id: "mem-" + Date.now(),
+      customer_id: customerId,
+      name: cleanName,
+      phone_number: normalizedPhone,
+      old_phone_numbers: [],
+      status: "active",
+      is_blocked: false,
+      membership_start_at: now.toISOString(),
+      membership_end_at: newEndAt,
+      package_days: packageDays,
+      entitlement_type: entitlement,
+      notes: formattedNotes,
+      is_test_data: Boolean(input.is_test_data),
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    };
+
+    if (supabase) {
+      const insertPayload: any = {
+        customer_id: customerId,
+        name: cleanName,
+        phone_number: normalizedPhone,
+        old_phone_numbers: [],
+        status: "active",
+        is_blocked: false,
+        membership_start_at: now.toISOString(),
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        entitlement_type: entitlement,
+        notes: formattedNotes,
+        is_test_data: Boolean(input.is_test_data),
+      };
+
+      const { error } = await supabase.from("memberships").insert(insertPayload);
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete insertPayload.entitlement_type;
+        await supabase.from("memberships").insert(insertPayload);
+      }
+    }
+
+    const localList = getLocalItem<MembershipRecord[]>(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      INITIAL_SEED_MEMBERSHIPS,
+    );
+    localList.unshift(finalCustomer);
+    setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
+  }
+
+  // Record Transaction & enqeueue Hermes if premium companion
+  const txId = `TX-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  await recordTransactionAndHermes({
+    membership_id: finalCustomer.id,
+    customer_id: customerId,
+    phone_number: normalizedPhone,
+    transaction_id: txId,
+    payment_channel: input.payment_channel || "checkout_belajar",
+    product_name: packageName,
+    package_days: packageDays,
+    days_added: packageDays,
+    prev_end_at: prevEndAt,
+    new_end_at: newEndAt,
+    amount: effectiveAmount,
+    is_test_data: Boolean(input.is_test_data),
+    hermes_action: entitlement === "premium_companion" ? "grant_access" : undefined,
+  });
+
+  await logAdminAction(
+    isRenewal ? "RENEWAL_CHECKOUT" : "NEW_PURCHASE_CHECKOUT",
+    customerId,
+    {
+      name: finalCustomer.name,
+      phone_number: normalizedPhone,
+      entitlement_type: entitlement,
+      package_name: packageName,
+      amount: effectiveAmount,
+      is_renewal: isRenewal,
+      new_end_at: newEndAt,
+    },
+  );
+
+  return {
+    success: true,
+    customer: finalCustomer,
+    customer_id: customerId,
+    is_renewal: isRenewal,
+    message: isRenewal
+      ? `Perpanjangan ${packageName} berhasil diaktifkan. Masa aktif bertambah 7 hari.`
+      : `Pendaftaran ${packageName} berhasil diaktifkan selama 7 hari.`,
+  };
 }
 
 /**
@@ -596,6 +948,7 @@ export async function createManualMembership(payload: {
   name: string;
   phone_number: string;
   package_days: PackageDays;
+  entitlement_type?: EntitlementType;
   notes?: string;
   is_test_data?: boolean;
 }): Promise<MembershipRecord> {
@@ -603,6 +956,13 @@ export async function createManualMembership(payload: {
   const now = new Date();
   const endAt = addDaysToISO(now.toISOString(), payload.package_days);
   const customerId = generateCustomerId();
+  const entitlement: EntitlementType =
+    payload.entitlement_type ||
+    (payload.notes?.toLowerCase().includes("mandiri") || payload.notes?.toLowerCase().includes("lms_only")
+      ? "lms_only"
+      : "premium_companion");
+
+  const notesWithTag = `[Entitlement: ${entitlement}] ${payload.notes ? payload.notes : ""}`.trim();
 
   const newRecord: MembershipRecord = {
     id: "mem-" + Date.now(),
@@ -615,51 +975,80 @@ export async function createManualMembership(payload: {
     membership_start_at: now.toISOString(),
     membership_end_at: endAt,
     package_days: payload.package_days,
-    notes: payload.notes || null,
+    entitlement_type: entitlement,
+    notes: notesWithTag || null,
     is_test_data: Boolean(payload.is_test_data),
     created_at: now.toISOString(),
     updated_at: now.toISOString(),
   };
 
   if (supabase) {
-    const { data, error } = await supabase
+    const insertPayload: any = {
+      customer_id: customerId,
+      name: payload.name.trim(),
+      phone_number: normalizedPhone,
+      old_phone_numbers: [],
+      status: "active",
+      is_blocked: false,
+      membership_start_at: now.toISOString(),
+      membership_end_at: endAt,
+      package_days: payload.package_days,
+      entitlement_type: entitlement,
+      notes: notesWithTag || null,
+      is_test_data: Boolean(payload.is_test_data),
+    };
+
+    let { data, error } = await supabase
       .from("memberships")
-      .insert({
-        customer_id: customerId,
-        name: payload.name.trim(),
-        phone_number: normalizedPhone,
-        old_phone_numbers: [],
-        status: "active",
-        is_blocked: false,
-        membership_start_at: now.toISOString(),
-        membership_end_at: endAt,
-        package_days: payload.package_days,
-        notes: payload.notes || null,
-        is_test_data: Boolean(payload.is_test_data),
-      })
+      .insert(insertPayload)
       .select()
       .single();
 
+    if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+      delete insertPayload.entitlement_type;
+      const retry = await supabase.from("memberships").insert(insertPayload).select().single();
+      data = retry.data;
+      error = retry.error;
+    }
+
     if (!error && data) {
-      await recordTransactionAndHermes({
-        membership_id: data.id,
-        customer_id: customerId,
-        phone_number: normalizedPhone,
-        transaction_id: `MANUAL-${Date.now()}`,
-        payment_channel: "manual_admin",
-        package_days: payload.package_days,
-        days_added: payload.package_days,
-        prev_end_at: now.toISOString(),
-        new_end_at: endAt,
-        amount: 0,
-        is_test_data: Boolean(payload.is_test_data),
-        hermes_action: "grant_access",
-      });
+      if (entitlement === "premium_companion") {
+        await recordTransactionAndHermes({
+          membership_id: data.id,
+          customer_id: customerId,
+          phone_number: normalizedPhone,
+          transaction_id: `MANUAL-${Date.now()}`,
+          payment_channel: "manual_admin",
+          package_days: payload.package_days,
+          days_added: payload.package_days,
+          prev_end_at: now.toISOString(),
+          new_end_at: endAt,
+          amount: 0,
+          is_test_data: Boolean(payload.is_test_data),
+          hermes_action: "grant_access",
+        });
+      } else {
+        await recordTransactionAndHermes({
+          membership_id: data.id,
+          customer_id: customerId,
+          phone_number: normalizedPhone,
+          transaction_id: `MANUAL-${Date.now()}`,
+          payment_channel: "manual_admin",
+          package_days: payload.package_days,
+          days_added: payload.package_days,
+          prev_end_at: now.toISOString(),
+          new_end_at: endAt,
+          amount: 0,
+          is_test_data: Boolean(payload.is_test_data),
+          hermes_action: "grant_access",
+        }).catch(() => {});
+      }
 
       await logAdminAction("CREATE_MEMBERSHIP", customerId, {
         name: payload.name,
         phone_number: normalizedPhone,
         package_days: payload.package_days,
+        entitlement_type: entitlement,
         is_test_data: payload.is_test_data,
       });
 
@@ -667,6 +1056,7 @@ export async function createManualMembership(payload: {
         ...data,
         old_phone_numbers: [],
         status: "active",
+        entitlement_type: entitlement,
       };
     }
   }
@@ -1106,7 +1496,7 @@ async function recordTransactionAndHermes(payload: {
   new_end_at: string;
   raw_payload?: any;
   is_test_data: boolean;
-  hermes_action: "grant_access" | "revoke_access";
+  hermes_action?: "grant_access" | "revoke_access" | undefined;
 }) {
   const txRecord: MembershipTransaction = {
     id: "tx-" + Date.now(),
@@ -1152,17 +1542,19 @@ async function recordTransactionAndHermes(payload: {
   txList.unshift(txRecord);
   setLocalItem(LOCAL_STORAGE_TX_KEY, txList);
 
-  await addHermesLog({
-    membership_id: payload.membership_id ?? null,
-    customer_id: payload.customer_id,
-    phone_number: payload.phone_number,
-    action: payload.hermes_action,
-    wa_status: "pending",
-    group_action:
-      payload.hermes_action === "grant_access"
-        ? `Undangan grup & akses diberikan (${payload.package_days} Hari)`
-        : "Dijadwalkan dikeluarkan dari grup",
-  });
+  if (payload.hermes_action) {
+    await addHermesLog({
+      membership_id: payload.membership_id ?? null,
+      customer_id: payload.customer_id,
+      phone_number: payload.phone_number,
+      action: payload.hermes_action,
+      wa_status: "pending",
+      group_action:
+        payload.hermes_action === "grant_access"
+          ? `Undangan grup & akses diberikan (${payload.package_days} Hari)`
+          : "Dijadwalkan dikeluarkan dari grup",
+    });
+  }
 }
 
 /**
@@ -1176,7 +1568,26 @@ export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      return data;
+      return data.map((m: any) => {
+        let ent: EntitlementType = (m.entitlement_type as EntitlementType) || "premium_companion";
+        if (!m.entitlement_type) {
+          const combined = `${m.product_id || ""} ${m.product_name || ""}`.toLowerCase();
+          if (
+            combined.includes("mandiri") ||
+            combined.includes("56000") ||
+            combined.includes("lms_only") ||
+            combined.includes("[entitlement: lms_only]")
+          ) {
+            ent = "lms_only";
+          } else {
+            ent = "premium_companion";
+          }
+        }
+        return {
+          ...m,
+          entitlement_type: ent,
+        };
+      });
     }
   }
 
@@ -1195,29 +1606,50 @@ export async function saveMayarMapping(mapping: {
   product_id: string;
   product_name: string;
   package_days: PackageDays;
+  entitlement_type?: EntitlementType | undefined;
 }): Promise<boolean> {
   const cleanProductId = mapping.product_id.trim();
-  const cleanName = mapping.product_name.trim();
+  const entType: EntitlementType = mapping.entitlement_type || "premium_companion";
+  let cleanName = mapping.product_name.trim();
+
+  // Strip any old tag and attach standard [Entitlement: <type>] tag
+  cleanName = cleanName.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim();
+  const taggedName = `${cleanName} [Entitlement: ${entType}]`;
 
   if (supabase) {
-    const { error } = await supabase.from("mayar_product_mappings").upsert(
+    // Attempt upsert with entitlement_type column
+    const { error: upsertErr } = await supabase.from("mayar_product_mappings").upsert(
       {
         product_id: cleanProductId,
-        product_name: cleanName,
+        product_name: taggedName,
         package_days: mapping.package_days,
+        entitlement_type: entType,
         is_active: true,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "product_id" },
     );
 
-    if (!error) {
-      await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
-        product_id: cleanProductId,
-        package_days: mapping.package_days,
-      });
-      return true;
+    if (upsertErr) {
+      // If column doesn't exist yet in remote schema cache, fallback to saving without the column
+      await supabase.from("mayar_product_mappings").upsert(
+        {
+          product_id: cleanProductId,
+          product_name: taggedName,
+          package_days: mapping.package_days,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "product_id" },
+      );
     }
+
+    await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
+      product_id: cleanProductId,
+      package_days: mapping.package_days,
+      entitlement_type: entType,
+    });
+    return true;
   }
 
   const local = getLocalItem<MayarProductMapping[]>(
@@ -1232,8 +1664,9 @@ export async function saveMayarMapping(mapping: {
     local[existingIdx] = {
       id: item.id,
       product_id: item.product_id,
-      product_name: cleanName,
+      product_name: taggedName,
       package_days: mapping.package_days,
+      entitlement_type: entType,
       is_active: item.is_active,
       created_at: item.created_at,
       updated_at: now,
@@ -1242,8 +1675,9 @@ export async function saveMayarMapping(mapping: {
     local.unshift({
       id: "map-" + Date.now(),
       product_id: cleanProductId,
-      product_name: cleanName,
+      product_name: taggedName,
       package_days: mapping.package_days,
+      entitlement_type: entType,
       is_active: true,
       created_at: now,
       updated_at: now,
@@ -1254,6 +1688,7 @@ export async function saveMayarMapping(mapping: {
   await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
     product_id: cleanProductId,
     package_days: mapping.package_days,
+    entitlement_type: entType,
   });
 
   return true;
@@ -1565,8 +2000,9 @@ export function resolveMayarPackageDays(
   mappings: MayarProductMapping[] = [],
 ): {
   packageDays: PackageDays;
+  entitlementType: EntitlementType;
   reason: string;
-  matchedMapping?: MayarProductMapping;
+  matchedMapping?: MayarProductMapping | undefined;
 } {
   const d = data || {};
   const p = payload || {};
@@ -1595,6 +2031,8 @@ export function resolveMayarPackageDays(
       "",
   ).trim();
 
+  const rawAmount = Number(d.amount || d.totalAmount || p.amount || 0);
+
   const cleanProdId = rawProdId.toLowerCase();
   const cleanProdName = rawProdName.toLowerCase();
   const prodDesc = String(d.productDescription || d.product_description || "").toLowerCase();
@@ -1612,69 +2050,56 @@ export function resolveMayarPackageDays(
     String(p.linkUrl || "").toLowerCase(),
   ].join(" ");
 
-  // Step 1: Detect explicit duration from canonical links and clear title/slug patterns
-  const has10DayExplicit =
-    combinedProductText.includes("pendampingan-10-hari-konsultasi-luka-batin") ||
-    combinedProductText.includes("pendampingan-10-hari") ||
-    /\b(10-hari|10\s*hari|10d|sepuluh\s*hari)\b/i.test(cleanProdName) ||
-    (/\b(10-hari|10\s*hari|10d|sepuluh\s*hari)\b/i.test(combinedProductText) &&
-      !/\b(30-hari|30\s*hari|30d)\b/i.test(combinedProductText));
+  // Step 1: Detect explicit Mandiri 7 Hari (Rp 56.000 / lms_only)
+  const isMandiriMatch =
+    rawAmount === 56000 ||
+    combinedProductText.includes("program-pemulihan-mandiri") ||
+    combinedProductText.includes("pemulihan-mandiri") ||
+    combinedProductText.includes("pemulihan mandiri") ||
+    combinedProductText.includes("lms_only") ||
+    combinedProductText.includes("lms-only") ||
+    (/\bmandiri\b/i.test(combinedProductText) && !combinedProductText.includes("bonus"));
 
-  if (has10DayExplicit) {
+  if (isMandiriMatch) {
     const matched = mappings.find(
       (m) =>
-        m.package_days === 10 &&
-        (m.product_id.toLowerCase().includes("10-hari") ||
-          m.product_name.toLowerCase().includes("10")),
-    );
-    return {
-      packageDays: 10,
-      reason: "canonical_10_hari_match",
-      matchedMapping: matched,
-    };
-  }
-
-  const has30DayExplicit =
-    combinedProductText.includes("pendampingan-30-hari-konsultasi-luka-batin") ||
-    combinedProductText.includes("pendampingan-30-hari") ||
-    /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(cleanProdName) ||
-    /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(combinedProductText);
-
-  if (has30DayExplicit) {
-    const matched = mappings.find(
-      (m) =>
-        m.package_days === 30 &&
-        (m.product_id.toLowerCase().includes("30-hari") ||
-          m.product_name.toLowerCase().includes("30")),
-    );
-    return {
-      packageDays: 30,
-      reason: "canonical_30_hari_match",
-      matchedMapping: matched,
-    };
-  }
-
-  const has7DayExplicit =
-    combinedProductText.includes("membership-starter-teman-move-on") ||
-    combinedProductText.includes("teman-move-on") ||
-    /\b(7-hari|7\s*hari|7d|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(cleanProdName) ||
-    /\b(7-hari|7\s*hari|7d|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText);
-
-  if (has7DayExplicit) {
-    const matched = mappings.find(
-      (m) =>
-        m.package_days === 7 &&
-        (m.product_id.toLowerCase().includes("starter") ||
-          m.product_name.toLowerCase().includes("7")),
+        m.entitlement_type === "lms_only" ||
+        m.product_id.toLowerCase().includes("mandiri") ||
+        m.product_name.toLowerCase().includes("mandiri"),
     );
     return {
       packageDays: 7,
-      reason: "canonical_7_hari_match",
+      entitlementType: "lms_only",
+      reason: "canonical_mandiri_56k_match",
       matchedMapping: matched,
     };
   }
 
-  // Step 2: Match against custom mappings from database (ensuring direct ID or URL match)
+  // Step 2: Detect explicit Special Bonus 7 Hari (Rp 97.000 / premium_companion)
+  const isSpecialBonusMatch =
+    rawAmount === 97000 ||
+    combinedProductText.includes("paket-7-hari-special-bonus") ||
+    combinedProductText.includes("special-bonus") ||
+    combinedProductText.includes("special bonus") ||
+    combinedProductText.includes("teman-siaga") ||
+    combinedProductText.includes("teman siaga");
+
+  if (isSpecialBonusMatch) {
+    const matched = mappings.find(
+      (m) =>
+        m.entitlement_type === "premium_companion" ||
+        m.product_id.toLowerCase().includes("bonus") ||
+        m.product_name.toLowerCase().includes("bonus"),
+    );
+    return {
+      packageDays: 7,
+      entitlementType: "premium_companion",
+      reason: "canonical_special_bonus_97k_match",
+      matchedMapping: matched,
+    };
+  }
+
+  // Step 3: Match against custom mappings from database (direct ID, URL or slug match)
   const getSlug = (str: string): string => {
     if (!str) return "";
     try {
@@ -1698,24 +2123,90 @@ export function resolveMayarPackageDays(
     ) {
       return {
         packageDays: m.package_days,
+        entitlementType: m.entitlement_type || "premium_companion",
         reason: `custom_mapping_matched_${m.product_id}`,
         matchedMapping: m,
       };
     }
   }
 
-  // Step 3: Fallback regex on combined text
-  if (/\b(10|10d|10-hari|10\s*hari|sepuluh\s*hari)\b/i.test(combinedProductText)) {
-    return { packageDays: 10, reason: "regex_10_hari_fallback" };
-  }
-  if (/\b(7|7d|7-hari|7\s*hari|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText)) {
-    return { packageDays: 7, reason: "regex_7_hari_fallback" };
-  }
-  if (/\b(30|30d|30-hari|30\s*hari|tiga\s*puluh\s*hari|1\s*bulan|sebulan|vip|monthly)\b/i.test(combinedProductText)) {
-    return { packageDays: 30, reason: "regex_30_hari_fallback" };
+  // Step 4: Detect explicit durations (10-hari or 30-hari)
+  const has10DayExplicit =
+    combinedProductText.includes("pendampingan-10-hari-konsultasi-luka-batin") ||
+    combinedProductText.includes("pendampingan-10-hari") ||
+    /\b(10-hari|10\s*hari|10d|sepuluh\s*hari)\b/i.test(cleanProdName) ||
+    (/\b(10-hari|10\s*hari|10d|sepuluh\s*hari)\b/i.test(combinedProductText) &&
+      !/\b(30-hari|30\s*hari|30d)\b/i.test(combinedProductText));
+
+  if (has10DayExplicit) {
+    const matched = mappings.find(
+      (m) =>
+        m.package_days === 10 &&
+        (m.product_id.toLowerCase().includes("10-hari") ||
+          m.product_name.toLowerCase().includes("10")),
+    );
+    return {
+      packageDays: 10,
+      entitlementType: "premium_companion",
+      reason: "canonical_10_hari_match",
+      matchedMapping: matched,
+    };
   }
 
-  return { packageDays: 30, reason: "default_30_hari_fallback" };
+  const has30DayExplicit =
+    combinedProductText.includes("pendampingan-30-hari-konsultasi-luka-batin") ||
+    combinedProductText.includes("pendampingan-30-hari") ||
+    /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(cleanProdName) ||
+    /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(combinedProductText);
+
+  if (has30DayExplicit) {
+    const matched = mappings.find(
+      (m) =>
+        m.package_days === 30 &&
+        (m.product_id.toLowerCase().includes("30-hari") ||
+          m.product_name.toLowerCase().includes("30")),
+    );
+    return {
+      packageDays: 30,
+      entitlementType: "premium_companion",
+      reason: "canonical_30_hari_match",
+      matchedMapping: matched,
+    };
+  }
+
+  const has7DayExplicit =
+    combinedProductText.includes("membership-starter-teman-move-on") ||
+    combinedProductText.includes("teman-move-on") ||
+    /\b(7-hari|7\s*hari|7d|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(cleanProdName) ||
+    /\b(7-hari|7\s*hari|7d|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText);
+
+  if (has7DayExplicit) {
+    const matched = mappings.find(
+      (m) =>
+        m.package_days === 7 &&
+        (m.product_id.toLowerCase().includes("starter") ||
+          m.product_name.toLowerCase().includes("7")),
+    );
+    return {
+      packageDays: 7,
+      entitlementType: "premium_companion",
+      reason: "canonical_7_hari_match",
+      matchedMapping: matched,
+    };
+  }
+
+  // Step 5: Fallback regex on combined text
+  if (/\b(10|10d|10-hari|10\s*hari|sepuluh\s*hari)\b/i.test(combinedProductText)) {
+    return { packageDays: 10, entitlementType: "premium_companion", reason: "regex_10_hari_fallback" };
+  }
+  if (/\b(7|7d|7-hari|7\s*hari|tujuh\s*hari|1\s*minggu|seminggu|starter)\b/i.test(combinedProductText)) {
+    return { packageDays: 7, entitlementType: "premium_companion", reason: "regex_7_hari_fallback" };
+  }
+  if (/\b(30|30d|30-hari|30\s*hari|tiga\s*puluh\s*hari|1\s*bulan|sebulan|vip|monthly)\b/i.test(combinedProductText)) {
+    return { packageDays: 30, entitlementType: "premium_companion", reason: "regex_30_hari_fallback" };
+  }
+
+  return { packageDays: 7, entitlementType: "premium_companion", reason: "default_7_hari_fallback" };
 }
 
 /**
@@ -1922,13 +2413,14 @@ export async function processMayarWebhook(
   const productName = data?.productName || data?.product?.name || "Konsultasi Premium Mayar";
   const amount = Number(data?.amount || data?.totalAmount || 0);
 
-  // 5. Map product to Package Days (7, 10, or 30 days) with strict verification
+  // 5. Map product to Package Days (7, 10, or 30 days) & Entitlement Type with strict verification
   const mappings = await fetchMayarMappings();
   const resolution = resolveMayarPackageDays(data, payload, mappings);
   const packageDays: PackageDays = resolution.packageDays;
+  const entitlementType: EntitlementType = resolution.entitlementType || "premium_companion";
 
   console.log(
-    `[Mayar Webhook] Verifikasi durasi: ${productName} (ID: ${productId}) -> Paket ${packageDays} Hari (Alasan: ${resolution.reason})`,
+    `[Mayar Webhook] Verifikasi durasi: ${productName} (ID: ${productId}) -> Paket ${packageDays} Hari, Tipe: ${entitlementType} (Alasan: ${resolution.reason})`,
   );
 
   // 6. Find or Create Customer Record (Primary lookup: WhatsApp phone number)
@@ -1976,8 +2468,8 @@ export async function processMayarWebhook(
 
   const isTestTransaction = Boolean(payload?.is_test || data?.is_test);
   const formattedNotes = rawEmail
-    ? `Email: ${rawEmail} | Transaksi Mayar: ${transactionId} | Registrasi otomatis via Webhook Mayar (${productName})`
-    : `Transaksi Mayar: ${transactionId} | Registrasi otomatis via Webhook Mayar (${productName})`;
+    ? `[Entitlement: ${entitlementType}] Email: ${rawEmail} | Transaksi Mayar: ${transactionId} | Registrasi otomatis via Webhook Mayar (${productName})`
+    : `[Entitlement: ${entitlementType}] Transaksi Mayar: ${transactionId} | Registrasi otomatis via Webhook Mayar (${productName})`;
 
   if (customer) {
     customerId = customer.customer_id;
@@ -1986,26 +2478,33 @@ export async function processMayarWebhook(
     isBlocked = customer.is_blocked;
 
     const updatedStatus = isBlocked ? "blocked" : "active";
-
     const effectiveName = rawName && rawName !== "Pelanggan Mayar" ? rawName : customer.name;
 
     if (supabase) {
-      await supabase
+      const updatePayload: any = {
+        name: effectiveName,
+        phone_number: customer.phone_number,
+        old_phone_numbers: customer.old_phone_numbers || [],
+        membership_end_at: newEndAt,
+        package_days: packageDays,
+        status: updatedStatus,
+        entitlement_type: entitlementType,
+        notes:
+          customer.notes && !customer.notes.includes(transactionId)
+            ? `${customer.notes} | ${formattedNotes}`
+            : customer.notes || formattedNotes,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await supabase
         .from("memberships")
-        .update({
-          name: effectiveName,
-          phone_number: customer.phone_number,
-          old_phone_numbers: customer.old_phone_numbers || [],
-          membership_end_at: newEndAt,
-          package_days: packageDays,
-          status: updatedStatus,
-          notes:
-            customer.notes && !customer.notes.includes(transactionId)
-              ? `${customer.notes} | ${formattedNotes}`
-              : customer.notes || formattedNotes,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updatePayload)
         .eq("id", customer.id);
+
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete updatePayload.entitlement_type;
+        await supabase.from("memberships").update(updatePayload).eq("id", customer.id);
+      }
     }
 
     const localList = getLocalItem<MembershipRecord[]>(
@@ -2022,6 +2521,7 @@ export async function processMayarWebhook(
             membership_end_at: newEndAt,
             package_days: packageDays,
             status: updatedStatus,
+            entitlement_type: entitlementType,
             notes:
               m.notes && !m.notes.includes(transactionId)
                 ? `${m.notes} | ${formattedNotes}`
@@ -2049,6 +2549,7 @@ export async function processMayarWebhook(
       membership_start_at: now.toISOString(),
       membership_end_at: newEndAt,
       package_days: packageDays,
+      entitlement_type: entitlementType,
       notes: formattedNotes,
       is_test_data: isTestTransaction,
       created_at: now.toISOString(),
@@ -2056,7 +2557,7 @@ export async function processMayarWebhook(
     };
 
     if (supabase) {
-      await supabase.from("memberships").insert({
+      const insertPayload: any = {
         customer_id: customerId,
         name: rawName,
         phone_number: normalizedPhone,
@@ -2066,9 +2567,16 @@ export async function processMayarWebhook(
         membership_start_at: now.toISOString(),
         membership_end_at: newEndAt,
         package_days: packageDays,
+        entitlement_type: entitlementType,
         notes: formattedNotes,
         is_test_data: isTestTransaction,
-      });
+      };
+
+      const { error } = await supabase.from("memberships").insert(insertPayload);
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete insertPayload.entitlement_type;
+        await supabase.from("memberships").insert(insertPayload);
+      }
     }
 
     const localList = getLocalItem<MembershipRecord[]>(
@@ -2083,6 +2591,7 @@ export async function processMayarWebhook(
         membership_end_at: newEndAt,
         package_days: packageDays,
         status: "active",
+        entitlement_type: entitlementType,
         updated_at: now.toISOString(),
       };
     } else {
@@ -2091,7 +2600,7 @@ export async function processMayarWebhook(
     setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, localList);
   }
 
-  // 7. Record Transaction & Queue Hermes WhatsApp Action
+  // 7. Record Transaction & Queue Hermes WhatsApp Action (Only for premium companion)
   await recordTransactionAndHermes({
     customer_id: customerId,
     phone_number: normalizedPhone,
@@ -2106,13 +2615,18 @@ export async function processMayarWebhook(
     new_end_at: newEndAt,
     raw_payload: payload,
     is_test_data: isTestTransaction,
-    hermes_action: isBlocked ? "revoke_access" : "grant_access",
+    hermes_action: isBlocked
+      ? "revoke_access"
+      : entitlementType === "premium_companion"
+        ? "grant_access"
+        : undefined,
   });
 
   await logAdminAction("MAYAR_WEBHOOK_PAYMENT", customerId, {
     transaction_id: transactionId,
     product_id: productId,
     package_days: packageDays,
+    entitlement_type: entitlementType,
     amount,
     is_blocked: isBlocked,
     email: rawEmail,

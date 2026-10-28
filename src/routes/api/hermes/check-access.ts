@@ -7,6 +7,8 @@ import {
   calculateEffectiveStatus,
   isValidHermesSecret,
   sanitizeGroupInviteUrl,
+  resolveEntitlementType,
+  type EntitlementType,
 } from "@/lib/membership-service";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
@@ -60,11 +62,17 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
     if (!customer) {
       return {
         found: false,
+        customer_id: null,
         query: queryParam,
         has_access: false,
         status: "not_found",
+        entitlement_type: null,
+        access_type: null,
+        product_type: null,
         message: "Identitas / Nomor WhatsApp / Email tidak terdaftar dalam database membership.",
         action_required: "deny_consultation",
+        direct_add_required: false,
+        kick_required: false,
       };
     }
 
@@ -75,6 +83,7 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       customer.old_phone_numbers.includes(normalizedPhone);
 
     if (isOldPhone) {
+      const oldEntitlement = resolveEntitlementType(customer);
       return {
         found: true,
         customer_id: customer.customer_id,
@@ -83,8 +92,13 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
         current_active_phone: customer.phone_number,
         has_access: false,
         status: "phone_replaced",
+        entitlement_type: oldEntitlement,
+        access_type: oldEntitlement,
+        product_type: oldEntitlement,
         message: `Nomor ${normalizedPhone} telah diganti dengan nomor baru ${customer.phone_number}. Akses nomor lama dicabut.`,
         action_required: "revoke_access_and_kick_group",
+        direct_add_required: false,
+        kick_required: true,
       };
     }
 
@@ -94,28 +108,48 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
     const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
+    const entitlementType: EntitlementType = resolveEntitlementType(customer);
+    const isBotAccessAllowed = hasAccess && entitlementType === "premium_companion";
+    const packageName =
+      entitlementType === "lms_only"
+        ? "Program Pemulihan Mandiri 7 Hari"
+        : "Paket 7 Hari Special Bonus";
+
     return {
       found: true,
       customer_id: customer.customer_id,
       name: customer.name,
       phone_number: customer.phone_number,
+      entitlement_type: entitlementType,
+      access_type: entitlementType,
+      product_type: entitlementType,
+      package_name: packageName,
+      package_days: customer.package_days || 7,
       notes: customer.notes || null,
       has_access: hasAccess,
       status: status,
+      bot_access_allowed: isBotAccessAllowed,
+      bot_access_message: isBotAccessAllowed
+        ? "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
+        : entitlementType === "lms_only"
+          ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
+          : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
       is_blocked: customer.is_blocked,
       blocked_reason: customer.blocked_reason || null,
       membership_start_at_wib: formatInWIB(customer.membership_start_at),
       membership_end_at_wib: formatInWIB(customer.membership_end_at),
       membership_end_at_iso: customer.membership_end_at,
-      group_invite_url: hasAccess ? DEFAULT_GROUP_INVITE : null,
-      direct_add_required: hasAccess,
-      kick_required: !hasAccess,
-      group_action_type: hasAccess ? "direct_add_or_invite" : "kick_participant",
-      action_required: hasAccess
+      group_invite_url: isBotAccessAllowed ? DEFAULT_GROUP_INVITE : null,
+      direct_add_required: isBotAccessAllowed,
+      kick_required: !hasAccess || entitlementType === "lms_only",
+      group_action_type: isBotAccessAllowed ? "direct_add_or_invite" : "kick_participant",
+      action_required: isBotAccessAllowed
         ? "grant_access_and_direct_add_group"
         : customer.is_blocked
           ? "revoke_access_and_kick_group_blocked"
-          : "revoke_access_and_kick_group_expired",
+          : !hasAccess
+            ? "revoke_access_and_kick_group_expired"
+            : "deny_bot_consultation_lms_only",
     };
   });
 
