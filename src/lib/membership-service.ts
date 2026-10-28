@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-export type PackageDays = 7 | 10 | 30;
+export type PackageDays = 7 | 10 | 14 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
 export type HermesWaStatus = "pending" | "success" | "failed";
 export type EntitlementType = "lms_only" | "premium_companion";
@@ -512,10 +512,10 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
     updated_at: new Date().toISOString(),
   },
   {
-    id: "map-pendampingan-10d",
-    product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-10-hari-konsultasi-luka-batin",
-    product_name: "Pendampingan 10 Hari Konsultasi Luka Batin (10 Hari)",
-    package_days: 10,
+    id: "map-pendampingan-14d",
+    product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin",
+    product_name: "Pendampingan 14 Hari Konsultasi Luka Batin (14 Hari)",
+    package_days: 14,
     entitlement_type: "premium_companion",
     is_active: true,
     created_at: new Date().toISOString(),
@@ -1598,6 +1598,25 @@ export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
   if (local.length === 0) {
     local = INITIAL_SEED_MAPPINGS;
     setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+  } else {
+    // Auto-migrate legacy 10-day mock seed mapping if present in local storage to 14 days
+    let migrated = false;
+    local = local.map((m) => {
+      if (m.package_days === 10 || m.id === "map-pendampingan-10d") {
+        migrated = true;
+        return {
+          ...m,
+          id: "map-pendampingan-14d",
+          product_id: m.product_id.replace("10-hari", "14-hari"),
+          product_name: m.product_name.replace("10 Hari", "14 Hari").replace("10", "14"),
+          package_days: 14 as PackageDays,
+        };
+      }
+      return m;
+    });
+    if (migrated) {
+      setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+    }
   }
   return local;
 }
@@ -1966,7 +1985,7 @@ export async function fetchAdminAuditLogs(): Promise<AdminAuditLog[]> {
 /**
  * Canonical Mayar Payment Links & Products:
  * - 30 Hari: https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin
- * - 10 Hari: https://aldi-wonk-aksan.myr.id/pl/pendampingan-10-hari-konsultasi-luka-batin
+ * - 14 Hari: https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin
  * - 7 Hari:  https://aldi-wonk-aksan.myr.id/pl/membership-starter-teman-move-on/
  */
 export const CANONICAL_MAYAR_LINKS = [
@@ -1977,10 +1996,10 @@ export const CANONICAL_MAYAR_LINKS = [
     name: "Pendampingan 30 Hari Konsultasi Luka Batin",
   },
   {
-    package_days: 10 as PackageDays,
-    canonical_url: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-10-hari-konsultasi-luka-batin",
-    slug: "pendampingan-10-hari-konsultasi-luka-batin",
-    name: "Pendampingan 10 Hari Konsultasi Luka Batin",
+    package_days: 14 as PackageDays,
+    canonical_url: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin",
+    slug: "pendampingan-14-hari-konsultasi-luka-batin",
+    name: "Pendampingan 14 Hari Konsultasi Luka Batin",
   },
   {
     package_days: 7 as PackageDays,
@@ -1991,7 +2010,7 @@ export const CANONICAL_MAYAR_LINKS = [
 ];
 
 /**
- * Resolve and strictly verify Package Days (7, 10, or 30 days) from Mayar webhook payload.
+ * Resolve and strictly verify Package Days (7, 14, or 30 days) from Mayar webhook payload.
  * Guarantees that purchasing or extending via Mayar links activates the exact duration purchased.
  */
 export function resolveMayarPackageDays(
@@ -2130,7 +2149,29 @@ export function resolveMayarPackageDays(
     }
   }
 
-  // Step 4: Detect explicit durations (10-hari or 30-hari)
+  // Step 4: Detect explicit durations (14-hari, 30-hari, or legacy 10-hari)
+  const has14DayExplicit =
+    combinedProductText.includes("pendampingan-14-hari-konsultasi-luka-batin") ||
+    combinedProductText.includes("pendampingan-14-hari") ||
+    /\b(14-hari|14\s*hari|14d|empat\s*belas\s*hari)\b/i.test(cleanProdName) ||
+    (/\b(14-hari|14\s*hari|14d|empat\s*belas\s*hari)\b/i.test(combinedProductText) &&
+      !/\b(30-hari|30\s*hari|30d)\b/i.test(combinedProductText));
+
+  if (has14DayExplicit) {
+    const matched = mappings.find(
+      (m) =>
+        m.package_days === 14 &&
+        (m.product_id.toLowerCase().includes("14-hari") ||
+          m.product_name.toLowerCase().includes("14")),
+    );
+    return {
+      packageDays: 14,
+      entitlementType: "premium_companion",
+      reason: "canonical_14_hari_match",
+      matchedMapping: matched,
+    };
+  }
+
   const has10DayExplicit =
     combinedProductText.includes("pendampingan-10-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-10-hari") ||
@@ -2196,6 +2237,9 @@ export function resolveMayarPackageDays(
   }
 
   // Step 5: Fallback regex on combined text
+  if (/\b(14|14d|14-hari|14\s*hari|empat\s*belas\s*hari)\b/i.test(combinedProductText)) {
+    return { packageDays: 14, entitlementType: "premium_companion", reason: "regex_14_hari_fallback" };
+  }
   if (/\b(10|10d|10-hari|10\s*hari|sepuluh\s*hari)\b/i.test(combinedProductText)) {
     return { packageDays: 10, entitlementType: "premium_companion", reason: "regex_10_hari_fallback" };
   }

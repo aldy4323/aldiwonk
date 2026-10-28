@@ -414,7 +414,7 @@ export function MembershipManager() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground px-4 pb-3 pt-0 space-y-1">
-              <p>• Notifikasi otomatis memetakan produk ke paket 7, 10, atau 30 hari.</p>
+              <p>• Notifikasi otomatis memetakan produk ke paket 7, 14, atau 30 hari.</p>
               <p>• Idempotensi aktif: Setiap ID transaksi diproses tepat 1 kali.</p>
             </CardContent>
           </Card>
@@ -1002,7 +1002,7 @@ export function MembershipManager() {
             <div>
               <h3 className="font-display text-base font-semibold">Pemetaan Produk Mayar.id</h3>
               <p className="text-xs text-muted-foreground">
-                Petakan ID Produk atau Payment Link Mayar ke durasi paket 7, 10, atau 30 hari.
+                Petakan ID Produk atau Payment Link Mayar ke durasi paket 7, 14, atau 30 hari.
               </p>
             </div>
             <Button
@@ -1021,34 +1021,36 @@ export function MembershipManager() {
                 map.product_name.toLowerCase().includes("mandiri") ||
                 map.product_id.toLowerCase().includes("mandiri");
               return (
-                <Card key={map.id} className="p-4 space-y-3 border-gold/20 hover:border-gold/40 transition-all">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1 min-w-0">
-                      <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/30 max-w-full truncate block" title={map.product_id}>
-                        {map.product_id}
+                <Card key={map.id} className="p-4 space-y-3 border-gold/20 hover:border-gold/40 transition-all flex flex-col justify-between">
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <Badge variant="outline" className="font-mono text-[10px] text-gold border-gold/30 max-w-full truncate block" title={map.product_id}>
+                          {map.product_id.replace(/^https?:\/\/[^/]+\//, "/")}
+                        </Badge>
+                        <h4 className="font-display font-semibold text-sm leading-snug break-words">
+                          {map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "")}
+                        </h4>
+                      </div>
+                      <Badge className="bg-emerald-600 text-white text-xs shrink-0 font-medium">
+                        {map.package_days} Hari
                       </Badge>
-                      <h4 className="font-display font-semibold text-sm leading-snug break-words">
-                        {map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "")}
-                      </h4>
                     </div>
-                    <Badge className="bg-emerald-600 text-white text-xs shrink-0">
-                      {map.package_days} Hari
-                    </Badge>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {isMandiri ? (
-                      <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-normal">
-                        📖 Mandiri (LMS Only)
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-normal">
-                        👑 Special Bonus (Premium)
-                      </Badge>
-                    )}
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      {isMandiri ? "Tolak Bot WA" : "Lolos Bot WA"}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {isMandiri ? (
+                        <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-normal">
+                          📖 Mandiri (LMS Only)
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-normal">
+                          👑 Special Bonus (Premium)
+                        </Badge>
+                      )}
+                      <span className="text-[10px] text-muted-foreground font-mono">
+                        {isMandiri ? "Tolak Bot WA" : "Lolos Bot WA"}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
@@ -1220,7 +1222,7 @@ export function MembershipManager() {
 
       {/* MODAL 1: ADD MANUAL CUSTOMER */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg w-full max-w-[95vw] overflow-hidden">
           <DialogHeader>
             <DialogTitle className="font-display text-lg">
               Mendaftarkan Pelanggan Manual
@@ -1229,23 +1231,25 @@ export function MembershipManager() {
               Input data pelanggan baru untuk diberikan akses membership konsultasi premium.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateCustomerSubmit} className="space-y-4 py-2">
-            <div className="space-y-1.5">
+          <form onSubmit={handleCreateCustomerSubmit} className="space-y-4 py-2 w-full min-w-0">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Nama Lengkap Pelanggan</label>
               <Input
                 placeholder="Contoh: Budi Santoso"
                 value={addForm.name}
                 onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                className="w-full text-xs"
                 required
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Nomor WhatsApp Pelanggan</label>
               <Input
                 placeholder="Contoh: 081234567890"
                 value={addForm.phone_number}
                 onChange={(e) => setAddForm({ ...addForm, phone_number: e.target.value })}
+                className="w-full text-xs"
                 required
               />
               <span className="text-[11px] text-muted-foreground">
@@ -1253,7 +1257,7 @@ export function MembershipManager() {
               </span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Tipe Entitlement (Paket)</label>
               <Select
                 value={addForm.entitlement_type}
@@ -1261,15 +1265,15 @@ export function MembershipManager() {
                   setAddForm({ ...addForm, entitlement_type: val as EntitlementType })
                 }
               >
-                <SelectTrigger className="text-xs">
+                <SelectTrigger className="text-xs w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-w-[90vw]">
                   <SelectItem value="premium_companion">
-                    ⭐ Paket 7 Hari Special Bonus (Rp97.000 — Pendampingan Penuh)
+                    👑 Special Bonus (premium_companion) — Pendampingan WA
                   </SelectItem>
                   <SelectItem value="lms_only">
-                    🌿 Program Pemulihan Mandiri 7 Hari (Rp56.000 — LMS Only)
+                    📖 Pemulihan Mandiri (lms_only) — LMS Mandiri Saja
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -1291,7 +1295,7 @@ export function MembershipManager() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="7">7 Hari (Standar Penawaran)</SelectItem>
-                  <SelectItem value="10">10 Hari</SelectItem>
+                  <SelectItem value="14">14 Hari</SelectItem>
                   <SelectItem value="30">30 Hari</SelectItem>
                 </SelectContent>
               </Select>
@@ -1368,7 +1372,7 @@ export function MembershipManager() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="7">Tambah 7 Hari</SelectItem>
-                  <SelectItem value="10">Tambah 10 Hari</SelectItem>
+                  <SelectItem value="14">Tambah 14 Hari</SelectItem>
                   <SelectItem value="30">Tambah 30 Hari</SelectItem>
                 </SelectContent>
               </Select>
@@ -1491,35 +1495,37 @@ export function MembershipManager() {
 
       {/* MODAL 5: ADD MAYAR MAPPING */}
       <Dialog open={isMappingModalOpen} onOpenChange={setIsMappingModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg w-full max-w-[95vw] overflow-hidden">
           <DialogHeader>
             <DialogTitle className="font-display text-lg">Tambah Pemetaan Produk Mayar</DialogTitle>
             <DialogDescription className="text-xs">
               Hubungkan ID Produk / Link Mayar dengan durasi paket dan jenis entitlement hak akses WhatsApp.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSaveMappingSubmit} className="space-y-4 py-2">
-            <div className="space-y-1.5">
+          <form onSubmit={handleSaveMappingSubmit} className="space-y-4 py-2 w-full min-w-0">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">ID Produk / Link Slug Mayar</label>
               <Input
                 placeholder="Contoh: MAYAR-PROD-7D atau link-slug-mayar"
                 value={mappingForm.product_id}
                 onChange={(e) => setMappingForm({ ...mappingForm, product_id: e.target.value })}
+                className="w-full text-xs"
                 required
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Nama Deskripsi Produk</label>
               <Input
                 placeholder="Contoh: Paket 7 Hari Special Bonus"
                 value={mappingForm.product_name}
                 onChange={(e) => setMappingForm({ ...mappingForm, product_name: e.target.value })}
+                className="w-full text-xs"
                 required
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Jenis Entitlement (Hak Akses Bot WhatsApp)</label>
               <Select
                 value={mappingForm.entitlement_type}
@@ -1527,15 +1533,15 @@ export function MembershipManager() {
                   setMappingForm({ ...mappingForm, entitlement_type: val as EntitlementType })
                 }
               >
-                <SelectTrigger className="text-xs">
+                <SelectTrigger className="text-xs w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-w-[90vw]">
                   <SelectItem value="premium_companion">
-                    👑 Paket Special Bonus (premium_companion) — Lolos Bot & Pendampingan Penuh
+                    👑 Special Bonus (premium_companion) — Lolos Bot & Akses Penuh
                   </SelectItem>
                   <SelectItem value="lms_only">
-                    📖 Pemulihan Mandiri (lms_only) — LMS Mandiri Saja (Ditolak di Bot)
+                    📖 Pemulihan Mandiri (lms_only) — Tolak di Bot (LMS Saja)
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -1544,7 +1550,7 @@ export function MembershipManager() {
               </p>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Paket Durasi yang Diberikan</label>
               <Select
                 value={String(mappingForm.package_days)}
@@ -1552,12 +1558,12 @@ export function MembershipManager() {
                   setMappingForm({ ...mappingForm, package_days: Number(val) as PackageDays })
                 }
               >
-                <SelectTrigger className="text-xs">
+                <SelectTrigger className="text-xs w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-w-[90vw]">
                   <SelectItem value="7">Paket 7 Hari</SelectItem>
-                  <SelectItem value="10">Paket 10 Hari</SelectItem>
+                  <SelectItem value="14">Paket 14 Hari</SelectItem>
                   <SelectItem value="30">Paket 30 Hari</SelectItem>
                 </SelectContent>
               </Select>

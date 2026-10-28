@@ -113,7 +113,9 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
     const packageName =
       entitlementType === "lms_only"
         ? "Program Pemulihan Mandiri 7 Hari"
-        : "Paket 7 Hari Special Bonus";
+        : customer.package_days
+          ? `Paket ${customer.package_days} Hari Special Bonus`
+          : "Paket 7 Hari Special Bonus";
 
     return {
       found: true,
