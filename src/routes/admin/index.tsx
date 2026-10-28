@@ -454,6 +454,7 @@ function AdminDashboard() {
   type TabType =
     | "membership"
     | "lms"
+    | "sambutan"
     | "crm"
     | "analytics"
     | "content"

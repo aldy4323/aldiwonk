@@ -32,6 +32,7 @@ import {
   Loader2,
   CheckCircle2,
   Music,
+  EyeOff,
 } from "lucide-react";
 import {
   getSambutanContent,
@@ -39,6 +40,7 @@ import {
   resetSambutanContent,
   resetToThreeDefaultVideos,
   formatYouTubeEmbed,
+  fetchRemoteSambutanContent,
   type WelcomeVideoItem,
   type WelcomePageContent,
 } from "@/lib/sambutan-store";
@@ -49,6 +51,9 @@ export function SambutanManager() {
   const [content, setContent] = useState<WelcomePageContent>(getSambutanContent());
   const [activeSubTab, setActiveSubTab] = useState<"videos" | "audio" | "wa" | "leads">("videos");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   // Modal / Form state for video editing
   const [editingVideo, setEditingVideo] = useState<WelcomeVideoItem | null>(null);
@@ -183,6 +188,12 @@ export function SambutanManager() {
   useEffect(() => {
     setContent(getSambutanContent());
     setLeads(getProspectLeads());
+
+    fetchRemoteSambutanContent().then((remote) => {
+      if (remote) {
+        setContent(remote);
+      }
+    });
   }, []);
 
   const refreshLeads = () => {
@@ -190,21 +201,30 @@ export function SambutanManager() {
     toast.success("Daftar lead diperbarui");
   };
 
-  const handleSaveAll = () => {
-    saveSambutanContent(content);
-    setHasUnsavedChanges(false);
-    toast.success("Konten Ruang Sambutan berhasil disimpan!", {
-      description: "Perubahan langsung aktif dan tampil di halaman /sambutan.",
-    });
+  const handleSaveAll = async () => {
+    setIsSaving(true);
+    try {
+      await saveSambutanContent(content);
+      setHasUnsavedChanges(false);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+      toast.success("Pengaturan WhatsApp & Kata Sandi Berhasil Disimpan!", {
+        description: "Semua konfigurasi (termasuk kata sandi & template WhatsApp) langsung aktif dan tersinkronisasi.",
+      });
+    } catch (err: any) {
+      toast.error("Gagal menyimpan pengaturan: " + (err?.message || "Terjadi kesalahan"));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (
       window.confirm(
         "Apakah Anda yakin ingin mengembalikan konten Ruang Sambutan ke setelan default awal?",
       )
     ) {
-      const reset = resetSambutanContent();
+      const reset = await resetSambutanContent();
       setContent(reset);
       setEditingVideo(null);
       setIsAddingNew(false);
@@ -400,10 +420,29 @@ export function SambutanManager() {
             <Button
               onClick={handleSaveAll}
               size="sm"
-              className="bg-[#d85c63] hover:bg-[#c24b52] text-white text-xs h-9 font-semibold shadow-md shadow-[#d85c63]/25"
+              disabled={isSaving}
+              className={`${
+                savedSuccess
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-[#d85c63] hover:bg-[#c24b52]"
+              } text-white text-xs h-9 font-semibold shadow-md shadow-[#d85c63]/25 transition-colors`}
             >
-              <Save className="size-3.5 mr-1.5" />
-              Simpan Perubahan
+              {isSaving ? (
+                <>
+                  <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                  Menyimpan...
+                </>
+              ) : savedSuccess ? (
+                <>
+                  <CheckCircle2 className="size-3.5 mr-1.5" />
+                  Tersimpan!
+                </>
+              ) : (
+                <>
+                  <Save className="size-3.5 mr-1.5" />
+                  Simpan Perubahan
+                </>
+              )}
             </Button>
           )}
 
@@ -1019,10 +1058,29 @@ export function SambutanManager() {
               <div className="flex justify-end pt-3">
                 <Button
                   onClick={handleSaveAll}
-                  className="bg-[#d85c63] hover:bg-[#c24b52] text-white text-xs h-9 font-semibold shadow-xs"
+                  disabled={isSaving}
+                  className={`${
+                    savedSuccess
+                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      : "bg-[#d85c63] hover:bg-[#c24b52]"
+                  } text-white text-xs h-9 font-semibold shadow-xs transition-colors`}
                 >
-                  <Save className="size-3.5 mr-1.5" />
-                  Simpan Pengaturan Audio
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                      Menyimpan...
+                    </>
+                  ) : savedSuccess ? (
+                    <>
+                      <CheckCircle2 className="size-3.5 mr-1.5" />
+                      Tersimpan!
+                    </>
+                  ) : (
+                    <>
+                      <Save className="size-3.5 mr-1.5" />
+                      Simpan Pengaturan Audio
+                    </>
+                  )}
                 </Button>
               </div>
             </div>
@@ -1159,27 +1217,67 @@ export function SambutanManager() {
           </CardHeader>
           <CardContent className="pt-6 space-y-5">
             {/* Password Proteksi Eksklusif */}
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                <span className="text-base">🔐</span>
-                <span>Kata Sandi Akses Halaman /sambutan</span>
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                  <span className="text-base">🔐</span>
+                  <span>Kata Sandi Akses Halaman /sambutan</span>
+                </div>
+                <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-700 dark:text-amber-300">
+                  Akses Terproteksi
+                </Badge>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Kata sandi yang harus diketikkan pengunjung saat membuka <code className="text-[#d85c63] font-mono">/sambutan</code> agar materi terasa privat & eksklusif bagi anggota grup komunitas (Default: <strong>bangkit</strong>).
+
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Kata sandi yang harus diketikkan pengunjung saat membuka <code className="text-[#d85c63] font-mono font-semibold">/sambutan</code> agar materi terasa privat & eksklusif bagi anggota grup komunitas (Default: <strong>bangkit</strong>). Pengunjung dapat mengetik menggunakan huruf kecil maupun huruf besar.
               </p>
-              <div className="pt-1">
-                <Input
-                  value={content.password || "bangkit"}
-                  onChange={(e) => {
-                    setContent({
-                      ...content,
-                      password: e.target.value,
-                    });
+
+              <div className="flex items-center gap-2 max-w-md">
+                <div className="relative flex-1">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    value={content.password ?? ""}
+                    onChange={(e) => {
+                      setContent({
+                        ...content,
+                        password: e.target.value,
+                      });
+                      setHasUnsavedChanges(true);
+                    }}
+                    placeholder="bangkit"
+                    className="bg-background border-border text-foreground font-mono font-bold text-xs h-9 pr-9 focus-visible:ring-2 focus-visible:ring-[#d85c63]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 transition-colors"
+                    title={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setContent({ ...content, password: "bangkit" });
                     setHasUnsavedChanges(true);
+                    toast.info("Kata sandi diatur ke bawaan: bangkit (klik Simpan untuk menerapkan)");
                   }}
-                  placeholder="bangkit"
-                  className="bg-background border-border text-foreground font-mono font-bold text-xs h-9 focus-visible:ring-2 focus-visible:ring-[#d85c63] max-w-sm"
-                />
+                  className="text-xs h-9 px-3 shrink-0 border-amber-500/30 hover:bg-amber-500/10 text-foreground"
+                  title="Kembalikan kata sandi ke bawaan: bangkit"
+                >
+                  Reset ke 'bangkit'
+                </Button>
+              </div>
+
+              <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-0.5">
+                <span>Kata sandi aktif yang tersimpan:</span>
+                <code className="bg-amber-500/15 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded font-mono font-bold">
+                  {content.password || "bangkit"}
+                </code>
               </div>
             </div>
             <div>
@@ -1241,10 +1339,29 @@ export function SambutanManager() {
             <div className="flex justify-end pt-3">
               <Button
                 onClick={handleSaveAll}
-                className="bg-[#d85c63] hover:bg-[#c24b52] text-white text-xs h-9 font-semibold shadow-xs"
+                disabled={isSaving}
+                className={`${
+                  savedSuccess
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-[#d85c63] hover:bg-[#c24b52]"
+                } text-white text-xs h-9 font-semibold shadow-xs transition-colors`}
               >
-                <Save className="size-3.5 mr-1.5" />
-                Simpan Pengaturan WhatsApp
+                {isSaving ? (
+                  <>
+                    <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                    Menyimpan...
+                  </>
+                ) : savedSuccess ? (
+                  <>
+                    <CheckCircle2 className="size-3.5 mr-1.5" />
+                    Berhasil Tersimpan!
+                  </>
+                ) : (
+                  <>
+                    <Save className="size-3.5 mr-1.5" />
+                    Simpan Pengaturan WhatsApp & Kata Sandi
+                  </>
+                )}
               </Button>
             </div>
           </CardContent>

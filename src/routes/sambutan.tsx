@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { normalizePhone } from "../lib/lms-service";
 import {
   getSambutanContent,
+  fetchRemoteSambutanContent,
   formatYouTubeEmbed,
   BROADCAST_EVENT,
   type WelcomeVideoItem,
@@ -64,9 +65,15 @@ function RuangSambutanPage() {
     }
   }, []);
 
-  // Listen to live updates from admin dashboard
+  // Listen to live updates from admin dashboard and sync remote from Supabase
   useEffect(() => {
     setContent(getSambutanContent());
+
+    fetchRemoteSambutanContent().then((remote) => {
+      if (remote) {
+        setContent(remote);
+      }
+    });
 
     const handleContentUpdate = (e: Event) => {
       const customEvent = e as CustomEvent<WelcomePageContent>;

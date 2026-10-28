@@ -10,6 +10,8 @@
  * Persistensi: localStorage + event broadcast untuk update seketika
  */
 
+import { supabase, isSupabaseConfigured } from "./supabase";
+
 export interface WelcomeVideoItem {
   id: string;
   badge: string;
@@ -134,7 +136,10 @@ export function getSambutanContent(): WelcomePageContent {
     return {
       headline: parsed.headline || DEFAULT_SAMBUTAN_CONTENT.headline,
       subheadline: parsed.subheadline || DEFAULT_SAMBUTAN_CONTENT.subheadline,
-      password: parsed.password || DEFAULT_SAMBUTAN_CONTENT.password || "bangkit",
+      password:
+        typeof parsed.password === "string"
+          ? parsed.password
+          : (DEFAULT_SAMBUTAN_CONTENT.password || "bangkit"),
       videos,
       audio: {
         ...DEFAULT_SAMBUTAN_CONTENT.audio,
@@ -152,32 +157,143 @@ export function getSambutanContent(): WelcomePageContent {
   }
 }
 
-export function saveSambutanContent(content: WelcomePageContent): void {
-  if (!isBrowser()) return;
+/**
+ * Fetch remote sambutan content from Supabase site_settings and sync to localStorage
+ */
+export async function fetchRemoteSambutanContent(): Promise<WelcomePageContent | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
   try {
-    const updated = {
-      ...content,
-      updatedAt: new Date().toISOString(),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    // Kirim event agar tab lain / komponen lain langsung update tanpa reload
-    window.dispatchEvent(new CustomEvent(BROADCAST_EVENT, { detail: updated }));
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("site_content")
+      .eq("id", "default")
+      .maybeSingle();
+
+    if (!error && data?.site_content) {
+      const sc = data.site_content as Record<string, unknown>;
+      if (sc["sambutan_content"]) {
+        const remote = sc["sambutan_content"] as Partial<WelcomePageContent>;
+        const merged: WelcomePageContent = {
+          headline: remote.headline || DEFAULT_SAMBUTAN_CONTENT.headline,
+          subheadline: remote.subheadline || DEFAULT_SAMBUTAN_CONTENT.subheadline,
+          password:
+            typeof remote.password === "string"
+              ? remote.password
+              : (DEFAULT_SAMBUTAN_CONTENT.password || "bangkit"),
+          videos:
+            Array.isArray(remote.videos) && remote.videos.length > 0
+              ? remote.videos
+              : DEFAULT_THREE_VIDEOS,
+          audio: {
+            ...DEFAULT_SAMBUTAN_CONTENT.audio,
+            ...(remote.audio || {}),
+          },
+          wa: {
+            ...DEFAULT_SAMBUTAN_CONTENT.wa,
+            ...(remote.wa || {}),
+          },
+          updatedAt: remote.updatedAt || new Date().toISOString(),
+        };
+
+        if (isBrowser()) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          window.dispatchEvent(new CustomEvent(BROADCAST_EVENT, { detail: merged }));
+          window.dispatchEvent(new Event("storage"));
+        }
+        return merged;
+      }
+    }
   } catch (err) {
-    console.error("[SambutanStore] Failed to save content:", err);
+    console.warn("[SambutanStore] Error fetching remote content:", err);
+  }
+  return null;
+}
+
+export async function saveSambutanContent(content: WelcomePageContent): Promise<void> {
+  const updated: WelcomePageContent = {
+    ...content,
+    password: typeof content.password === "string" ? content.password.trim() : "bangkit",
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (isBrowser()) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      // Kirim event agar tab lain / komponen lain langsung update tanpa reload
+      window.dispatchEvent(new CustomEvent(BROADCAST_EVENT, { detail: updated }));
+      window.dispatchEvent(new Event("storage"));
+    } catch (err) {
+      console.error("[SambutanStore] Failed to save content to localStorage:", err);
+    }
+  }
+
+  // Also sync to Supabase database if configured
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: existing } = await supabase
+        .from("site_settings")
+        .select("site_content")
+        .eq("id", "default")
+        .maybeSingle();
+
+      const currentSiteContent = (existing?.site_content as Record<string, unknown>) || {};
+      const { error } = await supabase
+        .from("site_settings")
+        .upsert({
+          id: "default",
+          site_content: {
+            ...currentSiteContent,
+            sambutan_content: updated,
+          },
+          updated_at: new Date().toISOString(),
+        });
+
+      if (error) {
+        console.warn("[SambutanStore] Supabase sambutan_content sync warning:", error.message);
+      }
+    } catch (err) {
+      console.warn("[SambutanStore] Supabase sambutan_content sync error:", err);
+    }
   }
 }
 
-export function resetSambutanContent(): WelcomePageContent {
+export async function resetSambutanContent(): Promise<WelcomePageContent> {
   if (isBrowser()) {
     try {
       localStorage.removeItem(STORAGE_KEY);
       window.dispatchEvent(
         new CustomEvent(BROADCAST_EVENT, { detail: DEFAULT_SAMBUTAN_CONTENT }),
       );
+      window.dispatchEvent(new Event("storage"));
     } catch (err) {
       console.error("[SambutanStore] Failed to reset content:", err);
     }
   }
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: existing } = await supabase
+        .from("site_settings")
+        .select("site_content")
+        .eq("id", "default")
+        .maybeSingle();
+
+      const currentSiteContent = (existing?.site_content as Record<string, unknown>) || {};
+      const { ...rest } = currentSiteContent;
+      delete (rest as any).sambutan_content;
+
+      await supabase
+        .from("site_settings")
+        .upsert({
+          id: "default",
+          site_content: rest,
+          updated_at: new Date().toISOString(),
+        });
+    } catch (err) {
+      console.warn("[SambutanStore] Error resetting remote sambutan content:", err);
+    }
+  }
+
   return DEFAULT_SAMBUTAN_CONTENT;
 }
 
