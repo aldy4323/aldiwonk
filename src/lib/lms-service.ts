@@ -653,10 +653,13 @@ export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | n
 export const PROSPECT_LEADS_KEY = "lms_prospect_leads";
 
 export interface ProspectLead {
+  id?: string;
   name: string;
   phone_number: string;
+  phone?: string;
   source: string;
   created_at: string;
+  createdAt?: string;
 }
 
 export function getProspectLeads(): ProspectLead[] {

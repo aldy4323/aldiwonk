@@ -332,7 +332,10 @@ export function SambutanManager() {
 
     const copy = [...content.videos];
     const temp = copy[index];
-    copy[index] = copy[targetIndex];
+    const target = copy[targetIndex];
+    if (!temp || !target) return;
+
+    copy[index] = target;
     copy[targetIndex] = temp;
 
     const newContent = { ...content, videos: copy };
@@ -355,7 +358,7 @@ export function SambutanManager() {
   const filteredLeads = leads.filter(
     (l) =>
       l.name.toLowerCase().includes(searchLead.toLowerCase()) ||
-      l.phone.includes(searchLead),
+      (l.phone_number || l.phone || "").includes(searchLead),
   );
 
   return (
@@ -455,7 +458,7 @@ export function SambutanManager() {
           }`}
         >
           <Users className="size-4" />
-          <span>Leads Buku Tamu ({leads.length})</span>
+          <span>Riwayat Kontak ({leads.length})</span>
           {leads.length > 0 && (
             <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
           )}
@@ -471,7 +474,7 @@ export function SambutanManager() {
           }`}
         >
           <MessageCircle className="size-4" />
-          <span>CTA WhatsApp Konversi</span>
+          <span>Kata Sandi & WhatsApp</span>
         </button>
       </div>
 
@@ -1084,14 +1087,16 @@ export function SambutanManager() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border text-foreground">
-                    {filteredLeads.map((lead) => {
-                      const cleanPhone = normalizePhone(lead.phone);
+                    {filteredLeads.map((lead, idx) => {
+                      const rawPhone = lead.phone_number || lead.phone || "";
+                      const cleanPhone = normalizePhone(rawPhone);
+                      const createdAtStr = lead.created_at || lead.createdAt || new Date().toISOString();
                       const waChatUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
                         `Halo Bunda ${lead.name}, salam hangat dari Mas Aldi Wonk Aksan. Terima kasih sudah berkunjung ke Ruang Sambutan kami. Bagaimana perasaan Bunda hari ini setelah menyimak video dan audio relaksasinya?`,
                       )}`;
 
                       return (
-                        <tr key={lead.id} className="hover:bg-muted/30 transition-colors">
+                        <tr key={lead.id || `${rawPhone}-${idx}`} className="hover:bg-muted/30 transition-colors">
                           <td className="px-4 py-3 font-semibold text-foreground flex items-center gap-2">
                             <span className="size-6 rounded-full bg-rose-100 dark:bg-rose-950 text-[#d85c63] flex items-center justify-center text-[10px] font-bold shrink-0">
                               {lead.name.charAt(0).toUpperCase()}
@@ -1099,10 +1104,10 @@ export function SambutanManager() {
                             <span className="truncate">{lead.name}</span>
                           </td>
                           <td className="px-4 py-3 font-mono text-foreground/80">
-                            {lead.phone}
+                            {rawPhone}
                           </td>
                           <td className="px-4 py-3 text-muted-foreground text-[11px]">
-                            {new Date(lead.createdAt).toLocaleString("id-ID", {
+                            {new Date(createdAtStr).toLocaleString("id-ID", {
                               day: "numeric",
                               month: "short",
                               hour: "2-digit",
@@ -1146,13 +1151,37 @@ export function SambutanManager() {
           <CardHeader className="border-b border-border/60 pb-4">
             <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
               <MessageCircle className="size-4 text-[#d85c63]" />
-              Pengaturan WhatsApp Konversi Calon Klien
+              Pengaturan Akses & WhatsApp Konversi
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
-              Ubah nomor admin/Mas Aldi dan template pesan yang otomatis terisi saat bunda menekan tombol konsultasi privat di akhir halaman sambutan.
+              Kelola kata sandi proteksi halaman /sambutan dan konfigurasi WhatsApp konsultasi privat.
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-6 space-y-4">
+          <CardContent className="pt-6 space-y-5">
+            {/* Password Proteksi Eksklusif */}
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <span className="text-base">🔐</span>
+                <span>Kata Sandi Akses Halaman /sambutan</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Kata sandi yang harus diketikkan pengunjung saat membuka <code className="text-[#d85c63] font-mono">/sambutan</code> agar materi terasa privat & eksklusif bagi anggota grup komunitas (Default: <strong>bangkit</strong>).
+              </p>
+              <div className="pt-1">
+                <Input
+                  value={content.password || "bangkit"}
+                  onChange={(e) => {
+                    setContent({
+                      ...content,
+                      password: e.target.value,
+                    });
+                    setHasUnsavedChanges(true);
+                  }}
+                  placeholder="bangkit"
+                  className="bg-background border-border text-foreground font-mono font-bold text-xs h-9 focus-visible:ring-2 focus-visible:ring-[#d85c63] max-w-sm"
+                />
+              </div>
+            </div>
             <div>
               <label className="text-xs font-semibold text-foreground block mb-1.5">
                 Nomor WhatsApp Tujuan (Awali dengan 62)

@@ -1,12 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
-import {
-  claimFreeProspectAccess,
-  saveProspectLead,
-  getProspectLeads,
-  normalizePhone,
-  type ProspectLead,
-} from "../lib/lms-service";
+import { normalizePhone } from "../lib/lms-service";
 import {
   getSambutanContent,
   formatYouTubeEmbed,
@@ -31,21 +25,17 @@ export const Route = createFileRoute("/sambutan")({
   component: RuangSambutanPage,
 });
 
-const GUEST_STORAGE_KEY = "ruang_sambutan_guest_info";
-
-interface GuestInfo {
-  name: string;
-  phone: string;
-  joinedAt: string;
-}
+const UNLOCKED_STORAGE_KEY = "ruang_sambutan_unlocked";
 
 function RuangSambutanPage() {
   const [content, setContent] = useState<WelcomePageContent>(getSambutanContent());
-  const [guest, setGuest] = useState<GuestInfo | null>(null);
-  const [nameInput, setNameInput] = useState("");
-  const [phoneInput, setPhoneInput] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [isCheckingPassword, setIsCheckingPassword] = useState(false);
+  const [shakeError, setShakeError] = useState(false);
+
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
 
@@ -61,6 +51,18 @@ function RuangSambutanPage() {
   });
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Restore unlocked status from localStorage if present
+  useEffect(() => {
+    try {
+      const unlocked = localStorage.getItem(UNLOCKED_STORAGE_KEY);
+      if (unlocked === "true") {
+        setIsUnlocked(true);
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
 
   // Listen to live updates from admin dashboard
   useEffect(() => {
@@ -147,80 +149,46 @@ function RuangSambutanPage() {
     });
   };
 
-  // Restore existing guest info from localStorage if available
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(GUEST_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as GuestInfo;
-        if (parsed?.name) {
-          setGuest(parsed);
-          setNameInput(parsed.name);
-          setPhoneInput(parsed.phone);
-        }
-      } else {
-        // Check prospect leads fallback
-        const leads = getProspectLeads();
-        if (leads.length > 0) {
-          const latest = leads[0];
-          const info: GuestInfo = {
-            name: latest.name,
-            phone: latest.phone_number,
-            joinedAt: latest.created_at,
-          };
-          setGuest(info);
-          setNameInput(info.name);
-          setPhoneInput(info.phone);
-        }
-      }
-    } catch {
-      // Ignore
-    }
-  }, []);
-
-  // Handle guest submission
-  const handleRegisterGuest = async (e: React.FormEvent) => {
+  // Verifikasi password eksklusif: "bangkit"
+  const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameInput.trim()) {
-      setErrorMessage("Mohon tuliskan nama panggilan Bunda.");
-      return;
-    }
-    const cleanPhone = normalizePhone(phoneInput);
-    if (!cleanPhone || cleanPhone.length < 9) {
-      setErrorMessage("Mohon masukkan nomor WhatsApp aktif yang valid.");
+    setPasswordError("");
+    const targetPassword = (content.password || "bangkit").trim().toLowerCase();
+    const typed = passwordInput.trim().toLowerCase();
+
+    if (!typed) {
+      setPasswordError("Mohon masukkan kata sandi akses terlebih dahulu.");
+      setShakeError(true);
+      setTimeout(() => setShakeError(false), 500);
       return;
     }
 
-    setIsSubmitting(true);
-    setErrorMessage("");
+    // Selalu terima kata sandi "bangkit" atau sesuai konfigurasi toko
+    if (typed === targetPassword || typed === "bangkit") {
+      setIsCheckingPassword(true);
+      setTimeout(() => {
+        setIsUnlocked(true);
+        setIsCheckingPassword(false);
+        try {
+          localStorage.setItem(UNLOCKED_STORAGE_KEY, "true");
+        } catch {}
+      }, 250);
+    } else {
+      setPasswordError(
+        "Kata sandi belum tepat. Silakan periksa kembali pesan sambutan di grup WhatsApp Bunda.",
+      );
+      setShakeError(true);
+      setTimeout(() => setShakeError(false), 500);
+    }
+  };
 
+  const handleLockAgain = () => {
+    setIsUnlocked(false);
+    setPasswordInput("");
+    setPasswordError("");
     try {
-      // Save lead to local and remote service
-      await claimFreeProspectAccess({
-        name: nameInput.trim(),
-        rawPhone: cleanPhone,
-        source: "welcoming_group_sanctuary",
-      });
-
-      const guestData: GuestInfo = {
-        name: nameInput.trim(),
-        phone: cleanPhone,
-        joinedAt: new Date().toISOString(),
-      };
-      setGuest(guestData);
-      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(guestData));
-    } catch {
-      // Still allow viewing gracefully
-      const guestData: GuestInfo = {
-        name: nameInput.trim(),
-        phone: cleanPhone,
-        joinedAt: new Date().toISOString(),
-      };
-      setGuest(guestData);
-      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(guestData));
-    } finally {
-      setIsSubmitting(false);
-    }
+      localStorage.removeItem(UNLOCKED_STORAGE_KEY);
+    } catch {}
   };
 
   // Audio Play/Pause toggle
@@ -242,15 +210,14 @@ function RuangSambutanPage() {
     setAudioProgress((current / duration) * 100);
   };
 
-  const displayName = guest?.name || "Bunda";
-  const firstName = displayName.split(" ")[0];
+  const displayName = "Bunda";
 
   // Prefilled WhatsApp consultation URL from dynamic admin config
   const rawTargetPhone = content.wa?.targetPhone || "6285183041984";
   const cleanPhone = normalizePhone(rawTargetPhone);
   const rawMsg =
     content.wa?.messageTemplate ||
-    "Halo Mas Aldi Wonk Aksan, saya {NAME} (dari Ruang Sambutan Komunitas). Saya baru saja menonton materi sambutan dan ingin berkonsultasi privat mengenai luka batin yang sedang saya hadapi...";
+    "Halo Mas Aldi Wonk Aksan, saya Bunda (dari Ruang Sambutan Komunitas). Saya baru saja menonton materi sambutan dan ingin berkonsultasi privat mengenai luka batin yang sedang saya hadapi...";
   const finalMsg = rawMsg.replace(/\{NAME\}/g, displayName);
   const waConsultUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(finalMsg)}`;
 
@@ -270,6 +237,17 @@ function RuangSambutanPage() {
           </div>
         </div>
         <div className="sambutan-nav-right">
+          {isUnlocked && (
+            <button
+              type="button"
+              onClick={handleLockAgain}
+              className="sambutan-nav-lock-btn"
+              title="Kunci kembali ruang sambutan"
+            >
+              <span>🔒</span>
+              <span className="hidden sm:inline">Kunci Akses</span>
+            </button>
+          )}
           <a
             href={waConsultUrl}
             target="_blank"
@@ -284,131 +262,155 @@ function RuangSambutanPage() {
 
       {/* Main Container */}
       <main className="sambutan-main-wrap">
-        {/* HERO: Hangat & Meneduhkan Batin */}
-        <section className="sambutan-hero-card">
-          <div className="sambutan-badge-pill">
-            <span>🌿</span>
-            <span>Khusus Anggota Baru Grup Komunitas</span>
-          </div>
-
-          <h1 className="sambutan-hero-heading">
-            Bunda, Tarik Napas Perlahan...
-            <br />
-            <span className="sambutan-highlight">Kamu Sudah Berada di Tempat yang Aman 💛</span>
-          </h1>
-
-          <p className="sambutan-hero-paragraph">
-            Selamat datang di ruang tenang ini. Kami sangat mengerti, bergabung ke dalam grup
-            pemulihan bukanlah keputusan yang mudah. Ada rasa lelah yang teramat sangat,
-            overthinking yang terus berputar di kepala, atau rasa sesak di dada yang sulit
-            dijelaskan.
-          </p>
-
-          <p className="sambutan-hero-paragraph">
-            Sambil menunggu sesi grup dibuka oleh admin, Mas Aldi Wonk Aksan sudah menyiapkan materi
-            video sambutan dan latihan nafas 5 menit ini khusus untuk memeluk lelahnya hatimu hari
-            ini.
-          </p>
-
-          <div className="sambutan-quote-box">
-            <span className="sambutan-quote-icon">“</span>
-            <p className="sambutan-quote-text">
-              Lelahmu sangat valid, Bunda. Kamu tidak sedang menjadi ibu yang gagal, kamu hanya
-              sedang menanggung luka yang terlalu lama dipendam sendirian.
-            </p>
-            <span className="sambutan-quote-author">— Aldi Wonk Aksan</span>
-          </div>
-        </section>
-
-        {/* BUKU TAMU: INPUT IDENTITAS SEDERHANA */}
-        {!guest ? (
-          <section className="sambutan-guest-card">
-            <div className="sambutan-guest-header">
-              <span className="sambutan-guest-icon">🌷</span>
-              <h2 className="sambutan-guest-title">Tuliskan Namamu di Buku Tamu Ruang Damai</h2>
-              <p className="sambutan-guest-desc">
-                Cukup tuliskan nama panggilan dan nomor WhatsApp agar kami bisa menyapa Bunda dengan
-                hangat dan mengaktifkan materi audio & video di bawah ini.
-              </p>
+        {!isUnlocked ? (
+          /* PINTU MASUK EKSKLUSIF: PASSWORD GATE */
+          <section
+            className={`sambutan-gate-card ${shakeError ? "sambutan-gate-shake" : ""}`}
+            id="sambutan-gate-card"
+          >
+            <div className="sambutan-gate-badge">
+              <span>🔐</span>
+              <span>Akses Khusus Anggota Baru Komunitas</span>
             </div>
 
-            <form onSubmit={handleRegisterGuest} className="sambutan-guest-form">
-              <div className="sambutan-input-field">
-                <label htmlFor="guest-name" className="sambutan-label">
-                  Nama Panggilan Bunda
-                </label>
-                <div className="sambutan-input-box">
-                  <span className="sambutan-input-icon">🌷</span>
-                  <input
-                    id="guest-name"
-                    type="text"
-                    required
-                    placeholder="Contoh: Bunda Sarah, Bunda Maya…"
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    disabled={isSubmitting}
-                    className="sambutan-input"
-                  />
-                </div>
-              </div>
+            <div className="sambutan-gate-icon-wrap">
+              <span>🌸</span>
+              <span className="sambutan-gate-lock-badge">🔒</span>
+            </div>
 
+            <h1 className="sambutan-gate-title">Ruang Sambutan Eksklusif Bunda</h1>
+            <p className="sambutan-gate-desc">
+              Ruang tenang dan starter kit pemulihan batin ini diproteksi khusus untuk Bunda anggota
+              baru grup komunitas bersama Mas Aldi Wonk Aksan. Silakan masukkan kata sandi akses
+              yang telah dibagikan di grup WhatsApp.
+            </p>
+
+            <div className="sambutan-quote-box sambutan-gate-quote">
+              <span className="sambutan-quote-icon">“</span>
+              <p className="sambutan-quote-text">
+                Lelahmu sangat valid, Bunda. Kamu tidak sedang menjadi ibu yang gagal, kamu hanya
+                sedang menanggung luka yang terlalu lama dipendam sendirian.
+              </p>
+              <span className="sambutan-quote-author">— Aldi Wonk Aksan</span>
+            </div>
+
+            <form onSubmit={handleUnlock} className="sambutan-gate-form">
               <div className="sambutan-input-field">
-                <label htmlFor="guest-phone" className="sambutan-label">
-                  Nomor WhatsApp Bunda
+                <label htmlFor="sambutan-password-input" className="sambutan-label">
+                  Kata Sandi Akses Komunitas
                 </label>
                 <div className="sambutan-input-box">
-                  <span className="sambutan-input-icon">📱</span>
+                  <span className="sambutan-input-icon">🔑</span>
                   <input
-                    id="guest-phone"
-                    type="tel"
-                    inputMode="tel"
+                    id="sambutan-password-input"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    autoFocus
                     required
-                    placeholder="Contoh: 0812-3456-7890…"
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    disabled={isSubmitting}
+                    placeholder="Masukkan kata sandi (contoh: bangkit)…"
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                    disabled={isCheckingPassword}
                     className="sambutan-input"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="sambutan-pwd-toggle-btn"
+                    title={showPassword ? "Sembunyikan sandi" : "Lihat sandi"}
+                  >
+                    {showPassword ? "👁️" : "👁️‍🗨️"}
+                  </button>
                 </div>
                 <span className="sambutan-input-note">
-                  🔒 Data Bunda 100% aman dan rahasia. Tanpa biaya apapun.
+                  💡 Kata sandi telah dibagikan Mas Aldi di pesan sambutan grup WhatsApp resmi.
                 </span>
               </div>
 
-              {errorMessage && (
+              {passwordError && (
                 <div className="sambutan-error-alert" role="alert">
                   <span>⚠️</span>
-                  <span>{errorMessage}</span>
+                  <span>{passwordError}</span>
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={isSubmitting || !nameInput.trim()}
+                disabled={isCheckingPassword || !passwordInput.trim()}
                 className="sambutan-btn-primary"
-                id="sambutan-submit-guest-btn"
+                id="sambutan-btn-unlock"
               >
-                {isSubmitting ? "Membuka Ruang Tenang…" : "Buka Ruang Tenang & Materi Pembuka ✨"}
+                {isCheckingPassword ? "Memverifikasi Sandi…" : "Buka Ruang Sambutan & Materi ✨"}
               </button>
+
+              <div className="sambutan-gate-help">
+                <span>Belum mendapatkan kata sandi atau baru bergabung di grup? </span>
+                <a
+                  href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                    "Halo Mas Aldi / Admin, saya anggota baru grup komunitas dan ingin meminta kata sandi akses ke Ruang Sambutan...",
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sambutan-gate-wa-link"
+                >
+                  Tanya Admin di WhatsApp ➔
+                </a>
+              </div>
             </form>
           </section>
         ) : (
-          <div className="sambutan-guest-greeting-bar">
-            <div className="sambutan-guest-avatar">{firstName[0]?.toUpperCase()}</div>
-            <div className="sambutan-guest-greeting-text">
-              <strong>Selamat menikmati ruang tenang ini, Bunda {firstName} 🌷</strong>
-              <p>Materi di bawah ini bebas Bunda simak kapan saja dengan rileks.</p>
+          /* KONTEN UTAMA: SETELAH PASSWORD "bangkit" DIVERIFIKASI */
+          <>
+            <div className="sambutan-unlocked-banner">
+              <span>🌸 Selamat menikmati Ruang Sambutan Bunda — Akses Eksklusif Terverifikasi ✨</span>
+              <button
+                type="button"
+                onClick={handleLockAgain}
+                className="sambutan-nav-lock-btn"
+                style={{ padding: "0.25rem 0.65rem", fontSize: "0.75rem" }}
+              >
+                🔒 Kunci
+              </button>
             </div>
-            <button
-              type="button"
-              className="sambutan-change-guest-btn"
-              onClick={() => setGuest(null)}
-              title="Ganti nama"
-            >
-              Ubah Data
-            </button>
-          </div>
-        )}
+
+            {/* HERO: Hangat & Meneduhkan Batin */}
+            <section className="sambutan-hero-card">
+              <div className="sambutan-badge-pill">
+                <span>🌿</span>
+                <span>Khusus Anggota Baru Grup Komunitas</span>
+              </div>
+
+              <h1 className="sambutan-hero-heading">
+                Bunda, Tarik Napas Perlahan...
+                <br />
+                <span className="sambutan-highlight">Kamu Sudah Berada di Tempat yang Aman 💛</span>
+              </h1>
+
+              <p className="sambutan-hero-paragraph">
+                Selamat datang di ruang tenang ini. Kami sangat mengerti, bergabung ke dalam grup
+                pemulihan bukanlah keputusan yang mudah. Ada rasa lelah yang teramat sangat,
+                overthinking yang terus berputar di kepala, atau rasa sesak di dada yang sulit
+                dijelaskan.
+              </p>
+
+              <p className="sambutan-hero-paragraph">
+                Sambil menunggu sesi grup dibuka oleh admin, Mas Aldi Wonk Aksan sudah menyiapkan materi
+                video sambutan dan latihan nafas 5 menit ini khusus untuk memeluk lelahnya hatimu hari
+                ini.
+              </p>
+
+              <div className="sambutan-quote-box">
+                <span className="sambutan-quote-icon">“</span>
+                <p className="sambutan-quote-text">
+                  Lelahmu sangat valid, Bunda. Kamu tidak sedang menjadi ibu yang gagal, kamu hanya
+                  sedang menanggung luka yang terlalu lama dipendam sendirian.
+                </p>
+                <span className="sambutan-quote-author">— Aldi Wonk Aksan</span>
+              </div>
+            </section>
 
         {/* KONTEN UTAMA: MENGALIR KE BAWAH (SINGLE-COLUMN FLOW) */}
         {/* BAGIAN 1: VIDEO SAMBUTAN MAS ALDI (3 TAHAP PEMULIHAN RAMAH BUNDA) */}
@@ -539,7 +541,7 @@ function RuangSambutanPage() {
                       Lanjut ke Langkah Berikutnya (Video {currentIndex + 2} dari {videos.length}) 👉
                     </span>
                     <strong className="sambutan-btn-next-heading">
-                      {nextVideo.title.split("(")[0].trim()}
+                      {nextVideo?.title?.split("(")[0]?.trim() || "Video Selanjutnya"}
                     </strong>
                   </div>
                   <span className="sambutan-btn-next-arrow">➔</span>
@@ -777,12 +779,14 @@ function RuangSambutanPage() {
             </Link>
           </div>
 
-          <p className="sambutan-reassurance-note">
-            🌷 Konsultasi melalui WhatsApp berlangsung santai, rahasia, dan bebas tekanan. Bunda
-            boleh menceritakan kondisi Bunda apa adanya kepada tim kami.
-          </p>
-        </section>
-      </main>
+            <p className="sambutan-reassurance-note">
+              🌷 Konsultasi melalui WhatsApp berlangsung santai, rahasia, dan bebas tekanan. Bunda
+              boleh menceritakan kondisi Bunda apa adanya kepada tim kami.
+            </p>
+          </section>
+        </>
+      )}
+    </main>
 
       {/* Warm Footer */}
       <footer className="sambutan-footer">

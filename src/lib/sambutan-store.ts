@@ -35,6 +35,7 @@ export interface WelcomeWaConfig {
 export interface WelcomePageContent {
   headline: string;
   subheadline: string;
+  password?: string;
   videos: WelcomeVideoItem[];
   audio: WelcomeAudioConfig;
   wa: WelcomeWaConfig;
@@ -87,6 +88,7 @@ export const DEFAULT_SAMBUTAN_CONTENT: WelcomePageContent = {
   headline: "Ruang Tenang & Starter Kit Pemulihan Batin",
   subheadline:
     "Selamat datang di ruang aman Bunda. Tarik napas perlahan... Bunda tidak sendirian lagi.",
+  password: "bangkit",
   videos: DEFAULT_THREE_VIDEOS,
   audio: {
     title: "Latihan Napas Tenang (5 Menit Menurunkan Detak Jantung & Sesak di Dada)",
@@ -99,7 +101,7 @@ export const DEFAULT_SAMBUTAN_CONTENT: WelcomePageContent = {
     targetPhone: "6285183041984",
     ctaText: "💬 Bicarakan yang Bunda Rasakan ke Mas Aldi (Privat & Rahasia)",
     messageTemplate:
-      "Halo Mas Aldi Wonk Aksan, saya {NAME} (dari Ruang Sambutan Komunitas). Saya baru saja menonton materi sambutan dan ingin berkonsultasi privat mengenai luka batin yang sedang saya hadapi...",
+      "Halo Mas Aldi Wonk Aksan, saya Bunda (dari Ruang Sambutan Komunitas). Saya baru saja menonton materi sambutan dan ingin berkonsultasi privat mengenai luka batin yang sedang saya hadapi...",
   },
   updatedAt: new Date().toISOString(),
 };
@@ -125,13 +127,14 @@ export function getSambutanContent(): WelcomePageContent {
         : DEFAULT_THREE_VIDEOS;
 
     // Jika di localStorage cuma ada 1 video default lama, otomatis upgrade ke 3 video lengkap
-    if (videos.length === 1 && videos[0].id === "vid-1") {
+    if (videos.length === 1 && videos[0]?.id === "vid-1") {
       videos = DEFAULT_THREE_VIDEOS;
     }
 
     return {
       headline: parsed.headline || DEFAULT_SAMBUTAN_CONTENT.headline,
       subheadline: parsed.subheadline || DEFAULT_SAMBUTAN_CONTENT.subheadline,
+      password: parsed.password || DEFAULT_SAMBUTAN_CONTENT.password || "bangkit",
       videos,
       audio: {
         ...DEFAULT_SAMBUTAN_CONTENT.audio,
