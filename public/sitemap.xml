@@ -10,6 +10,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://aldiwonkaksan.com/membership</loc>
+    <lastmod>2026-10-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://aldiwonkaksan.com/webinar-lukabatin</loc>
     <lastmod>2026-08-20</lastmod>
     <changefreq>weekly</changefreq>

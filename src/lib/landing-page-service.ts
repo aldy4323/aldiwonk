@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { getActiveWhatsappNumber } from "./site";
 import { LandingPagePayloadSchema } from "./validation";
+import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
 
 export interface LandingPage {
   id: string;
@@ -16,8 +17,9 @@ export interface LandingPage {
 
 const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v1";
 
-// Sample initial default landing page so the user has an example immediately
+// Sample initial default landing pages so the user has examples immediately
 export const DEFAULT_LANDING_PAGES: LandingPage[] = [
+  DEFAULT_MEMBERSHIP_LANDING_PAGE,
   {
     id: "demo-webinar-luka-batin",
     title: "Webinar Eksklusif: Sembuh Dari Luka Batin Perselingkuhan",
@@ -189,7 +191,18 @@ function getLocalLandingPages(): LandingPage[] {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(DEFAULT_LANDING_PAGES));
       return DEFAULT_LANDING_PAGES;
     }
-    return JSON.parse(raw);
+    const parsed: LandingPage[] = JSON.parse(raw);
+    let updated = false;
+    for (const def of DEFAULT_LANDING_PAGES) {
+      if (!parsed.some((p) => p.slug === def.slug)) {
+        parsed.push(def);
+        updated = true;
+      }
+    }
+    if (updated) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch (_e) {
     return DEFAULT_LANDING_PAGES;
   }
@@ -213,8 +226,14 @@ export async function fetchLandingPages(): Promise<LandingPage[]> {
         .order("created_at", { ascending: false });
 
       if (!error && data && data.length > 0) {
-        saveLocalLandingPages(data as LandingPage[]);
-        return data as LandingPage[];
+        const combined = [...(data as LandingPage[])];
+        for (const def of DEFAULT_LANDING_PAGES) {
+          if (!combined.some((p) => p.slug === def.slug)) {
+            combined.push(def);
+          }
+        }
+        saveLocalLandingPages(combined);
+        return combined;
       }
     } catch (err) {
       console.warn("[LandingPageService] Supabase fetch error, fallback to local:", err);
@@ -246,7 +265,10 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
   }
 
   const localPages = getLocalLandingPages();
-  return localPages.find((p) => p.slug.toLowerCase() === sanitizedSlug) || null;
+  const foundLocal = localPages.find((p) => p.slug.toLowerCase() === sanitizedSlug);
+  if (foundLocal) return foundLocal;
+
+  return DEFAULT_LANDING_PAGES.find((p) => p.slug.toLowerCase() === sanitizedSlug) || null;
 }
 
 export async function saveLandingPage(

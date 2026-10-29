@@ -1513,7 +1513,7 @@
       </div>
 
       <!-- TOMBOL CHECKOUT -->
-      <a href="/belajar?plan=premium_companion" id="btn-checkout" class="btn-submit">
+      <a href="/belajar?plan=premium_companion" id="btn-checkout" class="btn-submit" target="_top">
         Pilih Paket 7 Hari Special Bonus — Rp 97.000
       </a>
 
@@ -1588,6 +1588,7 @@
         radioMandiri.checked = true;
         btnCheckout.innerText = "Ambil Program Pemulihan Mandiri 7 Hari — Rp 56.000";
         btnCheckout.href = "/belajar?plan=lms_only";
+        btnCheckout.target = "_top";
         floatingPrice.innerText = "Rp 56.000";
       } else {
         optDidampingi.classList.add('selected');
@@ -1595,6 +1596,7 @@
         radioDidampingi.checked = true;
         btnCheckout.innerText = "Pilih Paket 7 Hari Special Bonus — Rp 97.000";
         btnCheckout.href = "/belajar?plan=premium_companion";
+        btnCheckout.target = "_top";
         floatingPrice.innerText = "Rp 97.000";
       }
     }

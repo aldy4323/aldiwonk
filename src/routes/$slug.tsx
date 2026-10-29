@@ -21,14 +21,17 @@ export const Route = createFileRoute("/$slug")({
       };
     }
     const canonicalUrl = `https://aldiwonkaksan.com/${loaderData?.slug ?? ""}`;
+    const displayTitle = page.title.includes("Aldi Wonk Aksan")
+      ? page.title
+      : `${page.title} — Aldi Wonk Aksan`;
     return {
       meta: [
-        { title: `${page.title} — Aldi Wonk Aksan` },
+        { title: displayTitle },
         { name: "description", content: page.meta_description || page.title },
         { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
         { property: "og:site_name", content: "Aldi Wonk Aksan" },
         { property: "og:locale", content: "id_ID" },
-        { property: "og:title", content: page.title },
+        { property: "og:title", content: displayTitle },
         { property: "og:description", content: page.meta_description || page.title },
         { property: "og:type", content: "website" },
         { property: "og:url", content: canonicalUrl },
@@ -37,7 +40,7 @@ export const Route = createFileRoute("/$slug")({
         { property: "og:image:height", content: "512" },
         { property: "og:image:type", content: "image/png" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: page.title },
+        { name: "twitter:title", content: displayTitle },
         { name: "twitter:description", content: page.meta_description || page.title },
         { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
       ],
