@@ -129,6 +129,8 @@ export function MembershipManager() {
   const [blockReason, setBlockReason] = useState("");
 
   const [editingMapping, setEditingMapping] = useState<MayarProductMapping | null>(null);
+  const [mappingToDelete, setMappingToDelete] = useState<MayarProductMapping | null>(null);
+  const [isDeletingMapping, setIsDeletingMapping] = useState(false);
   const [mappingForm, setMappingForm] = useState<{
     id?: string;
     original_product_id?: string;
@@ -370,12 +372,18 @@ export function MembershipManager() {
     }
   };
 
-  const handleDeleteMapping = async (map: MayarProductMapping) => {
-    const displayName = map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim();
-    if (confirm(`Apakah Anda yakin ingin menghapus pemetaan produk "${displayName}"?`)) {
-      await deleteMayarMapping(map.id, map.product_id);
-      toast.success("Pemetaan produk dihapus");
-      loadAllData();
+  const confirmDeleteMapping = async () => {
+    if (!mappingToDelete) return;
+    setIsDeletingMapping(true);
+    try {
+      await deleteMayarMapping(mappingToDelete.id, mappingToDelete.product_id);
+      toast.success("Pemetaan produk berhasil dihapus");
+      setMappingToDelete(null);
+      await loadAllData();
+    } catch (err: any) {
+      toast.error("Gagal menghapus pemetaan produk: " + (err?.message || "Terjadi kesalahan"));
+    } finally {
+      setIsDeletingMapping(false);
     }
   };
 
@@ -1173,7 +1181,7 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleDeleteMapping(map)}
+                        onClick={() => setMappingToDelete(map)}
                         className="h-7 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive text-xs flex items-center gap-1"
                       >
                         <Trash2 className="size-3" /> Hapus
@@ -1792,6 +1800,71 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
             </Button>
             <Button onClick={handleDeleteSubmit} variant="destructive" className="font-semibold">
               <Trash2 className="size-3.5 mr-1.5" /> Hapus Permanen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 7: DELETE PRODUCT MAPPING CONFIRMATION */}
+      <Dialog
+        open={!!mappingToDelete}
+        onOpenChange={(open) => {
+          if (!open && !isDeletingMapping) setMappingToDelete(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg text-destructive flex items-center gap-2">
+              <AlertTriangle className="size-5" /> Hapus Pemetaan Produk
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Apakah Anda yakin ingin menghapus konfigurasi pemetaan produk ini?
+            </DialogDescription>
+          </DialogHeader>
+
+          {mappingToDelete && (
+            <div className="space-y-3 py-2">
+              <div className="rounded-lg bg-muted p-3 space-y-1.5 text-xs">
+                <p>
+                  <strong>Nama Produk:</strong> {mappingToDelete.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim()}
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground break-all">
+                  <strong>ID / Link Slug:</strong> {mappingToDelete.product_id}
+                </p>
+                <p>
+                  <strong>Durasi Paket:</strong> {mappingToDelete.package_days} Hari
+                </p>
+                <p>
+                  <strong>Hak Akses:</strong> {mappingToDelete.entitlement_type === "lms_only" ? "📖 LMS Saja" : "👑 Special Bonus (Bot WA)"}
+                </p>
+              </div>
+
+              <div className="rounded bg-destructive/10 border border-destructive/30 p-3 text-xs text-destructive">
+                <p className="font-semibold">⚠️ Peringatan:</p>
+                <p>
+                  Setelah dihapus, pesanan atau webhook dari link produk ini tidak akan otomatis dikenali dan diberikan paket hari sampai dipetakan kembali.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setMappingToDelete(null)}
+              disabled={isDeletingMapping}
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={confirmDeleteMapping}
+              variant="destructive"
+              className="font-semibold"
+              disabled={isDeletingMapping}
+            >
+              <Trash2 className="size-3.5 mr-1.5" />
+              {isDeletingMapping ? "Menghapus..." : "Hapus Pemetaan"}
             </Button>
           </DialogFooter>
         </DialogContent>

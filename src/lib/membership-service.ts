@@ -1755,11 +1755,14 @@ export async function saveMayarMapping(mapping: {
   if (supabase) {
     // If product_id changed during edit, remove old record from database
     if (origId && origId !== cleanProductId.toLowerCase()) {
-      await supabase
-        .from("mayar_product_mappings")
-        .delete()
-        .eq("product_id", mapping.original_product_id!.trim())
-        .catch(() => {});
+      try {
+        await supabase
+          .from("mayar_product_mappings")
+          .delete()
+          .eq("product_id", mapping.original_product_id!.trim());
+      } catch (err) {
+        console.warn("[saveMayarMapping] Old mapping delete warning:", err);
+      }
     }
 
     const upsertPayload: any = {
@@ -1814,17 +1817,22 @@ export async function saveMayarMapping(mapping: {
 }
 
 export async function deleteMayarMapping(id: string, productId?: string): Promise<boolean> {
-  const cleanId = id.trim().toLowerCase();
-  const cleanProd = (productId || "").trim().toLowerCase();
+  const cleanId = id.trim();
+  const cleanProd = (productId || "").trim();
 
   if (supabase) {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-    if (isUuid) {
-      await supabase.from("mayar_product_mappings").delete().eq("id", id).catch(() => {});
-    }
-    await supabase.from("mayar_product_mappings").delete().eq("product_id", id).catch(() => {});
-    if (productId && productId !== id) {
-      await supabase.from("mayar_product_mappings").delete().eq("product_id", productId.trim()).catch(() => {});
+    try {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanId);
+      if (isUuid) {
+        await supabase.from("mayar_product_mappings").delete().eq("id", cleanId);
+      } else {
+        await supabase.from("mayar_product_mappings").delete().eq("product_id", cleanId);
+      }
+      if (cleanProd && cleanProd.toLowerCase() !== cleanId.toLowerCase()) {
+        await supabase.from("mayar_product_mappings").delete().eq("product_id", cleanProd);
+      }
+    } catch (dbErr) {
+      console.warn("[deleteMayarMapping] Supabase delete warning:", dbErr);
     }
   }
 
@@ -1832,18 +1840,20 @@ export async function deleteMayarMapping(id: string, productId?: string): Promis
     LOCAL_STORAGE_MAPPINGS_KEY,
     INITIAL_SEED_MAPPINGS,
   );
+  const targetId = cleanId.toLowerCase();
+  const targetProd = cleanProd.toLowerCase();
   const filtered = local.filter((m) => {
     const mId = (m.id || "").trim().toLowerCase();
     const mProdId = (m.product_id || "").trim().toLowerCase();
-    if (mId === cleanId || mProdId === cleanId) return false;
-    if (cleanProd && (mId === cleanProd || mProdId === cleanProd)) return false;
+    if (mId === targetId || mProdId === targetId) return false;
+    if (targetProd && (mId === targetProd || mProdId === targetProd)) return false;
     return true;
   });
   setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, filtered);
 
   await logAdminAction("DELETE_PRODUCT_MAPPING", null, {
-    target_id: id,
-    product_id: productId,
+    target_id: cleanId,
+    product_id: cleanProd || cleanId,
   }).catch(() => {});
 
   return true;
