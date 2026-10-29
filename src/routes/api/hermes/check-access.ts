@@ -141,6 +141,7 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       membership_start_at_wib: formatInWIB(customer.membership_start_at),
       membership_end_at_wib: formatInWIB(customer.membership_end_at),
       membership_end_at_iso: customer.membership_end_at,
+      renewal_url: "https://aldiwonkaksan.com/membership",
       group_invite_url: isBotAccessAllowed ? DEFAULT_GROUP_INVITE : null,
       direct_add_required: isBotAccessAllowed,
       kick_required: !hasAccess || entitlementType === "lms_only",

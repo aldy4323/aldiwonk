@@ -250,21 +250,32 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
         .eq("slug", sanitizedSlug)
         .maybeSingle();
 
-      if (!error) {
-        // Supabase responded successfully. If data is null, the slug does not exist.
-        return (data as LandingPage) || null;
+      if (!error && data) {
+        return data as LandingPage;
       }
     } catch (err) {
       console.warn("[LandingPageService] Supabase fetch by slug error:", err);
     }
   }
 
-  // Fallback to local storage / defaults only if Supabase had an error or is offline
+  // Fallback to local storage / defaults
   const localPages = getLocalLandingPages();
-  const foundLocal = localPages.find((p) => p.slug.toLowerCase() === sanitizedSlug);
+  const foundLocal = localPages.find(
+    (p) =>
+      p.slug.toLowerCase() === sanitizedSlug ||
+      ((sanitizedSlug === "membership" || sanitizedSlug === "membership-offer") &&
+        (p.slug.toLowerCase() === "membership" || p.slug.toLowerCase() === "membership-offer")),
+  );
   if (foundLocal) return foundLocal;
 
-  return DEFAULT_LANDING_PAGES.find((p) => p.slug.toLowerCase() === sanitizedSlug) || null;
+  return (
+    DEFAULT_LANDING_PAGES.find(
+      (p) =>
+        p.slug.toLowerCase() === sanitizedSlug ||
+        ((sanitizedSlug === "membership" || sanitizedSlug === "membership-offer") &&
+          (p.slug.toLowerCase() === "membership" || p.slug.toLowerCase() === "membership-offer")),
+    ) || null
+  );
 }
 
 export async function saveLandingPage(

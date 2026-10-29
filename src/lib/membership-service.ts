@@ -492,6 +492,16 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
     updated_at: new Date().toISOString(),
   },
   {
+    id: "map-pendampingan-7d",
+    product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin",
+    product_name: "Pendampingan 7 Hari Konsultasi Luka Batin (Rp97.000)",
+    package_days: 7,
+    entitlement_type: "premium_companion",
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
     id: "map-special-bonus-7d",
     product_id: "https://aldi-wonk-aksan.myr.id/pl/paket-7-hari-special-bonus",
     product_name: "Paket 7 Hari Special Bonus (Rp97.000)",
@@ -514,7 +524,7 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
   {
     id: "map-pendampingan-14d",
     product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin",
-    product_name: "Pendampingan 14 Hari Konsultasi Luka Batin (14 Hari)",
+    product_name: "Pendampingan 14 Hari Konsultasi Luka Batin (Rp149.000)",
     package_days: 14,
     entitlement_type: "premium_companion",
     is_active: true,
@@ -524,7 +534,7 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
   {
     id: "map-pendampingan-30d",
     product_id: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin",
-    product_name: "Pendampingan 30 Hari Konsultasi Luka Batin (30 Hari)",
+    product_name: "Pendampingan 30 Hari Konsultasi Luka Batin (Rp199.000)",
     package_days: 30,
     entitlement_type: "premium_companion",
     is_active: true,
@@ -2126,13 +2136,25 @@ export const CANONICAL_MAYAR_LINKS = [
     package_days: 30 as PackageDays,
     canonical_url: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin",
     slug: "pendampingan-30-hari-konsultasi-luka-batin",
-    name: "Pendampingan 30 Hari Konsultasi Luka Batin",
+    name: "Pendampingan 30 Hari Konsultasi Luka Batin (Rp199.000)",
   },
   {
     package_days: 14 as PackageDays,
     canonical_url: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin",
     slug: "pendampingan-14-hari-konsultasi-luka-batin",
-    name: "Pendampingan 14 Hari Konsultasi Luka Batin",
+    name: "Pendampingan 14 Hari Konsultasi Luka Batin (Rp149.000)",
+  },
+  {
+    package_days: 7 as PackageDays,
+    canonical_url: "https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin",
+    slug: "pendampingan-7-hari-konsultasi-luka-batin",
+    name: "Pendampingan 7 Hari Konsultasi Luka Batin (Rp97.000)",
+  },
+  {
+    package_days: 7 as PackageDays,
+    canonical_url: "https://aldi-wonk-aksan.myr.id/pl/paket-7-hari-special-bonus",
+    slug: "paket-7-hari-special-bonus",
+    name: "Paket 7 Hari Special Bonus (Rp97.000)",
   },
   {
     package_days: 7 as PackageDays,
@@ -2227,9 +2249,11 @@ export function resolveMayarPackageDays(
     };
   }
 
-  // Step 2: Detect explicit Special Bonus 7 Hari (Rp 97.000 / premium_companion)
+  // Step 2: Detect explicit Special Bonus / Pendampingan 7 Hari (Rp 97.000 / premium_companion)
   const isSpecialBonusMatch =
     rawAmount === 97000 ||
+    combinedProductText.includes("pendampingan-7-hari-konsultasi-luka-batin") ||
+    combinedProductText.includes("pendampingan-7-hari") ||
     combinedProductText.includes("paket-7-hari-special-bonus") ||
     combinedProductText.includes("special-bonus") ||
     combinedProductText.includes("special bonus") ||
@@ -2240,8 +2264,9 @@ export function resolveMayarPackageDays(
     const matched = mappings.find(
       (m) =>
         m.entitlement_type === "premium_companion" ||
+        m.product_id.toLowerCase().includes("pendampingan-7-hari") ||
         m.product_id.toLowerCase().includes("bonus") ||
-        m.product_name.toLowerCase().includes("bonus"),
+        m.product_name.toLowerCase().includes("7 hari"),
     );
     return {
       packageDays: 7,
@@ -2284,6 +2309,7 @@ export function resolveMayarPackageDays(
 
   // Step 4: Detect explicit durations (14-hari, 30-hari, or legacy 10-hari)
   const has14DayExplicit =
+    rawAmount === 149000 ||
     combinedProductText.includes("pendampingan-14-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-14-hari") ||
     /\b(14-hari|14\s*hari|14d|empat\s*belas\s*hari)\b/i.test(cleanProdName) ||
@@ -2328,6 +2354,7 @@ export function resolveMayarPackageDays(
   }
 
   const has30DayExplicit =
+    rawAmount === 199000 ||
     combinedProductText.includes("pendampingan-30-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-30-hari") ||
     /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(cleanProdName) ||
