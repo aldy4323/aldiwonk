@@ -3,7 +3,7 @@ import type { LandingPage } from './landing-page-service';
 export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   id: 'e9a667b2-65f5-46aa-b2b7-a8fa2e0d37e2',
   title: 'Ruang Terapi Mandiri & Program Pendampingan — Aldi Wonk Aksan',
-  slug: 'membership',
+  slug: 'membership-offer',
   prompt: 'Halaman penawaran program pemulihan luka batin 7 hari dan teman siaga 24 jam WhatsApp (Membership)',
   meta_description: 'Pertolongan pertama melepaskan sesak di dada dan overthinking akibat luka perselingkuhan. Dilengkapi Ruang Terapi Mandiri 30 Menit dan Teman Siaga 24 Jam di WhatsApp.',
   is_published: true,

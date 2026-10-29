@@ -225,15 +225,9 @@ export async function fetchLandingPages(): Promise<LandingPage[]> {
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
-        const combined = [...(data as LandingPage[])];
-        for (const def of DEFAULT_LANDING_PAGES) {
-          if (!combined.some((p) => p.slug === def.slug)) {
-            combined.push(def);
-          }
-        }
-        saveLocalLandingPages(combined);
-        return combined;
+      if (!error && data) {
+        saveLocalLandingPages(data as LandingPage[]);
+        return data as LandingPage[];
       }
     } catch (err) {
       console.warn("[LandingPageService] Supabase fetch error, fallback to local:", err);
@@ -256,14 +250,16 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
         .eq("slug", sanitizedSlug)
         .maybeSingle();
 
-      if (!error && data) {
-        return data as LandingPage;
+      if (!error) {
+        // Supabase responded successfully. If data is null, the slug does not exist.
+        return (data as LandingPage) || null;
       }
     } catch (err) {
       console.warn("[LandingPageService] Supabase fetch by slug error:", err);
     }
   }
 
+  // Fallback to local storage / defaults only if Supabase had an error or is offline
   const localPages = getLocalLandingPages();
   const foundLocal = localPages.find((p) => p.slug.toLowerCase() === sanitizedSlug);
   if (foundLocal) return foundLocal;

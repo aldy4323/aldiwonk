@@ -819,7 +819,7 @@ export async function lmsLogin(rawPhone: string): Promise<{
     return {
       success: false,
       error:
-        "Nomor HP tidak ditemukan. Jika Bunda anggota baru grup komunitas, silakan gunakan tab 'Klaim Akses Gratis'.",
+        "Nomor WhatsApp belum terdaftar. Pastikan nomor yang dimasukkan sama dengan saat pembayaran, atau hubungi Mas Aldi jika baru saja mentransfer.",
     };
   }
 

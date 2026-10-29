@@ -155,112 +155,17 @@ interface LoginProps {
 }
 
 function LmsLogin({ onSuccess }: LoginProps) {
-  // Tab switcher: "offer" (default) or "login"
-  const [activeTab, setActiveTab] = useState<"offer" | "login">(() => {
+  // Phone login form fields (with optional pre-fill from ?phone= or ?wa=)
+  const [loginPhone, setLoginPhone] = useState(() => {
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search);
-      if (p.get("tab") === "login") return "login";
+      return p.get("phone") || p.get("wa") || "";
     }
-    return "offer";
+    return "";
   });
-
-  // Selected plan: "premium_companion" ($97k) or "lms_only" ($56k)
-  const [selectedPlan, setSelectedPlan] = useState<"premium_companion" | "lms_only">(() => {
-    if (typeof window !== "undefined") {
-      const p = new URLSearchParams(window.location.search);
-      const plan = p.get("plan");
-      if (plan === "mandiri" || plan === "lms_only") return "lms_only";
-    }
-    return "premium_companion";
-  });
-
-  // Checkout form fields
-  const [checkoutName, setCheckoutName] = useState("");
-  const [checkoutPhone, setCheckoutPhone] = useState("");
-  const [checkoutNotes, setCheckoutNotes] = useState("");
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [checkoutError, setCheckoutError] = useState("");
-  const [checkoutSuccess, setCheckoutSuccess] = useState<{
-    member: MemberInfo;
-    session: ReturnType<typeof getLmsSession>;
-    entitlement: "premium_companion" | "lms_only";
-    packageName: string;
-  } | null>(null);
-
-  // Phone login form fields
-  const [loginPhone, setLoginPhone] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginStep, setLoginStep] = useState<"input" | "verifying">("input");
-
-  // Handle Checkout
-  const handleCheckoutSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!checkoutName.trim() || !checkoutPhone.trim()) {
-      setCheckoutError("Nama dan nomor WhatsApp wajib diisi.");
-      return;
-    }
-    setCheckoutLoading(true);
-    setCheckoutError("");
-
-    try {
-      const packageName =
-        selectedPlan === "lms_only"
-          ? "Program Pemulihan Mandiri 7 Hari"
-          : "Paket 7 Hari Special Bonus";
-
-      const res = await fetch("/api/membership/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: checkoutName.trim(),
-          phone_number: checkoutPhone.trim(),
-          package_days: 7,
-          entitlement_type: selectedPlan,
-          notes: `${packageName} (7 Hari)${checkoutNotes ? ` | ${checkoutNotes}` : ""}`,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setCheckoutError(data.error || "Gagal memproses checkout. Silakan coba lagi.");
-        setCheckoutLoading(false);
-        return;
-      }
-
-      // Automatically authenticate via lmsLogin so user can enter immediately
-      const loginRes = await lmsLogin(checkoutPhone.trim());
-      if (loginRes.success && loginRes.member && loginRes.session) {
-        setCheckoutSuccess({
-          member: loginRes.member,
-          session: loginRes.session,
-          entitlement: selectedPlan,
-          packageName,
-        });
-      } else {
-        const optimisticSession = getLmsSession();
-        const optimisticMember: MemberInfo = {
-          name: checkoutName.trim(),
-          phone_number: checkoutPhone.trim(),
-          status: "active",
-          membership_end_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          package_days: 7,
-          is_active: true,
-          entitlement_type: selectedPlan,
-        };
-        setCheckoutSuccess({
-          member: optimisticMember,
-          session: optimisticSession,
-          entitlement: selectedPlan,
-          packageName,
-        });
-      }
-    } catch {
-      setCheckoutError("Terjadi kesalahan jaringan. Silakan coba beberapa saat lagi.");
-    } finally {
-      setCheckoutLoading(false);
-    }
-  };
 
   // Handle Member Login
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -275,11 +180,14 @@ function LmsLogin({ onSuccess }: LoginProps) {
       if (result.success && result.session && result.member) {
         onSuccess(result.member, getLmsSession());
       } else {
-        setLoginError(result.error || "Login gagal.");
+        setLoginError(
+          result.error ||
+            "Nomor WhatsApp tidak terdaftar. Pastikan nomor yang dimasukkan sama dengan saat pembayaran.",
+        );
         setLoginStep("input");
       }
     } catch {
-      setLoginError("Terjadi kesalahan. Coba lagi.");
+      setLoginError("Terjadi kesalahan jaringan. Silakan coba beberapa saat lagi.");
       setLoginStep("input");
     } finally {
       setLoginLoading(false);
@@ -288,422 +196,83 @@ function LmsLogin({ onSuccess }: LoginProps) {
 
   return (
     <div className="lms-login-wrap">
-      {/* Top Tab Switcher */}
-      <div className="lms-offer-container">
-        <div className="lms-tab-switcher">
-          <button
-            type="button"
-            className={`lms-tab-btn ${activeTab === "offer" ? "active" : ""}`}
-            onClick={() => setActiveTab("offer")}
-          >
-            🌸 Pilih Paket Pemulihan 7 Hari
-          </button>
-          <button
-            type="button"
-            className={`lms-tab-btn ${activeTab === "login" ? "active" : ""}`}
-            onClick={() => setActiveTab("login")}
-          >
-            🔑 Sudah Jadi Member? Masuk
-          </button>
+      <div className="lms-login-card" style={{ maxWidth: "440px", margin: "0 auto" }}>
+        {/* Header */}
+        <div className="lms-login-header">
+          <div className="lms-logo-ring">
+            <span className="lms-logo-icon">🌸</span>
+          </div>
+          <h1 className="lms-login-title">Masuk ke Ruang Belajar</h1>
+          <p className="lms-login-subtitle">Program Pemulihan Batin 7 Hari</p>
+          <p className="lms-login-desc">
+            Selamat datang kembali, Bunda 💛 Masukkan nomor WhatsApp aktif yang terdaftar saat pembayaran untuk langsung mengakses materi pemulihan.
+          </p>
         </div>
 
-        {activeTab === "offer" ? (
-          <div className="lms-login-card" style={{ maxWidth: "860px", margin: "0 auto" }}>
-            {/* Header */}
-            <div className="lms-login-header">
-              <div className="lms-logo-ring">
-                <span className="lms-logo-icon">🌸</span>
-              </div>
-              <h1 className="lms-login-title">Program Pemulihan Batin 7 Hari</h1>
-              <p className="lms-login-subtitle">2 Pilihan Paket · Durasi 7 Hari Sejak Aktivasi</p>
-              <p className="lms-login-desc" style={{ maxWidth: "620px", margin: "0 auto" }}>
-                Pembeda utama paket adalah <strong>JENIS ENTITLEMENT</strong> pendampingan:
-                Belajar Mandiri di LMS atau Pendampingan Penuh Chat WhatsApp & Konsultasi Nomor Premium.
-              </p>
+        {/* Form */}
+        <form className="lms-login-form" onSubmit={handleLoginSubmit}>
+          <div className="lms-input-group">
+            <label className="lms-label" htmlFor="lms-phone-input">
+              Nomor WhatsApp Terdaftar
+            </label>
+            <div className="lms-input-wrap">
+              <span className="lms-input-prefix">📱</span>
+              <input
+                id="lms-phone-input"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                spellCheck={false}
+                className="lms-input"
+                placeholder="0812-3456-7890…"
+                value={loginPhone}
+                onChange={(e) => setLoginPhone(e.target.value)}
+                disabled={loginLoading}
+                autoFocus
+              />
             </div>
-
-            {/* 2 Packages Comparison Grid */}
-            <div className="lms-packages-grid">
-              {/* OPSI 1: Mandiri 56K */}
-              <div
-                className={`lms-pkg-card ${selectedPlan === "lms_only" ? "selected" : ""}`}
-                onClick={() => setSelectedPlan("lms_only")}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setSelectedPlan("lms_only");
-                }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span
-                    className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-                    style={{ background: "rgba(14, 165, 233, 0.12)", color: "#0284c7" }}
-                  >
-                    🌿 BELAJAR MANDIRI
-                  </span>
-                  <span className="text-[10px] font-mono text-stone-500">
-                    Entitlement: lms_only
-                  </span>
-                </div>
-
-                <h3 className="text-base font-bold text-stone-900 mb-1">
-                  Program Pemulihan Mandiri 7 Hari
-                </h3>
-                <p className="text-xs text-stone-600 mb-3">
-                  Akses LMS 7 hari, belajar mandiri, tanpa pendampingan
-                </p>
-
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className="text-sm font-semibold text-stone-700">Rp</span>
-                  <span className="text-3xl font-extrabold text-stone-900">56.000</span>
-                  <span className="text-xs text-stone-500">/ 7 Hari Penuh</span>
-                </div>
-
-                <ul className="space-y-2 text-xs text-stone-700 mb-5 flex-1">
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-600 font-bold">✓</span>
-                    <span>Akses LMS 7 hari penuh belajar mandiri</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-600 font-bold">✓</span>
-                    <span>Video klinis "Teknik 30 Menit Melepaskan Luka Batin"</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-600 font-bold">✓</span>
-                    <span>Audio afirmasi penenang tidur jam 2 dini hari</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-600 font-bold">✓</span>
-                    <span>Lembar kerja refleksi & modul inner child</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-stone-400">
-                    <span>🔒</span>
-                    <span><em>Tanpa pendampingan chat & konsultasi nomor premium</em></span>
-                  </li>
-                </ul>
-
-                <button
-                  type="button"
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition-all ${
-                    selectedPlan === "lms_only"
-                      ? "bg-stone-900 text-white shadow-md"
-                      : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                  }`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedPlan("lms_only");
-                  }}
-                >
-                  {selectedPlan === "lms_only" ? "✓ Paket Terpilih (Rp 56.000)" : "Pilih Paket Mandiri — Rp 56.000"}
-                </button>
-              </div>
-
-              {/* OPSI 2: Special Bonus 97K */}
-              <div
-                className={`lms-pkg-card lms-pkg-featured ${selectedPlan === "premium_companion" ? "selected" : ""}`}
-                onClick={() => setSelectedPlan("premium_companion")}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setSelectedPlan("premium_companion");
-                }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span
-                    className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-                    style={{ background: "rgba(212, 175, 55, 0.18)", color: "#b89124" }}
-                  >
-                    ⭐ REKOMENDASI UTAMA · BEST DEAL
-                  </span>
-                  <span className="text-[10px] font-mono text-amber-700 font-medium">
-                    Entitlement: premium_companion
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 mb-1">
-                  <h3 className="text-base font-bold text-stone-900">
-                    Paket 7 Hari Special Bonus
-                  </h3>
-                  <span className="text-[10px] font-mono px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded">
-                    Permanen
-                  </span>
-                </div>
-                <p className="text-xs text-stone-600 mb-3">
-                  Akses LMS 7 hari yang sama, Plus pendampingan penuh akar luka batin + konsultasi japri via nomor premium
-                </p>
-
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className="text-sm font-semibold text-amber-800">Rp</span>
-                  <span className="text-3xl font-extrabold text-stone-900">97.000</span>
-                  <span className="text-xs text-stone-500">/ 7 Hari Penuh</span>
-                </div>
-
-                <ul className="space-y-2 text-xs text-stone-700 mb-5 flex-1">
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-600 font-bold">✓</span>
-                    <span>Akses LMS 7 hari yang sama secara penuh</span>
-                  </li>
-                  <li className="flex items-start gap-2 font-medium text-stone-900">
-                    <span className="text-emerald-600 font-bold">💬</span>
-                    <span><strong>Plus pendampingan penuh akar luka batin</strong> di WhatsApp</span>
-                  </li>
-                  <li className="flex items-start gap-2 font-medium text-stone-900">
-                    <span className="text-gold font-bold">👑</span>
-                    <span><strong>Konsultasi japri privat via nomor premium</strong> Mas Aldi</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-600 font-bold">✓</span>
-                    <span>Siaga menemani saat panik & overthinking jam 2 malam</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-600 font-bold">🎁</span>
-                    <span>Panduan Sikap: Buku Saku Menghadapi Pasangan</span>
-                  </li>
-                </ul>
-
-                <button
-                  type="button"
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition-all ${
-                    selectedPlan === "premium_companion"
-                      ? "lms-btn-primary shadow-lg"
-                      : "bg-amber-100 text-amber-900 hover:bg-amber-200"
-                  }`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedPlan("premium_companion");
-                  }}
-                >
-                  {selectedPlan === "premium_companion"
-                    ? "✓ Paket Terpilih (Rp 97.000)"
-                    : "Pilih Special Bonus — Rp 97.000"}
-                </button>
-              </div>
-            </div>
-
-            {/* CHECKOUT OR SUCCESS CARD */}
-            {checkoutSuccess ? (
-              <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center animate-fade-in">
-                <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
-                  ✓
-                </div>
-                <h3 className="text-lg font-bold text-stone-900 mb-1">
-                  Alhamdulillah, Membership Berhasil Diaktifkan!
-                </h3>
-                <p className="text-xs text-stone-600 mb-4">
-                  {checkoutSuccess.packageName} Bunda aktif selama 7 hari ke depan.
-                </p>
-
-                <div className="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-emerald-300 text-xs font-mono text-emerald-800 mb-5">
-                  <span>Tipe Entitlement:</span>
-                  <strong>{checkoutSuccess.entitlement}</strong>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  {checkoutSuccess.entitlement === "premium_companion" && (
-                    <a
-                      href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%2C%20saya%20sudah%20mengaktifkan%20Paket%207%20Hari%20Special%20Bonus.%20Mohon%20panduan%20pendampingan%20batin%20saya%20ya."
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm flex items-center justify-center gap-2"
-                    >
-                      <span>💬</span> Chat Nomor WhatsApp Premium
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold lms-btn-primary"
-                    onClick={() => {
-                      if (checkoutSuccess.member && checkoutSuccess.session) {
-                        onSuccess(checkoutSuccess.member, checkoutSuccess.session);
-                      }
-                    }}
-                  >
-                    Buka Ruang Belajar LMS Sekarang ✨
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-5 sm:p-6 rounded-2xl bg-stone-50/80 border border-stone-200">
-                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-stone-900">
-                      Formulir Aktivasi & Checkout
-                    </h3>
-                    <p className="text-xs text-stone-500">
-                      Masukkan data diri Bunda untuk langsung mengaktifkan akses 7 hari.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-stone-200 text-stone-800">
-                    {selectedPlan === "lms_only"
-                      ? "Mandiri — Rp 56.000"
-                      : "Special Bonus — Rp 97.000"}
-                  </span>
-                </div>
-
-                <form onSubmit={handleCheckoutSubmit} className="space-y-3.5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="lms-input-group">
-                      <label className="lms-label" htmlFor="checkout-name">
-                        Nama Lengkap Bunda
-                      </label>
-                      <input
-                        id="checkout-name"
-                        type="text"
-                        required
-                        className="lms-input"
-                        placeholder="Contoh: Bunda Rina"
-                        value={checkoutName}
-                        onChange={(e) => setCheckoutName(e.target.value)}
-                        disabled={checkoutLoading}
-                      />
-                    </div>
-
-                    <div className="lms-input-group">
-                      <label className="lms-label" htmlFor="checkout-phone">
-                        Nomor HP / WhatsApp Aktif
-                      </label>
-                      <input
-                        id="checkout-phone"
-                        type="tel"
-                        inputMode="tel"
-                        required
-                        className="lms-input"
-                        placeholder="Contoh: 0812-3456-7890"
-                        value={checkoutPhone}
-                        onChange={(e) => setCheckoutPhone(e.target.value)}
-                        disabled={checkoutLoading}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="lms-input-group">
-                    <label className="lms-label" htmlFor="checkout-notes">
-                      Pesan atau Harapan Pemulihan (Opsional)
-                    </label>
-                    <input
-                      id="checkout-notes"
-                      type="text"
-                      className="lms-input"
-                      placeholder="Contoh: Ingin fokus melepaskan rasa sesak di dada dan overthinking…"
-                      value={checkoutNotes}
-                      onChange={(e) => setCheckoutNotes(e.target.value)}
-                      disabled={checkoutLoading}
-                    />
-                  </div>
-
-                  {checkoutError && (
-                    <div className="lms-error-box" role="alert" aria-live="polite">
-                      <span>⚠️</span>
-                      <span>{checkoutError}</span>
-                    </div>
-                  )}
-
-                  <button
-                    id="btn-lms-checkout"
-                    type="submit"
-                    className="w-full lms-btn-primary py-3 text-sm font-bold shadow-lg"
-                    disabled={checkoutLoading || !checkoutName.trim() || !checkoutPhone.trim()}
-                  >
-                    {checkoutLoading
-                      ? "Sedang Mengaktifkan Membership…"
-                      : `Aktivasi ${
-                          selectedPlan === "lms_only"
-                            ? "Program Mandiri (Rp 56.000)"
-                            : "Paket Special Bonus (Rp 97.000)"
-                        } Sekarang ✨`}
-                  </button>
-
-                  <div className="flex items-center justify-center gap-3 text-[11px] text-stone-500 pt-1 flex-wrap">
-                    <span>🔒 Privasi 100% Terjaga</span>
-                    <span>•</span>
-                    <span>⚡ Aktivasi Instan Otomatis</span>
-                    <span>•</span>
-                    <span>🛡️ Garansi 7 Hari</span>
-                  </div>
-                </form>
-              </div>
-            )}
+            <p className="lms-input-hint">
+              Gunakan nomor yang sama saat Bunda melakukan konfirmasi transfer / pembayaran.
+            </p>
           </div>
-        ) : (
-          <div className="lms-login-card" style={{ maxWidth: "440px", margin: "0 auto" }}>
-            {/* Header */}
-            <div className="lms-login-header">
-              <div className="lms-logo-ring">
-                <span className="lms-logo-icon">⭐</span>
-              </div>
-              <h1 className="lms-login-title">Masuk ke Ruang Belajar</h1>
-              <p className="lms-login-subtitle">Kelas Eksklusif Pemulihan Batin</p>
-              <p className="lms-login-desc">
-                Selamat datang kembali, Bunda 💛 Masukkan nomor HP aktif yang terdaftar untuk mengakses
-                kelas pemulihan.
-              </p>
+
+          {loginError && (
+            <div className="lms-error-box" role="alert" aria-live="polite">
+              <span>⚠️</span>
+              <span>{loginError}</span>
             </div>
+          )}
 
-            {/* Form */}
-            <form className="lms-login-form" onSubmit={handleLoginSubmit}>
-              <div className="lms-input-group">
-                <label className="lms-label" htmlFor="lms-phone-input">
-                  Nomor HP / WhatsApp Terdaftar
-                </label>
-                <div className="lms-input-wrap">
-                  <span className="lms-input-prefix">📱</span>
-                  <input
-                    id="lms-phone-input"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    spellCheck={false}
-                    className="lms-input"
-                    placeholder="0812-3456-7890…"
-                    value={loginPhone}
-                    onChange={(e) => setLoginPhone(e.target.value)}
-                    disabled={loginLoading}
-                  />
-                </div>
-                <p className="lms-input-hint">
-                  Gunakan nomor yang sama saat Bunda mendaftar / membeli paket.
-                </p>
-              </div>
-
-              {loginError && (
-                <div className="lms-error-box" role="alert" aria-live="polite">
-                  <span>⚠️</span>
-                  <span>{loginError}</span>
-                </div>
-              )}
-
-              {loginStep === "verifying" && (
-                <div className="lms-verifying-box">
-                  <div className="lms-spinner" />
-                  <span>Sedang memverifikasi membership kamu…</span>
-                </div>
-              )}
-
-              <button
-                id="lms-login-btn"
-                type="submit"
-                className="lms-btn-primary"
-                disabled={loginLoading || !loginPhone.trim()}
-              >
-                {loginLoading ? "Memverifikasi…" : "Masuk ke Ruang Belajar ✨"}
-              </button>
-            </form>
-
-            {/* Footer */}
-            <div className="lms-login-footer">
-              <p>Belum punya paket membership?</p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("offer")}
-                className="lms-link font-semibold bg-transparent border-none cursor-pointer"
-              >
-                Lihat 2 paket penawaran 7 hari →
-              </button>
+          {loginStep === "verifying" && (
+            <div className="lms-verifying-box">
+              <div className="lms-spinner" />
+              <span>Sedang memverifikasi akses membership Bunda…</span>
             </div>
-          </div>
-        )}
+          )}
+
+          <button
+            id="lms-login-btn"
+            type="submit"
+            className="lms-btn-primary"
+            disabled={loginLoading || !loginPhone.trim()}
+          >
+            {loginLoading ? "Memverifikasi…" : "Masuk ke Ruang Belajar ✨"}
+          </button>
+        </form>
+
+        {/* Footer */}
+        <div className="lms-login-footer">
+          <p>Belum terdaftar atau butuh bantuan?</p>
+          <a
+            href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%2C%20saya%20sudah%20bayar%20tapi%20butuh%20bantuan%20login%20ke%20Ruang%20Belajar%20LMS."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lms-link font-semibold"
+          >
+            Hubungi Bantuan WhatsApp Mas Aldi →
+          </a>
+        </div>
       </div>
     </div>
   );
