@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from "./supabase";
 import { getActiveWhatsappNumber } from "./site";
 import { LandingPagePayloadSchema } from "./validation";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
+import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
 
 export interface LandingPage {
   id: string;
@@ -19,6 +20,7 @@ const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v1";
 
 // Sample initial default landing pages so the user has examples immediately
 export const DEFAULT_LANDING_PAGES: LandingPage[] = [
+  DEFAULT_MEMBERSHIP_PLANS_PAGE,
   DEFAULT_MEMBERSHIP_LANDING_PAGE,
   {
     id: "demo-webinar-luka-batin",
@@ -261,19 +263,13 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
   // Fallback to local storage / defaults
   const localPages = getLocalLandingPages();
   const foundLocal = localPages.find(
-    (p) =>
-      p.slug.toLowerCase() === sanitizedSlug ||
-      ((sanitizedSlug === "membership" || sanitizedSlug === "membership-offer") &&
-        (p.slug.toLowerCase() === "membership" || p.slug.toLowerCase() === "membership-offer")),
+    (p) => p.slug.toLowerCase() === sanitizedSlug,
   );
   if (foundLocal) return foundLocal;
 
   return (
     DEFAULT_LANDING_PAGES.find(
-      (p) =>
-        p.slug.toLowerCase() === sanitizedSlug ||
-        ((sanitizedSlug === "membership" || sanitizedSlug === "membership-offer") &&
-          (p.slug.toLowerCase() === "membership" || p.slug.toLowerCase() === "membership-offer")),
+      (p) => p.slug.toLowerCase() === sanitizedSlug,
     ) || null
   );
 }
