@@ -1561,6 +1561,7 @@ async function recordTransactionAndHermes(payload: {
  * Mayar Product Mappings Management
  */
 export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
+  let dbMappings: MayarProductMapping[] = [];
   if (supabase) {
     const { data, error } = await supabase
       .from("mayar_product_mappings")
@@ -1568,7 +1569,7 @@ export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      return data.map((m: any) => {
+      dbMappings = data.map((m: any) => {
         let ent: EntitlementType = (m.entitlement_type as EntitlementType) || "premium_companion";
         if (!m.entitlement_type) {
           const combined = `${m.product_id || ""} ${m.product_name || ""}`.toLowerCase();
@@ -1618,15 +1619,69 @@ export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
       setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
     }
   }
-  return local;
+
+  // Merge local & remote:
+  // Key by clean product_id so that any mapping saved locally or remotely is available.
+  const map = new Map<string, MayarProductMapping>();
+  for (const m of local) {
+    if (m.product_id) {
+      map.set(m.product_id.trim().toLowerCase(), m);
+    }
+  }
+  for (const m of dbMappings) {
+    if (m.product_id) {
+      map.set(m.product_id.trim().toLowerCase(), m);
+    }
+  }
+
+  // If supabase is online, background sync any local mappings that might not be in db yet
+  if (supabase && dbMappings.length > 0) {
+    const dbProductIds = new Set(dbMappings.map((m) => m.product_id.trim().toLowerCase()));
+    const unsynced = local.filter((m) => !dbProductIds.has(m.product_id.trim().toLowerCase()));
+    if (unsynced.length > 0) {
+      Promise.all(
+        unsynced.map(async (u) => {
+          try {
+            const p: any = {
+              product_id: u.product_id,
+              product_name: u.product_name,
+              package_days: u.package_days,
+              entitlement_type: u.entitlement_type,
+              is_active: u.is_active,
+              updated_at: u.updated_at || new Date().toISOString(),
+            };
+            const res = await supabase!.from("mayar_product_mappings").upsert(p, { onConflict: "product_id" });
+            if (
+              res.error &&
+              (res.error.code === "PGRST204" ||
+                res.error.code === "42703" ||
+                res.error.message?.includes("entitlement_type"))
+            ) {
+              delete p.entitlement_type;
+              await supabase!.from("mayar_product_mappings").upsert(p, { onConflict: "product_id" });
+            }
+          } catch {}
+        }),
+      ).catch(() => {});
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    const timeA = new Date(a.updated_at || a.created_at).getTime();
+    const timeB = new Date(b.updated_at || b.created_at).getTime();
+    return timeB - timeA;
+  });
 }
 
 export async function saveMayarMapping(mapping: {
+  id?: string;
+  original_product_id?: string;
   product_id: string;
   product_name: string;
   package_days: PackageDays;
   entitlement_type?: EntitlementType | undefined;
-}): Promise<boolean> {
+  is_active?: boolean;
+}): Promise<{ success: boolean; dbSynced: boolean; error?: string | null }> {
   const cleanProductId = mapping.product_id.trim();
   const entType: EntitlementType = mapping.entitlement_type || "premium_companion";
   let cleanName = mapping.product_name.trim();
@@ -1634,95 +1689,163 @@ export async function saveMayarMapping(mapping: {
   // Strip any old tag and attach standard [Entitlement: <type>] tag
   cleanName = cleanName.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim();
   const taggedName = `${cleanName} [Entitlement: ${entType}]`;
+  const now = new Date().toISOString();
+  const isActive = mapping.is_active !== undefined ? mapping.is_active : true;
 
-  if (supabase) {
-    // Attempt upsert with entitlement_type column
-    const { error: upsertErr } = await supabase.from("mayar_product_mappings").upsert(
-      {
-        product_id: cleanProductId,
-        product_name: taggedName,
-        package_days: mapping.package_days,
-        entitlement_type: entType,
-        is_active: true,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "product_id" },
-    );
-
-    if (upsertErr) {
-      // If column doesn't exist yet in remote schema cache, fallback to saving without the column
-      await supabase.from("mayar_product_mappings").upsert(
-        {
-          product_id: cleanProductId,
-          product_name: taggedName,
-          package_days: mapping.package_days,
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "product_id" },
-      );
-    }
-
-    await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
-      product_id: cleanProductId,
-      package_days: mapping.package_days,
-      entitlement_type: entType,
-    });
-    return true;
-  }
-
+  // 1. Always update local storage first so it is immediately preserved in browser
   const local = getLocalItem<MayarProductMapping[]>(
     LOCAL_STORAGE_MAPPINGS_KEY,
     INITIAL_SEED_MAPPINGS,
   );
-  const existingIdx = local.findIndex((m) => m.product_id === cleanProductId);
-  const now = new Date().toISOString();
 
-  if (existingIdx >= 0 && local[existingIdx]) {
-    const item = local[existingIdx];
-    local[existingIdx] = {
-      id: item.id,
-      product_id: item.product_id,
-      product_name: taggedName,
-      package_days: mapping.package_days,
-      entitlement_type: entType,
-      is_active: item.is_active,
-      created_at: item.created_at,
-      updated_at: now,
-    };
-  } else {
-    local.unshift({
-      id: "map-" + Date.now(),
-      product_id: cleanProductId,
-      product_name: taggedName,
-      package_days: mapping.package_days,
-      entitlement_type: entType,
-      is_active: true,
-      created_at: now,
-      updated_at: now,
-    });
-  }
-  setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+  const origId = mapping.original_product_id?.trim().toLowerCase();
+  const targetId = mapping.id?.trim();
 
-  await logAdminAction("UPDATE_PRODUCT_MAPPING", null, {
-    product_id: cleanProductId,
-    package_days: mapping.package_days,
-    entitlement_type: entType,
+  // Locate existing item by id, original_product_id, or current product_id
+  const existingIdx = local.findIndex((m) => {
+    if (targetId && m.id === targetId) return true;
+    if (origId && m.product_id.trim().toLowerCase() === origId) return true;
+    return m.product_id.trim().toLowerCase() === cleanProductId.toLowerCase();
   });
 
-  return true;
+  let mappingRecord: MayarProductMapping;
+  if (existingIdx >= 0 && local[existingIdx]) {
+    const item = local[existingIdx];
+    mappingRecord = {
+      id: item.id || targetId || "map-" + Date.now(),
+      product_id: cleanProductId,
+      product_name: taggedName,
+      package_days: mapping.package_days,
+      entitlement_type: entType,
+      is_active: isActive,
+      created_at: item.created_at || now,
+      updated_at: now,
+    };
+    local[existingIdx] = mappingRecord;
+  } else {
+    mappingRecord = {
+      id: targetId || "map-" + Date.now(),
+      product_id: cleanProductId,
+      product_name: taggedName,
+      package_days: mapping.package_days,
+      entitlement_type: entType,
+      is_active: isActive,
+      created_at: now,
+      updated_at: now,
+    };
+    local.unshift(mappingRecord);
+  }
+
+  // Also clean up old entry if product_id was renamed
+  if (origId && origId !== cleanProductId.toLowerCase()) {
+    const filtered = local.filter(
+      (m, idx) =>
+        idx === (existingIdx >= 0 ? existingIdx : 0) ||
+        m.product_id.trim().toLowerCase() !== origId,
+    );
+    setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, filtered);
+  } else {
+    setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, local);
+  }
+
+  let dbSynced = true;
+  let syncError: string | null = null;
+
+  // 2. Upsert to Supabase if configured
+  if (supabase) {
+    // If product_id changed during edit, remove old record from database
+    if (origId && origId !== cleanProductId.toLowerCase()) {
+      await supabase
+        .from("mayar_product_mappings")
+        .delete()
+        .eq("product_id", mapping.original_product_id!.trim())
+        .catch(() => {});
+    }
+
+    const upsertPayload: any = {
+      product_id: cleanProductId,
+      product_name: taggedName,
+      package_days: mapping.package_days,
+      entitlement_type: entType,
+      is_active: isActive,
+      updated_at: now,
+    };
+
+    let { error: upsertErr } = await supabase
+      .from("mayar_product_mappings")
+      .upsert(upsertPayload, { onConflict: "product_id" });
+
+    // Fallback if entitlement_type column does not exist yet in schema
+    if (
+      upsertErr &&
+      (upsertErr.code === "PGRST204" ||
+        upsertErr.code === "42703" ||
+        upsertErr.message?.includes("entitlement_type"))
+    ) {
+      delete upsertPayload.entitlement_type;
+      const retry = await supabase
+        .from("mayar_product_mappings")
+        .upsert(upsertPayload, { onConflict: "product_id" });
+      upsertErr = retry.error;
+    }
+
+    if (upsertErr) {
+      dbSynced = false;
+      syncError = upsertErr.message || "Gagal sinkronisasi ke Supabase";
+      console.warn("[saveMayarMapping] Supabase upsert error (data tersimpan di local):", upsertErr);
+    }
+
+    await logAdminAction(
+      targetId || origId ? "UPDATE_PRODUCT_MAPPING" : "CREATE_PRODUCT_MAPPING",
+      null,
+      {
+        product_id: cleanProductId,
+        original_product_id: mapping.original_product_id,
+        package_days: mapping.package_days,
+        entitlement_type: entType,
+        is_active: isActive,
+        synced_cloud: dbSynced,
+        sync_error: syncError,
+      },
+    ).catch(() => {});
+  }
+
+  return { success: true, dbSynced, error: syncError };
 }
 
-export async function deleteMayarMapping(id: string): Promise<boolean> {
+export async function deleteMayarMapping(id: string, productId?: string): Promise<boolean> {
+  const cleanId = id.trim().toLowerCase();
+  const cleanProd = (productId || "").trim().toLowerCase();
+
   if (supabase) {
-    await supabase.from("mayar_product_mappings").delete().eq("id", id);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    if (isUuid) {
+      await supabase.from("mayar_product_mappings").delete().eq("id", id).catch(() => {});
+    }
+    await supabase.from("mayar_product_mappings").delete().eq("product_id", id).catch(() => {});
+    if (productId && productId !== id) {
+      await supabase.from("mayar_product_mappings").delete().eq("product_id", productId.trim()).catch(() => {});
+    }
   }
+
   const local = getLocalItem<MayarProductMapping[]>(
     LOCAL_STORAGE_MAPPINGS_KEY,
     INITIAL_SEED_MAPPINGS,
   );
-  const filtered = local.filter((m) => m.id !== id && m.product_id !== id);
+  const filtered = local.filter((m) => {
+    const mId = (m.id || "").trim().toLowerCase();
+    const mProdId = (m.product_id || "").trim().toLowerCase();
+    if (mId === cleanId || mProdId === cleanId) return false;
+    if (cleanProd && (mId === cleanProd || mProdId === cleanProd)) return false;
+    return true;
+  });
   setLocalItem(LOCAL_STORAGE_MAPPINGS_KEY, filtered);
+
+  await logAdminAction("DELETE_PRODUCT_MAPPING", null, {
+    target_id: id,
+    product_id: productId,
+  }).catch(() => {});
+
   return true;
 }
 

@@ -47,6 +47,7 @@ import {
   HelpCircle,
   Calendar,
   Trash2,
+  Pencil,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -127,16 +128,21 @@ export function MembershipManager() {
   const [newPhoneNumber, setNewPhoneNumber] = useState("");
   const [blockReason, setBlockReason] = useState("");
 
+  const [editingMapping, setEditingMapping] = useState<MayarProductMapping | null>(null);
   const [mappingForm, setMappingForm] = useState<{
+    id?: string;
+    original_product_id?: string;
     product_id: string;
     product_name: string;
     package_days: PackageDays;
     entitlement_type: EntitlementType;
+    is_active?: boolean;
   }>({
     product_id: "",
     product_name: "",
     package_days: 7,
     entitlement_type: "premium_companion",
+    is_active: true,
   });
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -280,6 +286,45 @@ export function MembershipManager() {
     }
   };
 
+  const handleOpenAddMapping = () => {
+    setEditingMapping(null);
+    setMappingForm({
+      product_id: "",
+      product_name: "",
+      package_days: 7,
+      entitlement_type: "premium_companion",
+      is_active: true,
+    });
+    setIsMappingModalOpen(true);
+  };
+
+  const handleOpenEditMapping = (map: MayarProductMapping) => {
+    setEditingMapping(map);
+    const cleanName = map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim();
+    let ent: EntitlementType = map.entitlement_type || "premium_companion";
+    if (!map.entitlement_type) {
+      const combined = `${map.product_id} ${map.product_name}`.toLowerCase();
+      if (
+        combined.includes("mandiri") ||
+        combined.includes("56000") ||
+        combined.includes("lms_only") ||
+        combined.includes("[entitlement: lms_only]")
+      ) {
+        ent = "lms_only";
+      }
+    }
+    setMappingForm({
+      id: map.id,
+      original_product_id: map.product_id,
+      product_id: map.product_id,
+      product_name: cleanName,
+      package_days: map.package_days,
+      entitlement_type: ent,
+      is_active: map.is_active !== false,
+    });
+    setIsMappingModalOpen(true);
+  };
+
   const handleSaveMappingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mappingForm.product_id.trim() || !mappingForm.product_name.trim()) {
@@ -287,23 +332,48 @@ export function MembershipManager() {
       return;
     }
 
-    const success = await saveMayarMapping(mappingForm);
-    if (success) {
-      toast.success("Pemetaan produk Mayar berhasil disimpan");
+    const isEdit = !!editingMapping;
+    const res = await saveMayarMapping({
+      id: mappingForm.id,
+      original_product_id: mappingForm.original_product_id,
+      product_id: mappingForm.product_id,
+      product_name: mappingForm.product_name,
+      package_days: mappingForm.package_days,
+      entitlement_type: mappingForm.entitlement_type,
+      is_active: mappingForm.is_active,
+    });
+    if (res.success) {
+      if (res.dbSynced) {
+        toast.success(
+          isEdit
+            ? "Pemetaan produk Mayar berhasil diperbarui & tersinkron ke Cloud"
+            : "Pemetaan produk Mayar berhasil disimpan & tersinkron ke Cloud",
+        );
+      } else {
+        toast.warning(
+          "Pemetaan produk berhasil disimpan di browser! Jalankan script SQL migrasi di Supabase SQL Editor untuk mengaktifkan izin cloud paket 14 hari.",
+          { duration: 8000 },
+        );
+      }
       setIsMappingModalOpen(false);
+      setEditingMapping(null);
       setMappingForm({
         product_id: "",
         product_name: "",
         package_days: 7,
         entitlement_type: "premium_companion",
+        is_active: true,
       });
       loadAllData();
+    } else {
+      toast.error("Gagal menyimpan pemetaan produk: " + (res.error || "Terjadi kesalahan"));
     }
   };
 
-  const handleDeleteMapping = async (id: string) => {
-    if (confirm("Apakah Anda yakin ingin menghapus pemetaan produk ini?")) {
-      await deleteMayarMapping(id);
+  const handleDeleteMapping = async (map: MayarProductMapping) => {
+    const displayName = map.product_name.replace(/\s*\[Entitlement:[^\]]+\]/gi, "").trim();
+    if (confirm(`Apakah Anda yakin ingin menghapus pemetaan produk "${displayName}"?`)) {
+      await deleteMayarMapping(map.id, map.product_id);
       toast.success("Pemetaan produk dihapus");
       loadAllData();
     }
@@ -998,20 +1068,47 @@ export function MembershipManager() {
       {/* 3. MAYAR PRODUCT MAPPING TAB */}
       {activeSubTab === "mappings" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-display text-base font-semibold">Pemetaan Produk Mayar.id</h3>
               <p className="text-xs text-muted-foreground">
                 Petakan ID Produk atau Payment Link Mayar ke durasi paket 7, 14, atau 30 hari.
               </p>
             </div>
-            <Button
-              size="sm"
-              onClick={() => setIsMappingModalOpen(true)}
-              className="text-xs bg-gold text-navy hover:bg-gold-soft font-semibold"
-            >
-              + Tambah Pemetaan Produk
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const sql = `-- Script Migrasi Supabase untuk Paket 14 Hari & Entitlement
+ALTER TABLE public.mayar_product_mappings DROP CONSTRAINT IF EXISTS chk_map_package_days;
+ALTER TABLE public.mayar_product_mappings ADD CONSTRAINT chk_map_package_days CHECK (package_days IN (7, 10, 14, 30));
+ALTER TABLE public.mayar_product_mappings ADD COLUMN IF NOT EXISTS entitlement_type TEXT DEFAULT 'premium_companion';
+
+ALTER TABLE public.memberships DROP CONSTRAINT IF EXISTS chk_package_days;
+ALTER TABLE public.memberships ADD CONSTRAINT chk_package_days CHECK (package_days IN (7, 10, 14, 30));
+
+ALTER TABLE public.membership_transactions DROP CONSTRAINT IF EXISTS chk_tx_package_days;
+ALTER TABLE public.membership_transactions ADD CONSTRAINT chk_tx_package_days CHECK (package_days IN (7, 10, 14, 30));
+
+ALTER TABLE public.memberships ADD COLUMN IF NOT EXISTS entitlement_type TEXT DEFAULT 'premium_companion';
+ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_type TEXT DEFAULT 'premium_companion';`;
+                  navigator.clipboard.writeText(sql);
+                  toast.success("Script SQL Migrasi Supabase berhasil disalin ke clipboard!");
+                }}
+                className="text-xs font-medium border-border/80 hover:bg-muted/50"
+                title="Salin SQL migrasi untuk dieksekusi di Supabase SQL Editor"
+              >
+                📋 Salin SQL Migrasi
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleOpenAddMapping}
+                className="text-xs bg-gold text-navy hover:bg-gold-soft font-semibold"
+              >
+                + Tambah Pemetaan Produk
+              </Button>
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -1053,16 +1150,35 @@ export function MembershipManager() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
-                    <span className="text-muted-foreground font-mono text-[11px]">Status: Aktif</span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleDeleteMapping(map.id)}
-                      className="h-auto p-0 text-destructive hover:underline text-xs"
-                    >
-                      Hapus
-                    </Button>
+                  <div className="flex items-center justify-between text-xs pt-2.5 border-t border-border">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`inline-block size-2 rounded-full ${
+                          map.is_active !== false ? "bg-emerald-500" : "bg-muted-foreground/40"
+                        }`}
+                      />
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        Status: {map.is_active !== false ? "Aktif" : "Nonaktif"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleOpenEditMapping(map)}
+                        className="h-7 px-2.5 text-gold border-gold/40 hover:bg-gold/10 hover:text-gold text-xs font-medium flex items-center gap-1"
+                      >
+                        <Pencil className="size-3" /> Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDeleteMapping(map)}
+                        className="h-7 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive text-xs flex items-center gap-1"
+                      >
+                        <Trash2 className="size-3" /> Hapus
+                      </Button>
+                    </div>
                   </div>
                 </Card>
               );
@@ -1493,36 +1609,98 @@ export function MembershipManager() {
         </DialogContent>
       </Dialog>
 
-      {/* MODAL 5: ADD MAYAR MAPPING */}
-      <Dialog open={isMappingModalOpen} onOpenChange={setIsMappingModalOpen}>
+      {/* MODAL 5: ADD / EDIT MAYAR MAPPING */}
+      <Dialog
+        open={isMappingModalOpen}
+        onOpenChange={(open) => {
+          setIsMappingModalOpen(open);
+          if (!open) {
+            setEditingMapping(null);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-lg w-full max-w-[95vw] overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">Tambah Pemetaan Produk Mayar</DialogTitle>
+            <DialogTitle className="font-display text-lg flex items-center gap-2">
+              {editingMapping ? (
+                <>
+                  <Pencil className="size-4 text-gold" /> Edit Pemetaan Produk Mayar
+                </>
+              ) : (
+                <>
+                  <Link2 className="size-4 text-gold" /> Tambah Pemetaan Produk Mayar
+                </>
+              )}
+            </DialogTitle>
             <DialogDescription className="text-xs">
-              Hubungkan ID Produk / Link Mayar dengan durasi paket dan jenis entitlement hak akses WhatsApp.
+              {editingMapping
+                ? "Perbarui rujukan link Mayar, nama produk, durasi paket, status aktif, dan jenis hak akses WhatsApp."
+                : "Hubungkan ID Produk / Link Mayar dengan durasi paket dan jenis entitlement hak akses WhatsApp."}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveMappingSubmit} className="space-y-4 py-2 w-full min-w-0">
             <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">ID Produk / Link Slug Mayar</label>
               <Input
-                placeholder="Contoh: MAYAR-PROD-7D atau link-slug-mayar"
+                placeholder="Contoh: /pl/pendampingan-14-hari-konsultasi atau MAYAR-PROD-ID"
                 value={mappingForm.product_id}
                 onChange={(e) => setMappingForm({ ...mappingForm, product_id: e.target.value })}
-                className="w-full text-xs"
+                className="w-full text-xs font-mono"
                 required
               />
+              <p className="text-[10px] text-muted-foreground">
+                Bisa berupa slug URL (misal <code className="text-gold">/pl/...</code>), URL penuh, atau ID produk Mayar.
+              </p>
             </div>
 
             <div className="space-y-1.5 w-full min-w-0">
               <label className="text-xs font-medium">Nama Deskripsi Produk</label>
               <Input
-                placeholder="Contoh: Paket 7 Hari Special Bonus"
+                placeholder="Contoh: Pendampingan 14 Hari Konsultasi Luka Batin"
                 value={mappingForm.product_name}
                 onChange={(e) => setMappingForm({ ...mappingForm, product_name: e.target.value })}
                 className="w-full text-xs"
                 required
               />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5 w-full min-w-0">
+                <label className="text-xs font-medium">Paket Durasi yang Diberikan</label>
+                <Select
+                  value={String(mappingForm.package_days)}
+                  onValueChange={(val) =>
+                    setMappingForm({ ...mappingForm, package_days: Number(val) as PackageDays })
+                  }
+                >
+                  <SelectTrigger className="text-xs w-full min-w-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-w-[90vw]">
+                    <SelectItem value="7">Paket 7 Hari</SelectItem>
+                    <SelectItem value="14">Paket 14 Hari</SelectItem>
+                    <SelectItem value="30">Paket 30 Hari</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5 w-full min-w-0">
+                <label className="text-xs font-medium">Status Pemetaan</label>
+                <Select
+                  value={mappingForm.is_active ? "active" : "inactive"}
+                  onValueChange={(val) =>
+                    setMappingForm({ ...mappingForm, is_active: val === "active" })
+                  }
+                >
+                  <SelectTrigger className="text-xs w-full min-w-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-w-[90vw]">
+                    <SelectItem value="active">🟢 Aktif</SelectItem>
+                    <SelectItem value="inactive">⚪ Nonaktif</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="space-y-1.5 w-full min-w-0">
@@ -1550,31 +1728,19 @@ export function MembershipManager() {
               </p>
             </div>
 
-            <div className="space-y-1.5 w-full min-w-0">
-              <label className="text-xs font-medium">Paket Durasi yang Diberikan</label>
-              <Select
-                value={String(mappingForm.package_days)}
-                onValueChange={(val) =>
-                  setMappingForm({ ...mappingForm, package_days: Number(val) as PackageDays })
-                }
+            <DialogFooter className="pt-2 flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setIsMappingModalOpen(false);
+                  setEditingMapping(null);
+                }}
               >
-                <SelectTrigger className="text-xs w-full min-w-0">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-w-[90vw]">
-                  <SelectItem value="7">Paket 7 Hari</SelectItem>
-                  <SelectItem value="14">Paket 14 Hari</SelectItem>
-                  <SelectItem value="30">Paket 30 Hari</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="ghost" onClick={() => setIsMappingModalOpen(false)}>
                 Batal
               </Button>
               <Button type="submit" className="bg-gold text-navy hover:bg-gold-soft font-semibold">
-                Simpan Pemetaan
+                {editingMapping ? "Simpan Perubahan" : "Simpan Pemetaan"}
               </Button>
             </DialogFooter>
           </form>
