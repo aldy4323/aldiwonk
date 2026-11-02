@@ -8,20 +8,30 @@ export const LMS_SCHEMA_SQL = `-- ==============================================
 -- Pusat Edukasi Pemulihan Luka Batin - Aldi Wonk Aksan
 -- ============================================================
 
+-- Pastikan fungsi trigger handle_updated_at ada
+CREATE OR REPLACE FUNCTION public.handle_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 -- ── 1. LMS Courses (Kelas / Kursus) ──────────────────────────
 CREATE TABLE IF NOT EXISTS public.lms_courses (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     title TEXT NOT NULL,
-    slug TEXT NOT NULL UNIQUE CONSTRAINT chk_lms_course_slug CHECK (slug ~ '^[a-z0-9-]+$'),
+    slug TEXT NOT NULL UNIQUE,
     description TEXT,
     cover_image_url TEXT,
     instructor_name TEXT DEFAULT 'Aldi Wonk Aksan',
-    level TEXT NOT NULL DEFAULT 'beginner' CONSTRAINT chk_course_level CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+    level TEXT NOT NULL DEFAULT 'beginner',
     category TEXT NOT NULL DEFAULT 'pemulihan-luka-batin',
     total_modules INT NOT NULL DEFAULT 0,
     total_duration_minutes INT NOT NULL DEFAULT 0,
     is_published BOOLEAN NOT NULL DEFAULT false,
     is_featured BOOLEAN NOT NULL DEFAULT false,
+    access_tier TEXT NOT NULL DEFAULT 'vip',
     required_membership_days INT DEFAULT NULL,
     sort_order INT NOT NULL DEFAULT 0,
     tags TEXT[] DEFAULT '{}',
@@ -40,8 +50,8 @@ CREATE INDEX IF NOT EXISTS idx_lms_courses_featured ON public.lms_courses(is_fea
 
 -- ── 2. LMS Modules (Bab / Section) ───────────────────────────
 CREATE TABLE IF NOT EXISTS public.lms_modules (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    course_id UUID NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    course_id TEXT NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT,
     sort_order INT NOT NULL DEFAULT 0,
@@ -59,12 +69,12 @@ CREATE INDEX IF NOT EXISTS idx_lms_modules_course ON public.lms_modules(course_i
 
 -- ── 3. LMS Lessons (Pelajaran / Video) ───────────────────────
 CREATE TABLE IF NOT EXISTS public.lms_lessons (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    module_id UUID NOT NULL REFERENCES public.lms_modules(id) ON DELETE CASCADE,
-    course_id UUID NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    module_id TEXT NOT NULL REFERENCES public.lms_modules(id) ON DELETE CASCADE,
+    course_id TEXT NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT,
-    content_type TEXT NOT NULL DEFAULT 'video' CONSTRAINT chk_content_type CHECK (content_type IN ('video', 'article', 'pdf', 'audio')),
+    content_type TEXT NOT NULL DEFAULT 'video',
     video_url TEXT,
     video_duration_minutes INT DEFAULT 0,
     article_content TEXT,
@@ -73,6 +83,7 @@ CREATE TABLE IF NOT EXISTS public.lms_lessons (
     thumbnail_url TEXT,
     is_preview BOOLEAN NOT NULL DEFAULT false,
     is_published BOOLEAN NOT NULL DEFAULT false,
+    access_tier TEXT NOT NULL DEFAULT 'vip',
     sort_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -88,10 +99,10 @@ CREATE INDEX IF NOT EXISTS idx_lms_lessons_course ON public.lms_lessons(course_i
 
 -- ── 4. LMS Member Progress ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.lms_member_progress (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     phone_number TEXT NOT NULL,
-    lesson_id UUID NOT NULL REFERENCES public.lms_lessons(id) ON DELETE CASCADE,
-    course_id UUID NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
+    lesson_id TEXT NOT NULL REFERENCES public.lms_lessons(id) ON DELETE CASCADE,
+    course_id TEXT NOT NULL REFERENCES public.lms_courses(id) ON DELETE CASCADE,
     is_completed BOOLEAN NOT NULL DEFAULT false,
     completed_at TIMESTAMPTZ,
     watch_duration_seconds INT DEFAULT 0,
@@ -111,7 +122,7 @@ CREATE INDEX IF NOT EXISTS idx_lms_progress_course ON public.lms_member_progress
 
 -- ── 5. LMS Member Sessions (Login via HP) ─────────────────────
 CREATE TABLE IF NOT EXISTS public.lms_sessions (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     phone_number TEXT NOT NULL,
     session_token TEXT NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(32), 'hex'),
     expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '30 days'),
@@ -129,55 +140,168 @@ ALTER TABLE public.lms_lessons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lms_member_progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lms_sessions ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Public read published lms_courses" ON public.lms_courses;
-CREATE POLICY "Public read published lms_courses"
-    ON public.lms_courses FOR SELECT TO anon, authenticated USING (is_published = true);
+-- Allow anon and authenticated full access for admin and students
+DROP POLICY IF EXISTS "Public full access lms_courses" ON public.lms_courses;
+CREATE POLICY "Public full access lms_courses"
+    ON public.lms_courses FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Authenticated full access lms_courses" ON public.lms_courses;
-CREATE POLICY "Authenticated full access lms_courses"
-    ON public.lms_courses FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Public full access lms_modules" ON public.lms_modules;
+CREATE POLICY "Public full access lms_modules"
+    ON public.lms_modules FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Public read published lms_modules" ON public.lms_modules;
-CREATE POLICY "Public read published lms_modules"
-    ON public.lms_modules FOR SELECT TO anon, authenticated USING (is_published = true);
+DROP POLICY IF EXISTS "Public full access lms_lessons" ON public.lms_lessons;
+CREATE POLICY "Public full access lms_lessons"
+    ON public.lms_lessons FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Authenticated full access lms_modules" ON public.lms_modules;
-CREATE POLICY "Authenticated full access lms_modules"
-    ON public.lms_modules FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Public full access lms_member_progress" ON public.lms_member_progress;
+CREATE POLICY "Public full access lms_member_progress"
+    ON public.lms_member_progress FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Public read published lms_lessons" ON public.lms_lessons;
-CREATE POLICY "Public read published lms_lessons"
-    ON public.lms_lessons FOR SELECT TO anon, authenticated USING (is_published = true);
+DROP POLICY IF EXISTS "Public full access lms_sessions" ON public.lms_sessions;
+CREATE POLICY "Public full access lms_sessions"
+    ON public.lms_sessions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Authenticated full access lms_lessons" ON public.lms_lessons;
-CREATE POLICY "Authenticated full access lms_lessons"
-    ON public.lms_lessons FOR ALL TO authenticated USING (true) WITH CHECK (true);
+-- ── Seed Data Default ─────────────────────────────────────────
+INSERT INTO public.lms_courses (id, title, slug, description, cover_image_url, instructor_name, level, category, total_modules, total_duration_minutes, is_published, is_featured, access_tier, sort_order)
+VALUES 
+(
+  'course-starter-kit',
+  '🌸 Starter Kit: 3 Langkah Awal Menemukan Ruang Tenang Batin',
+  'starter-kit-pemulihan',
+  'Materi sambutan spesial untuk bunda di grup komunitas. Ruang aman untuk melepas sesak di dada, menenangkan sistem saraf yang lelah, dan memahami kebutuhan diri tanpa rasa bersalah.',
+  'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop',
+  'Aldi Wonk Aksan',
+  'beginner',
+  'starter-kit',
+  3,
+  35,
+  true,
+  true,
+  'free',
+  0
+),
+(
+  'course-inner-child',
+  'Memeluk Inner Child: Langkah Pertama Menuju Pulih & Damai',
+  'memeluk-inner-child',
+  'Ruang aman bagi bunda untuk mengenali akar luka pengabaian masa lalu, meredakan overthinking, dan melepaskan mom guilt tanpa rasa bersalah.',
+  'https://images.unsplash.com/photo-1518495973542-4542c06a5843?q=80&w=800&auto=format&fit=crop',
+  'Aldi Wonk Aksan',
+  'beginner',
+  'pemulihan-luka-batin',
+  3,
+  115,
+  true,
+  false,
+  'vip',
+  1
+),
+(
+  'course-relasi-keluarga',
+  'Seni Menetapkan Batasan Sehat & Mengatasi Luka Relasi',
+  'seni-batasan-sehat',
+  'Belajar menjaga ruang tenang hati bunda dari kritik berlebihan, tuntutan keluarga besar, serta memulihkan rasa percaya diri yang sempat hilang.',
+  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop',
+  'Aldi Wonk Aksan',
+  'intermediate',
+  'pemulihan-luka-batin',
+  2,
+  85,
+  true,
+  false,
+  'vip',
+  2
+)
+ON CONFLICT (id) DO UPDATE SET 
+  title = EXCLUDED.title,
+  slug = EXCLUDED.slug,
+  description = EXCLUDED.description,
+  access_tier = EXCLUDED.access_tier,
+  is_published = EXCLUDED.is_published;
 
-DROP POLICY IF EXISTS "Public insert lms_member_progress" ON public.lms_member_progress;
-CREATE POLICY "Public insert lms_member_progress"
-    ON public.lms_member_progress FOR INSERT TO anon, authenticated WITH CHECK (true);
+-- Modules Starter Kit
+INSERT INTO public.lms_modules (id, course_id, title, description, sort_order, is_published)
+VALUES
+(
+  'mod-start-1',
+  'course-starter-kit',
+  'Langkah 1: Menyapa Hatimu yang Lelah (Selamat Datang Bunda)',
+  'Pesan sambutan hangat dari Mas Aldi Wonk Aksan. Mengenali bahwa kelelahan batin dan overthinking bunda bukanlah kegagalan.',
+  1,
+  true
+),
+(
+  'mod-start-2',
+  'course-starter-kit',
+  'Langkah 2: Menenangkan Sistem Saraf dalam 5 Menit',
+  'Latihan terarah untuk menurunkan detak jantung, meredakan sesak di dada, dan mengembalikan rasa aman ke dalam tubuh.',
+  2,
+  true
+),
+(
+  'mod-start-3',
+  'course-starter-kit',
+  'Langkah 3: Lembar Refleksi Diri 3 Hari',
+  'Mengenali tombol pemicu (trigger) emosi harian dan pesan tersembunyi di balik amarah atau rasa bersalah.',
+  3,
+  true
+)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  description = EXCLUDED.description,
+  sort_order = EXCLUDED.sort_order,
+  is_published = EXCLUDED.is_published;
 
-DROP POLICY IF EXISTS "Public update lms_member_progress" ON public.lms_member_progress;
-CREATE POLICY "Public update lms_member_progress"
-    ON public.lms_member_progress FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public select lms_member_progress" ON public.lms_member_progress;
-CREATE POLICY "Public select lms_member_progress"
-    ON public.lms_member_progress FOR SELECT TO anon, authenticated USING (true);
-
-DROP POLICY IF EXISTS "Public insert lms_sessions" ON public.lms_sessions;
-CREATE POLICY "Public insert lms_sessions"
-    ON public.lms_sessions FOR INSERT TO anon, authenticated WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public select lms_sessions" ON public.lms_sessions;
-CREATE POLICY "Public select lms_sessions"
-    ON public.lms_sessions FOR SELECT TO anon, authenticated USING (true);
-
-DROP POLICY IF EXISTS "Public delete lms_sessions" ON public.lms_sessions;
-CREATE POLICY "Public delete lms_sessions"
-    ON public.lms_sessions FOR DELETE TO anon, authenticated USING (true);
-
-DROP POLICY IF EXISTS "Authenticated full access lms_sessions" ON public.lms_sessions;
-CREATE POLICY "Authenticated full access lms_sessions"
-    ON public.lms_sessions FOR ALL TO authenticated USING (true) WITH CHECK (true);
+-- Lessons Starter Kit
+INSERT INTO public.lms_lessons (id, module_id, course_id, title, description, content_type, video_url, video_duration_minutes, is_preview, is_published, access_tier, sort_order)
+VALUES
+(
+  'les-start-1',
+  'mod-start-1',
+  'course-starter-kit',
+  'Bunda, Kamu Tidak Sendirian: Pesan Sambutan dari Mas Aldi',
+  'Video pengantar khusus anggota baru grup. Memahami cara kerja ruang pemulihan ini dan langkah pertama yang perlu kamu ambil hari ini.',
+  'video',
+  'https://www.youtube.com/watch?v=EEa3cFnQOFQ',
+  12,
+  true,
+  true,
+  'free',
+  1
+),
+(
+  'les-start-2',
+  'mod-start-2',
+  'course-starter-kit',
+  'Audio Panduan: Relaksasi Saraf Vagus & Pernapasan Tenang',
+  'Putar audio ini saat merasa cemas, kewalahan menghadapi anak, atau overthinking di malam hari.',
+  'audio',
+  NULL,
+  8,
+  true,
+  true,
+  'free',
+  1
+),
+(
+  'les-start-3',
+  'mod-start-3',
+  'course-starter-kit',
+  'Lembar Jurnal: Mengurai Pemicu Emosi Tanpa Menghakimi Diri',
+  'Panduan refleksi 3 pertanyaan harian untuk memahami apa yang sebenarnya sedang dipelukan oleh tubuh dan jiwamu.',
+  'article',
+  NULL,
+  15,
+  true,
+  true,
+  'free',
+  1
+)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  video_url = EXCLUDED.video_url,
+  video_duration_minutes = EXCLUDED.video_duration_minutes,
+  is_preview = EXCLUDED.is_preview,
+  is_published = EXCLUDED.is_published,
+  access_tier = EXCLUDED.access_tier;
 `;

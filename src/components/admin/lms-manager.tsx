@@ -52,6 +52,7 @@ import {
   deleteModule,
   upsertLesson,
   deleteLesson,
+  checkLmsDatabaseStatus,
   type LmsCourse,
   type LmsModule,
   type LmsLesson,
@@ -68,9 +69,13 @@ export function LmsManager() {
   const [showCourseForm, setShowCourseForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState<LmsCourse | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [tablesExist, setTablesExist] = useState<boolean | null>(null);
 
   useEffect(() => {
     loadCourses();
+    checkLmsDatabaseStatus().then((res) => {
+      setTablesExist(res.tablesExist);
+    });
   }, []);
 
   const loadCourses = async () => {
@@ -111,6 +116,9 @@ export function LmsManager() {
     return (
       <CourseDetailView
         course={selectedCourse}
+        tablesExist={tablesExist}
+        onCopySql={handleCopySql}
+        copiedSql={copiedSql}
         onBack={() => {
           setView("courses");
           setSelectedCourse(null);
@@ -204,7 +212,7 @@ export function LmsManager() {
       </div>
 
       {/* Database Schema Sync Card */}
-      <Card className="bg-muted/40 border-dashed">
+      <Card className={tablesExist ? "bg-muted/40 border-dashed" : "bg-amber-500/5 border-amber-500/30 border-dashed"}>
         <CardContent className="pt-4 pb-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -214,16 +222,26 @@ export function LmsManager() {
               <div>
                 <div className="text-sm font-semibold flex items-center gap-2">
                   Database LMS Supabase
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
-                  >
-                    Auto-Fallback Aktif
-                  </Badge>
+                  {tablesExist === true ? (
+                    <Badge
+                      variant="outline"
+                      className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
+                    >
+                      Cloud Sync Aktif
+                    </Badge>
+                  ) : (
+                    <Badge
+                      variant="outline"
+                      className="text-xs bg-amber-50 text-amber-700 border-amber-300"
+                    >
+                      Penyimpanan Browser (Fallback) Aktif
+                    </Badge>
+                  )}
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  LMS sudah bisa langsung dipakai member. Untuk sinkronisasi cloud permanen,
-                  jalankan skema SQL di Supabase.
+                  {tablesExist === true
+                    ? "Tabel LMS di Supabase aktif dan tersinkronisasi otomatis ke cloud."
+                    : "Tabel lms_courses & lms_lessons belum dibuat di Supabase. Konten tersimpan aman di browser Anda. Klik 'Salin SQL Migrasi' lalu jalankan di Supabase untuk cloud sync."}
                 </div>
               </div>
             </div>
@@ -268,7 +286,11 @@ export function LmsManager() {
           onSave={async (data) => {
             const result = await upsertCourse(data as LmsCourse & { title: string; slug: string });
             if (result.success) {
-              toast.success(editingCourse ? "Kursus diperbarui" : "Kursus ditambahkan");
+              if (result.isLocalFallback) {
+                toast.warning("Kursus disimpan di browser! (Tabel Supabase belum dibuat, klik 'Salin SQL Migrasi').");
+              } else {
+                toast.success(editingCourse ? "Kursus diperbarui" : "Kursus ditambahkan");
+              }
               setShowCourseForm(false);
               loadCourses();
             } else {
@@ -595,10 +617,16 @@ function CourseDetailView({
   course,
   onBack,
   onCourseUpdated,
+  tablesExist,
+  onCopySql,
+  copiedSql,
 }: {
   course: LmsCourse;
   onBack: () => void;
   onCourseUpdated: (c: LmsCourse) => void;
+  tablesExist?: boolean | null;
+  onCopySql?: () => void;
+  copiedSql?: boolean;
 }) {
   const [modules, setModules] = useState<LmsModule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -614,7 +642,7 @@ function CourseDetailView({
     setLoading(true);
     const data = await getModulesAdmin(course.id);
     setModules(data);
-    if (data.length > 0) {
+    if (data.length > 0 && data[0]?.id) {
       setExpandedModules(new Set([data[0].id]));
     }
     setLoading(false);
@@ -677,6 +705,48 @@ function CourseDetailView({
         </Badge>
       </div>
 
+      {/* Database Schema Status Warning Banner in Detail View */}
+      {tablesExist === false && (
+        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200">
+            <Database className="size-4 shrink-0 text-amber-600" />
+            <div>
+              <span className="font-semibold">Mode Penyimpanan Browser Aktif:</span> Tabel database Supabase <code>lms_lessons</code> belum dibuat di cloud. Link video dan materi Anda tersimpan aman di browser. Jalankan SQL Migrasi agar tersinkronisasi ke cloud.
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs gap-1.5 border-amber-300 dark:border-amber-700 bg-background/50 hover:bg-background"
+              onClick={onCopySql}
+            >
+              {copiedSql ? (
+                <>
+                  <CheckCircle2 className="size-3.5 text-green-600" />
+                  Tersalin!
+                </>
+              ) : (
+                <>
+                  <Copy className="size-3.5" />
+                  Salin SQL Migrasi
+                </>
+              )}
+            </Button>
+            <Button size="sm" variant="default" className="h-7 text-xs gap-1.5" asChild>
+              <a
+                href="https://supabase.com/dashboard/project/gighhtxqtieuzyxdinnv/sql/new"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink className="size-3.5" />
+                Buka SQL Editor Supabase
+              </a>
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Module Actions */}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold flex items-center gap-2">
@@ -711,7 +781,11 @@ function CourseDetailView({
               data as LmsModule & { course_id: string; title: string },
             );
             if (result.success) {
-              toast.success(editingModule ? "Modul diperbarui" : "Modul ditambahkan");
+              if (result.isLocalFallback) {
+                toast.warning("Modul disimpan di browser! (Tabel Supabase belum dibuat)");
+              } else {
+                toast.success(editingModule ? "Modul diperbarui" : "Modul ditambahkan");
+              }
               setShowModuleForm(false);
               setEditingModule(null);
               loadModules();
@@ -952,7 +1026,14 @@ function LessonList({
   ) => {
     const result = await upsertLesson(data);
     if (result.success) {
-      toast.success(editingLesson ? "Pelajaran diperbarui" : "Pelajaran ditambahkan");
+      if (result.isLocalFallback) {
+        toast.warning(
+          "Pelajaran disimpan di browser! (Tabel Supabase belum dibuat, klik 'Salin SQL Migrasi' di atas untuk cloud sync)",
+          { duration: 5000 },
+        );
+      } else {
+        toast.success(editingLesson ? "Pelajaran diperbarui" : "Pelajaran ditambahkan");
+      }
       setShowForm(false);
       setEditingLesson(null);
       onRefresh();

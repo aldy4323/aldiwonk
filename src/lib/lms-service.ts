@@ -191,7 +191,7 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
           description:
             "Video pengantar khusus anggota baru grup. Memahami cara kerja ruang pemulihan ini dan langkah pertama yang perlu kamu ambil hari ini.",
           content_type: "video",
-          video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          video_url: "https://www.youtube.com/watch?v=EEa3cFnQOFQ",
           video_duration_minutes: 12,
           article_content: null,
           pdf_url: null,
@@ -911,6 +911,138 @@ export async function lmsLogout() {
   clearLmsSession();
 }
 
+// ── Local Storage Fallback Cache ─────────────────────────────
+
+const LOCAL_COURSES_KEY = "lms_custom_courses";
+const LOCAL_MODULES_KEY = "lms_custom_modules";
+
+export function getLocalCourses(): LmsCourse[] {
+  if (typeof window === "undefined" || !window.localStorage) {
+    return JSON.parse(JSON.stringify(DEFAULT_COURSES));
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_COURSES_KEY);
+    if (!raw) {
+      const initial = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(DEFAULT_COURSES));
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_COURSES));
+  }
+}
+
+export function saveLocalCourses(courses: LmsCourse[]): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(courses));
+  } catch (err) {
+    console.warn("[LMS] Gagal menyimpan courses ke localStorage:", err);
+  }
+}
+
+export function getLocalModulesMap(): Record<string, LmsModule[]> {
+  if (typeof window === "undefined" || !window.localStorage) {
+    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_MODULES_KEY);
+    if (!raw) {
+      const initial = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+      localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : JSON.parse(JSON.stringify(DEFAULT_MODULES));
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+  }
+}
+
+export function saveLocalModules(modulesMap: Record<string, LmsModule[]>): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(modulesMap));
+  } catch (err) {
+    console.warn("[LMS] Gagal menyimpan modules ke localStorage:", err);
+  }
+}
+
+export function getLocalModulesByCourse(courseId: string): LmsModule[] {
+  const map = getLocalModulesMap();
+  if (map[courseId]) return map[courseId];
+  if (DEFAULT_MODULES[courseId]) {
+    const fallback = JSON.parse(JSON.stringify(DEFAULT_MODULES[courseId]));
+    map[courseId] = fallback;
+    saveLocalModules(map);
+    return fallback;
+  }
+  return [];
+}
+
+function mergeCoursesWithLocal(remoteCourses: LmsCourse[]): LmsCourse[] {
+  const local = getLocalCourses();
+  const map = new Map<string, LmsCourse>();
+  for (const c of local) map.set(c.id, c);
+  for (const c of remoteCourses) map.set(c.id, { ...map.get(c.id), ...c });
+  return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+function mergeModulesWithLocal(courseId: string, remoteModules: LmsModule[]): LmsModule[] {
+  const local = getLocalModulesByCourse(courseId);
+  const map = new Map<string, LmsModule>();
+  for (const m of local) map.set(m.id, m);
+  for (const m of remoteModules) {
+    const localMod = map.get(m.id);
+    const mergedLessons = (m.lessons && m.lessons.length > 0) ? m.lessons : (localMod?.lessons || []);
+    map.set(m.id, {
+      ...localMod,
+      ...m,
+      lessons: mergedLessons.sort((a, b) => a.sort_order - b.sort_order),
+    });
+  }
+  return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+/**
+ * Cek apakah database LMS Supabase sudah memiliki tabel yang diperlukan
+ */
+export async function checkLmsDatabaseStatus(): Promise<{
+  isOnline: boolean;
+  tablesExist: boolean;
+  message?: string;
+}> {
+  if (!supabase) {
+    return { isOnline: false, tablesExist: false, message: "Klien Supabase tidak dikonfigurasi" };
+  }
+  try {
+    const { error } = await supabase.from("lms_lessons").select("id").limit(1);
+    if (error) {
+      if (
+        error.code === "PGRST205" ||
+        error.message?.includes("Could not find the table") ||
+        error.message?.includes("schema cache")
+      ) {
+        return {
+          isOnline: true,
+          tablesExist: false,
+          message: "Tabel lms_lessons belum ada di database Supabase (Jalankan SQL migrasi)",
+        };
+      }
+      return { isOnline: false, tablesExist: false, message: error.message };
+    }
+    return { isOnline: true, tablesExist: true, message: "Database LMS aktif & tersinkronisasi" };
+  } catch (err: unknown) {
+    return {
+      isOnline: false,
+      tablesExist: false,
+      message: err instanceof Error ? err.message : "Gagal menghubungi database",
+    };
+  }
+}
+
 // ── Courses ───────────────────────────────────────────────────
 
 export async function getPublishedCourses(): Promise<LmsCourse[]> {
@@ -923,14 +1055,13 @@ export async function getPublishedCourses(): Promise<LmsCourse[]> {
         .order("sort_order", { ascending: true });
 
       if (!error && data && data.length > 0) {
-        return data;
+        return mergeCoursesWithLocal(data).filter((c) => c.is_published);
       }
     } catch {
       // Fallback below
     }
   }
-  // Return curated default courses for bunda-bunda
-  return DEFAULT_COURSES;
+  return getLocalCourses().filter((c) => c.is_published);
 }
 
 export async function getCourseBySlug(slug: string): Promise<LmsCourse | null> {
@@ -950,7 +1081,7 @@ export async function getCourseBySlug(slug: string): Promise<LmsCourse | null> {
       // Fallback below
     }
   }
-  return DEFAULT_COURSES.find((c) => c.slug === slug) || null;
+  return getLocalCourses().find((c) => c.slug === slug) || null;
 }
 
 export async function getAllCoursesAdmin(): Promise<LmsCourse[]> {
@@ -962,52 +1093,95 @@ export async function getAllCoursesAdmin(): Promise<LmsCourse[]> {
         .order("sort_order", { ascending: true });
 
       if (!error && data && data.length > 0) {
-        return data;
+        return mergeCoursesWithLocal(data);
       }
     } catch {
       // Fallback below
     }
   }
-  return DEFAULT_COURSES;
+  return getLocalCourses();
 }
 
 export async function upsertCourse(
   course: Partial<LmsCourse> & { title: string; slug: string },
-): Promise<{ success: boolean; data?: LmsCourse; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
+): Promise<{ success: boolean; data?: LmsCourse; error?: string; isLocalFallback?: boolean }> {
+  const currentCourses = getLocalCourses();
+  const id = course.id || ("course-" + (course.slug || Date.now()));
+  const now = new Date().toISOString();
+  const completeCourse: LmsCourse = {
+    id,
+    title: course.title,
+    slug: course.slug,
+    description: course.description ?? null,
+    cover_image_url: course.cover_image_url ?? null,
+    instructor_name: course.instructor_name || "Aldi Wonk Aksan",
+    level: course.level || "beginner",
+    category: course.category || "pemulihan-luka-batin",
+    total_modules: course.total_modules || 0,
+    total_duration_minutes: course.total_duration_minutes || 0,
+    is_published: course.is_published ?? true,
+    is_featured: course.is_featured ?? false,
+    access_tier: course.access_tier || "vip",
+    required_membership_days: course.required_membership_days ?? null,
+    sort_order: course.sort_order ?? 0,
+    tags: course.tags || [],
+    created_at: course.created_at || now,
+    updated_at: now,
+  };
 
-  try {
-    const { data, error } = await supabase
-      .from("lms_courses")
-      .upsert(course, { onConflict: "id" })
-      .select()
-      .single();
-
-    if (error) return { success: false, error: error.message };
-    return { success: true, data };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Gagal menyimpan kursus. Pastikan migrasi database sudah dijalankan.",
-    };
+  const existingIdx = currentCourses.findIndex((c) => c.id === id || c.slug === course.slug);
+  if (existingIdx >= 0) {
+    currentCourses[existingIdx] = { ...currentCourses[existingIdx], ...completeCourse };
+  } else {
+    currentCourses.push(completeCourse);
   }
+  saveLocalCourses(currentCourses);
+
+  let isLocalFallback = false;
+  let savedData = completeCourse;
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("lms_courses")
+        .upsert(completeCourse, { onConflict: "id" })
+        .select()
+        .single();
+
+      if (error) {
+        console.warn("[LMS] Supabase upsertCourse error (saved locally):", error.message);
+        isLocalFallback = true;
+      } else if (data) {
+        savedData = data;
+      }
+    } catch (err) {
+      console.warn("[LMS] Supabase upsertCourse exception (saved locally):", err);
+      isLocalFallback = true;
+    }
+  } else {
+    isLocalFallback = true;
+  }
+
+  return { success: true, data: savedData, isLocalFallback };
 }
 
 export async function deleteCourse(id: string): Promise<{ success: boolean; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
-  try {
-    const { error } = await supabase.from("lms_courses").delete().eq("id", id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menghapus kursus",
-    };
+  const currentCourses = getLocalCourses().filter((c) => c.id !== id);
+  saveLocalCourses(currentCourses);
+
+  const modulesMap = getLocalModulesMap();
+  delete modulesMap[id];
+  saveLocalModules(modulesMap);
+
+  if (supabase) {
+    try {
+      await supabase.from("lms_courses").delete().eq("id", id);
+    } catch (err) {
+      console.warn("[LMS] Supabase deleteCourse exception (deleted locally):", err);
+    }
   }
+
+  return { success: true };
 }
 
 // ── Modules ───────────────────────────────────────────────────
@@ -1028,20 +1202,31 @@ export async function getModulesByCourse(courseId: string): Promise<LmsModule[]>
         .order("sort_order", { ascending: true });
 
       if (!error && data && data.length > 0) {
-        return data.map((m) => ({
-          ...m,
-          lessons: (m.lessons || [])
-            .filter((l: LmsLesson) => l.is_published)
-            .sort((a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order),
-        }));
+        const merged = mergeModulesWithLocal(courseId, data);
+        return merged
+          .filter((m) => m.is_published)
+          .map((m) => ({
+            ...m,
+            lessons: (m.lessons || [])
+              .filter((l: LmsLesson) => l.is_published)
+              .sort((a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order),
+          }));
       }
     } catch {
       // Fallback below
     }
   }
 
-  // Return fallback modules for default courses
-  return DEFAULT_MODULES[courseId] || [];
+  // Return fallback modules from local cache / default
+  const localMods = getLocalModulesByCourse(courseId);
+  return localMods
+    .filter((m) => m.is_published)
+    .map((m) => ({
+      ...m,
+      lessons: (m.lessons || [])
+        .filter((l: LmsLesson) => l.is_published)
+        .sort((a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order),
+    }));
 }
 
 export async function getModulesAdmin(courseId: string): Promise<LmsModule[]> {
@@ -1059,52 +1244,100 @@ export async function getModulesAdmin(courseId: string): Promise<LmsModule[]> {
         .order("sort_order", { ascending: true });
 
       if (!error && data && data.length > 0) {
-        return data.map((m) => ({
-          ...m,
-          lessons: (m.lessons || []).sort(
-            (a: LmsLesson, b: LmsLesson) => a.sort_order - b.sort_order,
-          ),
-        }));
+        return mergeModulesWithLocal(courseId, data);
       }
     } catch {
       // Fallback below
     }
   }
-  return DEFAULT_MODULES[courseId] || [];
+  return getLocalModulesByCourse(courseId);
 }
 
 export async function upsertModule(
   mod: Partial<LmsModule> & { course_id: string; title: string },
-): Promise<{ success: boolean; data?: LmsModule; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
-  try {
-    const { data, error } = await supabase
-      .from("lms_modules")
-      .upsert(mod, { onConflict: "id" })
-      .select()
-      .single();
-    if (error) return { success: false, error: error.message };
-    return { success: true, data };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menyimpan modul",
+): Promise<{ success: boolean; data?: LmsModule; error?: string; isLocalFallback?: boolean }> {
+  const modulesMap = getLocalModulesMap();
+  const courseMods = modulesMap[mod.course_id] || [];
+  const id = mod.id || ("mod-" + Date.now());
+  const completeModule: LmsModule = {
+    id,
+    course_id: mod.course_id,
+    title: mod.title,
+    description: mod.description ?? null,
+    sort_order: mod.sort_order ?? courseMods.length + 1,
+    is_published: mod.is_published ?? true,
+    lessons: mod.lessons || [],
+  };
+
+  const idx = courseMods.findIndex((m) => m.id === id);
+  const existingMod = idx >= 0 ? courseMods[idx] : undefined;
+  if (idx >= 0 && existingMod) {
+    courseMods[idx] = {
+      ...existingMod,
+      ...completeModule,
+      lessons: mod.lessons || existingMod.lessons || [],
     };
+  } else {
+    courseMods.push(completeModule);
   }
+  modulesMap[mod.course_id] = courseMods;
+  saveLocalModules(modulesMap);
+
+  let isLocalFallback = false;
+  let savedData = completeModule;
+
+  if (supabase) {
+    try {
+      const payload = {
+        id: completeModule.id,
+        course_id: completeModule.course_id,
+        title: completeModule.title,
+        description: completeModule.description,
+        sort_order: completeModule.sort_order,
+        is_published: completeModule.is_published,
+      };
+      const { data, error } = await supabase
+        .from("lms_modules")
+        .upsert(payload, { onConflict: "id" })
+        .select()
+        .single();
+
+      if (error) {
+        console.warn("[LMS] Supabase upsertModule error (saved locally):", error.message);
+        isLocalFallback = true;
+      } else if (data) {
+        savedData = { ...completeModule, ...data };
+      }
+    } catch (err) {
+      console.warn("[LMS] Supabase upsertModule exception (saved locally):", err);
+      isLocalFallback = true;
+    }
+  } else {
+    isLocalFallback = true;
+  }
+
+  return { success: true, data: savedData, isLocalFallback };
 }
 
 export async function deleteModule(id: string): Promise<{ success: boolean; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
-  try {
-    const { error } = await supabase.from("lms_modules").delete().eq("id", id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menghapus modul",
-    };
+  const modulesMap = getLocalModulesMap();
+  for (const courseId in modulesMap) {
+    const list = modulesMap[courseId];
+    if (list) {
+      modulesMap[courseId] = list.filter((m) => m.id !== id);
+    }
   }
+  saveLocalModules(modulesMap);
+
+  if (supabase) {
+    try {
+      await supabase.from("lms_modules").delete().eq("id", id);
+    } catch (err) {
+      console.warn("[LMS] Supabase deleteModule exception (deleted locally):", err);
+    }
+  }
+
+  return { success: true };
 }
 
 // ── Lessons ───────────────────────────────────────────────────
@@ -1115,36 +1348,138 @@ export async function upsertLesson(
     course_id: string;
     title: string;
   },
-): Promise<{ success: boolean; data?: LmsLesson; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
-  try {
-    const { data, error } = await supabase
-      .from("lms_lessons")
-      .upsert(lesson, { onConflict: "id" })
-      .select()
-      .single();
-    if (error) return { success: false, error: error.message };
-    return { success: true, data };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menyimpan pelajaran",
-    };
+): Promise<{ success: boolean; data?: LmsLesson; error?: string; isLocalFallback?: boolean }> {
+  const modulesMap = getLocalModulesMap();
+  const existingMods = modulesMap[lesson.course_id];
+  const courseMods: LmsModule[] = existingMods
+    ? existingMods
+    : JSON.parse(JSON.stringify(DEFAULT_MODULES[lesson.course_id] || []));
+  modulesMap[lesson.course_id] = courseMods;
+
+  const id = lesson.id || ("les-" + Date.now());
+  const completeLesson: LmsLesson = {
+    id,
+    module_id: lesson.module_id,
+    course_id: lesson.course_id,
+    title: lesson.title,
+    description: lesson.description ?? null,
+    content_type: lesson.content_type || "video",
+    video_url: lesson.video_url ?? null,
+    video_duration_minutes: lesson.video_duration_minutes ?? 0,
+    article_content: lesson.article_content ?? null,
+    pdf_url: lesson.pdf_url ?? null,
+    audio_url: lesson.audio_url ?? null,
+    thumbnail_url: lesson.thumbnail_url ?? null,
+    is_preview: lesson.is_preview ?? false,
+    is_published: lesson.is_published ?? true,
+    access_tier: lesson.access_tier || "free",
+    sort_order: lesson.sort_order ?? 1,
+  };
+
+  // Find module in courseMods
+  const modIdx = courseMods.findIndex((m) => m.id === lesson.module_id);
+  if (modIdx >= 0) {
+    const targetMod = courseMods[modIdx];
+    if (targetMod) {
+      if (!targetMod.lessons) {
+        targetMod.lessons = [];
+      }
+      const lIdx = targetMod.lessons.findIndex((l) => l.id === id);
+      if (lIdx >= 0) {
+        targetMod.lessons[lIdx] = {
+          ...targetMod.lessons[lIdx],
+          ...completeLesson,
+        };
+      } else {
+        targetMod.lessons.push(completeLesson);
+      }
+    }
+  } else {
+    // If module not found in cache, create a placeholder module
+    courseMods.push({
+      id: lesson.module_id,
+      course_id: lesson.course_id,
+      title: "Modul",
+      description: null,
+      sort_order: 1,
+      is_published: true,
+      lessons: [completeLesson],
+    });
   }
+
+  modulesMap[lesson.course_id] = courseMods;
+  saveLocalModules(modulesMap);
+
+  let isLocalFallback = false;
+  let savedData = completeLesson;
+
+  if (supabase) {
+    try {
+      const dbPayload = {
+        id: completeLesson.id,
+        module_id: completeLesson.module_id,
+        course_id: completeLesson.course_id,
+        title: completeLesson.title,
+        description: completeLesson.description,
+        content_type: completeLesson.content_type,
+        video_url: completeLesson.video_url,
+        video_duration_minutes: completeLesson.video_duration_minutes,
+        article_content: completeLesson.article_content,
+        pdf_url: completeLesson.pdf_url,
+        audio_url: completeLesson.audio_url,
+        thumbnail_url: completeLesson.thumbnail_url,
+        is_preview: completeLesson.is_preview,
+        is_published: completeLesson.is_published,
+        access_tier: completeLesson.access_tier,
+        sort_order: completeLesson.sort_order,
+      };
+
+      const { data, error } = await supabase
+        .from("lms_lessons")
+        .upsert(dbPayload, { onConflict: "id" })
+        .select()
+        .single();
+
+      if (error) {
+        console.warn("[LMS] Supabase upsertLesson error (saved locally):", error.message);
+        isLocalFallback = true;
+      } else if (data) {
+        savedData = { ...completeLesson, ...data };
+      }
+    } catch (err) {
+      console.warn("[LMS] Supabase upsertLesson exception (saved locally):", err);
+      isLocalFallback = true;
+    }
+  } else {
+    isLocalFallback = true;
+  }
+
+  return { success: true, data: savedData, isLocalFallback };
 }
 
 export async function deleteLesson(id: string): Promise<{ success: boolean; error?: string }> {
-  if (!supabase) return { success: false, error: "Database tidak tersedia" };
-  try {
-    const { error } = await supabase.from("lms_lessons").delete().eq("id", id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menghapus pelajaran",
-    };
+  const modulesMap = getLocalModulesMap();
+  for (const cId in modulesMap) {
+    const list = modulesMap[cId];
+    if (list) {
+      for (const mod of list) {
+        if (mod.lessons) {
+          mod.lessons = mod.lessons.filter((l) => l.id !== id);
+        }
+      }
+    }
   }
+  saveLocalModules(modulesMap);
+
+  if (supabase) {
+    try {
+      await supabase.from("lms_lessons").delete().eq("id", id);
+    } catch (err) {
+      console.warn("[LMS] Supabase deleteLesson exception (deleted locally):", err);
+    }
+  }
+
+  return { success: true };
 }
 
 // ── Progress Tracking ─────────────────────────────────────────
