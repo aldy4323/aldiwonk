@@ -46,7 +46,6 @@ function LmsPortal() {
 
   useEffect(() => {
     if (session) {
-      setView("dashboard");
       // Initial optimistic member info from session
       const isFree = session.tier === "free" || session.status === "free_prospect";
       setMemberInfo({
@@ -83,15 +82,49 @@ function LmsPortal() {
           setLmsSession(updatedSession);
         }
       });
+
+      // Direct-to-Content: Otomatis buka materi utama Bunda jika belum ada kelas aktif
+      getPublishedCourses().then((courses) => {
+        if (courses && courses.length > 0) {
+          const target = isFree
+            ? courses.find((c) => c.access_tier === "free") || courses[0]
+            : courses.find((c) => c.access_tier === "vip") || courses[0];
+          if (target) {
+            setSelectedCourse((prev) => prev || target);
+            setView((prev) => (prev === "login" ? "course" : prev));
+            return;
+          }
+        }
+        setView((prev) => (prev === "login" ? "dashboard" : prev));
+      });
     } else {
       setView("login");
     }
   }, [session?.phone_number, handleLogout]);
 
   const handleLoginSuccess = useCallback(
-    (info: MemberInfo, newSession: ReturnType<typeof getLmsSession>) => {
+    async (info: MemberInfo, newSession: ReturnType<typeof getLmsSession>) => {
       setSession(newSession);
       setMemberInfo(info);
+
+      // Direct-to-Content: Begitu nomor masuk, langsung buka materi dan tonton
+      try {
+        const courses = await getPublishedCourses();
+        if (courses && courses.length > 0) {
+          const isFree = info.tier === "free" || info.status === "free_prospect";
+          const target = isFree
+            ? courses.find((c) => c.access_tier === "free") || courses[0]
+            : courses.find((c) => c.access_tier === "vip") || courses[0];
+          if (target) {
+            setSelectedCourse(target);
+            setSelectedLesson(null);
+            setView("course");
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Gagal auto-open materi:", err);
+      }
       setView("dashboard");
     },
     [],
@@ -984,7 +1017,6 @@ function LmsCourseView({
   const [modules, setModules] = useState<LmsModule[]>([]);
   const [progress, setProgress] = useState<LmsProgress[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const isCourseVip = course.access_tier === "vip" || course.id !== "course-starter-kit";
 
@@ -994,10 +1026,14 @@ function LmsCourseView({
       ([mods, prog]) => {
         setModules(mods);
         setProgress(prog);
-        // Auto-select first lesson if none selected
-        const firstLesson = mods[0]?.lessons?.[0];
-        if (!selectedLesson && firstLesson) {
-          onSelectLesson(firstLesson);
+        // Otomatis pilih materi pertama yang belum selesai, atau materi pertama
+        const allLessons = mods.flatMap((m) => m.lessons || []);
+        const firstIncomplete = allLessons.find(
+          (l) => !prog.some((p) => p.lesson_id === l.id && p.is_completed),
+        );
+        const toSelect = firstIncomplete || allLessons[0];
+        if (!selectedLesson && toSelect) {
+          onSelectLesson(toSelect);
         }
         setLoading(false);
       },
@@ -1057,7 +1093,7 @@ function LmsCourseView({
       {/* Top Nav */}
       <nav className="lms-course-nav">
         <button className="lms-btn-ghost" onClick={onBack} id="lms-back-btn">
-          ← Kembali
+          ← Semua Kelas
         </button>
         <div className="lms-course-nav-center">
           <span className="lms-course-nav-title">{course.title}</span>
@@ -1065,7 +1101,7 @@ function LmsCourseView({
             <div className="lms-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
           <span className="lms-progress-text">
-            {completedLessons}/{totalLessons} selesai
+            {completedLessons}/{totalLessons} materi selesai
           </span>
         </div>
         <div className="lms-course-nav-right">
@@ -1074,7 +1110,7 @@ function LmsCourseView({
               ⭐ Upgrade VIP
             </a>
           )}
-          <div className="lms-avatar lms-avatar-sm">{memberName[0]?.toUpperCase()}</div>
+          <div className="lms-avatar lms-avatar-sm" title={memberName}>{memberName[0]?.toUpperCase()}</div>
           <button
             id="lms-course-logout-btn"
             className="lms-btn-ghost lms-btn-sm"
@@ -1085,19 +1121,35 @@ function LmsCourseView({
         </div>
       </nav>
 
-      {/* Main Layout */}
+      {/* Main Layout: Video Player FIRST (Atas pada HP), Playlist di bawahnya */}
       <div className="lms-course-layout">
-        {/* Sidebar */}
-        <aside className={`lms-sidebar ${sidebarOpen ? "lms-sidebar-open" : ""}`}>
+        {/* 1. Area Pemutar Video Utama */}
+        <main className="lms-content-area" id="lms-player-view">
+          {!selectedLesson ? (
+            <div className="lms-content-empty">
+              <span>🌸</span>
+              <p>Sedang menyiapkan ruang tenang Bunda...</p>
+            </div>
+          ) : selectedIsLocked ? (
+            <LockedLessonTeaser lesson={selectedLesson} course={course} />
+          ) : (
+            <LessonPlayer
+              lesson={selectedLesson}
+              isCompleted={isCompleted(selectedLesson.id)}
+              isPreview={selectedIsPreview}
+              onMarkComplete={handleMarkComplete}
+              totalLessons={totalLessons}
+            />
+          )}
+        </main>
+
+        {/* 2. Daftar Video & Materi (Di bawah video di HP, di sidebar pada Desktop) */}
+        <aside className="lms-sidebar" id="lms-playlist">
           <div className="lms-sidebar-header">
-            <h4 className="lms-sidebar-title">Kurikulum</h4>
-            <button
-              className="lms-sidebar-toggle"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              id="lms-sidebar-toggle"
-            >
-              {sidebarOpen ? "✕" : "☰"}
-            </button>
+            <div>
+              <h4 className="lms-sidebar-title">🌸 Daftar Video Pemulihan Bunda</h4>
+              <p className="lms-sidebar-subtitle">Sentuh judul untuk langsung memutar video</p>
+            </div>
           </div>
 
           {loading ? (
@@ -1109,7 +1161,7 @@ function LmsCourseView({
               {modules.map((mod, mi) => (
                 <div key={mod.id} className="lms-sidebar-module">
                   <div className="lms-sidebar-module-header">
-                    <span className="lms-module-num">Modul {mi + 1}</span>
+                    <span className="lms-module-num">Langkah {mi + 1}</span>
                     <span className="lms-module-name">{mod.title}</span>
                   </div>
                   <div className="lms-sidebar-lessons">
@@ -1127,12 +1179,20 @@ function LmsCourseView({
                           } ${done ? "lms-lesson-done" : ""} ${
                             locked ? "lms-lesson-locked-sidebar" : ""
                           }`}
-                          onClick={() => onSelectLesson(lesson)}
+                          onClick={() => {
+                            onSelectLesson(lesson);
+                            if (typeof window !== "undefined" && window.innerWidth <= 900) {
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
                         >
                           <span className="lms-lesson-status">
-                            {locked ? "🔒" : done ? "✅" : active ? "▶️" : "○"}
+                            {locked ? "🔒" : active ? "▶️" : done ? "✅" : "○"}
                           </span>
-                          <span className="lms-lesson-name">{lesson.title}</span>
+                          <div className="lms-lesson-text-wrap">
+                            <span className="lms-lesson-name">{lesson.title}</span>
+                            {active && <span className="lms-playing-badge">Sedang Diputar</span>}
+                          </div>
                           {locked ? (
                             <span className="lms-lesson-locked-pill">VIP</span>
                           ) : lesson.video_duration_minutes > 0 ? (
@@ -1147,25 +1207,6 @@ function LmsCourseView({
             </div>
           )}
         </aside>
-
-        {/* Content Area */}
-        <main className="lms-content-area">
-          {!selectedLesson ? (
-            <div className="lms-content-empty">
-              <span>📖</span>
-              <p>Pilih pelajaran dari menu di sebelah kiri untuk mulai belajar.</p>
-            </div>
-          ) : selectedIsLocked ? (
-            <LockedLessonTeaser lesson={selectedLesson} course={course} />
-          ) : (
-            <LessonPlayer
-              lesson={selectedLesson}
-              isCompleted={isCompleted(selectedLesson.id)}
-              isPreview={selectedIsPreview}
-              onMarkComplete={handleMarkComplete}
-            />
-          )}
-        </main>
       </div>
     </div>
   );
@@ -1256,11 +1297,13 @@ function LessonPlayer({
   isCompleted,
   isPreview,
   onMarkComplete,
+  totalLessons,
 }: {
   lesson: LmsLesson;
   isCompleted: boolean;
   isPreview?: boolean;
   onMarkComplete: () => void;
+  totalLessons?: number;
 }) {
   // Convert YouTube URL to embed format
   const getYoutubeEmbed = (url: string) => {
@@ -1339,6 +1382,7 @@ function LessonPlayer({
       <div className="lms-lesson-info">
         <div className="lms-lesson-header">
           <div>
+            <span className="lms-lesson-badge-subtle">🌸 Ruang Pemulihan Bunda</span>
             <h2 className="lms-lesson-title">{lesson.title}</h2>
             {lesson.description && <p className="lms-lesson-desc">{lesson.description}</p>}
           </div>
@@ -1348,7 +1392,20 @@ function LessonPlayer({
             onClick={!isCompleted ? onMarkComplete : undefined}
             disabled={isCompleted}
           >
-            {isCompleted ? "✅ Selesai" : "Tandai Selesai"}
+            {isCompleted ? "✅ Selesai Ditonton" : "Tandai Selesai Ditonton ✨"}
+          </button>
+        </div>
+
+        {/* Quick Jump to Playlist for Mobile */}
+        <div className="lms-mobile-playlist-jump">
+          <button
+            type="button"
+            className="lms-jump-playlist-btn"
+            onClick={() => {
+              document.getElementById("lms-playlist")?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            <span>📋 Pilih Video Lainnya {totalLessons ? `(${totalLessons} Video)` : ""} ↓</span>
           </button>
         </div>
 
