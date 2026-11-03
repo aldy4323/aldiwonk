@@ -2414,6 +2414,152 @@ export function resolveMayarPackageDays(
 }
 
 /**
+ * Safe universal SHA-256 helper (works in Node.js server and browser)
+ */
+async function sha256Hex(str: string): Promise<string> {
+  const norm = str.trim().toLowerCase();
+  if (typeof window !== "undefined" && window.crypto && window.crypto.subtle) {
+    const msgBuffer = new TextEncoder().encode(norm);
+    const hashBuffer = await window.crypto.subtle.digest("SHA-256", msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  try {
+    const nodeCrypto = await import("crypto");
+    return nodeCrypto.createHash("sha256").update(norm).digest("hex");
+  } catch {
+    return norm;
+  }
+}
+
+/**
+ * Send Meta Conversions API (CAPI) Purchase Event per B3
+ * Deduplicated with browser pixel using event_id: transactionId
+ */
+export async function sendMetaConversionsPurchaseEvent(params: {
+  transactionId: string;
+  amount: number;
+  email?: string;
+  phone?: string;
+  productName?: string;
+}): Promise<{ sent: boolean; reason?: string; event_id: string }> {
+  const eventId = String(params.transactionId);
+  const pixelId =
+    (typeof process !== "undefined" &&
+      (process.env["META_PIXEL_ID"] || process.env["VITE_META_PIXEL_ID"])) ||
+    "933226294972662";
+  const accessToken =
+    (typeof process !== "undefined" &&
+      (process.env["META_CAPI_ACCESS_TOKEN"] ||
+        process.env["META_ACCESS_TOKEN"] ||
+        process.env["FB_ACCESS_TOKEN"])) ||
+    "";
+
+  const userData: Record<string, string[]> = {};
+  if (params.email && params.email.trim()) {
+    const hashedEmail = await sha256Hex(params.email.trim().toLowerCase());
+    userData.em = [hashedEmail];
+  }
+  if (params.phone && params.phone.trim()) {
+    const cleanPhone = params.phone.replace(/[^0-9]/g, "");
+    const hashedPhone = await sha256Hex(cleanPhone);
+    userData.ph = [hashedPhone];
+  }
+
+  const payload = {
+    data: [
+      {
+        event_name: "Purchase",
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: eventId, // Critical for deduplication with browser pixel
+        action_source: "website",
+        event_source_url: "https://www.aldiwonkaksan.com/membership-offer",
+        user_data: userData,
+        custom_data: {
+          currency: "IDR",
+          value: Number(params.amount) || 97000,
+          content_name: params.productName || "paket_7_hari",
+          content_type: "product",
+        },
+      },
+    ],
+  };
+
+  if (!accessToken) {
+    console.log(
+      `[Meta CAPI] Purchase event prepared for ${eventId} (Token not configured, event logged):`,
+      JSON.stringify(payload),
+    );
+    return { sent: false, reason: "NO_CAPI_ACCESS_TOKEN", event_id: eventId };
+  }
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${accessToken}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+    const result = await response.json();
+    console.log(`[Meta CAPI] Purchase event response for ${eventId}:`, result);
+    return { sent: response.ok, event_id: eventId };
+  } catch (err: any) {
+    console.warn(`[Meta CAPI] Failed to send Purchase event for ${eventId}:`, err);
+    return { sent: false, reason: err?.message, event_id: eventId };
+  }
+}
+
+/**
+ * Get Membership Quota Status (Task 6: Tutup tombol beli saat pembeli mencapai 30)
+ */
+export async function getMembershipQuotaStatus(): Promise<{
+  total_buyers: number;
+  max_quota: number;
+  remaining_spots: number;
+  is_closed: boolean;
+  message: string;
+}> {
+  const max_quota = 30;
+  let total_buyers = 0;
+
+  if (supabase) {
+    try {
+      const { count, error } = await supabase
+        .from("membership_transactions")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "success")
+        .eq("is_test_data", false);
+
+      if (!error && typeof count === "number") {
+        total_buyers = count;
+      }
+    } catch {
+      // fallback
+    }
+  }
+
+  if (total_buyers === 0) {
+    const localTx = getLocalItem<MembershipTransaction[]>(LOCAL_STORAGE_TX_KEY, []);
+    total_buyers = localTx.filter((t) => t.status === "success" && !t.is_test_data).length;
+  }
+
+  const is_closed = total_buyers >= max_quota;
+  const remaining_spots = Math.max(0, max_quota - total_buyers);
+
+  return {
+    total_buyers,
+    max_quota,
+    remaining_spots,
+    is_closed,
+    message: is_closed
+      ? "Penjualan ditutup saat tempat terisi (kuota 30 tempat telah terpenuhi)."
+      : `Kuota tersedia (${remaining_spots} sisa dari ${max_quota} tempat).`,
+  };
+}
+
+/**
  * Process Mayar Webhook Payment Payload
  * Official Mayar webhook structure handling with idempotency & mapping
  */
@@ -2835,6 +2981,35 @@ export async function processMayarWebhook(
     is_blocked: isBlocked,
     email: rawEmail,
   });
+
+  // 8. Send Meta Conversions API (CAPI) Purchase Event per B3
+  try {
+    await sendMetaConversionsPurchaseEvent({
+      transactionId: String(transactionId),
+      amount: amount || (packageDays === 7 ? 97000 : 149000),
+      email: rawEmail,
+      phone: normalizedPhone,
+      productName: productName || "paket_7_hari",
+    });
+  } catch (capiErr) {
+    console.warn("[Mayar Webhook] Meta CAPI Purchase error:", capiErr);
+  }
+
+  // 9. Quota Check (Task 6: Saat pembeli mencapai 30, beri tahu Coach dan tutup tombol beli)
+  try {
+    const quota = await getMembershipQuotaStatus();
+    if (quota.total_buyers >= 30) {
+      await logAdminAction("QUOTA_LIMIT_REACHED", customerId, {
+        total_buyers: quota.total_buyers,
+        max_quota: 30,
+        alert: "Pemberitahuan Coach: Kuota penjualan 30 pembeli telah tercapai. Tombol beli otomatis ditutup di halaman.",
+        latest_transaction_id: transactionId,
+      });
+      console.warn(`[QUOTA ALERT] Total pembeli mencapai ${quota.total_buyers}/30! Penjualan ditutup.`);
+    }
+  } catch (quotaErr) {
+    console.warn("[Mayar Webhook] Quota check error:", quotaErr);
+  }
 
   return {
     success: true,

@@ -3,13 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruang Terapi Mandiri — Aldi Wonk Aksan</title>
-  <meta name="description" content="Pertolongan pertama melepaskan sesak di dada dan overthinking akibat luka perselingkuhan. Dilengkapi Ruang Terapi Mandiri 30 Menit dan Teman Siaga 24 Jam di WhatsApp.">
+  <title>Ruang Terapi Mandiri — Coach Aldi Wonk Aksan</title>
+  <meta name="description" content="Panduan pemulihan luka batin bersama Coach Aldi Wonk Aksan dan asisten AI 24 jam di WhatsApp.">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Meta Pixel (Hanya aktif di domain produksi www.aldiwonkaksan.com) -->
+  <script>
+  if (typeof window !== 'undefined' && location.hostname === 'www.aldiwonkaksan.com') {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init','933226294972662');
+    fbq('track','PageView');
+    fbq('track','ViewContent',{content_name:'paket_7_hari',value:97000,currency:'IDR'});
+  }
+
+  function trackCheckout(planName, val) {
+    if (typeof window !== 'undefined' && window.fbq && location.hostname === 'www.aldiwonkaksan.com') {
+      window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' });
+    }
+  }
+  </script>
 
   <style>
     *, *::before, *::after {
@@ -41,7 +61,7 @@
     }
 
     body {
-      font-family: "Plus Jakarta Sans", sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--navy-950);
       color: var(--ivory);
       line-height: 1.65;
@@ -59,13 +79,14 @@
       padding: 0 20px;
     }
 
-    /* TOP BAR PRIVASI */
+    /* TOP BAR PRIVASI (C1) */
     .top-bar {
       text-align: center;
       padding: 11px 16px;
-      font-size: 12.5px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.08);
+      background: rgba(212, 175, 55, 0.09);
       border-bottom: 1px solid var(--navy-border);
       display: flex;
       align-items: center;
@@ -73,13 +94,13 @@
       gap: 8px;
     }
 
-    /* HEADER / HERO */
+    /* HEADER / HERO (C2) */
     header {
-      padding: 40px 0 28px;
+      padding: 36px 0 24px;
       text-align: center;
     }
 
-    .badge-emergency {
+    .badge-coach {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -91,8 +112,8 @@
       padding: 6px 14px;
       border-radius: 30px;
       margin-bottom: 18px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
+      line-height: 1.4;
     }
 
     h1 {
@@ -108,30 +129,37 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: block;
-      margin-top: 4px;
+      margin-top: 6px;
+      font-size: 0.92em;
     }
 
     .lead-text {
       font-size: 15px;
       color: var(--ivory-muted);
       line-height: 1.7;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
-    .trust-strip {
-      display: flex;
+    .btn-hero-cta {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 13px;
-      color: var(--gold-light);
-      margin-bottom: 24px;
-      padding: 8px 16px;
-      background: rgba(255, 255, 255, 0.03);
+      background: linear-gradient(135deg, #f7e8b8 0%, #d4af37 100%);
+      color: #060a19;
+      font-weight: 800;
+      font-size: 15.5px;
+      padding: 13px 28px;
       border-radius: 30px;
-      width: fit-content;
-      margin-left: auto;
-      margin-right: auto;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+      transition: all 0.2s ease;
+      margin-bottom: 8px;
+    }
+
+    .btn-hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.45);
     }
 
     /* SECTION CARD UMUM */
@@ -143,8 +171,8 @@
       margin-bottom: 24px;
     }
 
-    /* EMPATHY / THE SILENT PAIN */
-    .empathy-box {
+    /* VALIDASI (C3) */
+    .validation-box {
       background: linear-gradient(180deg, rgba(244, 63, 94, 0.08) 0%, rgba(15, 25, 56, 0.9) 100%);
       border: 1px solid rgba(244, 63, 94, 0.25);
       border-radius: 20px;
@@ -152,40 +180,43 @@
       margin-bottom: 26px;
     }
 
-    .empathy-title {
+    .validation-title {
       font-weight: 700;
-      font-size: 16px;
+      font-size: 17px;
       color: #ffccd5;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .empathy-items {
+    .validation-items {
       list-style: none;
       font-size: 14px;
       color: var(--ivory-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .empathy-items li {
-      margin-bottom: 12px;
+    .validation-items li {
       padding-left: 24px;
       position: relative;
       line-height: 1.55;
     }
 
-    .empathy-items li::before {
-      content: "💔";
+    .validation-items li::before {
+      content: "•";
       position: absolute;
-      left: 0;
-      top: 1px;
-      font-size: 13px;
+      left: 6px;
+      top: -1px;
+      font-size: 20px;
+      color: #ff859b;
     }
 
-    .empathy-footer {
+    .validation-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      margin-top: 16px;
+      margin-top: 18px;
       padding-top: 14px;
       font-size: 13.5px;
       color: #fff;
@@ -193,8 +224,139 @@
       line-height: 1.6;
     }
 
-    /* MENGAPA 30 MENIT? LOGIKA SAINS */
-    .science-box {
+    /* ASISTEN AI (C4) */
+    .ai-feature-box {
+      background: linear-gradient(180deg, #0e1e3e 0%, #091329 100%);
+      border: 1.5px solid rgba(37, 211, 102, 0.35);
+      border-radius: 22px;
+      padding: 26px 22px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      color: #5cf095;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .ai-title {
+      font-size: 18.5px;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .ai-lead {
+      font-size: 14px;
+      color: var(--ivory-muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .ai-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .ai-points li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13.5px;
+      color: var(--ivory-muted);
+      line-height: 1.5;
+    }
+
+    .ai-points .check-icon {
+      color: #5cf095;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ai-notice-box {
+      background: rgba(20, 31, 69, 0.7);
+      border-left: 3.5px solid var(--gold-500);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--gold-light);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .ai-chat-label {
+      font-size: 11.5px;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* SIMULASI CHAT WHATSAPP */
+    .wa-mockup {
+      background: #0b141a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wa-bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      line-height: 1.45;
+      position: relative;
+    }
+
+    .wa-bubble.bunda {
+      align-self: flex-end;
+      background: #005c4b;
+      color: #e9edef;
+      border-bottom-right-radius: 3px;
+    }
+
+    .wa-bubble.ai {
+      align-self: flex-start;
+      background: #202c33;
+      color: #d1d7db;
+      border-bottom-left-radius: 3px;
+    }
+
+    .wa-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5cf095;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .wa-bubble.bunda .wa-sender {
+      color: #ffd27d;
+      text-align: right;
+    }
+
+    /* PANDUAN 30 MENIT (C5) */
+    .guide-box {
       background: rgba(20, 31, 69, 0.6);
       border: 1px solid rgba(212, 175, 55, 0.25);
       border-radius: 18px;
@@ -202,8 +364,8 @@
       margin-bottom: 26px;
     }
 
-    .science-header {
-      font-size: 15px;
+    .guide-header {
+      font-size: 16px;
       font-weight: 700;
       color: var(--gold-light);
       margin-bottom: 14px;
@@ -216,6 +378,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      margin-bottom: 16px;
     }
 
     .timeline-step {
@@ -245,599 +408,15 @@
       color: #fff;
     }
 
-    /* FITUR UTAMA 24/7 WHATSAPP CHAT MOCKUP */
-    .whatsapp-feature-box {
-      background: linear-gradient(180deg, #0e1e3e 0%, #091329 100%);
-      border: 1.5px solid rgba(37, 211, 102, 0.35);
-      border-radius: 22px;
-      padding: 26px 22px;
-      margin-bottom: 28px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .wa-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(37, 211, 102, 0.15);
-      border: 1px solid rgba(37, 211, 102, 0.3);
-      color: #5cf095;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .wa-title {
-      font-size: 18px;
-      color: #fff;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .wa-subtitle {
-      font-size: 13.5px;
-      color: var(--ivory-muted);
-      line-height: 1.55;
-      margin-bottom: 20px;
-    }
-
-    /* SIMULASI CHAT WHATSAPP JAM 2 PAGI */
-    .wa-mockup {
-      background: #0b141a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      padding: 16px 14px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .wa-bubble {
-      max-width: 86%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      line-height: 1.45;
-      position: relative;
-    }
-
-    .wa-bubble.client {
-      align-self: flex-end;
-      background: #005c4b;
-      color: #e9edef;
-      border-bottom-right-radius: 3px;
-    }
-
-    .wa-bubble.companion {
-      align-self: flex-start;
-      background: #202c33;
-      color: #d1d7db;
-      border-bottom-left-radius: 3px;
-    }
-
-    .wa-time {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.5);
-      float: right;
-      margin-left: 8px;
-      margin-top: 4px;
-    }
-
-    /* TESTIMONIALS / REAL SOCIAL PROOF */
-    .testimonial-section {
-      margin-bottom: 28px;
-    }
-
-    .section-kicker {
-      text-align: center;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--gold-400);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .section-headline {
-      text-align: center;
-      font-size: 20px;
-      color: #fff;
-      margin-bottom: 20px;
-    }
-
-    .testimonial-card {
-      background: var(--navy-card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 3.5px solid var(--gold-500);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
-    }
-
-    .testimonial-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .testimonial-author {
-      font-weight: 700;
-      font-size: 13.5px;
-      color: #fff;
-    }
-
-    .testimonial-tag {
-      font-size: 11px;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.1);
-      padding: 2px 8px;
-      border-radius: 10px;
-    }
-
-    .testimonial-quote {
-      font-size: 13.5px;
-      color: var(--ivory-muted);
-      line-height: 1.55;
-      font-style: italic;
-    }
-
-    /* CHECKOUT BOX (OFFER DAHYSAT) */
-    .checkout-card {
-      background: linear-gradient(180deg, #131d47 0%, #0a1129 100%);
-      border: 2px solid var(--gold-500);
-      border-radius: 24px;
-      padding: 30px 22px;
-      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
-      margin-bottom: 30px;
-      position: relative;
-    }
-
-    .card-kicker {
+    .guide-caution {
       font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--gold-light);
-      font-weight: 700;
-      margin-bottom: 8px;
-      text-align: center;
-    }
-
-    .card-title {
-      font-size: 22px;
-      color: #fff;
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .option-group {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .pricing-option {
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 18px;
-      background: rgba(255, 255, 255, 0.03);
-      cursor: pointer;
-      transition: all 0.25s ease;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .pricing-option.selected {
-      border: 2px solid var(--gold-500);
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, rgba(13, 22, 51, 0.98) 100%);
-      box-shadow: 0 8px 32px rgba(212, 175, 55, 0.22);
-    }
-
-    .option-radio {
-      margin-top: 4px;
-      accent-color: var(--gold-500);
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .option-details {
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* OPTION 1: MANDIRI STYLING */
-    .plan-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .plan-title-box {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .plan-name {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1.3;
-    }
-
-    .plan-type-tag {
-      font-size: 11px;
       color: var(--ivory-dim);
-      font-weight: 500;
-    }
-
-    .plan-standard-price {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 3px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .plan-standard-price .currency {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ivory-dim);
-    }
-
-    .plan-standard-price .value {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .option-desc {
-      font-size: 12.5px;
-      color: var(--ivory-muted);
-      line-height: 1.45;
-      margin: 0;
-    }
-
-    /* OPTION 2: BEST DEAL SPOTLIGHT STYLING */
-    .deal-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .badge-best-deal {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #fff2d1 0%, #d4af37 100%);
-      color: #060a19;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.4);
-    }
-
-    .badge-hemat-pill {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-      padding: 4px 10px;
-      border-radius: 20px;
-      letter-spacing: 0.04em;
-      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35);
-    }
-
-    .deal-header {
-      margin-bottom: 12px;
-    }
-
-    .deal-main-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.3;
-      margin-bottom: 4px;
-    }
-
-    .deal-sub-title {
-      font-size: 12px;
-      color: var(--ivory-muted);
-      line-height: 1.4;
-    }
-
-    /* THE HERO PRICE BOX */
-    .deal-price-spotlight {
-      background: linear-gradient(145deg, rgba(212, 175, 55, 0.12) 0%, rgba(6, 10, 25, 0.85) 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.45);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-
-    .spotlight-anchor-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-    }
-
-    .anchor-left {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .anchor-label {
-      font-size: 11px;
-      color: var(--ivory-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .anchor-strike {
-      font-size: 13.5px;
-      color: #ff859b;
-      text-decoration: line-through;
-      font-weight: 700;
-    }
-
-    .subsidy-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #5cf095;
-      background: rgba(37, 211, 102, 0.14);
-      border: 1px solid rgba(37, 211, 102, 0.3);
-      padding: 2px 8px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-
-    .spotlight-main-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .main-price-cluster {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .price-rp {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold-400);
-    }
-
-    .price-nominal {
-      font-size: 38px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      text-shadow: 0 2px 14px rgba(212, 175, 55, 0.35);
-    }
-
-    .price-tenure {
-      font-size: 11.5px;
-      color: var(--gold-light);
-      font-weight: 600;
-      margin-left: 2px;
-      background: rgba(212, 175, 55, 0.15);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .daily-rate-bubble {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(244, 63, 94, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-
-    .daily-icon {
-      font-size: 12px;
-    }
-
-    .daily-text {
-      font-size: 11px;
-      color: #ffccd5;
-    }
-
-    .daily-text strong {
-      color: #fff;
-    }
-
-    .spotlight-trust-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11px;
-    }
-
-    .trust-pill {
-      color: var(--ivory-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .trust-check {
-      color: #5cf095;
-      font-weight: bold;
-    }
-
-    .trust-pill.highlight-gold {
-      color: var(--gold-light);
-      font-weight: 600;
-    }
-
-    .stack-list {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .stack-item {
-      display: flex;
-      gap: 10px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--ivory-muted);
-    }
-
-    .stack-item.highlight {
-      background: rgba(37, 211, 102, 0.1);
-      border: 1px solid rgba(37, 211, 102, 0.28);
-      padding: 9px 12px;
-      border-radius: 12px;
-    }
-
-    .stack-icon {
-      color: var(--emerald);
-      font-weight: 800;
-      flex-shrink: 0;
-      margin-top: 1px;
-      font-size: 14px;
-    }
-
-    .stack-item strong {
-      color: #fff;
-      display: block;
-      font-size: 13.5px;
-    }
-
-    .stack-sub {
-      display: block;
-      font-size: 12px;
-      color: var(--ivory-dim);
-      margin-top: 2px;
-      line-height: 1.45;
-    }
-
-    .val-tag {
-      color: var(--gold-light);
-      font-style: normal;
-      font-weight: 700;
-      font-size: 11px;
-    }
-
-    .stack-contrast {
-      background: rgba(212, 175, 55, 0.09);
-      border-left: 3.5px solid var(--gold-500);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--gold-light);
+      padding-top: 12px;
       line-height: 1.55;
     }
 
-    /* URGENCY ALERT BOX (5 MENIT COUNTDOWN) */
-    .urgency-alert-box {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0%, rgba(15, 25, 56, 0.95) 100%);
-      border: 1.5px solid rgba(244, 63, 94, 0.55);
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 8px 30px rgba(244, 63, 94, 0.18);
-      animation: pulseAlert 2.5s infinite;
-    }
-
-    @keyframes pulseAlert {
-      0%, 100% { border-color: rgba(244, 63, 94, 0.45); box-shadow: 0 0 15px rgba(244, 63, 94, 0.12); }
-      50% { border-color: rgba(244, 63, 94, 0.85); box-shadow: 0 0 25px rgba(244, 63, 94, 0.3); }
-    }
-
-    .alert-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .alert-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffccd5;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .timer-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #090e24;
-      border: 1.5px solid rgba(244, 63, 94, 0.5);
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-family: monospace;
-      font-size: 16px;
-      font-weight: 800;
-      color: #ff4b6e;
-      letter-spacing: 0.08em;
-    }
-
-    .alert-message {
-      font-size: 13px;
-      color: #fce7ec;
-      line-height: 1.55;
-    }
-
-    .alert-message strong {
-      color: #fff;
-    }
-
-    /* 3 LANGKAH MUDAH ANTI-GAPTEK */
+    /* CARA KERJA (C6) */
     .steps-box {
       background: var(--navy-card);
       border: 1px solid var(--navy-border);
@@ -886,154 +465,203 @@
       line-height: 1.5;
     }
 
-    /* DUA PERSIMPANGAN JALAN (FORK IN THE ROAD) */
-    .fork-road-box {
-      background: linear-gradient(180deg, #10193d 0%, #0a1129 100%);
-      border: 1px solid var(--navy-border);
-      border-radius: 20px;
-      padding: 24px 20px;
+    /* CHECKOUT BOX (C7) */
+    .checkout-card {
+      background: linear-gradient(180deg, #131d47 0%, #0a1129 100%);
+      border: 2px solid var(--gold-500);
+      border-radius: 24px;
+      padding: 30px 22px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .card-kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .card-title {
+      font-size: 22px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--ivory-muted);
+      text-align: center;
       margin-bottom: 22px;
     }
 
-    .fork-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .fork-header h3 {
-      font-size: 17px;
-      color: #fff;
-    }
-
-    .fork-options {
+    .option-group {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
-    .fork-card {
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .fork-card.bad {
-      background: rgba(244, 63, 94, 0.08);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      color: #ffccd5;
-    }
-
-    .fork-card.good {
-      background: rgba(37, 211, 102, 0.08);
-      border: 1.5px solid rgba(37, 211, 102, 0.4);
-      color: #e6f9ed;
-    }
-
-    .fork-card-title {
-      font-weight: 800;
-      font-size: 14px;
-      margin-bottom: 6px;
+    .pricing-option {
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: all 0.25s ease;
       display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .fork-card.bad .fork-card-title {
-      color: #ff4b6e;
-    }
-
-    .fork-card.good .fork-card-title {
-      color: #5cf095;
-    }
-
-    /* GARANSI 7 HARI KETENANGAN */
-    .guarantee-box {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(10, 17, 40, 0.95) 100%);
-      border: 1.5px solid var(--gold-500);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-top: 20px;
-      display: flex;
-      gap: 14px;
       align-items: flex-start;
+      gap: 14px;
     }
 
-    .guarantee-shield {
-      font-size: 30px;
-      line-height: 1;
+    .pricing-option.selected {
+      border: 2px solid var(--gold-500);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, rgba(13, 22, 51, 0.98) 100%);
+      box-shadow: 0 8px 32px rgba(212, 175, 55, 0.22);
+    }
+
+    .option-radio {
+      margin-top: 4px;
+      accent-color: var(--gold-500);
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .guarantee-content h4 {
-      font-size: 13px;
+    .option-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .deal-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge-best-deal {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #fff2d1 0%, #d4af37 100%);
+      color: #060a19;
+      font-size: 10.5px;
       font-weight: 800;
-      color: var(--gold-light);
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .guarantee-content p {
-      font-size: 12.5px;
-      color: var(--ivory-muted);
-      line-height: 1.55;
+    .deal-main-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 4px;
     }
 
-    /* LIVE SOCIAL PROOF TOAST POP-UP */
-    .toast-container {
-      position: fixed;
-      bottom: 85px;
-      left: 20px;
-      z-index: 100;
-      pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    .toast-container.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .toast-card {
-      background: rgba(10, 17, 40, 0.95);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--navy-border);
-      border-left: 3.5px solid var(--gold-500);
+    .deal-price-spotlight {
+      background: rgba(6, 10, 25, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 14px;
       padding: 12px 16px;
+      margin: 12px 0;
       display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-      max-width: 330px;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .toast-icon {
-      font-size: 20px;
-      flex-shrink: 0;
+    .price-cluster {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
     }
 
-    .toast-text {
+    .price-rp {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-400);
+    }
+
+    .price-nominal {
+      font-size: 36px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .price-rate-text {
       font-size: 12px;
-      color: var(--ivory-muted);
-      line-height: 1.45;
-    }
-
-    .toast-text strong {
-      color: #fff;
-    }
-
-    .toast-time {
-      font-size: 10.5px;
       color: var(--gold-light);
-      display: block;
-      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .stack-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .stack-item {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ivory-muted);
+    }
+
+    .stack-icon {
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 14px;
+    }
+
+    .stack-item strong {
+      color: #fff;
+      font-size: 13.5px;
+    }
+
+    .safety-warning-text {
+      margin-top: 12px;
+      font-size: 12px;
+      font-style: italic;
+      color: #ffccd5;
+      line-height: 1.5;
+    }
+
+    .plan-mandiri-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .plan-mandiri-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .plan-mandiri-desc {
+      font-size: 12.5px;
+      color: var(--ivory-muted);
+      line-height: 1.5;
     }
 
     .btn-submit {
@@ -1042,7 +670,7 @@
       color: #060a19;
       font-size: 17px;
       font-weight: 800;
-      padding: 18px;
+      padding: 17px;
       border-radius: 40px;
       border: none;
       cursor: pointer;
@@ -1058,23 +686,67 @@
       box-shadow: 0 12px 35px rgba(212, 175, 55, 0.55);
     }
 
-    .guarantee-pills {
+    .btn-secondary-plan {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      text-decoration: underline;
+    }
+
+    /* GARANSI (C8) */
+    .guarantee-box {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(10, 17, 40, 0.95) 100%);
+      border: 1.5px solid var(--gold-500);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 26px;
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-      font-size: 12px;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .guarantee-shield {
+      font-size: 30px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .guarantee-content h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .guarantee-content p {
+      font-size: 13px;
       color: var(--ivory-muted);
+      line-height: 1.6;
     }
 
-    .guarantee-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .guarantee-content a {
+      color: #ffd27d;
+      font-weight: 700;
+      text-decoration: underline;
     }
 
-    /* FAQ SINGKAT */
+    /* FAQ (C9) */
+    .faq-section {
+      margin-bottom: 28px;
+    }
+
+    .faq-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
     .faq-item {
       background: var(--navy-card);
       border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1093,16 +765,63 @@
     .faq-a {
       font-size: 13px;
       color: var(--ivory-muted);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* FLOATING MOBILE CTA BAR */
+    /* DISCLAIMER WAJIB (C10) */
+    .disclaimer-card {
+      background: rgba(10, 17, 40, 0.95);
+      border: 1.5px solid rgba(244, 63, 94, 0.4);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .disclaimer-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ff859b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .disclaimer-text {
+      font-size: 13px;
+      color: var(--ivory-muted);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .disclaimer-emergency {
+      font-size: 13.5px;
+      color: #ffccd5;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .disclaimer-emergency a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    /* FOOTER (C11) */
+    footer {
+      text-align: center;
+      padding: 20px 0 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--ivory-dim);
+    }
+
+    /* FLOATING MOBILE BAR */
     .floating-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(6, 10, 25, 0.95);
+      background: rgba(6, 10, 25, 0.96);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--navy-border);
       padding: 12px 20px;
@@ -1136,34 +855,6 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 480px) {
-      .checkout-card {
-        padding: 24px 14px;
-        border-radius: 20px;
-      }
-      .pricing-option {
-        padding: 14px 12px;
-        gap: 10px;
-      }
-      .deal-price-spotlight {
-        padding: 12px;
-      }
-      .price-nominal {
-        font-size: 34px;
-      }
-      .plan-header-row {
-        gap: 8px;
-      }
-      .deal-main-title {
-        font-size: 16px;
-      }
-      .spotlight-trust-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-      }
-    }
-
     @media (min-width: 769px) {
       .floating-bar {
         display: none;
@@ -1176,560 +867,386 @@
 </head>
 <body>
 
-  <!-- TOP PRIVASI BAR -->
+  <!-- C1. TOP BAR PRIVASI -->
   <div class="top-bar">
     <span>🔒</span>
-    <span><strong>100% Rahasia & Privat</strong> — Nama rekening netral di mutasi, tanpa jejak, aman untuk istri.</span>
+    <span>Akses lewat WhatsApp · Garansi uang kembali 7 hari</span>
   </div>
 
   <div class="container">
 
-    <!-- HERO -->
+    <!-- C2. HERO SECTION -->
     <header>
-      <div class="badge-emergency">⚡ Pertolongan Pertama Darurat Trauma Pengkhianatan</div>
+      <div class="badge-coach">
+        Ruang Terapi Mandiri · dari Coach Aldi Wonk Aksan, Certified Clinical Hypnotherapist
+      </div>
       
       <h1>
-        Hancur, Gemetar, & Muak Melihat Suami?
-        <span>Hentikan Rasa Sakit di Dadamu Malam Ini Hanya Dalam 30 Menit.</span>
+        Luka batin tidak kenal jam kerja.
+        <span>Masa setelah pengkhianatan sering terasa paling berat saat tidak ada orang untuk diajak bicara.</span>
       </h1>
       
       <p class="lead-text">
-        Hentikan dorongan impulsif memeriksa HP-nya dan membongkar aib yang hanya membuat luka di hatimu. Gunakan <strong>Teknik 30 Menit</strong> ini untuk mengunci kembali harga dirimu, memadamkan api overthinking, dan membuat dirimu lebih tenang dan damai.
+        Di sini ada panduan video dan audio dari Coach Aldi, ditambah asisten AI di WhatsApp yang menemani menggali akar luka, kapan pun Bunda siap.
       </p>
 
-      <div class="trust-strip">
-        <span>⭐ 4.9/5</span>
-        <span>•</span>
-        <span>Telah mendampingi 480+ istri memulihkan ketenangan batin</span>
-      </div>
+      <a href="#paket" class="btn-hero-cta">
+        Lihat Isi Program ↓
+      </a>
     </header>
 
-    <!-- EMPATHY BOX (LUKA NYATA & VALIDASI) -->
-    <div class="empathy-box">
-      <div class="empathy-title">
-        <span>💔</span> Apakah ini yang sedang menyiksa batinmu saat ini?
+    <!-- C3. VALIDASI (LUKA NYATA BUNDA) -->
+    <div class="validation-box">
+      <div class="validation-title">
+        <span>💔</span> Banyak Bunda menceritakan hal yang sama
       </div>
-      <ul class="empathy-items">
-        <li><strong>Kilasan memori buruk berputar tanpa henti:</strong> Kata-kata mesranya pada wanita lain terus terngiang seperti rekaman rusak di kepalamu.</li>
-        <li><strong>Dada sesak & tangan gemetar:</strong> Tiap kali mendengar notifikasi ponselnya atau melihat gerak-geriknya, jantungmu langsung berdegup kencang seperti terancam bahaya.</li>
-        <li><strong>Muak & jijik di kamar tidur:</strong> Melihat dia bisa tidur pulas tanpa rasa bersalah, sementara kamu menangis tersedu-sedu menahan sakit sampai kepalamu mau pecah.</li>
+      <ul class="validation-items">
+        <li>Ingatan yang terus berputar, padahal ingin berhenti memikirkannya.</li>
+        <li>Rasa tidak tenang saat mendengar bunyi notifikasi.</li>
+        <li>Dorongan memeriksa HP, lalu menyesal setelahnya.</li>
+        <li>Tubuh lelah, tapi pikiran tidak bisa beristirahat.</li>
       </ul>
-      <div class="empathy-footer">
-        Tarik napas perlahan... Kamu tidak gila, dan kamu tidak sendirian. Respon ini adalah reaksi biologis tubuh terhadap luka pengkhianatan (*Betrayal Trauma*). Dan malam ini, kamu bisa mematikan getaran rasa sakit itu.
+      <div class="validation-footer">
+        Semua ini reaksi yang wajar setelah kepercayaan dilukai. Perasaan seperti ini bukan hal yang berlebihan.
       </div>
     </div>
 
-    <!-- LOGIKA SAINS: MENGAPA 30 MENIT? -->
-    <div class="science-box">
-      <div class="science-header">
-        <span>🧠</span> Apa yang Terjadi pada Tubuhmu Dalam 30 Menit Terapi?
+    <!-- C4. ASISTEN AI & CONTOH PERCAKAPAN -->
+    <div class="ai-feature-box">
+      <div class="ai-badge">💬 Asisten AI di WhatsApp</div>
+      <h2 class="ai-title">Yang membuat program ini berbeda: asisten AI untuk menggali akar luka di WhatsApp</h2>
+      
+      <p class="ai-lead">
+        Video bisa menjelaskan. Tapi luka setiap orang berbeda, dan pertanyaan sering datang di luar jam kerja.
+      </p>
+      <p class="ai-lead">
+        Karena itu Coach Aldi menyiapkan asisten AI. Dirancang dengan arahan Coach Aldi.
+      </p>
+
+      <ul class="ai-points">
+        <li>
+          <span class="check-icon">✓</span>
+          <span>Bertanya pelan-pelan dan mengikuti cerita Bunda.</span>
+        </li>
+        <li>
+          <span class="check-icon">✓</span>
+          <span>Membantu menelusuri dari mana perasaan ini berasal, tahap demi tahap.</span>
+        </li>
+        <li>
+          <span class="check-icon">✓</span>
+          <span>Bisa ditanya seputar luka batin dan rumah tangga.</span>
+        </li>
+        <li>
+          <span class="check-icon">✓</span>
+          <span>Mengingat percakapan selama nomor WhatsApp yang sama dipakai.</span>
+        </li>
+      </ul>
+
+      <div class="ai-notice-box">
+        ⚠️ <strong>Yang perlu Bunda tahu:</strong> Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.
+      </div>
+
+      <!-- ILUSTRASI PERCAKAPAN DENGAN ASISTEN AI -->
+      <div class="ai-chat-label">Ilustrasi percakapan dengan asisten AI, bukan chat klien asli.</div>
+      <div class="wa-mockup">
+        <div class="wa-bubble bunda">
+          <span class="wa-sender">Bunda</span>
+          Saya masih kepikiran terus, padahal sudah berusaha melupakan.
+        </div>
+        <div class="wa-bubble ai">
+          <span class="wa-sender">Asisten AI</span>
+          Terima kasih sudah cerita, Bunda. Tidak perlu buru-buru di sini. Yang paling terasa, pikirannya atau perasaannya?
+        </div>
+        <div class="wa-bubble bunda">
+          <span class="wa-sender">Bunda</span>
+          Perasaannya. Berat kalau teringat lagi.
+        </div>
+        <div class="wa-bubble ai">
+          <span class="wa-sender">Asisten AI</span>
+          Boleh kita pelan-pelan? Kalau terasa terlalu berat, kita bisa berhenti kapan saja. Kalau rasa berat itu bisa bicara, kira-kira apa yang ingin ia sampaikan?
+        </div>
+      </div>
+    </div>
+
+    <!-- C5. ISI 30 MENIT -->
+    <div class="guide-box">
+      <div class="guide-header">
+        <span>🎧</span> Panduan 30 menit
       </div>
       <div class="timeline-steps">
         <div class="timeline-step">
           <span class="timeline-time">Menit 01–10</span>
           <div class="timeline-text">
-            <strong>Mematikan Alarm Bahaya Tubuh:</strong> Melepaskan ketegangan saraf vagus sehingga napas yang tadinya tercekat kembali longgar dan detak jantung kembali tenang.
+            <strong>Menenangkan tubuh:</strong> Mengatur napas dan mengendurkan ketegangan.
           </div>
         </div>
         <div class="timeline-step">
           <span class="timeline-time">Menit 11–20</span>
           <div class="timeline-text">
-            <strong>Mencabut Sengatan Emosi Memori:</strong> Mengunci kilasan bayangan buruk agar otak berhenti memutar ulang visual perselingkuhan yang menyayat hati.
+            <strong>Mengenali yang terasa:</strong> Melihat ingatan dan rasa di tubuh dengan lebih tenang, sesuai kecepatan Bunda.
           </div>
         </div>
         <div class="timeline-step">
           <span class="timeline-time">Menit 21–30</span>
           <div class="timeline-text">
-            <strong>Mengembalikan Kendali Diri:</strong> Memadamkan dorongan impulsif ingin cek HP suami, memulihkan harga dirimu, dan mengantar pikiranmu siap tidur lelap.
+            <strong>Kembali ke diri:</strong> Menutup sesi dan bersiap istirahat.
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- FITUR UTAMA: TEMAN SIAGA 24 JAM DI WHATSAPP (GAME CHANGER) -->
-    <div class="whatsapp-feature-box">
-      <div class="wa-badge">💬 Fitur Penyelamat Jiwa 24 Jam</div>
-      <h3 class="wa-title">Bisa Curhat & Didampingi Kapan Pun di WhatsApp</h3>
-      <p class="wa-subtitle">
-        Krisis emosi tidak pernah kenal jam kerja kantor. Saat kamu terbangun panik jam 2 dini hari dan tidak punya siapa pun untuk bersandar—<strong>selalu ada Teman Siaga yang mendengarkanmu tanpa penghakiman.</strong>
-      </p>
-
-      <!-- SIMULASI CHAT NYATA -->
-      <div class="wa-mockup">
-        <div class="wa-bubble client">
-          Mas, dadaku sesak banget barusan... Suamiku tidur tapi HP-nya dikunci password baru, aku gemetaran sampai lemas mau nangis gak kuat... 😭
-          <span class="wa-time">02:14</span>
-        </div>
-        <div class="wa-bubble companion">
-          Tarik napas perlahan ya Bu... Masih ada saya di sini menemani Ibu. Ibu aman malam ini. Letakkan HP-nya, jangan datangi suami sekarang.
-          <br><br>
-          Tarik napas 4 detik... hembuskan 7 detik perlahan. Buka Ruang Terapi Mandiri dan dengarkan <strong>Audio Penenang Nomor 2</strong> sekarang ya Bu. Saya tetap ada di sini mendampingi Ibu.
-          <span class="wa-time">02:15</span>
-        </div>
-        <div class="wa-bubble client">
-          Alhamdulillah... Makasih banyak ya Mas... Rasanya lega banget punya tempat cerita jam segini tanpa dihakimi 🙏
-          <span class="wa-time">02:24</span>
-        </div>
+      <div class="guide-caution">
+        Pengalaman setiap orang berbeda. Panduan ini adalah latihan, bukan janji hasil. Jangan diikuti saat menyetir atau mengerjakan hal yang butuh perhatian penuh.
       </div>
     </div>
 
-    <!-- 3 LANGKAH MUDAH ANTI-GAPTEK -->
+    <!-- C6. CARA KERJA -->
     <div class="steps-box">
       <div style="text-align: center;">
-        <div class="section-kicker">Sangat Praktis & Tanpa Ribet</div>
-        <h3 style="font-size: 18px; color: #fff; margin-top: 4px;">3 Langkah Mengambil Kembali Ketenanganmu:</h3>
+        <h3 style="font-size: 18px; color: #fff;">Cara Kerja</h3>
       </div>
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">1</div>
-          <h4>Pilih Paket & Bayar Mudah</h4>
-          <p>Scan QRIS atau bayar via ShopeePay/GoPay. 10 detik selesai, mutasi rekening bank aman tanpa jejak perselingkuhan.</p>
+          <h4>Pilih Paket & Bayar</h4>
+          <p>Pilih paket dan bayar lewat QRIS, ShopeePay, atau GoPay.</p>
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <h4>Akses Instan ke WhatsApp</h4>
-          <p>Nomor WhatsApp Ibu langsung otomatis menerima link akses Ruang Terapi Mandiri detik itu juga tanpa antre.</p>
+          <h4>Akses ke WhatsApp</h4>
+          <p>Akses dikirim ke WhatsApp Bunda setelah pembayaran terverifikasi.</p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
-          <h4>Pasang Headset & Rileks</h4>
-          <p>Putar panduan 30 menit di kasur, biarkan rasa sesak dilepaskan, dan tidur dengan tenang malam ini.</p>
+          <h4>Mulai Pelan-pelan</h4>
+          <p>Mulai pelan-pelan, pakai headset, dan sapa asisten kapan pun Bunda siap.</p>
         </div>
       </div>
     </div>
 
-    <!-- TESTIMONI NYATA DARI PARA ISTRI -->
-    <div class="testimonial-section">
-      <div class="section-kicker">Bukti Transformasi Nyata</div>
-      <h3 class="section-headline">Ketenangan yang Telah Mereka Ambil Kembali</h3>
-
-      <div class="testimonial-card">
-        <div class="testimonial-header">
-          <span class="testimonial-author">Ibu N.A. (32 Tahun) — Surabaya</span>
-          <span class="testimonial-tag">Sudah 10 Hari Tenang</span>
-        </div>
-        <p class="testimonial-quote">
-          "Dulu tiap jam 1 malam saya selalu histeris nangis di kasur sambil bolak-balik cek WhatsApp suami. Begitu dengerin audio 30 menit Mas Aldi, dada saya yang tadinya sakit seperti tertindih batu seketika plong. Semalam saya akhirnya bisa tidur nyenyak 7 jam penuh tanpa minum obat dokter."
-        </p>
-      </div>
-
-      <div class="testimonial-card">
-        <div class="testimonial-header">
-          <span class="testimonial-author">Ibu S.M. (37 Tahun) — Jakarta</span>
-          <span class="testimonial-tag">Bisa Berdiri Tegak</span>
-        </div>
-        <p class="testimonial-quote">
-          "Awalnya saya mikir harga segini apa beneran bisa bantu? Ternyata video panduan 30 menitnya langsung menampar logika saya dengan cara yang luar biasa menenangkan. Saya berhenti menyalahkan diri saya sendiri. Sekarang kalau lihat suami, saya tidak gemetaran lagi. Saya punya kendali diri saya kembali."
-        </p>
-      </div>
-
-      <div class="testimonial-card">
-        <div class="testimonial-header">
-          <span class="testimonial-author">Ibu W.D. (28 Tahun) — Bandung</span>
-          <span class="testimonial-tag">Terbantu Jam 2 Dini Hari</span>
-        </div>
-        <p class="testimonial-quote">
-          "Teman siaga 24 jamnya penyelamat batin saya. Jam 2 pagi waktu serangan panik datang dan mau labrak suami, saya kirim chat ke nomor ini dan langsung dipandu menenangkan napas. Kalau gak ada ruang aman ini, mungkin malam itu saya sudah bikin kegaduhan yang saya sesali seumur hidup."
-        </p>
-      </div>
-    </div>
-
-    <!-- DUA PILIHAN MALAM INI (FORK IN THE ROAD) -->
-    <div class="fork-road-box">
-      <div class="fork-header">
-        <span style="font-size: 22px;">⚖️</span>
-        <h3>Malam Ini, Ibu Berada di Dua Persimpangan Jalan:</h3>
-      </div>
-      <div class="fork-options">
-        <div class="fork-card bad">
-          <div class="fork-card-title">❌ Jalan A: Menutup Halaman Ini & Membiarkan Diri Tersiksa</div>
-          Malam ini Ibu tetap menangis sendirian di kamar mandi jam 2 pagi. Dada terus sesak, tangan gemetar bolak-balik memeriksa HP suami, dan besok terbangun dengan mata sembab serta tubuh yang makin remuk tak berdaya.
-        </div>
-        <div class="fork-card good">
-          <div class="fork-card-title">✅ Jalan B: Ambil Paket Pendampingan & Pulihkan Ketenanganmu</div>
-          Pasang headset di kasur, biarkan batin dipandu melepaskan sesak dalam 30 menit. Punya Teman Siaga 24 Jam di WhatsApp yang siap mendengarkan tanpa menghakimi, dan bangun besok dengan dada plong serta kepala tegak.
-        </div>
-      </div>
-    </div>
-
-    <!-- ALERT URGENCY & LOSS AVERSION (5 MENIT) -->
-    <div class="urgency-alert-box">
-      <div class="alert-header">
-        <div class="alert-tag">
-          <span style="font-size: 16px;">⚠️</span>
-          <span>PENAWARAN TERBATAS SESI INI</span>
-        </div>
-        <div class="timer-badge">
-          <span>⏳</span>
-          <span id="countdown-timer">05:00</span>
-        </div>
-      </div>
-      <p class="alert-message">
-        Kesempatan harga subsidi mulai <strong>Rp 97.000</strong> hanya terkunci selama <strong>5 menit ke depan</strong>. Jika waktu habis, harga akan kembali normal ke <span style="text-decoration: line-through; opacity: 0.7;">Rp 2.350.000</span> dan seluruh fasilitas bonus <em>(Teman Siaga 24 Jam, Pengurai Akar Luka, & Buku Saku Sikap)</em> akan <strong>hangus otomatis</strong>.
-      </p>
-    </div>
-
-    <!-- KOTAK PILIHAN CHECKOUT (OFFER YANG MUSTAHIL DITOLAK) -->
-    <div class="checkout-card" id="beli">
-      <div class="card-kicker">Mulai Ketenanganmu Malam Ini</div>
-      <h2 class="card-title">Pilih Durasi Pendampingan Ibu</h2>
+    <!-- C7. PILIHAN PAKET -->
+    <div class="checkout-card" id="paket">
+      <div class="card-kicker">Mulai Ketenangan Bunda</div>
+      <h2 class="card-title">Pilihan Paket Program</h2>
+      <p class="card-subtitle">Penjualan ditutup saat tempat terisi.</p>
 
       <div class="option-group">
         
-        <!-- OPSI 1: 7 HARI (RP 97.000) -->
-        <label class="pricing-option" id="opt-7d" onclick="selectPlan('7d')">
-          <input type="radio" name="plan" id="radio-7d" class="option-radio">
+        <!-- OPSI 1: PAKET 7 HARI (REKOMENDASI) -->
+        <label class="pricing-option selected" id="opt-7hari" onclick="selectPlan('7hari')">
+          <input type="radio" name="plan" id="radio-7hari" class="option-radio" checked>
           <div class="option-details">
-            <div class="deal-top-bar" style="margin-bottom: 8px;">
-              <span class="badge-tag" style="background: rgba(255, 255, 255, 0.08); color: var(--gold-light); font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(212, 175, 55, 0.25);">
-                ⚡ PERTOLONGAN PERTAMA
-              </span>
-              <span style="font-size: 11px; color: var(--ivory-dim);">7 Hari Penuh</span>
-            </div>
-
-            <div class="plan-header-row">
-              <div class="plan-title-box">
-                <span class="plan-name">Paket 7 Hari Pendampingan Intensif</span>
-                <span class="plan-type-tag">Akses LMS + Teman Siaga 24 Jam di WhatsApp selama 7 Hari</span>
-              </div>
-              <div class="plan-standard-price">
-                <span class="currency">Rp</span>
-                <span class="value">97.000</span>
-              </div>
-            </div>
-
-            <p class="option-desc" style="margin-top: 6px;">
-              Akses penuh: Video Teknik 30 Menit + Audio Penenang Tidur Jam 2 Dini Hari + Teman Siaga 24 Jam di WhatsApp selama 7 hari penuh. Cocok untuk pertolongan darurat trauma pengkhianatan (~Rp 13.800/hari).
-            </p>
-          </div>
-        </label>
-
-        <!-- OPSI 2: 14 HARI (RP 149.000) -->
-        <label class="pricing-option" id="opt-14d" onclick="selectPlan('14d')">
-          <input type="radio" name="plan" id="radio-14d" class="option-radio">
-          <div class="option-details">
-            <div class="deal-top-bar" style="margin-bottom: 8px;">
-              <span class="badge-hemat-pill" style="font-size: 10px; padding: 3px 10px;">
-                🔥 LEBIH HEMAT · FAVORIT
-              </span>
-              <span style="font-size: 11px; color: #5cf095; font-weight: 700; background: rgba(37, 211, 102, 0.12); padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(37, 211, 102, 0.25);">
-                ✨ Cuma +Rp 52rb dari 7 Hari
-              </span>
-            </div>
-
-            <div class="plan-header-row">
-              <div class="plan-title-box">
-                <span class="plan-name">Paket 14 Hari Penguatan & Pemulihan</span>
-                <span class="plan-type-tag">Dua kali lipat durasi pendampingan agar emosi stabil dan tidak kambuh</span>
-              </div>
-              <div class="plan-standard-price">
-                <span class="currency">Rp</span>
-                <span class="value">149.000</span>
-              </div>
-            </div>
-
-            <p class="option-desc" style="margin-top: 6px;">
-              Semua materi video & audio + Pendampingan Teman Siaga 24 Jam selama 14 Hari Penuh (2 Minggu). Membongkar akar luka lebih dalam dan membangun ketenangan batin jangka panjang (~Rp 10.600/hari).
-            </p>
-          </div>
-        </label>
-
-        <!-- OPSI 3: 30 HARI (RP 199.000 - BEST VALUE / REKOMENDASI UTAMA) -->
-        <label class="pricing-option selected" id="opt-30d" onclick="selectPlan('30d')">
-          <input type="radio" name="plan" id="radio-30d" class="option-radio" checked>
-          <div class="option-details">
-            
-            <!-- TOP BADGE BAR -->
             <div class="deal-top-bar">
-              <span class="badge-best-deal">
-                <span class="badge-icon">⭐</span> REKOMENDASI UTAMA • BEST VALUE
-              </span>
-              <span class="badge-hemat-pill">PALING HEMAT • RP 6.600/HARI</span>
+              <span class="badge-best-deal">⭐ REKOMENDASI UTAMA</span>
             </div>
 
-            <!-- PACKAGE TITLE & SUBTITLE -->
-            <div class="deal-header">
-              <div class="deal-main-title">Paket 30 Hari Pemulihan Tuntas & Mandiri Penuh</div>
-              <div class="deal-sub-title">1 Bulan penuh didampingi tanpa jeda — mencabut tuntas akar luka trauma pengkhianatan hingga ke akarnya</div>
-            </div>
-
-            <!-- HERO PRICE SPOTLIGHT CARD -->
+            <div class="deal-main-title">Paket 7 Hari — Rp 97.000</div>
+            
             <div class="deal-price-spotlight">
-              
-              <!-- ANCHOR VALUE ROW -->
-              <div class="spotlight-anchor-row">
-                <div class="anchor-left">
-                  <span class="anchor-label">Total Nilai Fasilitas:</span>
-                  <span class="anchor-strike">Rp 2.350.000</span>
-                </div>
-                <span class="subsidy-badge">Disubsidi Rp 2.151.000</span>
+              <div class="price-cluster">
+                <span class="price-rp">Rp</span>
+                <span class="price-nominal">97.000</span>
               </div>
-
-              <!-- MAIN PRICE ROW (RP 199.000) -->
-              <div class="spotlight-main-row">
-                <div class="main-price-cluster">
-                  <span class="price-rp">Rp</span>
-                  <span class="price-nominal">199.000</span>
-                  <span class="price-tenure">/ 30 Hari Penuh</span>
-                </div>
-                <div class="daily-rate-bubble">
-                  <span class="daily-icon">⚡</span>
-                  <span class="daily-text">Cuma <strong>Rp 6.600</strong> / hari</span>
-                </div>
+              <div class="price-rate-text">
+                Sekitar Rp 13.900 per hari · 1x bayar, bukan langganan
               </div>
-
-              <!-- VALUE NUDGE & TRUST -->
-              <div class="spotlight-trust-bar">
-                <div class="trust-pill">
-                  <span class="trust-check">✓</span> 1x Bayar (Bukan Langganan)
-                </div>
-                <div class="trust-pill highlight-gold">
-                  ✨ Selisih Cuma Rp 50rb dari Paket 14 Hari — Dapat Tambahan 16 Hari!
-                </div>
-              </div>
-
             </div>
 
-            <!-- OFFER STACK LIST -->
             <div class="stack-list">
               <div class="stack-item">
                 <span class="stack-icon">✓</span>
-                <div>
-                  <strong>Video "Teknik 30 Menit Melepaskan Luka Batin"</strong>
-                  <span class="stack-sub">Panduan klinis melepas sesak di dada, rasa gemetar, & amarah <em class="val-tag">(Nilai Rp 450.000)</em></span>
-                </div>
+                <div><strong>Video Teknik 30 Menit</strong></div>
               </div>
-
               <div class="stack-item">
                 <span class="stack-icon">✓</span>
-                <div>
-                  <strong>Audio Pemrograman Pikiran: "Penenang Tidur Jam 2 Dini Hari"</strong>
-                  <span class="stack-sub">Didengarkan di kasur pakai headset agar bisa tidur lelap tanpa overthinking <em class="val-tag">(Nilai Rp 250.000)</em></span>
-                </div>
+                <div><strong>Audio pendamping malam hari</strong></div>
               </div>
-
-              <div class="stack-item highlight">
+              <div class="stack-item">
                 <span class="stack-icon" style="color: #5cf095;">💬</span>
-                <div>
-                  <strong style="color: #fff;">Pendamping Teman Siaga 24 Jam di WhatsApp (30 Hari Penuh / 1 Bulan)</strong>
-                  <span class="stack-sub" style="color: #d1d7db;">Siaga menemani jam 2 malam, bebas curhat kapan pun tanpa pernah dihakimi <em class="val-tag">(Nilai Rp 1.500.000)</em></span>
-                </div>
+                <div><strong>Asisten AI 24 jam di WhatsApp, selama 7 hari</strong></div>
               </div>
-
-              <div class="stack-item highlight" style="background: rgba(212, 175, 55, 0.12); border-color: rgba(212, 175, 55, 0.35);">
+              <div class="stack-item">
                 <span class="stack-icon" style="color: var(--gold-400);">🔍</span>
-                <div>
-                  <strong style="color: #fff;">Pendamping Tuntas Menggali Akar Luka Batin (Terpandu di WhatsApp)</strong>
-                  <span class="stack-sub" style="color: var(--ivory-muted);">Menelusuri & mencabut luka trauma terdalam dari akarnya agar rasa sakit dan bayangan buruk tidak terus kambuh lagi di masa depan <em class="val-tag">(Nilai Rp 800.000)</em></span>
-                </div>
+                <div><strong>Penggalian akar luka terpandu lewat chat</strong></div>
               </div>
-
               <div class="stack-item">
                 <span class="stack-icon">✓</span>
-                <div>
-                  <strong>Panduan Sikap: "Buku Saku Menghadapi Pasangan"</strong>
-                  <span class="stack-sub">Langkah konkret apa yang wajib dilakukan agar harga dirimu tidak lagi diinjak <em class="val-tag">(Nilai Rp 200.000)</em></span>
-                </div>
+                <div><strong>Buku Saku Menghadapi Pasangan</strong></div>
               </div>
-
               <div class="stack-item">
                 <span class="stack-icon">🎁</span>
-                <div>
-                  <strong>Bonus Spesial: "Panduan Membaca Kejujuran Sikap Suami"</strong>
-                  <span class="stack-sub">Kacamata objektif: Menilai apakah dia tulus bertobat atau cuma takut ketahuan lagi <em class="val-tag">(Nilai Rp 300.000)</em></span>
-                </div>
+                <div><strong>Bonus: panduan melihat sikap pasangan dengan lebih jernih</strong></div>
               </div>
             </div>
 
-            <!-- CONTRAST STATEMENT -->
-            <div class="stack-contrast">
-              💡 <em>Satu sesi konsultasi terapis/psikolog di luar biasanya Rp 750.000 – Rp 1.500.000 untuk 60 menit. Di sini, Ibu mendapatkan seluruh video terapi + <strong>didampingi 24 jam non-stop selama 30 Hari Penuh</strong> hanya seharga Rp 199.000.</em>
+            <div class="safety-warning-text">
+              *Bila keadaan di rumah tidak aman, jangan menghadapi pasangan sendirian. Utamakan keselamatan Bunda dan hubungi layanan bantuan.*
             </div>
+          </div>
+        </label>
+
+        <!-- OPSI 2: PROGRAM MANDIRI 7 HARI -->
+        <label class="pricing-option" id="opt-mandiri" onclick="selectPlan('mandiri')">
+          <input type="radio" name="plan" id="radio-mandiri" class="option-radio">
+          <div class="option-details">
+            <div class="plan-mandiri-title">Program Mandiri 7 Hari — Rp 56.000</div>
+            <div class="plan-mandiri-price">Rp 56.000 <span style="font-size: 12px; font-weight: normal; color: var(--ivory-dim);">· 1x bayar</span></div>
+            <p class="plan-mandiri-desc">
+              Akses video dan audio 7 hari. Belajar mandiri, tanpa asisten AI.
+            </p>
           </div>
         </label>
 
       </div>
 
       <!-- TOMBOL CHECKOUT -->
-      <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" id="btn-checkout" class="btn-submit" target="_blank" rel="noopener noreferrer">
-        Pilih Paket 30 Hari (Best Value) — Rp 199.000 →
+      <a href="/belajar?plan=premium_companion" id="btn-main-checkout" class="btn-submit" onclick="handleCheckoutClick(event)">
+        Ambil Paket 7 Hari →
       </a>
-
-      <div class="guarantee-pills">
-        <span class="guarantee-pill">🔒 Privasi 100% Terjaga</span>
-        <span>•</span>
-        <span class="guarantee-pill">⚡ Akses Instan via WhatsApp</span>
-        <span>•</span>
-        <span class="guarantee-pill">💳 QRIS / E-Wallet Aman Tanpa Izin Suami</span>
-      </div>
-
-      <!-- GARANSI KETENANGAN HATI -->
-      <div class="guarantee-box">
-        <div class="guarantee-shield">🛡️</div>
-        <div class="guarantee-content">
-          <h4>GARANSI KETENANGAN HATI (100% BEBAS RISIKO)</h4>
-          <p>
-            Kami mengerti, hati Ibu sudah terlalu sering dikecewakan. Karena itu, kami tidak ingin menambah beban di hati Ibu. Jika dalam masa pendampingan setelah mempraktikkan panduan ini dada Ibu tidak terasa lebih plong dan tidak bisa tidur lebih tenang, cukup kirim 1 chat WhatsApp ke kami: <em>"Mas Aldi, saya minta refund"</em>. <strong>Seluruh uang pembayaran Ibu kami kembalikan 100% utuh tanpa tanya.</strong> Tidak ada risiko sama sekali bagi Ibu.
-          </p>
-        </div>
+      
+      <div style="text-align: center; margin-top: 14px; font-size: 12.5px; color: var(--ivory-dim);">
+        🔒 Pembayaran Terverifikasi Otomatis · Mutasi Rekening Netral & Rahasia
       </div>
     </div>
 
-    <!-- FAQ RINGKAS OBJEKSI -->
-    <div style="margin-bottom: 30px;">
-      <div class="faq-item">
-        <div class="faq-q">Apakah suami saya bisa mengetahui mutasi pembayaran ini?</div>
-        <div class="faq-a">Tidak. Deskripsi pembayaran di mutasi bank / e-wallet bersifat netral melalui gerbang Mayar resmi. Tidak ada embel-embel perselingkuhan atau aib keluarga.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Bagaimana jika saya terlalu lelah untuk membaca materi panjang?</div>
-        <div class="faq-a">Program ini bukan buku teks atau teori kuliah. Anda hanya perlu menyalakan headset, menutup mata di tempat tidur, dan mengikuti panduan audio pelepasan batin 30 menit dari Mas Aldi.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Kapan saya bisa mulai mengakses materinya?</div>
-        <div class="faq-a">Detik ini juga. Begitu pembayaran terverifikasi otomatis via QRIS/ShopeePay/GoPay, sistem WhatsApp kami langsung mengirimkan akses privat ke nomor Anda secara instan.</div>
+    <!-- C8. GARANSI -->
+    <div class="guarantee-box">
+      <div class="guarantee-shield">🛡️</div>
+      <div class="guarantee-content">
+        <h4>Garansi Uang Kembali 7 Hari</h4>
+        <p>
+          Kalau program ini terasa tidak cocok, kirim pesan dalam 7 hari sejak pembayaran ke WhatsApp <a href="https://wa.me/6283844481172?text=Halo%20Admin,%20saya%20ingin%20mengajukan%20refund%20Ruang%20Terapi%20Mandiri" target="_blank" rel="noopener noreferrer">0838-4448-1172</a>. Rp 97.000 Bunda kembali penuh, tanpa pertanyaan.
+        </p>
       </div>
     </div>
 
-    <!-- FOOTER -->
-    <footer style="text-align: center; font-size: 12px; color: var(--ivory-dim); padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06);">
-      <p style="margin-bottom: 6px; color: var(--gold-light);">Aldi Wonk Aksan (CHt, CI, C.LC) — Teman Move On</p>
-      <p>Pusat Pemulihan Trauma Pengkhianatan & Hubungan Khusus Wanita</p>
+    <!-- C9. FAQ -->
+    <div class="faq-section">
+      <h3 class="faq-title">Pertanyaan yang Sering Diajukan</h3>
+
+      <div class="faq-item">
+        <div class="faq-q">Ini orang atau AI?</div>
+        <div class="faq-a">Asisten di WhatsApp adalah AI. Bukan Coach Aldi yang membalas. Tim kami mengecek percakapan sekali sehari.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Apakah ini pengganti psikolog atau psikiater?</div>
+        <div class="faq-a">Bukan. Program ini adalah pendampingan mandiri. Bila Bunda sedang dalam perawatan, lanjutkan arahan dokter atau psikolog Bunda.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Apa saja yang bisa ditanyakan?</div>
+        <div class="faq-a">Seputar luka batin dan rumah tangga. Untuk obat, diagnosis, atau hukum, asisten akan mengarahkan Bunda ke ahlinya.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Siapa yang bisa membaca percakapan saya?</div>
+        <div class="faq-a">Percakapan diproses sistem AI lewat penyedia teknologi kami dan bisa dibaca tim pemantau untuk menjaga keselamatan Bunda. Tidak dijual dan tidak dipakai untuk iklan.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Apa yang tertulis di mutasi?</div>
+        <div class="faq-a">Nama gerbang pembayaran Mayar, tanpa menyebut nama program.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Kapan bisa mulai?</div>
+        <div class="faq-a">Setelah pembayaran terverifikasi, akses dikirim ke WhatsApp Bunda.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Terlalu lelah untuk membaca materi panjang?</div>
+        <div class="faq-a">Tidak perlu membaca. Bunda cukup memakai headset dan mengikuti audio.</div>
+      </div>
+    </div>
+
+    <!-- C10. DISCLAIMER (WAJIB, JANGAN DIPERKECIL) -->
+    <div class="disclaimer-card">
+      <div class="disclaimer-badge">PENTING · MOHON DIBACA</div>
+      <p class="disclaimer-text">
+        Ruang Terapi Mandiri adalah program pendampingan mandiri, bukan pengganti layanan medis atau psikiatri. Hasil setiap orang berbeda. Asisten AI tidak memberikan diagnosis.
+      </p>
+      <p class="disclaimer-emergency">
+        Bila Bunda memiliki pikiran untuk menyakiti diri, atau tidak aman di rumah, segera hubungi <a href="tel:119">119 ext 8</a> atau layanan darurat terdekat.
+      </p>
+    </div>
+
+    <!-- C11. FOOTER -->
+    <footer>
+      <p><strong>Coach Aldi Wonk Aksan</strong>, Certified Clinical Hypnotherapist · Teman Move On</p>
+      <p style="margin-top: 6px; font-size: 11.5px; opacity: 0.6;">© 2026 Ruang Terapi Mandiri. Seluruh hak cipta dilindungi undang-undang.</p>
     </footer>
 
   </div>
 
-  <!-- FLOATING BOTTOM CTA BAR (MOBILE) -->
+  <!-- FLOATING MOBILE BAR -->
   <div class="floating-bar">
     <div>
-      <div class="floating-info-label">Mulai Malam Ini:</div>
-      <div class="floating-info-price" id="floating-price">Rp 199.000 (30 Hari)</div>
+      <div class="floating-info-label">Paket 7 Hari Lengkap</div>
+      <div class="floating-info-price">Rp 97.000</div>
     </div>
-    <a href="#beli" class="floating-btn">
-      Ambil Ketenangan Saya ↓
-    </a>
+    <a href="#paket" id="btn-float-checkout" class="floating-btn">Ambil Paket 7 Hari</a>
   </div>
 
-  <!-- INTERACTIVE SELECTOR SCRIPT -->
   <script>
-    function selectPlan(planType) {
-      const opt7d = document.getElementById('opt-7d');
-      const opt14d = document.getElementById('opt-14d');
-      const opt30d = document.getElementById('opt-30d');
-      const radio7d = document.getElementById('radio-7d');
-      const radio14d = document.getElementById('radio-14d');
-      const radio30d = document.getElementById('radio-30d');
-      const btnCheckout = document.getElementById('btn-checkout');
-      const floatingPrice = document.getElementById('floating-price');
+    let currentPlan = '7hari';
 
-      [opt7d, opt14d, opt30d].forEach(function(el) {
-        if (el) el.classList.remove('selected');
-      });
+    function selectPlan(plan) {
+      currentPlan = plan;
+      const opt7hari = document.getElementById('opt-7hari');
+      const optMandiri = document.getElementById('opt-mandiri');
+      const radio7hari = document.getElementById('radio-7hari');
+      const radioMandiri = document.getElementById('radio-mandiri');
+      const btn = document.getElementById('btn-main-checkout');
 
-      if (planType === '7d') {
-        if (opt7d) opt7d.classList.add('selected');
-        if (radio7d) radio7d.checked = true;
-        btnCheckout.innerText = "Pilih Paket 7 Hari — Rp 97.000 →";
-        btnCheckout.href = "https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin";
-        btnCheckout.target = "_blank";
-        floatingPrice.innerText = "Rp 97.000 (7 Hari)";
-      } else if (planType === '14d') {
-        if (opt14d) opt14d.classList.add('selected');
-        if (radio14d) radio14d.checked = true;
-        btnCheckout.innerText = "Pilih Paket 14 Hari — Rp 149.000 →";
-        btnCheckout.href = "https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin";
-        btnCheckout.target = "_blank";
-        floatingPrice.innerText = "Rp 149.000 (14 Hari)";
+      if (plan === '7hari') {
+        opt7hari.classList.add('selected');
+        optMandiri.classList.remove('selected');
+        radio7hari.checked = true;
+        radioMandiri.checked = false;
+        btn.href = '/belajar?plan=premium_companion';
+        btn.textContent = 'Ambil Paket 7 Hari →';
       } else {
-        if (opt30d) opt30d.classList.add('selected');
-        if (radio30d) radio30d.checked = true;
-        btnCheckout.innerText = "Pilih Paket 30 Hari (Best Value) — Rp 199.000 →";
-        btnCheckout.href = "https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin";
-        btnCheckout.target = "_blank";
-        floatingPrice.innerText = "Rp 199.000 (30 Hari)";
+        optMandiri.classList.add('selected');
+        opt7hari.classList.remove('selected');
+        radioMandiri.checked = true;
+        radio7hari.checked = false;
+        btn.href = '/belajar?plan=lms_only';
+        btn.textContent = 'Pilih Program Mandiri (Rp 56.000) →';
       }
     }
 
-    // 5-MINUTE COUNTDOWN TIMER SCRIPT
-    (function initCountdown() {
-      const timerElement = document.getElementById('countdown-timer');
-      if (!timerElement) return;
-
-      const DURATION = 5 * 60; // 5 menit dalam detik
-      let startTime = sessionStorage.getItem('recovery_timer_start');
-
-      if (!startTime) {
-        startTime = Math.floor(Date.now() / 1000);
-        sessionStorage.setItem('recovery_timer_start', startTime);
+    function handleCheckoutClick(e) {
+      if (currentPlan === '7hari') {
+        trackCheckout('paket_7_hari', 97000);
+      } else {
+        trackCheckout('program_mandiri', 56000);
       }
+    }
 
-      function updateTimer() {
-        const now = Math.floor(Date.now() / 1000);
-        const elapsed = now - parseInt(startTime, 10);
-        let remaining = DURATION - elapsed;
-
-        if (remaining <= 0) {
-          remaining = 0;
-          timerElement.innerText = "00:00";
-          timerElement.style.color = "#ff2244";
-          return;
+    // Dynamic Quota Check (Task 6: Saat pembeli mencapai 30, tutup tombol beli)
+    fetch('/api/memberships/quota')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.is_closed) {
+          const btn = document.getElementById('btn-main-checkout');
+          if (btn) {
+            btn.textContent = 'Penjualan Ditutup (Tempat Terisi)';
+            btn.removeAttribute('href');
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.6';
+            btn.style.background = '#475569';
+          }
+          const floatBtn = document.getElementById('btn-float-checkout');
+          if (floatBtn) {
+            floatBtn.textContent = 'Tempat Terisi Penuh';
+            floatBtn.removeAttribute('href');
+            floatBtn.style.pointerEvents = 'none';
+            floatBtn.style.opacity = '0.6';
+            floatBtn.style.background = '#475569';
+          }
         }
-
-        const mins = Math.floor(remaining / 60);
-        const secs = remaining % 60;
-        timerElement.innerText = 
-          (mins < 10 ? "0" + mins : mins) + ":" + 
-          (secs < 10 ? "0" + secs : secs);
-      }
-
-      updateTimer();
-      setInterval(updateTimer, 1000);
-    })();
-
-    // LIVE SOCIAL PROOF TOAST SCRIPT
-    (function initSocialProofToast() {
-      const toast = document.getElementById('social-toast');
-      const toastContent = document.getElementById('toast-content');
-      if (!toast || !toastContent) return;
-
-      const notifications = [
-        { text: "Seorang Ibu di Tangerang Selatan baru saja mengamankan Paket Lengkap + Teman Siaga", time: "2 menit lalu" },
-        { text: "Ibu N. dari Surabaya baru saja bergabung ke Ruang Terapi Mandiri", time: "3 menit lalu" },
-        { text: "Seorang Istri di Bandung baru saja mengaktifkan Teman Siaga 24 Jam", time: "5 menit lalu" },
-        { text: "Ibu dari Jakarta Selatan baru saja memulai pelepasan luka batin", time: "7 menit lalu" },
-        { text: "Seorang Istri di Bekasi baru saja mengamankan akses privat malam ini", time: "9 menit lalu" }
-      ];
-
-      let currentIndex = 0;
-
-      function showToast() {
-        const item = notifications[currentIndex];
-        toastContent.innerHTML = `<strong>${item.text}</strong><span class="toast-time">✓ Terverifikasi • ${item.time}</span>`;
-        toast.classList.add('show');
-
-        setTimeout(() => {
-          toast.classList.remove('show');
-          currentIndex = (currentIndex + 1) % notifications.length;
-        }, 5500); // Tampil selama 5.5 detik
-      }
-
-      // Mulai toast pertama setelah 4 detik, lalu berulang setiap 16 detik
-      setTimeout(() => {
-        showToast();
-        setInterval(showToast, 16000);
-      }, 4000);
-    })();
+      })
+      .catch(function() {});
   </script>
-
-  <!-- LIVE SOCIAL PROOF TOAST CONTAINER -->
-  <div class="toast-container" id="social-toast">
-    <div class="toast-card">
-      <div class="toast-icon">🌸</div>
-      <div class="toast-text" id="toast-content">
-        <!-- Konten berganti dinamis lewat JS -->
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>

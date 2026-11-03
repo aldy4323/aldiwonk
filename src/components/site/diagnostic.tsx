@@ -437,12 +437,12 @@ export function DiagnosticDialog({
         ? "[Tier: VIP EXECUTIVE]"
         : "[Tier: STANDARD]";
 
-    const title = data?.title || "Test Diagnostik Mandiri";
+    const title = data?.title || "Test Refleksi Diri Mandiri";
     let waMsg = "";
     if (isFreeLead) {
-      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
+      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Refleksi Diri: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
     } else {
-      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
+      waMsg = `Halo Coach Aldi Wonk, saya ${name.trim()}.\n\nSaya baru selesai mengisi ${title}.\nHasil Refleksi Diri: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
     }
     const finalWaHref = waLink(waMsg, undefined, marketingConfig);
 
@@ -494,12 +494,12 @@ export function DiagnosticDialog({
       : (QUALIFICATION_QUESTIONS[step - coreTotal]?.options ?? [])
     : [];
 
-  const title = data?.title || "Test Diagnostik Mandiri";
+  const title = data?.title || "Test Refleksi Diri Mandiri";
   let activeWaMsg = "";
   if (isFreeLead) {
-    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
+    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Refleksi Diri: ${band?.level || "-"}\n\nSaya ingin menerima hasil analisis lengkap & E-Book Panduan Pemulihan Mandiri via WhatsApp. Terima kasih.`;
   } else {
-    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Diagnosa: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
+    activeWaMsg = `Halo Coach Aldi Wonk, saya ${name.trim() || "Klien"}.\n\nSaya baru selesai mengisi ${title}.\nHasil Refleksi Diri: ${band?.level || "-"}\n\nSaya ingin berkonsultasi privat 1-on-1 & mendiskusikan langkah pemulihan batin. Terima kasih.`;
   }
   const currentWaHref = waLink(activeWaMsg, undefined, marketingConfig);
 
@@ -561,7 +561,7 @@ export function DiagnosticDialog({
           <div className="space-y-5 animate-in fade-in slide-in-from-bottom-3 duration-500">
             {isFreeLead ? (
               <div className="flex items-center justify-between rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-500 font-medium">
-                <span className="font-mono">JALUR DIAGNOSTIK &amp; PANDUAN MANDIRI</span>
+                <span className="font-mono">JALUR REFLEKSI DIRI &amp; PANDUAN MANDIRI</span>
                 <span>AKSES GRATIS</span>
               </div>
             ) : (
@@ -573,7 +573,7 @@ export function DiagnosticDialog({
 
             <div className="rounded-sm border border-accent/40 bg-secondary p-5">
               <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground">
-                HASIL ANALISIS DIAGNOSTIK
+                HASIL ANALISIS REFLEKSI DIRI
               </p>
               <p className="mt-2 font-display text-2xl">{band?.level}</p>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -612,7 +612,7 @@ export function DiagnosticDialog({
                   📚 Panduan &amp; Hasil Analisis Mandiri via WhatsApp:
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Hasil analisis diagnostik Anda siap dikirimkan. Anda juga berhak menerima E-Book
+                  Hasil refleksi diri Anda siap dikirimkan. Anda juga berhak menerima E-Book
                   &amp; Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.
                 </p>
               </div>

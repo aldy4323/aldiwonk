@@ -10,6 +10,8 @@ import {
   sanitizeGroupInviteUrl,
   resolveEntitlementType,
   createOrRenewMembershipCheckout,
+  getMembershipQuotaStatus,
+  logAdminAction,
   type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
@@ -265,6 +267,25 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               : !hasAccess
                 ? "revoke_access_and_kick_group_expired"
                 : "deny_bot_consultation_lms_only",
+          welcome_message: `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
+          crisis_protocol: {
+            keywords: [
+              "bunuh diri",
+              "menyakiti diri",
+              "mati aja",
+              "mati saja",
+              "gak mau hidup",
+              "tidak mau hidup",
+              "akhiri hidup",
+              "krisis",
+              "darurat",
+              "dipukul",
+              "kekerasan fisik",
+            ],
+            emergency_message: `🚨 Bunda, keselamatan Bunda adalah yang paling utama.\n\nBila Bunda memiliki pikiran untuk menyakiti diri, merasa tidak aman di rumah, atau mengalami situasi darurat, segera hubungi layanan bantuan darurat berikut:\n\n📞 Hotline Kesehatan Jiwa: 119 ext 8 (Bisa langsung ditelepon dari HP)\n📞 Sahabat Perempuan dan Anak (SAPA): 129\n📞 Layanan Darurat Terdekat: 112\n\nBunda tidak sendirian. Tolong utamakan keselamatan diri Bunda sekarang dan hubungi bantuan di atas.`,
+            coach_wa_alert_phone: "6283844481172",
+            coach_wa_alert_message: `🚨 [ALERT PROTOKOL KRISIS] Terdeteksi pesan darurat dari klien ${customer.name} (${customer.phone_number}). Segera tinjau percakapan di WhatsApp.`,
+          },
         }),
         { status: 200, headers: jsonHeaders },
       );
@@ -432,6 +453,49 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         status: result.success ? 200 : 400,
         headers: jsonHeaders,
       });
+    }
+
+    // 4b. ENDPOINT: /api/memberships/quota (Task 6: Kuota pembeli & penutupan tombol beli)
+    if (pathname === "/api/memberships/quota") {
+      const quota = await getMembershipQuotaStatus();
+      return new Response(JSON.stringify(quota), {
+        status: 200,
+        headers: jsonHeaders,
+      });
+    }
+
+    // 4c. ENDPOINT: /api/hermes/crisis-alert (Task 5: Protokol krisis bot WhatsApp)
+    if (pathname === "/api/hermes/crisis-alert") {
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
+
+      const clientPhone = body.phone || body.phone_number || "-";
+      const clientName = body.name || "Klien WhatsApp";
+      const messageSnippet = body.message || body.snippet || "Kata krisis terdeteksi";
+
+      await logAdminAction("CRISIS_PROTOCOL_ALERT", clientPhone, {
+        client_name: clientName,
+        phone_number: clientPhone,
+        message_snippet: messageSnippet,
+        urgency: "CRITICAL",
+        emergency_action_taken: "Pesan Merah & Nomor Hotline 119 ext 8 dikirim ke klien",
+        coach_alert_dispatched_to: "6283844481172",
+        timestamp: new Date().toISOString(),
+      });
+
+      console.warn(`[CRISIS PROTOCOL ACTIVATED] Klien ${clientName} (${clientPhone}): ${messageSnippet}`);
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          alert: "CRISIS_LOGGED_AND_DISPATCHED",
+          coach_wa_notified: true,
+          emergency_hotline: "119 ext 8",
+        }),
+        { status: 200, headers: jsonHeaders },
+      );
     }
 
     // 5. ENDPOINT: /api/marketing/optin (Form Lead Magnet & Instant Autoresponder)

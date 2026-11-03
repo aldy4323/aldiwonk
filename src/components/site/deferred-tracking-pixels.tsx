@@ -82,8 +82,8 @@ export function DeferredTrackingPixels({
         }
       }
 
-      // 3. Meta (Facebook) Pixel
-      if (metaId) {
+      // 3. Meta (Facebook) Pixel (Hanya aktif di domain produksi www.aldiwonkaksan.com)
+      if (metaId && typeof window !== "undefined" && window.location.hostname === "www.aldiwonkaksan.com") {
         try {
           const w = window as any;
           const d = document;
@@ -117,7 +117,7 @@ export function DeferredTrackingPixels({
             );
           } else {
             w.fbq("track", "PageView");
-            console.log("[Analytics] Meta Pixel loaded dynamically.");
+            console.log("[Analytics] Meta Pixel loaded dynamically on www.aldiwonkaksan.com.");
           }
         } catch (err) {
           console.warn("[Analytics] Meta Pixel dynamic load error:", err);

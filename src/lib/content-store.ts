@@ -530,7 +530,7 @@ export const DEFAULT_PIXELS: PixelConfig = {
 };
 
 export const DEFAULT_MARKETING: MarketingConfig = {
-  whatsappNumber: "628384481172",
+  whatsappNumber: "6283844481172",
   waConsultTemplate:
     "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
