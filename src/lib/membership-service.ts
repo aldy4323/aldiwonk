@@ -2512,7 +2512,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
 }
 
 /**
- * Get Membership Quota Status (Task 6: Tutup tombol beli saat pembeli mencapai 30)
+ * Get Membership Quota Status (Tanpa pembatasan: penjualan selalu dibuka)
  */
 export async function getMembershipQuotaStatus(): Promise<{
   total_buyers: number;
@@ -2521,7 +2521,6 @@ export async function getMembershipQuotaStatus(): Promise<{
   is_closed: boolean;
   message: string;
 }> {
-  const max_quota = 30;
   let total_buyers = 0;
 
   if (supabase) {
@@ -2545,17 +2544,17 @@ export async function getMembershipQuotaStatus(): Promise<{
     total_buyers = localTx.filter((t) => t.status === "success" && !t.is_test_data).length;
   }
 
-  const is_closed = total_buyers >= max_quota;
-  const remaining_spots = Math.max(0, max_quota - total_buyers);
+  // Tanpa pembatasan kuota: penjualan selalu terbuka untuk setiap pembeli baru
+  const max_quota = 999999;
+  const is_closed = false;
+  const remaining_spots = 999999;
 
   return {
     total_buyers,
     max_quota,
     remaining_spots,
     is_closed,
-    message: is_closed
-      ? "Penjualan ditutup saat tempat terisi (kuota 30 tempat telah terpenuhi)."
-      : `Kuota tersedia (${remaining_spots} sisa dari ${max_quota} tempat).`,
+    message: `Penjualan aktif tanpa pembatasan kuota (total pembeli saat ini: ${total_buyers}).`,
   };
 }
 
@@ -2995,20 +2994,12 @@ export async function processMayarWebhook(
     console.warn("[Mayar Webhook] Meta CAPI Purchase error:", capiErr);
   }
 
-  // 9. Quota Check (Task 6: Saat pembeli mencapai 30, beri tahu Coach dan tutup tombol beli)
+  // 9. Quota & Purchase Tracking (Tanpa pembatasan: catat setiap pembelian Mayar yang masuk)
   try {
     const quota = await getMembershipQuotaStatus();
-    if (quota.total_buyers >= 30) {
-      await logAdminAction("QUOTA_LIMIT_REACHED", customerId, {
-        total_buyers: quota.total_buyers,
-        max_quota: 30,
-        alert: "Pemberitahuan Coach: Kuota penjualan 30 pembeli telah tercapai. Tombol beli otomatis ditutup di halaman.",
-        latest_transaction_id: transactionId,
-      });
-      console.warn(`[QUOTA ALERT] Total pembeli mencapai ${quota.total_buyers}/30! Penjualan ditutup.`);
-    }
+    console.info(`[Mayar Purchase Success] Transaksi berhasil diproses. Total pembeli saat ini: ${quota.total_buyers}`);
   } catch (quotaErr) {
-    console.warn("[Mayar Webhook] Quota check error:", quotaErr);
+    console.warn("[Mayar Webhook] Quota tracking notice:", quotaErr);
   }
 
   return {
