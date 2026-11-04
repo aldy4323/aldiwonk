@@ -951,12 +951,44 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       50% { height: 18px; }
     }
 
+    .wa-audio-progress-bar {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 2px 0 3px;
+      cursor: pointer;
+    }
+
+    .wa-audio-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #25d366;
+      border-radius: 2px;
+      transition: width 0.2s linear;
+    }
+
     .wa-audio-meta {
       display: flex;
       justify-content: space-between;
       font-size: 10px;
       color: #8696a0;
       font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .audio-caption-note {
+      font-size: 11px;
+      color: var(--gold-light);
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: rgba(212, 175, 55, 0.09);
+      border-radius: 8px;
+      line-height: 1.45;
+      border-left: 2.5px solid var(--gold-400);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* BOTTOM WA BAR (MOCKUP INPUT) */
@@ -1869,12 +1901,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
                 </div>
               </div>
 
-              <!-- Audio Player Simulation -->
+              <!-- Audio Player Simulation dengan Audio Asli Hipnoterapi Klinis -->
+              <audio id="real-audio-player" preload="metadata" src="/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3"></audio>
               <div class="wa-voice-player" id="wa-voice-player">
-                <button type="button" class="wa-play-btn" id="wa-play-btn" onclick="toggleAudioPreview()">
+                <button type="button" class="wa-play-btn" id="wa-play-btn" onclick="toggleAudioPreview()" aria-label="Putar Audio Relaksasi">
                   ▶
                 </button>
-                <div class="wa-waveform-container">
+                <div class="wa-waveform-container" onclick="handleScrubAudio(event)">
                   <div class="wa-waveform-bars" id="waveform-bars">
                     <div class="waveform-bar" style="height: 8px;"></div>
                     <div class="waveform-bar" style="height: 14px;"></div>
@@ -1890,12 +1923,24 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
                     <div class="waveform-bar" style="height: 13px;"></div>
                     <div class="waveform-bar" style="height: 7px;"></div>
                     <div class="waveform-bar" style="height: 14px;"></div>
+                    <div class="waveform-bar" style="height: 10px;"></div>
+                    <div class="waveform-bar" style="height: 16px;"></div>
+                    <div class="waveform-bar" style="height: 8px;"></div>
+                    <div class="waveform-bar" style="height: 12px;"></div>
+                  </div>
+                  <div class="wa-audio-progress-bar">
+                    <div class="wa-audio-progress-fill" id="audio-progress-fill"></div>
                   </div>
                   <div class="wa-audio-meta">
-                    <span id="audio-title">Audio Relaksasi Bawah Sadar (Coach Aldi)</span>
-                    <span id="audio-time">02:45</span>
+                    <span id="audio-title">🎧 Audio: Melepaskan Overthinking & Cemas</span>
+                    <span id="audio-time">00:00 / 09:45</span>
                   </div>
                 </div>
+              </div>
+
+              <div class="audio-caption-note">
+                <span>🧘‍♀️</span>
+                <span><strong>Audio Relaksasi Nyata:</strong> Ketuk tombol play di atas untuk mendengarkan suara tenang Coach Aldi yang merilekskan saraf & menurunkan detak jantung.</span>
               </div>
             </div>
 
@@ -2294,10 +2339,11 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         textAiIntro: "Bunda, letakkan dulu HP-nya sebentar di kasur. Tarik napas pelan bersama saya... Bunda aman sekarang. Gemetar itu adalah respon alami tubuh membuang kelebihan hormon stres.<br><br>Malam ini kita tidak perlu mencari bukti baru lagi, dan tidak perlu mengambil keputusan apa pun jam 2 dini hari ini. Tugas Bunda malam ini hanya satu: menjaga tubuh Bunda agar bisa istirahat.",
         showBreathing: true,
         showAudio: true,
-        audioTitle: "Audio Menenangkan Detak Jantung (Coach Aldi)",
-        audioDuration: "02:45",
+        audioTitle: "🎧 Audio Hipnoterapi: Runtuhkan Overthinking (Coach Aldi)",
+        audioDuration: "00:00 / 09:45",
+        audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Apakah detak jantung Bunda sudah terasa lebih tenang sekarang?",
-        textRelief: "Alhamdulillah... setelah ikuti ritme napas tadi dadaku mulai longgar dan gemetarnya reda. Makasih ya, aku gak tahu harus cerita ke siapa lagi jam 2 pagi ini... 😭❤️"
+        textRelief: "Alhamdulillah... setelah dengar suara tenang Coach Aldi dan ikuti napas tadi, dadaku mulai longgar dan gemetarnya reda. Makasih ya, aku gak tahu harus cerita ke siapa lagi jam 2 pagi ini... 😭❤️"
       },
       2: {
         timeBadge: "Dini Hari · 01.40 WIB",
@@ -2309,8 +2355,9 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         textAiIntro: "Bunda, menangislah jika air mata itu ingin keluar. Di sini tidak ada yang akan menyuruh Bunda 'harus sabar' atau menyalahkan Bunda. Rasa sakit Bunda valid 100%.<br><br>Tapi dengarkan saya: tindakan pengkhianatan pasangan adalah cerminan dari ketidakmampuannya menjaga komitmen, BUKAN bukti bahwa Bunda kurang berharga. Jangan biarkan tindakannya merusak harga diri Bunda malam ini.",
         showBreathing: false,
         showAudio: true,
-        audioTitle: "Audio Terapi: Memulihkan Kedaulatan Diri",
-        audioDuration: "03:15",
+        audioTitle: "🕊️ Audio Hipnoterapi: Memulihkan Kedaulatan & Ketenangan",
+        audioDuration: "00:00 / 09:45",
+        audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Tarik napas panjang, Bunda. Bunda berharga, sangat berharga.",
         textRelief: "Kata-kata ini yang dari kemarin aku butuh dengar... Selama ini orang sekitar cuma bilang 'sabar ya'. Makasih udah ngertiin rasa sakitku tanpa menghakimi 🥺"
       },
@@ -2321,11 +2368,12 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         timeAi: "03.11",
         timeRelief: "03.13",
         textBunda: "Sudah jam 3 pagi, besok harus kerja dan ngurus anak, tapi mata gak bisa merem sama sekali. Otakku terus muter bayangan buruk...",
-        textAiIntro: "Pikiran Bunda sedang masuk mode 'waspada bahaya' (fight or flight). Otak Bunda ingin melindungi, tapi caranya justru membuat tubuh kelelahan.<br><br>Mari kita istirahatkan pikiran rasional. Pasang headset Bunda, pejamkan mata, dan biarkan gelombang suara menenangkan ini menuntun saraf Bunda tertidur lelap...",
+        textAiIntro: "Pikiran Bunda sedang masuk mode 'waspada bahaya' (fight or flight). Otak Bunda ingin melindungi, tapi caranya justru membuat tubuh kelelahan.<br><br>Mari kita istirahatkan pikiran rasional. Pasang headset Bunda, pejamkan mata, dan dengarkan panduan suara tenang ini untuk mengendurkan saraf bawah sadar...",
         showBreathing: true,
         showAudio: true,
-        audioTitle: "Frekuensi Delta Relaksasi Tidur Lelap (Deep Sleep)",
-        audioDuration: "05:00",
+        audioTitle: "🌙 Audio Terapi: Mengendurkan Saraf Tidur (Deep Sleep)",
+        audioDuration: "00:00 / 09:45",
+        audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Rebahkan tubuh seutuhnya. Izinkan diri Bunda beristirahat malam ini.",
         textRelief: "Aku pasang headset sekarang ya... Bismillah mau coba istirahat. Makasih banyak selalu ada jam segini..."
       }
@@ -2398,6 +2446,12 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       if (audioTitle) audioTitle.textContent = data.audioTitle;
       if (audioTime) audioTime.textContent = data.audioDuration;
 
+      var audioEl = getRealAudio();
+      if (audioEl && data.audioSrc && !audioEl.src.includes(data.audioSrc)) {
+        audioEl.src = data.audioSrc;
+        audioEl.currentTime = 0;
+      }
+
       // Reset Visibility for Animation Sequence
       bubbleBunda.classList.remove('show');
       typingBubble.classList.remove('active');
@@ -2462,68 +2516,112 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       }, 1000);
     }
 
-    // Sound Generator (432Hz Soothing Ambient Chime)
-    function toggleAudioPreview() {
-      var btn = document.getElementById('wa-play-btn');
-      var bars = document.querySelectorAll('.waveform-bar');
+    // Real HTML5 Audio Player Controller (Hypnotherapy Calm & Relax Session)
+    var realAudio = null;
 
-      if (!isAudioPlaying) {
-        startCalmingSound();
-        isAudioPlaying = true;
-        if (btn) btn.textContent = '⏸';
-        bars.forEach(function(b) { b.classList.add('active'); });
+    function getRealAudio() {
+      if (!realAudio) {
+        realAudio = document.getElementById('real-audio-player');
+        if (realAudio) {
+          realAudio.addEventListener('timeupdate', onAudioTimeUpdate);
+          realAudio.addEventListener('ended', onAudioEnded);
+          realAudio.addEventListener('pause', function() {
+            updateAudioUI(false);
+          });
+          realAudio.addEventListener('play', function() {
+            updateAudioUI(true);
+          });
+        }
+      }
+      return realAudio;
+    }
+
+    function toggleAudioPreview() {
+      var audio = getRealAudio();
+      if (!audio) return;
+
+      if (audio.paused) {
+        var p = audio.play();
+        if (p !== undefined) {
+          p.then(function() {
+            updateAudioUI(true);
+          }).catch(function(err) {
+            console.warn("Autoplay error, fallback to nature stream:", err);
+            audio.src = "https://actions.google.com/sounds/v1/nature/stream_water.ogg";
+            audio.play().catch(function() {});
+            updateAudioUI(true);
+          });
+        }
       } else {
-        stopAudioPreview();
+        audio.pause();
+        updateAudioUI(false);
       }
     }
 
-    function startCalmingSound() {
-      try {
-        var AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtxClass) return;
-        audioCtx = new AudioCtxClass();
+    function updateAudioUI(isPlaying) {
+      isAudioPlaying = isPlaying;
+      var btn = document.getElementById('wa-play-btn');
+      var bars = document.querySelectorAll('.waveform-bar');
+      if (btn) btn.textContent = isPlaying ? '⏸' : '▶';
+      bars.forEach(function(b) {
+        if (isPlaying) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    }
 
-        // 432 Hz Healing / Calming Frequency Harmonic Tone
-        oscillator = audioCtx.createOscillator();
-        gainNode = audioCtx.createGain();
+    function onAudioTimeUpdate() {
+      var audio = getRealAudio();
+      if (!audio) return;
 
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(432, audioCtx.currentTime); // 432Hz Alpha Calm Tone
+      var cur = audio.currentTime || 0;
+      var dur = audio.duration || 585; // ~09:45
+      var pct = Math.min(100, Math.max(0, (cur / dur) * 100));
 
-        // Gentle fade in
-        gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 1.2);
+      var fill = document.getElementById('audio-progress-fill');
+      if (fill) fill.style.width = pct + '%';
 
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        oscillator.start();
+      var pad = function(n) { return (n < 10 ? '0' : '') + Math.floor(n); };
+      var curM = pad(cur / 60);
+      var curS = pad(cur % 60);
+      var durM = pad(dur / 60);
+      var durS = pad(dur % 60);
 
-        // Auto-stop after 8 seconds
-        setTimeout(function() {
-          stopAudioPreview();
-        }, 8000);
-      } catch (err) {
-        console.warn("Audio preview error:", err);
+      var timeEl = document.getElementById('audio-time');
+      if (timeEl) {
+        timeEl.textContent = curM + ':' + curS + ' / ' + durM + ':' + durS;
       }
+    }
+
+    function onAudioEnded() {
+      updateAudioUI(false);
+      var fill = document.getElementById('audio-progress-fill');
+      if (fill) fill.style.width = '0%';
     }
 
     function stopAudioPreview() {
-      isAudioPlaying = false;
-      var btn = document.getElementById('wa-play-btn');
-      var bars = document.querySelectorAll('.waveform-bar');
-      if (btn) btn.textContent = '▶';
-      bars.forEach(function(b) { b.classList.remove('active'); });
+      var audio = getRealAudio();
+      if (audio && !audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      updateAudioUI(false);
+      var fill = document.getElementById('audio-progress-fill');
+      if (fill) fill.style.width = '0%';
+    }
 
-      if (gainNode && audioCtx) {
-        try {
-          gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-          setTimeout(function() {
-            if (oscillator) oscillator.stop();
-            if (audioCtx) audioCtx.close();
-            oscillator = null;
-            audioCtx = null;
-          }, 600);
-        } catch (e) {}
+    function handleScrubAudio(e) {
+      var audio = getRealAudio();
+      if (!audio || !audio.duration) return;
+      var rect = e.currentTarget.getBoundingClientRect();
+      var clickX = e.clientX - rect.left;
+      var pct = Math.min(1, Math.max(0, clickX / rect.width));
+      audio.currentTime = pct * audio.duration;
+      if (audio.paused) {
+        audio.play().catch(function() {});
+        updateAudioUI(true);
       }
     }
   </script>
