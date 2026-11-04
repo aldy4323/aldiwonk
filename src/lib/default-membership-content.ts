@@ -150,7 +150,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
     /* HEADER / HERO */
     header {
-      padding: 30px 0 24px;
+      padding: 26px 0 20px;
       text-align: center;
     }
 
@@ -158,24 +158,24 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 800;
       color: #ffd27d;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      padding: 7px 16px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 6px 14px;
       border-radius: 30px;
-      margin-bottom: 20px;
-      letter-spacing: 0.03em;
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
       line-height: 1.4;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      text-transform: uppercase;
     }
 
     h1 {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(23px, 5.5vw, 33px);
-      line-height: 1.32;
-      margin-bottom: 16px;
+      font-size: clamp(23px, 5.2vw, 32px);
+      line-height: 1.3;
+      margin-bottom: 14px;
       color: #ffffff;
       font-weight: 700;
     }
@@ -185,15 +185,18 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: block;
-      margin-top: 8px;
-      font-size: 0.94em;
+      margin-top: 6px;
+      font-size: 0.92em;
     }
 
     .lead-text {
       font-size: 15px;
       color: var(--ivory-muted);
-      line-height: 1.7;
-      margin-bottom: 22px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     /* HERO PILLS */
@@ -201,21 +204,29 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 22px;
     }
 
     .hero-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(212, 175, 55, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.22);
       border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 12px;
+      padding: 5px 12px;
+      font-size: 11.5px;
       color: var(--gold-light);
       font-weight: 600;
+    }
+
+    .hero-action-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .btn-hero-cta {
@@ -227,14 +238,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       color: #060a19;
       font-weight: 800;
       font-size: 16px;
-      padding: 16px 32px;
+      padding: 15px 30px;
       border-radius: 40px;
       text-decoration: none;
       box-shadow: 0 8px 30px rgba(212, 175, 55, 0.45);
       transition: all 0.25s ease;
-      margin-bottom: 8px;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
     }
 
     .btn-hero-cta:hover {
@@ -242,10 +252,56 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       box-shadow: 0 12px 35px rgba(212, 175, 55, 0.6);
     }
 
+    .btn-hero-peek {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(37, 211, 102, 0.08);
+      border: 1.5px solid rgba(37, 211, 102, 0.4);
+      color: #5cf095;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 24px;
+      text-decoration: none;
+      transition: all 0.2s;
+      animation: float-peek 2s infinite ease-in-out;
+    }
+
+    .btn-hero-peek:hover {
+      background: rgba(37, 211, 102, 0.16);
+      border-color: #25d366;
+      color: #ffffff;
+    }
+
+    @keyframes float-peek {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
     .hero-sub-cta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ivory-dim);
-      margin-top: 6px;
+      margin-top: 4px;
+    }
+
+    .hero-curiosity-card {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.08) 0%, rgba(15, 25, 56, 0.8) 100%);
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--ivory-muted);
+      line-height: 1.55;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-curiosity-card strong {
+      color: #ffffff;
     }
 
     /* SECTION CARD UMUM */
@@ -1577,29 +1633,44 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     <!-- C2. HERO SECTION -->
     <header>
       <div class="badge-coach">
-        🛡️ Terobosan Baru di Indonesia · dari Coach Aldi Wonk Aksan, Certified Clinical Hypnotherapist
+        🛡️ Inovasi Pemulihan Batin 24 Jam · Coach Aldi Wonk Aksan (Clinical Hypnotherapist)
       </div>
       
       <h1>
-        Saat Dada Sesak Jam 2 Dini Hari dan Tidak Ada Tempat Bercerita...
-        <span>Kini Bunda Punya Teman Siaga 24 Jam di WhatsApp yang Selalu Siap Mendengarkan Tanpa Menghakimi.</span>
+        Terbangun Jam 2 Pagi Karena Sakit Hati & Dada Sesak?
+        <span>Jangan Ditahan Sendirian. Kini Ada Teman Siaga 24 Jam di WhatsApp yang Siap Mendengarkan Tanpa Menghakimi.</span>
       </h1>
       
       <p class="lead-text">
-        Kombinasi pertama di Indonesia: <strong>Protokol Pemulihan Batin 7 Hari dari Clinical Hypnotherapist</strong> dipadukan dengan <strong>Asisten AI Privat di WhatsApp</strong> yang aktif 24 jam nonstop untuk meredakan overthinking, menenangkan detak jantung, dan membedah akar luka kapan pun rasa cemas itu datang.
+        Bukan kata klise <em>"harus sabar"</em>. Ini protokol hipnoterapi klinis Coach Aldi + asisten AI privat yang siap meredakan overthinking, menenangkan detak jantung, dan memulihkan batin Bunda detik ini juga.
       </p>
 
       <div class="hero-pills">
-        <div class="hero-pill">⚡ Tanpa Antri Jadwal Konseling</div>
-        <div class="hero-pill">🔒 Mutasi Rekening Netral & Aman</div>
+        <div class="hero-pill">⚡ Respons < 3 Detik Dini Hari</div>
+        <div class="hero-pill">🔒 Mutasi Rekening Netral & Rahasia</div>
         <div class="hero-pill">💬 Langsung di WhatsApp Bunda</div>
       </div>
 
-      <a href="#paket" class="btn-hero-cta">
-        Ambil Pendampingan 7 Hari — Rp 97.000 →
-      </a>
+      <div class="hero-action-group">
+        <a href="#paket" class="btn-hero-cta">
+          Ambil Pendampingan 7 Hari — Rp 97.000 →
+        </a>
+
+        <a href="#wa-simulator" class="btn-hero-peek">
+          <span>💬</span> Coba Simulasi Terapi Chat Bergerak di Bawah ↓
+        </a>
+      </div>
+
       <div class="hero-sub-cta">
         ⚡ Sekali bayar · Akses otomatis masuk ke WhatsApp Bunda dalam 60 detik
+      </div>
+
+      <div class="hero-curiosity-card">
+        <span style="font-size: 22px; flex-shrink: 0;">💡</span>
+        <div>
+          <strong>Kenapa 9 dari 10 Bunda merasa dadanya longgar hanya dalam 3 menit?</strong>
+          Di bawah ini ada simulasi nyata bagaimana Asisten AI menuntun napas dan menenangkan rasa cemas jam 02.00 dini hari.
+        </div>
       </div>
     </header>
 
