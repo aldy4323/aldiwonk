@@ -4,7 +4,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   id: "e9a667b2-65f5-46aa-b2b7-a8fa2e0d37e2",
   title: "Ruang Terapi Mandiri & Program Pendampingan 24 Jam — Coach Aldi Wonk Aksan",
   slug: "membership-offer",
-  prompt: "Halaman penawaran program pemulihan luka batin 7 hari dan asisten AI 24 jam WhatsApp (Membership Offer High-Conversion dengan Timer Urgensi)",
+  prompt: "Halaman penawaran program pemulihan luka batin 7 hari dan asisten AI 24 jam WhatsApp (Interactive Animated Chat Therapy Simulator)",
   meta_description: "Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan trauma pengkhianatan, dan menata batin bersama Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-10-29T00:00:00.000Z",
@@ -429,69 +429,216 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       line-height: 1.5;
     }
 
-    /* WHATSAPP MOCKUP ELEGAN */
+    /* =====================================================
+       INTERACTIVE ANIMATED WHATSAPP SIMULATOR & TERAPI JAM 02.00
+       ===================================================== */
+    .wa-interactive-wrapper {
+      margin-bottom: 30px;
+    }
+
+    .sim-header-box {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      color: #5cf095;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .sim-headline {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .sim-subheadline {
+      font-size: 13px;
+      color: var(--ivory-dim);
+      line-height: 1.5;
+    }
+
+    /* SCENARIO SELECTOR BUTTONS */
+    .sim-selector {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sim-selector::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sim-chip {
+      background: rgba(15, 25, 56, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: var(--ivory-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-chip:hover {
+      border-color: var(--gold-400);
+      color: #ffffff;
+    }
+
+    .sim-chip.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(37, 211, 102, 0.18) 100%);
+      border-color: #25d366;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.2);
+    }
+
+    /* WHATSAPP SMARTPHONE MOCKUP */
     .wa-container {
       background: #0b141a;
-      border: 1.5px solid rgba(37, 211, 102, 0.35);
-      border-radius: 18px;
+      border: 1.5px solid rgba(37, 211, 102, 0.4);
+      border-radius: 20px;
       overflow: hidden;
-      margin-bottom: 28px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 25px rgba(37, 211, 102, 0.15);
+      position: relative;
+    }
+
+    .wa-top-bar-phone {
+      background: #1f2c34;
+      padding: 6px 16px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #aebac1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     .wa-header {
       background: #202c33;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .wa-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .wa-avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
-      color: #060a19;
+      background: linear-gradient(135deg, #d4af37 0%, #005c4b 100%);
+      color: #ffffff;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .wa-avatar-badge {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 13px;
+      height: 13px;
+      background: #25d366;
+      border: 2px solid #202c33;
+      border-radius: 50%;
     }
 
     .wa-status-name {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #e9edef;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .wa-status-online {
+    .wa-verified-icon {
+      color: #25d366;
+      font-size: 13px;
+    }
+
+    .wa-status-sub {
       font-size: 11.5px;
       color: #25d366;
       display: flex;
       align-items: center;
       gap: 5px;
       font-weight: 500;
+      transition: color 0.2s;
     }
 
-    .wa-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #25d366;
-      display: inline-block;
+    .wa-header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
     }
 
+    .btn-replay-sim {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e9edef;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-replay-sim:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #5cf095;
+    }
+
+    /* WA CHAT BODY & BUBBLES */
     .wa-body {
       padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       background-color: #0b141a;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 16px 16px;
+      min-height: 480px;
+      position: relative;
     }
 
     .wa-time-badge {
@@ -502,6 +649,8 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       padding: 4px 10px;
       border-radius: 8px;
       font-weight: 500;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      margin-bottom: 4px;
     }
 
     .wa-bubble {
@@ -509,8 +658,16 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       padding: 10px 14px;
       border-radius: 12px;
       line-height: 1.5;
-      font-size: 13px;
+      font-size: 13.5px;
       position: relative;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .wa-bubble.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .wa-bubble.bunda {
@@ -518,6 +675,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       background: #005c4b;
       color: #e9edef;
       border-bottom-right-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
     .wa-bubble.ai {
@@ -525,6 +683,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       background: #202c33;
       color: #d1d7db;
       border-bottom-left-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
     .wa-sender {
@@ -546,9 +705,273 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     .wa-meta-time {
       font-size: 10px;
       opacity: 0.65;
-      margin-top: 4px;
+      margin-top: 5px;
       display: block;
       text-align: right;
+    }
+
+    /* TYPING INDICATOR */
+    .typing-bubble {
+      align-self: flex-start;
+      background: #202c33;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border-bottom-left-radius: 3px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .typing-bubble.active {
+      display: inline-flex;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8696a0;
+      animation: typing-jump 1.3s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing-jump {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-6px); opacity: 1; background: #25d366; }
+    }
+
+    /* =====================================================
+       MINI-TERAPI ELEMEN DI DALAM CHAT (BREATHING & AUDIO)
+       ===================================================== */
+    .therapy-embed-card {
+      background: #111b21;
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+    }
+
+    .therapy-embed-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5cf095;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* BREATHING CIRCLE WIDGET */
+    .breathing-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .breathing-visual-container {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .breathing-glow-circle {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 211, 102, 0.3) 0%, rgba(212, 175, 55, 0.15) 70%, transparent 100%);
+      border: 2px solid #25d366;
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+      animation: breath-cycle 10s infinite ease-in-out;
+      transform-origin: center;
+    }
+
+    @keyframes breath-cycle {
+      0% { transform: scale(0.85); border-color: #25d366; box-shadow: 0 0 12px rgba(37, 211, 102, 0.3); }
+      35% { transform: scale(1.3); border-color: #f7e8b8; box-shadow: 0 0 28px rgba(212, 175, 55, 0.5); }
+      55% { transform: scale(1.3); border-color: #f7e8b8; }
+      100% { transform: scale(0.85); border-color: #25d366; box-shadow: 0 0 12px rgba(37, 211, 102, 0.3); }
+    }
+
+    .breathing-text-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .breath-phase-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      display: block;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .breath-sec-counter {
+      font-size: 10px;
+      color: var(--gold-light);
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .breathing-instruction {
+      font-size: 11.5px;
+      color: #d1d7db;
+      text-align: center;
+      line-height: 1.45;
+      font-style: italic;
+    }
+
+    /* WHATSAPP VOICE NOTE AUDIO PLAYER */
+    .wa-voice-player {
+      background: #182229;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 4px;
+    }
+
+    .wa-play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #25d366;
+      color: #060a19;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .wa-play-btn:hover {
+      transform: scale(1.08);
+      background: #5cf095;
+    }
+
+    .wa-waveform-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wa-waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 18px;
+    }
+
+    .waveform-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: #8696a0;
+      transition: height 0.2s, background 0.2s;
+    }
+
+    .waveform-bar.active {
+      background: #25d366;
+      animation: wave-bounce 1s infinite ease-in-out;
+    }
+
+    @keyframes wave-bounce {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+
+    .wa-audio-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #8696a0;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* BOTTOM WA BAR (MOCKUP INPUT) */
+    .wa-bottom-bar {
+      background: #202c33;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .wa-input-fake {
+      flex: 1;
+      background: #2a3942;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #8696a0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-mic-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #00a884;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    /* SIMULATOR FOOTER CTA */
+    .sim-cta-callout {
+      margin-top: 14px;
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px dashed rgba(37, 211, 102, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sim-cta-text {
+      font-size: 13px;
+      color: #e9edef;
+      line-height: 1.45;
+    }
+
+    .sim-cta-btn {
+      background: linear-gradient(135deg, #25d366 0%, #10b981 100%);
+      color: #060a19;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .sim-cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
     }
 
     /* ROADMAP 30 MENIT */
@@ -1079,7 +1502,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       color: var(--ivory-dim);
     }
 
-    /* FLOATING MOBILE BAR */
+    /* FLOATING MOBILE BAR DENGAN MINI TIMER */
     .floating-bar {
       position: fixed;
       bottom: 0;
@@ -1269,42 +1692,174 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </div>
     </div>
 
-    <!-- C5. WHATSAPP LIVE SIMULATION MOCKUP -->
-    <div class="wa-container">
-      <div class="wa-header">
-        <div class="wa-avatar">CA</div>
-        <div>
-          <div class="wa-status-name">Teman Siaga Coach Aldi</div>
-          <div class="wa-status-online">
-            <span class="wa-dot"></span> Online 24 Jam · WhatsApp Resmi
+    <!-- C5. INTERACTIVE LIVE WHATSAPP SIMULATOR & TERAPI JAM 02.00 -->
+    <div class="wa-interactive-wrapper">
+      <div class="sim-header-box">
+        <div class="sim-badge">✨ Simulasi Bergerak Langsung</div>
+        <h2 class="sim-headline">Rasakan Sendiri: Respon Empatik & Terapi Bawah Sadar di Jam 02:00 WIB</h2>
+        <p class="sim-subheadline">
+          Pilih salah satu kondisi di bawah untuk melihat bagaimana Asisten AI mendampingi Bunda secara interaktif:
+        </p>
+      </div>
+
+      <!-- SITUATION SELECTOR CHIPS -->
+      <div class="sim-selector">
+        <button type="button" class="sim-chip active" id="chip-1" onclick="switchScenario(1)">
+          <span>🌙</span> 02.14 WIB: Dada Sesak & Gemetar
+        </button>
+        <button type="button" class="sim-chip" id="chip-2" onclick="switchScenario(2)">
+          <span>💔</span> 01.40 WIB: Curhat Sakit Hati
+        </button>
+        <button type="button" class="sim-chip" id="chip-3" onclick="switchScenario(3)">
+          <span>😴</span> 03.10 WIB: Mengatasi Insomnia
+        </button>
+      </div>
+
+      <!-- SMARTPHONE SIMULATOR CONTAINER -->
+      <div class="wa-container" id="wa-simulator">
+        <!-- PHONE TOP BAR -->
+        <div class="wa-top-bar-phone">
+          <span id="sim-clock-top">02:14</span>
+          <span>4G · 82% 🔋</span>
+        </div>
+
+        <!-- WA HEADER -->
+        <div class="wa-header">
+          <div class="wa-header-left">
+            <div class="wa-avatar">
+              CA
+              <span class="wa-avatar-badge"></span>
+            </div>
+            <div>
+              <div class="wa-status-name">
+                <span>Teman Siaga Coach Aldi</span>
+                <span class="wa-verified-icon">✓</span>
+              </div>
+              <div class="wa-status-sub" id="wa-status-sub">
+                <span class="wa-dot"></span> Online 24 Jam · WhatsApp Resmi
+              </div>
+            </div>
           </div>
+
+          <div class="wa-header-actions">
+            <button type="button" class="btn-replay-sim" onclick="replayCurrentScenario()">
+              🔄 Putar Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- WA BODY CHAT STREAM -->
+        <div class="wa-body" id="wa-chat-body">
+          <div class="wa-time-badge" id="wa-sim-time-badge">Dini Hari · 02.14 WIB</div>
+
+          <!-- BUBBLE 1: BUNDA -->
+          <div class="wa-bubble bunda" id="bubble-bunda">
+            <span class="wa-sender">Bunda</span>
+            <span id="text-bunda">
+              Aku gak kuat lagi... Tadi sore gak sengaja lihat chat dia yang mencurigakan. Sekarang badanku gemetar, dadaku sesak banget, kepalaku mau pecah...
+            </span>
+            <span class="wa-meta-time" id="time-bunda">02.14</span>
+          </div>
+
+          <!-- TYPING INDICATOR -->
+          <div class="typing-bubble" id="typing-bubble">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+
+          <!-- BUBBLE 2: ASISTEN AI (DENGAN TERAPI NAPAS / AUDIO EMBED) -->
+          <div class="wa-bubble ai" id="bubble-ai">
+            <span class="wa-sender">Teman Siaga</span>
+            <div id="text-ai-intro">
+              Bunda, letakkan dulu HP-nya sebentar di kasur. Tarik napas pelan bersama saya... Bunda aman sekarang. Gemetar itu adalah respon alami tubuh membuang kelebihan hormon stres.
+              <br><br>
+              Malam ini kita tidak perlu mencari bukti baru lagi, dan tidak perlu mengambil keputusan apa pun jam 2 dini hari ini. Tugas Bunda malam ini hanya satu: menjaga tubuh Bunda agar bisa istirahat.
+            </div>
+
+            <!-- EMBEDDED MINI THERAPY WIDGET -->
+            <div id="therapy-embed-container">
+              <!-- Default: Breathing Guide -->
+              <div class="therapy-embed-card" id="card-breathing">
+                <div class="therapy-embed-title">
+                  <span>🌬️</span> Latihan Napas 4-2-6 (Pelepas Adrenalin)
+                </div>
+                <div class="breathing-box">
+                  <div class="breathing-visual-container">
+                    <div class="breathing-glow-circle" id="breath-glow-circle"></div>
+                    <div class="breathing-text-center">
+                      <span class="breath-phase-label" id="breath-label">TARIK NAPAS</span>
+                      <span class="breath-sec-counter" id="breath-sec">4 detik</span>
+                    </div>
+                  </div>
+                  <div class="breathing-instruction">
+                    Ikuti irama lingkaran: Rasakan dada Bunda mengembang dengan tenang, lalu hembuskan perlahan lewat bibir...
+                  </div>
+                </div>
+              </div>
+
+              <!-- Audio Player Simulation -->
+              <div class="wa-voice-player" id="wa-voice-player">
+                <button type="button" class="wa-play-btn" id="wa-play-btn" onclick="toggleAudioPreview()">
+                  ▶
+                </button>
+                <div class="wa-waveform-container">
+                  <div class="wa-waveform-bars" id="waveform-bars">
+                    <div class="waveform-bar" style="height: 8px;"></div>
+                    <div class="waveform-bar" style="height: 14px;"></div>
+                    <div class="waveform-bar" style="height: 10px;"></div>
+                    <div class="waveform-bar" style="height: 18px;"></div>
+                    <div class="waveform-bar" style="height: 12px;"></div>
+                    <div class="waveform-bar" style="height: 16px;"></div>
+                    <div class="waveform-bar" style="height: 14px;"></div>
+                    <div class="waveform-bar" style="height: 9px;"></div>
+                    <div class="waveform-bar" style="height: 15px;"></div>
+                    <div class="waveform-bar" style="height: 11px;"></div>
+                    <div class="waveform-bar" style="height: 17px;"></div>
+                    <div class="waveform-bar" style="height: 13px;"></div>
+                    <div class="waveform-bar" style="height: 7px;"></div>
+                    <div class="waveform-bar" style="height: 14px;"></div>
+                  </div>
+                  <div class="wa-audio-meta">
+                    <span id="audio-title">Audio Relaksasi Bawah Sadar (Coach Aldi)</span>
+                    <span id="audio-time">02:45</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="text-ai-outro" style="margin-top: 8px;">
+              Apakah detak jantung Bunda sudah terasa lebih tenang sekarang?
+            </div>
+            <span class="wa-meta-time" id="time-ai">02.15</span>
+          </div>
+
+          <!-- BUBBLE 3: BUNDA RELIEF -->
+          <div class="wa-bubble bunda" id="bubble-bunda-relief">
+            <span class="wa-sender">Bunda</span>
+            <span id="text-bunda-relief">
+              Alhamdulillah... setelah ikuti ritme napas tadi dadaku mulai longgar dan gemetarnya reda. Makasih ya, aku gak tahu harus cerita ke siapa lagi jam 2 pagi ini... 😭❤️
+            </span>
+            <span class="wa-meta-time" id="time-bunda-relief">02.16</span>
+          </div>
+        </div>
+
+        <!-- MOCKUP BOTTOM BAR -->
+        <div class="wa-bottom-bar">
+          <div class="wa-input-fake">
+            <span>Ketik pesan untuk Teman Siaga...</span>
+            <span>📎 📷</span>
+          </div>
+          <div class="wa-mic-btn">🎙️</div>
         </div>
       </div>
 
-      <div class="wa-body">
-        <div class="wa-time-badge">Dini Hari · 02.14 WIB</div>
-
-        <div class="wa-bubble bunda">
-          <span class="wa-sender">Bunda</span>
-          Aku gak kuat lagi... Tadi sore gak sengaja lihat chat dia yang mencurigakan. Sekarang badanku gemetar, dadaku sesak banget, kepalaku mau pecah...
-          <span class="wa-meta-time">02.14</span>
+      <!-- SIMULATOR CALLOUT BANNER -->
+      <div class="sim-cta-callout">
+        <div class="sim-cta-text">
+          💬 <strong>Inilah bedanya Ruang Terapi Mandiri.</strong> Di saat orang lain tertidur pulas dan sesi terapi tutup, Asisten AI selalu siaga di WhatsApp Bunda.
         </div>
-
-        <div class="wa-bubble ai">
-          <span class="wa-sender">Teman Siaga</span>
-          Bunda, letakkan dulu HP-nya sebentar di kasur. Tarik napas pelan bersama saya... Tarik dari hidung 4 detik... Tahan 2 detik... Hembuskan perlahan lewat mulut.
-          <br><br>
-          Bunda aman sekarang. Gemetar itu adalah respon alami tubuh membuang kelebihan hormon stres. Malam ini kita tidak perlu mencari bukti baru lagi, dan tidak perlu mengambil keputusan apa pun jam 2 dini hari ini.
-          <br><br>
-          Tugas Bunda malam ini hanya satu: menjaga tubuh Bunda agar bisa istirahat. Apakah detak jantungnya masih terasa kencang, Bunda? Mau saya putarkan audio relaksasi malam 5 menit sekarang?
-          <span class="wa-meta-time">02.15</span>
-        </div>
-
-        <div class="wa-bubble bunda">
-          <span class="wa-sender">Bunda</span>
-          Iya tolong putarkan audionya... Makasih ya, aku gak tahu harus cerita ke siapa lagi jam segini... 😭
-          <span class="wa-meta-time">02.16</span>
-        </div>
+        <a href="#paket" class="sim-cta-btn">Ambil Akses 24 Jam (Rp 97rb) →</a>
       </div>
     </div>
 
@@ -1594,10 +2149,16 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         btn.href = forwardParams(btn.href);
       }
 
-      // Inisialisasi Countdown Timer Urgensi (Evergreen 15 Menit di LocalStorage)
+      // Inisialisasi Countdown Timer Urgensi
       initUrgencyTimer();
+
+      // Inisialisasi Simulasi Bergerak WhatsApp
+      initInteractiveSimulator();
     });
 
+    /* =========================================================
+       COUNTDOWN TIMER SCRIPT
+       ========================================================= */
     function initUrgencyTimer() {
       var DURATION_MINUTES = 15;
       var STORAGE_KEY = 'awa_timer_end_v2';
@@ -1616,7 +2177,6 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         var diff = Math.max(0, Math.floor((endTime - currentTime) / 1000));
 
         if (diff <= 0) {
-          // Reset halus agar jika ada pembeli telat beberapa detik tetap bisa checkout
           endTime = Date.now() + (DURATION_MINUTES * 60 * 1000);
           localStorage.setItem(STORAGE_KEY, endTime.toString());
           diff = DURATION_MINUTES * 60;
@@ -1647,6 +2207,253 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
       updateClock();
       setInterval(updateClock, 1000);
+    }
+
+    /* =========================================================
+       INTERACTIVE ANIMATED WHATSAPP SIMULATOR ENGINE
+       ========================================================= */
+    var scenariosData = {
+      1: {
+        timeBadge: "Dini Hari · 02.14 WIB",
+        clockTop: "02:14",
+        timeBunda: "02.14",
+        timeAi: "02.15",
+        timeRelief: "02.16",
+        textBunda: "Aku gak kuat lagi... Tadi sore gak sengaja lihat chat dia yang mencurigakan. Sekarang badanku gemetar, dadaku sesak banget, kepalaku mau pecah...",
+        textAiIntro: "Bunda, letakkan dulu HP-nya sebentar di kasur. Tarik napas pelan bersama saya... Bunda aman sekarang. Gemetar itu adalah respon alami tubuh membuang kelebihan hormon stres.<br><br>Malam ini kita tidak perlu mencari bukti baru lagi, dan tidak perlu mengambil keputusan apa pun jam 2 dini hari ini. Tugas Bunda malam ini hanya satu: menjaga tubuh Bunda agar bisa istirahat.",
+        showBreathing: true,
+        showAudio: true,
+        audioTitle: "Audio Menenangkan Detak Jantung (Coach Aldi)",
+        audioDuration: "02:45",
+        textAiOutro: "Apakah detak jantung Bunda sudah terasa lebih tenang sekarang?",
+        textRelief: "Alhamdulillah... setelah ikuti ritme napas tadi dadaku mulai longgar dan gemetarnya reda. Makasih ya, aku gak tahu harus cerita ke siapa lagi jam 2 pagi ini... 😭❤️"
+      },
+      2: {
+        timeBadge: "Dini Hari · 01.40 WIB",
+        clockTop: "01:40",
+        timeBunda: "01.40",
+        timeAi: "01.41",
+        timeRelief: "01.43",
+        textBunda: "Kenapa dia tega ya? Kurang apa aku? Selama ini aku selalu nurut, ngurus anak, berkorban semuanya... Sakit banget Ya Allah...",
+        textAiIntro: "Bunda, menangislah jika air mata itu ingin keluar. Di sini tidak ada yang akan menyuruh Bunda 'harus sabar' atau menyalahkan Bunda. Rasa sakit Bunda valid 100%.<br><br>Tapi dengarkan saya: tindakan pengkhianatan pasangan adalah cerminan dari ketidakmampuannya menjaga komitmen, BUKAN bukti bahwa Bunda kurang berharga. Jangan biarkan tindakannya merusak harga diri Bunda malam ini.",
+        showBreathing: false,
+        showAudio: true,
+        audioTitle: "Audio Terapi: Memulihkan Kedaulatan Diri",
+        audioDuration: "03:15",
+        textAiOutro: "Tarik napas panjang, Bunda. Bunda berharga, sangat berharga.",
+        textRelief: "Kata-kata ini yang dari kemarin aku butuh dengar... Selama ini orang sekitar cuma bilang 'sabar ya'. Makasih udah ngertiin rasa sakitku tanpa menghakimi 🥺"
+      },
+      3: {
+        timeBadge: "Dini Hari · 03.10 WIB",
+        clockTop: "03:10",
+        timeBunda: "03.10",
+        timeAi: "03.11",
+        timeRelief: "03.13",
+        textBunda: "Sudah jam 3 pagi, besok harus kerja dan ngurus anak, tapi mata gak bisa merem sama sekali. Otakku terus muter bayangan buruk...",
+        textAiIntro: "Pikiran Bunda sedang masuk mode 'waspada bahaya' (fight or flight). Otak Bunda ingin melindungi, tapi caranya justru membuat tubuh kelelahan.<br><br>Mari kita istirahatkan pikiran rasional. Pasang headset Bunda, pejamkan mata, dan biarkan gelombang suara menenangkan ini menuntun saraf Bunda tertidur lelap...",
+        showBreathing: true,
+        showAudio: true,
+        audioTitle: "Frekuensi Delta Relaksasi Tidur Lelap (Deep Sleep)",
+        audioDuration: "05:00",
+        textAiOutro: "Rebahkan tubuh seutuhnya. Izinkan diri Bunda beristirahat malam ini.",
+        textRelief: "Aku pasang headset sekarang ya... Bismillah mau coba istirahat. Makasih banyak selalu ada jam segini..."
+      }
+    };
+
+    var currentScenario = 1;
+    var simTimeouts = [];
+    var isAudioPlaying = false;
+    var audioCtx = null;
+    var oscillator = null;
+    var gainNode = null;
+
+    function clearSimTimeouts() {
+      simTimeouts.forEach(function(t) { clearTimeout(t); });
+      simTimeouts = [];
+    }
+
+    function switchScenario(scenId) {
+      currentScenario = scenId;
+      document.querySelectorAll('.sim-chip').forEach(function(c, i) {
+        if (i + 1 === scenId) {
+          c.classList.add('active');
+        } else {
+          c.classList.remove('active');
+        }
+      });
+      runScenario(scenId);
+    }
+
+    function replayCurrentScenario() {
+      runScenario(currentScenario);
+    }
+
+    function runScenario(scenId) {
+      clearSimTimeouts();
+      stopAudioPreview();
+
+      var data = scenariosData[scenId] || scenariosData[1];
+
+      // Update static badges
+      var clockTop = document.getElementById('sim-clock-top');
+      var timeBadge = document.getElementById('wa-sim-time-badge');
+      var statusSub = document.getElementById('wa-status-sub');
+      var bubbleBunda = document.getElementById('bubble-bunda');
+      var typingBubble = document.getElementById('typing-bubble');
+      var bubbleAi = document.getElementById('bubble-ai');
+      var bubbleRelief = document.getElementById('bubble-bunda-relief');
+
+      if (clockTop) clockTop.textContent = data.clockTop;
+      if (timeBadge) timeBadge.textContent = data.timeBadge;
+
+      // Populate text
+      document.getElementById('text-bunda').innerHTML = data.textBunda;
+      document.getElementById('time-bunda').textContent = data.timeBunda;
+      document.getElementById('text-ai-intro').innerHTML = data.textAiIntro;
+      document.getElementById('text-ai-outro').innerHTML = data.textAiOutro;
+      document.getElementById('time-ai').textContent = data.timeAi;
+      document.getElementById('text-bunda-relief').innerHTML = data.textRelief;
+      document.getElementById('time-bunda-relief').textContent = data.timeRelief;
+
+      // Toggle Breathing Card
+      var cardBreathing = document.getElementById('card-breathing');
+      if (cardBreathing) {
+        cardBreathing.style.display = data.showBreathing ? 'block' : 'none';
+      }
+
+      // Audio Card
+      var audioTitle = document.getElementById('audio-title');
+      var audioTime = document.getElementById('audio-time');
+      if (audioTitle) audioTitle.textContent = data.audioTitle;
+      if (audioTime) audioTime.textContent = data.audioDuration;
+
+      // Reset Visibility for Animation Sequence
+      bubbleBunda.classList.remove('show');
+      typingBubble.classList.remove('active');
+      bubbleAi.classList.remove('show');
+      bubbleRelief.classList.remove('show');
+      statusSub.innerHTML = '<span class="wa-dot"></span> Online 24 Jam · WhatsApp Resmi';
+
+      // 1. STEP 1: Bunda Chat appears (300ms)
+      simTimeouts.push(setTimeout(function() {
+        bubbleBunda.classList.add('show');
+      }, 300));
+
+      // 2. STEP 2: Asisten AI Sedang Mengetik (1100ms)
+      simTimeouts.push(setTimeout(function() {
+        statusSub.innerHTML = '<span style="color: #5cf095; font-weight: 700;">✍️ sedang mengetik...</span>';
+        typingBubble.classList.add('active');
+      }, 1100));
+
+      // 3. STEP 3: Asisten AI Respon Lengkap Muncul (2800ms)
+      simTimeouts.push(setTimeout(function() {
+        typingBubble.classList.remove('active');
+        statusSub.innerHTML = '<span class="wa-dot"></span> Online 24 Jam · WhatsApp Resmi';
+        bubbleAi.classList.add('show');
+      }, 2800));
+
+      // 4. STEP 4: Bunda Balas Merasa Tenang (6500ms)
+      simTimeouts.push(setTimeout(function() {
+        bubbleRelief.classList.add('show');
+      }, 6500));
+    }
+
+    // Auto-Run Simulator on First Load
+    function initInteractiveSimulator() {
+      runScenario(1);
+
+      // Start Breathing Label Cycle
+      startBreathingLabelCycle();
+    }
+
+    // Breathing Text Synced with 10s Animation
+    function startBreathingLabelCycle() {
+      var label = document.getElementById('breath-label');
+      var sec = document.getElementById('breath-sec');
+      if (!label || !sec) return;
+
+      var step = 0;
+      setInterval(function() {
+        step = (step + 1) % 10;
+        if (step >= 0 && step < 4) {
+          label.textContent = "TARIK NAPAS...";
+          label.style.color = "#ffffff";
+          sec.textContent = (4 - step) + "s (Hidung)";
+        } else if (step >= 4 && step < 6) {
+          label.textContent = "TAHAN SEBENTAR";
+          label.style.color = "#f7e8b8";
+          sec.textContent = (6 - step) + "s (Rileks)";
+        } else {
+          label.textContent = "HEMBUSKAN...";
+          label.style.color = "#5cf095";
+          sec.textContent = (10 - step) + "s (Lewat Bibir)";
+        }
+      }, 1000);
+    }
+
+    // Sound Generator (432Hz Soothing Ambient Chime)
+    function toggleAudioPreview() {
+      var btn = document.getElementById('wa-play-btn');
+      var bars = document.querySelectorAll('.waveform-bar');
+
+      if (!isAudioPlaying) {
+        startCalmingSound();
+        isAudioPlaying = true;
+        if (btn) btn.textContent = '⏸';
+        bars.forEach(function(b) { b.classList.add('active'); });
+      } else {
+        stopAudioPreview();
+      }
+    }
+
+    function startCalmingSound() {
+      try {
+        var AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtxClass) return;
+        audioCtx = new AudioCtxClass();
+
+        // 432 Hz Healing / Calming Frequency Harmonic Tone
+        oscillator = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(432, audioCtx.currentTime); // 432Hz Alpha Calm Tone
+
+        // Gentle fade in
+        gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 1.2);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+
+        // Auto-stop after 8 seconds
+        setTimeout(function() {
+          stopAudioPreview();
+        }, 8000);
+      } catch (err) {
+        console.warn("Audio preview error:", err);
+      }
+    }
+
+    function stopAudioPreview() {
+      isAudioPlaying = false;
+      var btn = document.getElementById('wa-play-btn');
+      var bars = document.querySelectorAll('.waveform-bar');
+      if (btn) btn.textContent = '▶';
+      bars.forEach(function(b) { b.classList.remove('active'); });
+
+      if (gainNode && audioCtx) {
+        try {
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+          setTimeout(function() {
+            if (oscillator) oscillator.stop();
+            if (audioCtx) audioCtx.close();
+            oscillator = null;
+            audioCtx = null;
+          }, 600);
+        } catch (e) {}
+      }
     }
   </script>
 
