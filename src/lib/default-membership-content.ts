@@ -4,7 +4,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   id: "e9a667b2-65f5-46aa-b2b7-a8fa2e0d37e2",
   title: "Ruang Terapi Mandiri & Program Pendampingan 24 Jam — Coach Aldi Wonk Aksan",
   slug: "membership-offer",
-  prompt: "Halaman penawaran program pemulihan luka batin 7 hari dan asisten AI 24 jam WhatsApp (Membership Offer High-Conversion)",
+  prompt: "Halaman penawaran program pemulihan luka batin 7 hari dan asisten AI 24 jam WhatsApp (Membership Offer High-Conversion dengan Timer Urgensi)",
   meta_description: "Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan trauma pengkhianatan, dan menata batin bersama Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-10-29T00:00:00.000Z",
@@ -100,15 +100,15 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       padding: 0 18px;
     }
 
-    /* TOP BAR PRIVASI */
+    /* TOP BAR URGENSI */
     .top-bar {
       text-align: center;
-      padding: 12px 16px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.12);
-      border-bottom: 1px solid var(--navy-border);
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.22) 0%, rgba(212, 175, 55, 0.25) 50%, rgba(244, 63, 94, 0.22) 100%);
+      border-bottom: 1px solid rgba(244, 63, 94, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -116,9 +116,41 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       letter-spacing: 0.02em;
     }
 
+    .top-timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--gold-400);
+      color: var(--gold-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    /* PULSING RED DOT */
+    .pulsing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #f43f5e;
+      display: inline-block;
+      box-shadow: 0 0 10px #f43f5e;
+      animation: pulse-dot 1.4s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.35); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+
     /* HEADER / HERO */
     header {
-      padding: 34px 0 24px;
+      padding: 30px 0 24px;
       text-align: center;
     }
 
@@ -641,7 +673,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       background: linear-gradient(180deg, #131d47 0%, #0a1129 100%);
       border: 2px solid var(--gold-500);
       border-radius: 24px;
-      padding: 32px 22px;
+      padding: 30px 20px;
       box-shadow: 0 16px 50px rgba(0, 0, 0, 0.65), 0 0 35px var(--gold-glow);
       margin-bottom: 30px;
       position: relative;
@@ -669,16 +701,121 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       font-size: 13px;
       color: var(--ivory-muted);
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       line-height: 1.5;
     }
 
+    /* URGENSI TIMER BOX DI DALAM CHECKOUT CARD */
+    .urgency-timer-card {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.14) 0%, rgba(15, 25, 56, 0.95) 100%);
+      border: 1.5px solid rgba(244, 63, 94, 0.5);
+      border-radius: 18px;
+      padding: 16px 14px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.15);
+    }
+
+    .urgency-timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffb4c2;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .countdown-clock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .clock-unit {
+      background: #060a19;
+      border: 1px solid var(--gold-500);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    .clock-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .clock-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-top: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .clock-sep {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold-400);
+      margin-bottom: 14px;
+      animation: pulse-dot 1s infinite;
+    }
+
+    .urgency-seats-left {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .seats-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .seats-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #d4af37 0%, #f43f5e 100%);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .seats-text {
+      font-size: 12px;
+      color: #ffccd5;
+      line-height: 1.45;
+    }
+
+    .seats-text strong {
+      color: #ffffff;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    /* STACK CONTAINER */
     .stack-container {
       background: rgba(6, 10, 25, 0.75);
       border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 24px;
+      padding: 18px 16px;
+      margin-bottom: 22px;
     }
 
     .stack-header-text {
@@ -951,18 +1088,27 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       background: rgba(6, 10, 25, 0.97);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--navy-border);
-      padding: 12px 18px;
+      padding: 10px 16px;
       z-index: 99;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.6);
     }
 
-    .floating-info-label {
-      font-size: 11px;
-      color: var(--ivory-dim);
+    .floating-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .floating-timer-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ff859b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .floating-info-price {
@@ -975,9 +1121,9 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     .floating-btn {
       background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
       color: #060a19;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
-      padding: 12px 22px;
+      padding: 11px 20px;
       border-radius: 30px;
       text-decoration: none;
       white-space: nowrap;
@@ -996,10 +1142,11 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 </head>
 <body>
 
-  <!-- C1. TOP BAR PRIVASI -->
+  <!-- C1. TOP BAR URGENSI -->
   <div class="top-bar">
-    <span>🔒</span>
-    <span>100% Rahasia & Netral · Akses Instan di WhatsApp · Garansi 7 Hari Bebas Risiko</span>
+    <span class="pulsing-dot"></span>
+    <span>Promo Batch Terbatas · Rp 97.000 Berakhir Dalam:</span>
+    <span class="top-timer-badge">⏳ <span id="timer-top">14:59</span></span>
   </div>
 
   <div class="container">
@@ -1226,13 +1373,47 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </div>
     </div>
 
-    <!-- C8. CHECKOUT CARD & IRRESISTIBLE VALUE STACK -->
+    <!-- C8. CHECKOUT CARD & IRRESISTIBLE VALUE STACK DENGAN TIMER URGENSI -->
     <div class="checkout-card" id="paket">
       <div class="card-kicker">Mulai Ketenangan Batin Bunda</div>
       <h2 class="card-title">Paket Lengkap Ruang Terapi Mandiri 7 Hari</h2>
       <p class="card-subtitle">
         Semua yang Bunda butuhkan untuk melewati masa krisis pengkhianatan dengan aman, tenang, dan terjaga.
       </p>
+
+      <!-- KOTAK TIMER & SEATS COUNTDOWN URGENSI -->
+      <div class="urgency-timer-card">
+        <div class="urgency-timer-header">
+          <span class="pulsing-dot"></span>
+          <span>Sisa Waktu Amankan Harga Promo Rp 97.000:</span>
+        </div>
+
+        <div class="countdown-clock">
+          <div class="clock-unit">
+            <span class="clock-num" id="timer-hours">00</span>
+            <span class="clock-tag">JAM</span>
+          </div>
+          <span class="clock-sep">:</span>
+          <div class="clock-unit">
+            <span class="clock-num" id="timer-minutes">14</span>
+            <span class="clock-tag">MENIT</span>
+          </div>
+          <span class="clock-sep">:</span>
+          <div class="clock-unit">
+            <span class="clock-num" id="timer-seconds">59</span>
+            <span class="clock-tag">DETIK</span>
+          </div>
+        </div>
+
+        <div class="urgency-seats-left">
+          <div class="seats-progress-bar">
+            <div class="seats-progress-fill" style="width: 86%;"></div>
+          </div>
+          <div class="seats-text">
+            ⚡ Kuota Server Terisi: <strong>26 dari 30 Slot</strong> · Sisa <strong>4 Slot Terakhir</strong> untuk Batch Ini
+          </div>
+        </div>
+      </div>
 
       <div class="stack-container">
         <div class="stack-header-text">
@@ -1385,10 +1566,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
   </div>
 
-  <!-- FLOATING MOBILE BAR -->
+  <!-- FLOATING MOBILE BAR DENGAN MINI TIMER -->
   <div class="floating-bar">
-    <div>
-      <div class="floating-info-label">Paket 7 Hari Lengkap</div>
+    <div class="floating-left">
+      <div class="floating-timer-tag">
+        <span class="pulsing-dot" style="width: 6px; height: 6px;"></span>
+        <span>Sisa <span id="timer-float">14:59</span></span>
+      </div>
       <div class="floating-info-price">Rp 97.000</div>
     </div>
     <a href="#paket" id="btn-float-checkout" class="floating-btn">Ambil Paket 7 Hari →</a>
@@ -1409,7 +1593,61 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       if (btn) {
         btn.href = forwardParams(btn.href);
       }
+
+      // Inisialisasi Countdown Timer Urgensi (Evergreen 15 Menit di LocalStorage)
+      initUrgencyTimer();
     });
+
+    function initUrgencyTimer() {
+      var DURATION_MINUTES = 15;
+      var STORAGE_KEY = 'awa_timer_end_v2';
+      var endTime = localStorage.getItem(STORAGE_KEY);
+      var now = Date.now();
+
+      if (!endTime || now > parseInt(endTime, 10)) {
+        endTime = now + (DURATION_MINUTES * 60 * 1000);
+        localStorage.setItem(STORAGE_KEY, endTime.toString());
+      } else {
+        endTime = parseInt(endTime, 10);
+      }
+
+      function updateClock() {
+        var currentTime = Date.now();
+        var diff = Math.max(0, Math.floor((endTime - currentTime) / 1000));
+
+        if (diff <= 0) {
+          // Reset halus agar jika ada pembeli telat beberapa detik tetap bisa checkout
+          endTime = Date.now() + (DURATION_MINUTES * 60 * 1000);
+          localStorage.setItem(STORAGE_KEY, endTime.toString());
+          diff = DURATION_MINUTES * 60;
+        }
+
+        var hours = Math.floor(diff / 3600);
+        var minutes = Math.floor((diff % 3600) / 60);
+        var seconds = diff % 60;
+
+        var pad = function(n) { return n < 10 ? '0' + n : n; };
+        var hStr = pad(hours);
+        var mStr = pad(minutes);
+        var sStr = pad(seconds);
+        var fullStr = mStr + ':' + sStr;
+
+        var elH = document.getElementById('timer-hours');
+        var elM = document.getElementById('timer-minutes');
+        var elS = document.getElementById('timer-seconds');
+        var elTop = document.getElementById('timer-top');
+        var elFloat = document.getElementById('timer-float');
+
+        if (elH) elH.textContent = hStr;
+        if (elM) elM.textContent = mStr;
+        if (elS) elS.textContent = sStr;
+        if (elTop) elTop.textContent = fullStr;
+        if (elFloat) elFloat.textContent = fullStr;
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
   </script>
 
 </body>
