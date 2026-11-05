@@ -2000,7 +2000,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         <div class="timeline-step">
           <span class="timeline-time">Menit 21–30</span>
           <div class="timeline-text">
-            <strong>Memulihkan Kedaulatan Diri:</strong> Mengembalikan harga diri yang hancur dan bersiap tidur dengan pikiran yang jauh lebih hening.
+            <strong>Memulihkan Harga Diri & Rasa Berharga:</strong> Mengembalikan rasa percaya diri yang sempat hancur dan bersiap tidur dengan pikiran yang jauh lebih hening.
           </div>
         </div>
       </div>
@@ -2094,40 +2094,48 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         <div class="stack-list">
           <div class="stack-item">
             <div class="stack-item-title">
-              <span style="color:#5cf095;">✓</span>
-              <span><strong>Akses 7 Hari Teman Siaga AI 24 Jam di WhatsApp</strong> (Siap menemani jam berapa saja)</span>
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Akses 7 Hari Teman Siaga AI 24 Jam di WhatsApp</strong> (Siap menemani & mendengarkan curhat jam berapa saja)</span>
             </div>
             <span class="stack-item-val">Rp 350.000</span>
           </div>
 
           <div class="stack-item">
             <div class="stack-item-title">
-              <span style="color:#5cf095;">✓</span>
-              <span><strong>Video Masterclass 30 Menit: Protokol Runtuhkan Overthinking</strong></span>
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Video Panduan 30 Menit: "Tombol Stop" Pikiran Liar & Overthinking</strong> (Jurus cepat hentikan asumsi buruk di kepala)</span>
             </div>
             <span class="stack-item-val">Rp 250.000</span>
           </div>
 
           <div class="stack-item">
             <div class="stack-item-title">
-              <span style="color:#5cf095;">✓</span>
-              <span><strong>Audio Terapi Relaksasi Bawah Sadar Malam Hari (MP3)</strong></span>
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Audio Terapi Pengantar Tidur: Lepas Beban & Sesak di Dada</strong> (Tinggal dengar sebelum tidur, bantu tidur pulas & tenang)</span>
             </div>
             <span class="stack-item-val">Rp 199.000</span>
           </div>
 
           <div class="stack-item">
             <div class="stack-item-title">
-              <span style="color:#5cf095;">✓</span>
-              <span><strong>Buku Saku Digital: Cara Elegan Menghadapi Pasangan Tanpa Histeria</strong></span>
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Buku Saku: Cara Merespon Pasangan dengan Tenang, Anggun & Berwibawa</strong> (Contoh respon nyata tanpa terpancing emosi)</span>
             </div>
             <span class="stack-item-val">Rp 149.000</span>
           </div>
 
           <div class="stack-item">
             <div class="stack-item-title">
-              <span style="color:#5cf095;">✓</span>
-              <span><strong>Bonus Khusus: Audio Afirmasi Memulihkan Kedaulatan Diri</strong></span>
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Panduan Doa Pengetuk Pintu Langit: 3 Doa Melembutkan Hati Suami Agar Terlepas dari Jeratan Pelakor</strong> (Ikhtiar batin sepertiga malam agar suami sadar & kembali)</span>
+            </div>
+            <span class="stack-item-val">Rp 149.000</span>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-item-title">
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Bonus Khusus: Audio Pemulih Harga Diri & Rasa Berharga Bunda</strong> (Bebas dari rasa minder, bersalah, & takut kehilangan)</span>
             </div>
             <span class="stack-item-val">Rp 99.000</span>
           </div>
@@ -2137,7 +2145,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
         <div class="total-value-row">
           <span>Total Nilai Keseluruhan:</span>
-          <span style="font-size: 14px; text-decoration: line-through; color: #ff859b;">Rp 1.047.000</span>
+          <span style="font-size: 14px; text-decoration: line-through; color: #ff859b;">Rp 1.196.000</span>
         </div>
 
         <div class="deal-price-spotlight">
