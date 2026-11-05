@@ -2095,9 +2095,17 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Akses 7 Hari Teman Siaga AI 24 Jam di WhatsApp</strong> (Siap menemani & mendengarkan curhat jam berapa saja)</span>
+              <span><strong>Akses 7 Hari Teman Siaga AI 24 Jam di WhatsApp</strong> (Siap mendengarkan curhat & menemani jam berapa saja saat butuh sandaran)</span>
             </div>
             <span class="stack-item-val">Rp 350.000</span>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-item-title">
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Fitur Interaktif AI: Sesi Penelusur Akar Luka Batin</strong> (Menemukan sumber trauma tersembunyi yang memicu overthinking & sesak di dada)</span>
+            </div>
+            <span class="stack-item-val">Rp 199.000</span>
           </div>
 
           <div class="stack-item">
@@ -2145,7 +2153,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
         <div class="total-value-row">
           <span>Total Nilai Keseluruhan:</span>
-          <span style="font-size: 14px; text-decoration: line-through; color: #ff859b;">Rp 1.196.000</span>
+          <span style="font-size: 14px; text-decoration: line-through; color: #ff859b;">Rp 1.395.000</span>
         </div>
 
         <div class="deal-price-spotlight">
