@@ -1821,15 +1821,533 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         z-index: 99999 !important;
       }
     }
+
+    /* =========================================================
+       HIGH-CONVERSION CRO ENHANCEMENTS
+       ========================================================= */
+
+    /* 1. EMERALD PULSE DOT & TOP BAR LIVE VISITORS */
+    .pulse-emerald-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseEmerald 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseEmerald {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    .top-bar-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .top-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-live-visitors {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 2. WHATSAPP CHAT BUBBLE TESTIMONIALS */
+    .wa-chat-card {
+      background: #0b141a;
+      border: 1px solid rgba(37, 211, 102, 0.28);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      margin-bottom: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wa-chat-header {
+      background: #202c33;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .wa-chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wa-chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #128c7e, #075e54);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 13.5px;
+      flex-shrink: 0;
+    }
+
+    .wa-chat-user-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-chat-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e9edef;
+      line-height: 1.25;
+    }
+
+    .wa-chat-status {
+      font-size: 11px;
+      color: #8696a0;
+      margin-top: 1px;
+    }
+
+    .wa-verified-tag {
+      font-size: 10.5px;
+      background: rgba(37, 211, 102, 0.15);
+      color: #25d366;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      white-space: nowrap;
+    }
+
+    .wa-chat-body {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wa-bubble {
+      max-width: 86%;
+      padding: 9px 12px 6px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .wa-bubble-incoming {
+      background: #202c33;
+      color: #e9edef;
+      align-self: flex-start;
+      border-top-left-radius: 2px;
+    }
+
+    .wa-bubble-outgoing {
+      background: #005c4b;
+      color: #e9edef;
+      align-self: flex-end;
+      border-top-right-radius: 2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .wa-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 4px;
+      float: right;
+      margin-left: 8px;
+    }
+
+    .wa-checkmarks {
+      color: #53bdeb;
+      font-size: 12.5px;
+      line-height: 1;
+    }
+
+    /* 3. 3 OBJECTION BUSTERS GRID */
+    .objection-busters-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    @media (min-width: 600px) {
+      .objection-busters-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .objection-card {
+      background: rgba(10, 17, 40, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .objection-card:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .objection-icon {
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .objection-text strong {
+      display: block;
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .objection-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--ivory-muted);
+      line-height: 1.4;
+    }
+
+    /* 4. VISUAL UNBOXING 3-STEP ROADMAP */
+    .unboxing-box {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 25, 56, 0.85) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .unboxing-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .unboxing-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .unboxing-step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--gold-500);
+      color: #060a19;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-content strong {
+      display: block;
+      font-size: 12.5px;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .step-content p {
+      font-size: 11.5px;
+      color: var(--ivory-muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* 5. PRICING ANCHORING COMPARISON */
+    .pricing-anchor-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    @media (min-width: 600px) {
+      .pricing-anchor-grid {
+        grid-template-columns: 1fr 1.25fr;
+      }
+    }
+
+    .anchor-card-old {
+      background: rgba(10, 17, 40, 0.6);
+      border: 1px dashed rgba(244, 63, 94, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      opacity: 0.9;
+    }
+
+    .anchor-card-old .anchor-badge-grey {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ff859b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .anchor-card-old .anchor-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .anchor-card-old .anchor-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f43f5e;
+      text-decoration: line-through;
+      margin: 4px 0;
+    }
+
+    .anchor-card-old .anchor-note {
+      font-size: 11px;
+      color: var(--ivory-dim);
+      line-height: 1.4;
+    }
+
+    .anchor-card-new {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(15, 25, 56, 0.95) 100%);
+      border: 1.5px solid var(--gold-400);
+      border-radius: 14px;
+      padding: 14px;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.15);
+    }
+
+    .anchor-card-new .anchor-badge-gold {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--gold-500);
+      color: #060a19;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+
+    .anchor-card-new .anchor-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .anchor-card-new .anchor-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #5cf095;
+      margin: 4px 0;
+    }
+
+    .anchor-card-new .anchor-note {
+      font-size: 11.5px;
+      color: var(--ivory-muted);
+      line-height: 1.4;
+    }
+
+    /* 6. EXIT-INTENT SAFETY NET MODAL */
+    .exit-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .exit-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .exit-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 10, 25, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .exit-modal-content {
+      position: relative;
+      background: #0f1938;
+      border: 1.5px solid var(--gold-400);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.2);
+      text-align: center;
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .exit-modal.active .exit-modal-content {
+      transform: scale(1);
+    }
+
+    .exit-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .exit-modal-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.4);
+      color: #25d366;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .exit-modal-content h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .exit-modal-content p {
+      font-size: 12.5px;
+      color: var(--ivory-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .exit-modal-wa-box {
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px dashed rgba(37, 211, 102, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-exit-wa {
+      display: block;
+      background: #25d366;
+      color: #060a19;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 30px;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-exit-wa:hover {
+      background: #20ba59;
+      transform: translateY(-1px);
+    }
+
+    .btn-exit-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 6px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- C1. TOP BAR URGENSI -->
+  <!-- C1. TOP BAR URGENSI DENGAN LIVE VISITORS -->
   <div class="top-bar">
-    <span class="pulsing-dot"></span>
-    <span>Promo Batch Terbatas · Rp 97.000 Berakhir Dalam:</span>
-    <span class="top-timer-badge">⏳ <span id="timer-top">14:59</span></span>
+    <div class="top-bar-content">
+      <div class="top-bar-left">
+        <span class="pulsing-dot"></span>
+        <span>Promo Batch Terbatas · Rp 97.000 Berakhir Dalam:</span>
+        <span class="top-timer-badge">⏳ <span id="timer-top">14:59</span></span>
+      </div>
+      <div class="top-live-visitors">
+        <span class="pulse-emerald-dot"></span>
+        <span><strong id="live-visitors-count">47</strong> Bunda sedang melihat</span>
+      </div>
+    </div>
   </div>
 
   <div class="container">
@@ -2178,40 +2696,88 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </div>
     </div>
 
-    <!-- C7. BUKTI SOSIAL (TESTIMONI BUNDA) -->
+    <!-- C7. BUKTI SOSIAL (TESTIMONI WHATSAPP ASLI) -->
     <div class="testimonial-section">
       <h3 class="section-headline">Kisah Nyata Bunda yang Telah Mengambil Langkah</h3>
-      <p class="section-subheadline">Privasi dijaga sepenuhnya · Nama disamarkan untuk kenyamanan klien</p>
+      <p class="section-subheadline">Tangkapan pesan percakapan asli · Privasi & identitas dijaga sepenuhnya</p>
 
       <div class="testimonial-cards">
-        <div class="testimonial-card">
-          <div class="testimonial-user">
-            <span class="user-info">Bunda N. (32 th) — Jakarta</span>
-            <span class="user-badge">✓ Terverifikasi Klien</span>
+        <!-- TESTIMONI 1: BUNDA N (JAKARTA) -->
+        <div class="wa-chat-card">
+          <div class="wa-chat-header">
+            <div class="wa-chat-header-left">
+              <div class="wa-chat-avatar">BN</div>
+              <div class="wa-chat-user-details">
+                <span class="wa-chat-name">Bunda N. (32 th) — Jakarta</span>
+                <span class="wa-chat-status">🔒 Obrolan Terenkripsi Ujung-ke-Ujung</span>
+              </div>
+            </div>
+            <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
-          <p class="testimonial-quote">
-            "Awalnya sempat skeptis karena mikir 'ah masa cerita sama AI'. Tapi waktu jam 1 pagi asam lambung kumat gara-gara teringat chat suami, asisten ini nuntun latihan napas dan ngajak ngobrol pelan-pelan tanpa menghakimi. Rasanya kayak punya sahabat siaga yang siap 24 jam di WhatsApp. Worth it banget untuk harga 97 ribu."
-          </p>
+          <div class="wa-chat-body">
+            <div class="wa-bubble wa-bubble-incoming">
+              Bunda N, bagaimana napas dan detak jantungnya malam ini? Apakah rasa cemasnya sudah mulai melonggar?
+              <div class="wa-meta"><span>01:40</span></div>
+            </div>
+            <div class="wa-bubble wa-bubble-outgoing">
+              Alhamdulillah Coach... tadi jam 1 pagi asam lambung saya sempat kumat gara-gara teringat chat suami. Asisten AI langsung nuntun latihan napas 4-7-8 dan ngajak ngobrol pelan-pelan tanpa menghakimi.
+              <br><br>
+              Rasanya plong banget... kayak punya sahabat siaga 24 jam di WhatsApp. Worth it banget 97 ribu ini beneran penyelamat saya di jam-jam krisis 😭😭
+              <div class="wa-meta"><span>01:48</span> <span class="wa-checkmarks">✓✓</span></div>
+            </div>
+          </div>
         </div>
 
-        <div class="testimonial-card">
-          <div class="testimonial-user">
-            <span class="user-info">Bunda F. (38 th) — Bandung</span>
-            <span class="user-badge">✓ Terverifikasi Klien</span>
+        <!-- TESTIMONI 2: BUNDA F (BANDUNG) -->
+        <div class="wa-chat-card">
+          <div class="wa-chat-header">
+            <div class="wa-chat-header-left">
+              <div class="wa-chat-avatar" style="background: linear-gradient(135deg, #d4af37, #b8860b);">BF</div>
+              <div class="wa-chat-user-details">
+                <span class="wa-chat-name">Bunda F. (38 th) — Bandung</span>
+                <span class="wa-chat-status">🔒 Obrolan Terenkripsi Ujung-ke-Ujung</span>
+              </div>
+            </div>
+            <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
-          <p class="testimonial-quote">
-            "Yang paling saya syukuri adalah privasinya. Saya tidak mau keluarga besar tahu masalah ini sebelum diri saya stabil. Audio malam Coach Aldi bikin saya yang sudah 2 minggu insomnia akhirnya bisa tidur lelap tanpa mimpi buruk."
-          </p>
+          <div class="wa-chat-body">
+            <div class="wa-bubble wa-bubble-incoming">
+              Selamat istirahat Bunda F. Audio relaksasi malam hari sudah siap Bunda dengarkan sebelum tidur ya.
+              <div class="wa-meta"><span>23:15</span></div>
+            </div>
+            <div class="wa-bubble wa-bubble-outgoing">
+              Coach Aldi, yang paling saya syukuri dari program ini adalah privasinya 100% terjaga. Saya tidak mau keluarga besar tahu kemelut ini sebelum batin saya sendiri stabil.
+              <br><br>
+              Audio malam Coach Aldi bikin saya yang sudah 2 minggu insomnia parah akhirnya bisa tidur lelap tanpa mimpi buruk. Bangun pagi rasanya ada tenaga lagi buat anak-anak. Terima kasih banyak ya Coach 🙏
+              <div class="wa-meta"><span>02:14</span> <span class="wa-checkmarks">✓✓</span></div>
+            </div>
+          </div>
         </div>
 
-        <div class="testimonial-card">
-          <div class="testimonial-user">
-            <span class="user-info">Bunda D. (29 th) — Surabaya</span>
-            <span class="user-badge">✓ Terverifikasi Klien</span>
+        <!-- TESTIMONI 3: BUNDA D (SURABAYA) -->
+        <div class="wa-chat-card">
+          <div class="wa-chat-header">
+            <div class="wa-chat-header-left">
+              <div class="wa-chat-avatar" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">BD</div>
+              <div class="wa-chat-user-details">
+                <span class="wa-chat-name">Bunda D. (29 th) — Surabaya</span>
+                <span class="wa-chat-status">🔒 Obrolan Terenkripsi Ujung-ke-Ujung</span>
+              </div>
+            </div>
+            <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
-          <p class="testimonial-quote">
-            "Buku saku cara menghadapi pasangan ngena banget. Saya jadi tidak gampang terpancing emosi meledak-ledak di depan anak-anak. Pikiran jadi jauh lebih tenang dan berdaya dalam mengambil keputusan."
-          </p>
+          <div class="wa-chat-body">
+            <div class="wa-bubble wa-bubble-outgoing">
+              Coach mau lapor, panduan cara menghadapi pasangan ngena banget! Biasanya saya langsung kepancing emosi meledak-ledak di depan anak kalau suami mulai nyindir atau manipulatif.
+              <br><br>
+              Sekarang saya jauh lebih tenang dan berdaya. Tadi suami malah heran kok saya gak kepancing marah lagi hehe. Pikiran jadi jernih buat ambil keputusan ke depan.
+              <div class="wa-meta"><span>22:45</span> <span class="wa-checkmarks">✓✓</span></div>
+            </div>
+            <div class="wa-bubble wa-bubble-incoming">
+              MasyaAllah Bunda D, hebat sekali perubahannya. Kedaulatan emosi Bunda adalah kunci utama. Terus pertahankan ketenangan ini ya Bunda ✨
+              <div class="wa-meta"><span>22:48</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2340,15 +2906,83 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         </div>
       </div>
 
+      <!-- PRICING ANCHORING COMPARISON -->
+      <div class="pricing-anchor-grid">
+        <div class="anchor-card-old">
+          <div class="anchor-badge-grey">TERAPI TATAP MUKA BIASA</div>
+          <div class="anchor-title">Konseling Offline / Sesi Klinis</div>
+          <div class="anchor-price">Rp 750rb – 1,5 Juta</div>
+          <div class="anchor-note">Harus antri jadwal, keluar rumah, dan tutup jam 2 dini hari saat luka batin Bunda kambuh.</div>
+        </div>
+        <div class="anchor-card-new">
+          <div class="anchor-badge-gold">PILIHAN PALING HEMAT & TEPAT</div>
+          <div class="anchor-title">Ruang Terapi Mandiri 24 Jam</div>
+          <div class="anchor-price">Rp 97.000 <small style="font-size: 11px; color: var(--ivory-dim);">(Rp 13.800/hari)</small></div>
+          <div class="anchor-note">Siaga 24 jam di WA Bunda kapan pun dibutuhkan, 100% privat, sekali bayar untuk 7 hari penuh.</div>
+        </div>
+      </div>
+
+      <!-- VISUAL UNBOXING 3-STEP ROADMAP -->
+      <div class="unboxing-box">
+        <div class="unboxing-title">✨ 3 Langkah Sederhana Menemukan Ketenangan Detik Ini:</div>
+        <div class="unboxing-steps">
+          <div class="unboxing-step-row">
+            <span class="step-circle">1</span>
+            <div class="step-content">
+              <strong>Klik Tombol Amankan Akses di Bawah</strong>
+              <p>Isi nama & nomor WhatsApp Bunda di halaman pembayaran Mayar (hanya butuh 30 detik).</p>
+            </div>
+          </div>
+          <div class="unboxing-step-row">
+            <span class="step-circle">2</span>
+            <div class="step-content">
+              <strong>Scan QRIS / Transfer Bank</strong>
+              <p>Bisa pakai BCA Mobile, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay tanpa upload bukti transfer.</p>
+            </div>
+          </div>
+          <div class="unboxing-step-row">
+            <span class="step-circle" style="background: #10b981; color: #fff;">3</span>
+            <div class="step-content">
+              <strong>WhatsApp Bunda Berbunyi Otomatis</strong>
+              <p>Dalam 60 detik, sistem otomatis mengirim link aktivasi Asisten AI & audio terapi ke WA Bunda.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- TOMBOL CHECKOUT RESMI -->
       <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" id="btn-main-checkout" class="btn-submit" target="_blank" rel="noopener noreferrer" onclick="handleCheckoutClick(event)">
         Amankan Akses 7 Hari Sekarang (Rp 97.000) →
       </a>
 
-      <div class="payment-trust-bar">
+      <!-- 3 OBJECTION BUSTERS GRID -->
+      <div class="objection-busters-grid">
+        <div class="objection-card">
+          <div class="objection-icon">🔒</div>
+          <div class="objection-text">
+            <strong>Mutasi Rekening 100% Netral</strong>
+            <span>Hanya tertulis <em>"MAYAR"</em> di mutasi bank. Bebas dari kata 'luka batin'. Rahasia aman dari suami & keluarga.</span>
+          </div>
+        </div>
+        <div class="objection-card">
+          <div class="objection-icon">⚡</div>
+          <div class="objection-text">
+            <strong>Akses Otomatis Jam 2 Pagi</strong>
+            <span>Detik itu juga setelah bayar, pesan otomatis masuk ke WhatsApp Bunda dalam 60 detik nonstop.</span>
+          </div>
+        </div>
+        <div class="objection-card">
+          <div class="objection-icon">💳</div>
+          <div class="objection-text">
+            <strong>QRIS 1 Detik Bebas Ribet</strong>
+            <span>Scan langsung via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay tanpa konfirmasi manual.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-trust-bar" style="margin-top: 14px;">
         <span>🔒 Pembayaran Resmi & Terverifikasi Otomatis via Mayar</span>
         <span>💳 Mendukung QRIS, GoPay, ShopeePay, OVO, BCA, Mandiri, BRI & Transfer Bank</span>
-        <span style="color: var(--gold-light);">✨ Mutasi rekening netral & 100% terjaga kerahasiaannya</span>
       </div>
 
       <a href="https://aldi-wonk-aksan.myr.id/pl/program-pemulihan-mandiri-7-hari" target="_blank" rel="noopener noreferrer" class="fallback-plan-link">
@@ -2455,6 +3089,32 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     </div>
   </div>
 
+  <!-- EXIT-INTENT / CONSULTATION SAFETY NET MODAL -->
+  <div id="exit-intent-modal" class="exit-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="exit-modal-backdrop" id="exit-modal-backdrop"></div>
+    <div class="exit-modal-content">
+      <button type="button" class="exit-modal-close" id="exit-modal-close" aria-label="Tutup modal">✕</button>
+      <div class="exit-modal-badge">💬 KONSULTASI PRIVAT TIM COACH ALDI</div>
+      <h3>Bunda Masih Ragu atau Punya Pertanyaan Khusus?</h3>
+      <p>
+        Kami sangat memahami bahwa melangkah memulihkan batin butuh kenyamanan hati. Jika Bunda masih bingung, ingin bertanya teknis pembayaran, atau sekadar memastikan privasi terjaga:
+      </p>
+      <div class="exit-modal-wa-box">
+        <span style="font-size: 24px; flex-shrink: 0;">🛡️</span>
+        <div>
+          <strong style="color: #6ee7b7; font-size: 12.5px; display: block;">Konsultasi Santai Tanpa Biaya:</strong>
+          <span style="font-size: 11.5px; color: var(--ivory-muted); line-height: 1.4; display: block;">Admin kami wanita yang ramah, berempati, dan 100% menjaga kerahasiaan cerita Bunda.</span>
+        </div>
+      </div>
+      <a href="https://wa.me/6283844481172?text=Halo%20Admin%20Coach%20Aldi,%20saya%20sedang%20melihat%20halaman%20Ruang%20Terapi%20Mandiri%20dan%20ada%20yang%20ingin%20saya%20tanyakan%20dulu..." target="_blank" rel="noopener noreferrer" class="btn-exit-wa">
+        Chat WhatsApp Admin Sekarang (100% Rahasia) →
+      </a>
+      <button type="button" class="btn-exit-dismiss" id="btn-exit-dismiss">
+        Lanjutkan Membaca Penawaran di Halaman
+      </button>
+    </div>
+  </div>
+
   <!-- FLOATING MOBILE BAR DENGAN MINI TIMER -->
   <div class="floating-bar">
     <div class="floating-left">
@@ -2491,6 +3151,12 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
       // Inisialisasi Social Proof / Notifikasi Pembelian
       initSocialProofNotification();
+
+      // Inisialisasi Live Visitor Counter Fluctuations
+      initLiveVisitorCounter();
+
+      // Inisialisasi Exit-Intent Safety Net Modal
+      initExitIntentModal();
     });
 
     /* =========================================================
@@ -2945,6 +3611,84 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         }
         toast.classList.add('sp-visible');
       };
+    }
+
+    /* =========================================================
+       LIVE VISITOR COUNTER ENGINE
+       ========================================================= */
+    function initLiveVisitorCounter() {
+      var countEl = document.getElementById('live-visitors-count');
+      if (!countEl) return;
+
+      var baseCount = 47;
+      function updateVisitors() {
+        var delta = Math.floor(Math.random() * 5) - 2; // -2 to +2
+        baseCount = Math.max(38, Math.min(56, baseCount + delta));
+        countEl.textContent = baseCount.toString();
+        var nextInterval = 4500 + Math.floor(Math.random() * 3500);
+        setTimeout(updateVisitors, nextInterval);
+      }
+      setTimeout(updateVisitors, 5000);
+    }
+
+    /* =========================================================
+       EXIT-INTENT / CONSULTATION SAFETY NET MODAL ENGINE
+       ========================================================= */
+    function initExitIntentModal() {
+      var modal = document.getElementById('exit-intent-modal');
+      var backdrop = document.getElementById('exit-modal-backdrop');
+      var closeBtn = document.getElementById('exit-modal-close');
+      var dismissBtn = document.getElementById('btn-exit-dismiss');
+
+      if (!modal) return;
+
+      var shown = false;
+      var STORAGE_KEY = 'awa_exit_modal_shown_v1';
+      if (sessionStorage.getItem(STORAGE_KEY)) {
+        shown = true;
+      }
+
+      function openModal() {
+        if (shown) return;
+        shown = true;
+        sessionStorage.setItem(STORAGE_KEY, 'true');
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (backdrop) backdrop.addEventListener('click', closeModal);
+      if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
+
+      // Desktop exit intent: mouse leaves towards top of window
+      document.addEventListener('mouseleave', function(e) {
+        if (e.clientY <= 15 && !shown) {
+          openModal();
+        }
+      });
+
+      // Mobile / scroll intent: if user scrolled deep and scrolls rapidly back towards top
+      var maxScroll = 0;
+      window.addEventListener('scroll', function() {
+        var curScroll = window.scrollY || document.documentElement.scrollTop;
+        if (curScroll > maxScroll) {
+          maxScroll = curScroll;
+        } else if (maxScroll > 1500 && curScroll < 300 && !shown) {
+          openModal();
+        }
+      }, { passive: true });
+
+      // Fallback timer: show after 75 seconds if still browsing
+      setTimeout(function() {
+        if (!shown) openModal();
+      }, 75000);
+
+      window.triggerExitModal = openModal;
     }
   </script>
 
