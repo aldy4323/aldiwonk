@@ -196,8 +196,15 @@ function getLocalLandingPages(): LandingPage[] {
     const parsed: LandingPage[] = JSON.parse(raw);
     let updated = false;
     for (const def of DEFAULT_LANDING_PAGES) {
-      if (!parsed.some((p) => p.slug === def.slug)) {
+      const idx = parsed.findIndex((p) => p.slug === def.slug);
+      if (idx === -1) {
         parsed.push(def);
+        updated = true;
+      } else if (
+        def.slug === "membership-offer" &&
+        !parsed[idx]?.html_content?.includes("social-proof-toast")
+      ) {
+        parsed[idx] = def;
         updated = true;
       }
     }
@@ -253,6 +260,24 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
         .maybeSingle();
 
       if (!error && data) {
+        if (
+          sanitizedSlug === "membership-offer" &&
+          !data.html_content?.includes("social-proof-toast")
+        ) {
+          // Auto update Supabase row with the latest content
+          supabase
+            .from("landing_pages")
+            .update({
+              html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", data.id)
+            .then(() => {});
+          return {
+            ...(data as LandingPage),
+            html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,
+          };
+        }
         return data as LandingPage;
       }
     } catch (err) {

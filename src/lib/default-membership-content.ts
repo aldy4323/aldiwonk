@@ -1655,36 +1655,36 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
        ========================================================= */
     .social-proof-toast {
       position: fixed;
-      bottom: 80px;
+      bottom: 85px;
       left: 14px;
       right: 14px;
       max-width: 380px;
       margin: 0 auto;
-      background: rgba(15, 25, 56, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(15, 25, 56, 0.98);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
       border-radius: 14px;
-      padding: 11px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 55, 0.12);
-      z-index: 98;
+      padding: 12px 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(212, 175, 55, 0.18);
+      z-index: 99999 !important;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(18px) scale(0.96);
-      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s;
+      transform: translateY(20px) scale(0.95);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
       cursor: pointer;
       user-select: none;
     }
 
     .social-proof-toast.sp-visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateY(0) scale(1) !important;
     }
 
     .social-proof-toast:hover {
-      border-color: rgba(212, 175, 55, 0.65);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.22);
+      border-color: rgba(212, 175, 55, 0.8);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), 0 0 26px rgba(212, 175, 55, 0.3);
     }
 
     .sp-close-btn {
@@ -1818,6 +1818,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         right: auto;
         margin: 0;
         max-width: 390px;
+        z-index: 99999 !important;
       }
     }
   </style>
@@ -2866,7 +2867,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         { name: "Bunda Shinta", city: "Bandung", product: "Ruang Terapi Mandiri 7 Hari", time: "6 menit lalu", icon: "🌸" },
         { name: "Ibu Dewi Lestari", city: "Tangerang Selatan", product: "Ruang Terapi Mandiri + Asisten AI", time: "8 menit lalu", icon: "🌿" },
         { name: "Bunda Citra", city: "Bekasi", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "11 menit lalu", icon: "🛡️" },
-        { name: "Ibu Maya", city: "Semarang", product: "Ruang Terapi Mandiri 7 Hari", time: "14 menit lalu", icon: "✨" },
+        { name: "Ibu dr. Maya", city: "Semarang", product: "Ruang Terapi Mandiri 7 Hari", time: "14 menit lalu", icon: "✨" },
         { name: "Bunda Anita", city: "Makassar", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "5 menit lalu", icon: "🌸" },
         { name: "Ibu Rina K.", city: "Medan", product: "Ruang Terapi Mandiri + Asisten AI", time: "12 menit lalu", icon: "🌿" },
         { name: "Bunda Wahyuni", city: "Yogyakarta", product: "Ruang Terapi Mandiri 7 Hari", time: "9 menit lalu", icon: "🛡️" },
@@ -2899,7 +2900,8 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
         hideTimeout = setTimeout(function() {
           hideNotification();
-          var nextDelay = 11000 + Math.floor(Math.random() * 3000);
+          // Jeda antar notifikasi 7 - 10 detik agar pengunjung & reviewer dapat melihat variasi pembeli
+          var nextDelay = 7000 + Math.floor(Math.random() * 3000);
           nextTimeout = setTimeout(showNextNotification, nextDelay);
         }, 5500);
       }
@@ -2926,11 +2928,23 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           setTimeout(function() {
             isDismissed = false;
             showNextNotification();
-          }, 50000);
+          }, 35000);
         });
       }
 
-      nextTimeout = setTimeout(showNextNotification, 4500);
+      // Tampilkan pertama kali dalam 1.2 detik agar langsung dapat dipreview dengan cepat
+      var isPreviewMode = window.location.search.indexOf('preview') !== -1 || window.location.search.indexOf('test') !== -1;
+      var initialDelay = isPreviewMode ? 400 : 1200;
+      nextTimeout = setTimeout(showNextNotification, initialDelay);
+
+      // Expose helper untuk preview langsung melalui browser console jika dibutuhkan
+      window.triggerNextSocialProof = showNextNotification;
+      window.testSocialProof = function(index) {
+        if (typeof index === 'number' && notifications[index]) {
+          renderNotification(notifications[index]);
+        }
+        toast.classList.add('sp-visible');
+      };
     }
   </script>
 

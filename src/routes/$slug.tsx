@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { fetchLandingPageBySlug, type LandingPage } from "@/lib/landing-page-service";
 import { useMarketingConfig } from "@/lib/content-store";
 import { getActiveWhatsappNumber, getActiveGroupInviteUrl } from "@/lib/site";
+import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "@/lib/default-membership-content";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -114,6 +115,15 @@ function DynamicLandingPageRoute() {
       /https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?[^\s"'>]*)?/g,
       activeGroupInvite,
     );
+  }
+
+  // Fallback guard: if slug is membership-offer and html somehow doesn't have social-proof-toast,
+  // ensure it uses the latest DEFAULT_MEMBERSHIP_LANDING_PAGE content with social proof notifications
+  if (slug === "membership-offer" && (!processedHtml || !processedHtml.includes("social-proof-toast"))) {
+    processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
+    if (activeWaNumber) {
+      processedHtml = processedHtml.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`);
+    }
   }
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically
