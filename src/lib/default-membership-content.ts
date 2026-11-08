@@ -1649,6 +1649,177 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         padding-bottom: 40px;
       }
     }
+
+    /* =========================================================
+       SOCIAL PROOF / LIVE SALES NOTIFICATION TOAST
+       ========================================================= */
+    .social-proof-toast {
+      position: fixed;
+      bottom: 80px;
+      left: 14px;
+      right: 14px;
+      max-width: 380px;
+      margin: 0 auto;
+      background: rgba(15, 25, 56, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 14px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 55, 0.12);
+      z-index: 98;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .social-proof-toast.sp-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .social-proof-toast:hover {
+      border-color: rgba(212, 175, 55, 0.65);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.22);
+    }
+
+    .sp-close-btn {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 13px;
+      line-height: 1;
+      padding: 4px;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .sp-close-btn:hover {
+      opacity: 1;
+      color: var(--ivory);
+    }
+
+    .sp-content-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding-right: 12px;
+    }
+
+    .sp-avatar-box {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.25), rgba(15, 25, 56, 0.85));
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .sp-pulse-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(16, 185, 129, 0.65);
+      animation: spPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes spPulse {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    .sp-text-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sp-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+
+    .sp-buyer-name {
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .sp-bullet {
+      color: var(--ivory-dim);
+      font-size: 10px;
+    }
+
+    .sp-buyer-city {
+      color: var(--gold-400);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .sp-message {
+      font-size: 11.5px;
+      color: var(--ivory-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .sp-product-highlight {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .sp-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+
+    .sp-time {
+      color: var(--ivory-dim);
+    }
+
+    .sp-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .sp-check-icon {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 769px) {
+      .social-proof-toast {
+        bottom: 24px;
+        left: 24px;
+        right: auto;
+        margin: 0;
+        max-width: 390px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2253,6 +2424,36 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
   </div>
 
+  <!-- SOCIAL PROOF / RECENT PURCHASE TOAST NOTIFICATION -->
+  <div id="social-proof-toast" class="social-proof-toast" aria-live="polite" role="status">
+    <button type="button" class="sp-close-btn" id="sp-close-btn" aria-label="Tutup notifikasi">✕</button>
+    <div class="sp-content-wrapper" id="sp-toast-body">
+      <div class="sp-avatar-box">
+        <span class="sp-avatar-icon" id="sp-avatar-icon">🛡️</span>
+        <span class="sp-pulse-ring"></span>
+      </div>
+      <div class="sp-text-group">
+        <div class="sp-header">
+          <strong id="sp-buyer-name" class="sp-buyer-name">Bunda Dian</strong>
+          <span class="sp-bullet">·</span>
+          <span id="sp-buyer-city" class="sp-buyer-city">Surabaya</span>
+        </div>
+        <div class="sp-message">
+          Baru saja mengambil <span id="sp-product-name" class="sp-product-highlight">Ruang Terapi Mandiri 7 Hari</span>
+        </div>
+        <div class="sp-footer">
+          <span class="sp-time" id="sp-time-ago">3 menit lalu</span>
+          <span class="sp-verified">
+            <svg class="sp-check-icon" viewBox="0 0 16 16" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" />
+            </svg>
+            Terverifikasi Sistem
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING MOBILE BAR DENGAN MINI TIMER -->
   <div class="floating-bar">
     <div class="floating-left">
@@ -2286,6 +2487,9 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
       // Inisialisasi Simulasi Bergerak WhatsApp
       initInteractiveSimulator();
+
+      // Inisialisasi Social Proof / Notifikasi Pembelian
+      initSocialProofNotification();
     });
 
     /* =========================================================
@@ -2639,6 +2843,94 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         audio.play().catch(function() {});
         updateAudioUI(true);
       }
+    }
+
+    /* =========================================================
+       SOCIAL PROOF / LIVE SALES NOTIFICATION ENGINE
+       ========================================================= */
+    function initSocialProofNotification() {
+      var toast = document.getElementById('social-proof-toast');
+      var closeBtn = document.getElementById('sp-close-btn');
+      var toastBody = document.getElementById('sp-toast-body');
+      var elName = document.getElementById('sp-buyer-name');
+      var elCity = document.getElementById('sp-buyer-city');
+      var elProduct = document.getElementById('sp-product-name');
+      var elTime = document.getElementById('sp-time-ago');
+      var elIcon = document.getElementById('sp-avatar-icon');
+
+      if (!toast || !elName || !elCity || !elProduct || !elTime) return;
+
+      var notifications = [
+        { name: "Bunda Dian", city: "Surabaya", product: "Ruang Terapi Mandiri 7 Hari", time: "2 menit lalu", icon: "🛡️" },
+        { name: "Ibu Rahma", city: "Jakarta Selatan", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "4 menit lalu", icon: "✨" },
+        { name: "Bunda Shinta", city: "Bandung", product: "Ruang Terapi Mandiri 7 Hari", time: "6 menit lalu", icon: "🌸" },
+        { name: "Ibu Dewi Lestari", city: "Tangerang Selatan", product: "Ruang Terapi Mandiri + Asisten AI", time: "8 menit lalu", icon: "🌿" },
+        { name: "Bunda Citra", city: "Bekasi", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "11 menit lalu", icon: "🛡️" },
+        { name: "Ibu Maya", city: "Semarang", product: "Ruang Terapi Mandiri 7 Hari", time: "14 menit lalu", icon: "✨" },
+        { name: "Bunda Anita", city: "Makassar", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "5 menit lalu", icon: "🌸" },
+        { name: "Ibu Rina K.", city: "Medan", product: "Ruang Terapi Mandiri + Asisten AI", time: "12 menit lalu", icon: "🌿" },
+        { name: "Bunda Wahyuni", city: "Yogyakarta", product: "Ruang Terapi Mandiri 7 Hari", time: "9 menit lalu", icon: "🛡️" },
+        { name: "Ibu Fitri", city: "Malang", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "16 menit lalu", icon: "✨" },
+        { name: "Bunda Ratna", city: "Denpasar", product: "Ruang Terapi Mandiri 7 Hari", time: "3 menit lalu", icon: "🌸" },
+        { name: "Ibu Nurul", city: "Depok", product: "Ruang Terapi Mandiri + Asisten AI", time: "7 menit lalu", icon: "🌿" }
+      ];
+
+      var currentIndex = Math.floor(Math.random() * notifications.length);
+      var hideTimeout = null;
+      var nextTimeout = null;
+      var isDismissed = false;
+
+      function renderNotification(data) {
+        elName.textContent = data.name;
+        elCity.textContent = data.city;
+        elProduct.textContent = data.product;
+        elTime.textContent = data.time;
+        if (elIcon && data.icon) elIcon.textContent = data.icon;
+      }
+
+      function showNextNotification() {
+        if (isDismissed) return;
+
+        var data = notifications[currentIndex];
+        renderNotification(data);
+        toast.classList.add('sp-visible');
+
+        currentIndex = (currentIndex + 1) % notifications.length;
+
+        hideTimeout = setTimeout(function() {
+          hideNotification();
+          var nextDelay = 11000 + Math.floor(Math.random() * 3000);
+          nextTimeout = setTimeout(showNextNotification, nextDelay);
+        }, 5500);
+      }
+
+      function hideNotification() {
+        toast.classList.remove('sp-visible');
+        if (hideTimeout) clearTimeout(hideTimeout);
+      }
+
+      if (toastBody) {
+        toastBody.addEventListener('click', function(e) {
+          var target = document.getElementById('paket');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          hideNotification();
+          isDismissed = true;
+          setTimeout(function() {
+            isDismissed = false;
+            showNextNotification();
+          }, 50000);
+        });
+      }
+
+      nextTimeout = setTimeout(showNextNotification, 4500);
     }
   </script>
 
