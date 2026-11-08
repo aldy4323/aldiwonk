@@ -1960,29 +1960,33 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       gap: 10px;
     }
 
-    .wa-bubble {
-      max-width: 86%;
-      padding: 9px 12px 6px;
+    .wa-testi-bubble {
+      max-width: 88%;
+      padding: 10px 14px 8px;
       border-radius: 12px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
       position: relative;
       word-wrap: break-word;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      display: block !important;
     }
 
-    .wa-bubble-incoming {
-      background: #202c33;
-      color: #e9edef;
-      align-self: flex-start;
-      border-top-left-radius: 2px;
+    .wa-testi-bubble-incoming {
+      background: #202c33 !important;
+      color: #e9edef !important;
+      align-self: flex-start !important;
+      border-top-left-radius: 2px !important;
     }
 
-    .wa-bubble-outgoing {
-      background: #005c4b;
-      color: #e9edef;
-      align-self: flex-end;
-      border-top-right-radius: 2px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    .wa-testi-bubble-outgoing {
+      background: #005c4b !important;
+      color: #e9edef !important;
+      align-self: flex-end !important;
+      border-top-right-radius: 2px !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
     }
 
     .wa-meta {
@@ -2715,11 +2719,11 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
             <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
           <div class="wa-chat-body">
-            <div class="wa-bubble wa-bubble-incoming">
+            <div class="wa-testi-bubble wa-testi-bubble-incoming">
               Bunda N, bagaimana napas dan detak jantungnya malam ini? Apakah rasa cemasnya sudah mulai melonggar?
               <div class="wa-meta"><span>01:40</span></div>
             </div>
-            <div class="wa-bubble wa-bubble-outgoing">
+            <div class="wa-testi-bubble wa-testi-bubble-outgoing">
               Alhamdulillah Coach... tadi jam 1 pagi asam lambung saya sempat kumat gara-gara teringat chat suami. Asisten AI langsung nuntun latihan napas 4-7-8 dan ngajak ngobrol pelan-pelan tanpa menghakimi.
               <br><br>
               Rasanya plong banget... kayak punya sahabat siaga 24 jam di WhatsApp. Worth it banget 97 ribu ini beneran penyelamat saya di jam-jam krisis 😭😭
@@ -2741,11 +2745,11 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
             <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
           <div class="wa-chat-body">
-            <div class="wa-bubble wa-bubble-incoming">
+            <div class="wa-testi-bubble wa-testi-bubble-incoming">
               Selamat istirahat Bunda F. Audio relaksasi malam hari sudah siap Bunda dengarkan sebelum tidur ya.
               <div class="wa-meta"><span>23:15</span></div>
             </div>
-            <div class="wa-bubble wa-bubble-outgoing">
+            <div class="wa-testi-bubble wa-testi-bubble-outgoing">
               Coach Aldi, yang paling saya syukuri dari program ini adalah privasinya 100% terjaga. Saya tidak mau keluarga besar tahu kemelut ini sebelum batin saya sendiri stabil.
               <br><br>
               Audio malam Coach Aldi bikin saya yang sudah 2 minggu insomnia parah akhirnya bisa tidur lelap tanpa mimpi buruk. Bangun pagi rasanya ada tenaga lagi buat anak-anak. Terima kasih banyak ya Coach 🙏
@@ -2767,13 +2771,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
             <span class="wa-verified-tag">✓ Klien Terverifikasi</span>
           </div>
           <div class="wa-chat-body">
-            <div class="wa-bubble wa-bubble-outgoing">
+            <div class="wa-testi-bubble wa-testi-bubble-outgoing">
               Coach mau lapor, panduan cara menghadapi pasangan ngena banget! Biasanya saya langsung kepancing emosi meledak-ledak di depan anak kalau suami mulai nyindir atau manipulatif.
               <br><br>
               Sekarang saya jauh lebih tenang dan berdaya. Tadi suami malah heran kok saya gak kepancing marah lagi hehe. Pikiran jadi jernih buat ambil keputusan ke depan.
               <div class="wa-meta"><span>22:45</span> <span class="wa-checkmarks">✓✓</span></div>
             </div>
-            <div class="wa-bubble wa-bubble-incoming">
+            <div class="wa-testi-bubble wa-testi-bubble-incoming">
               MasyaAllah Bunda D, hebat sekali perubahannya. Kedaulatan emosi Bunda adalah kunci utama. Terus pertahankan ketenangan ini ya Bunda ✨
               <div class="wa-meta"><span>22:48</span></div>
             </div>
