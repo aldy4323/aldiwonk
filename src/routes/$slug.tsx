@@ -117,9 +117,14 @@ function DynamicLandingPageRoute() {
     );
   }
 
-  // Fallback guard: if slug is membership-offer and html somehow doesn't have social-proof-toast,
+  // Fallback guard: if slug is membership-offer and html somehow doesn't have the latest offer stack or social-proof-toast,
   // ensure it uses the latest DEFAULT_MEMBERSHIP_LANDING_PAGE content with social proof notifications
-  if (slug === "membership-offer" && (!processedHtml || !processedHtml.includes("social-proof-toast"))) {
+  if (
+    slug === "membership-offer" &&
+    (!processedHtml ||
+      !processedHtml.includes("social-proof-toast") ||
+      !processedHtml.includes("Audio Hipnoterapi Sering Marah-Marah"))
+  ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
     if (activeWaNumber) {
       processedHtml = processedHtml.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`);

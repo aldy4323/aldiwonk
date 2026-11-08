@@ -2837,7 +2837,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Akses 7 Hari Teman Siaga AI 24 Jam di WhatsApp</strong> (Siap mendengarkan curhat & menemani jam berapa saja saat butuh sandaran)</span>
+              <span><strong>Akses 7 Hari Teman Siaga 24 Jam di WhatsApp</strong> (Siap mendengarkan curhat & menemani jam berapa saja saat butuh sandaran)</span>
             </div>
             <span class="stack-item-val">Rp 350.000</span>
           </div>
@@ -2845,7 +2845,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Fitur Interaktif AI: Sesi Penelusur Akar Luka Batin</strong> (Menemukan sumber trauma tersembunyi yang memicu overthinking & sesak di dada)</span>
+              <span><strong>Akses 7 Hari Sesi Menggali Akar Luka Batin</strong> (Menemukan sumber trauma tersembunyi yang memicu overthinking & sesak di dada)</span>
             </div>
             <span class="stack-item-val">Rp 199.000</span>
           </div>
@@ -2853,7 +2853,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Video Panduan 30 Menit: "Tombol Stop" Pikiran Liar & Overthinking</strong> (Jurus cepat hentikan asumsi buruk di kepala)</span>
+              <span><strong>Video Panduan: "5 Menit Melepaskan Trauma & Luka Batin"</strong> (Jurus cepat hentikan luka batin & sakit hati)</span>
             </div>
             <span class="stack-item-val">Rp 250.000</span>
           </div>
@@ -2861,15 +2861,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Audio Terapi Pengantar Tidur: Lepas Beban & Sesak di Dada</strong> (Tinggal dengar sebelum tidur, bantu tidur pulas & tenang)</span>
-            </div>
-            <span class="stack-item-val">Rp 199.000</span>
-          </div>
-
-          <div class="stack-item">
-            <div class="stack-item-title">
-              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Buku Saku: Cara Merespon Pasangan dengan Tenang, Anggun & Berwibawa</strong> (Contoh respon nyata tanpa terpancing emosi)</span>
+              <span><strong>Ebook: Cara Merespon Pasangan dengan Tenang, Anggun & Berwibawa</strong> (Contoh respon nyata tanpa terpancing emosi)</span>
             </div>
             <span class="stack-item-val">Rp 149.000</span>
           </div>
@@ -2885,7 +2877,15 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Bonus Khusus: Audio Pemulih Harga Diri & Rasa Berharga Bunda</strong> (Bebas dari rasa minder, bersalah, & takut kehilangan)</span>
+              <span><strong>Audio Terapi Pengantar Tidur: Lepaskan Beban & Sesak di Dada</strong> (Tinggal dengar sebelum tidur, bantu tidur pulas & tenang)</span>
+            </div>
+            <span class="stack-item-val">Rp 199.000</span>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-item-title">
+              <span style="color:#5cf095; flex-shrink: 0;">✓</span>
+              <span><strong>Bonus Khusus: Audio Hipnoterapi Sering Marah-Marah</strong> (Cara cepat meredakan amarah & emosi meledak dengan hipnoterapi 5 menit)</span>
             </div>
             <span class="stack-item-val">Rp 99.000</span>
           </div>
