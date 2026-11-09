@@ -1356,6 +1356,18 @@ h3,
   width: 100%;
   max-width: 480px;
 }
+.lms-media-protect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #8c4254;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 100, 125, 0.2);
+}
 
 .lms-pdf-wrap {
   display: flex;
@@ -1364,6 +1376,87 @@ h3,
   background: var(--lms-peach-pale);
   border-radius: var(--lms-radius);
   margin-bottom: 2rem;
+}
+
+.lms-pdf-reader-wrap {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(226, 174, 186, 0.45);
+  box-shadow: 0 10px 30px rgba(180, 80, 110, 0.08);
+  border-radius: var(--lms-radius);
+  overflow: hidden;
+  margin-bottom: 2rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lms-pdf-reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #fff3f6 0%, #faedf1 100%);
+  border-bottom: 1px solid rgba(226, 174, 186, 0.35);
+  font-size: 0.85rem;
+}
+.lms-pdf-header-title {
+  font-weight: 700;
+  color: #632635;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lms-pdf-protection-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #a03c58;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 100, 125, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lms-pdf-frame-container {
+  position: relative;
+  width: 100%;
+  height: 650px;
+  background: #fdfafb;
+}
+@media (max-width: 768px) {
+  .lms-pdf-frame-container {
+    height: 480px;
+  }
+}
+.lms-pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+.lms-pdf-footer-note {
+  padding: 10px 18px;
+  background: #fcf6f8;
+  border-top: 1px solid rgba(226, 174, 186, 0.25);
+  font-size: 0.75rem;
+  color: #7a505b;
+  text-align: center;
+}
+.lms-member-watermark {
+  margin-top: 1.25rem;
+  padding: 8px 14px;
+  background: rgba(248, 237, 241, 0.55);
+  border: 1px dashed rgba(200, 120, 140, 0.35);
+  border-radius: 8px;
+  font-size: 0.72rem;
+  color: #8f5060;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .lms-lesson-info {

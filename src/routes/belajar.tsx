@@ -1202,6 +1202,7 @@ function LmsCourseView({
               isPreview={selectedIsPreview}
               onMarkComplete={handleMarkComplete}
               totalLessons={totalLessons}
+              memberName={memberName}
             />
           )}
         </main>
@@ -1362,12 +1363,14 @@ function LessonPlayer({
   isPreview,
   onMarkComplete,
   totalLessons,
+  memberName,
 }: {
   lesson: LmsLesson;
   isCompleted: boolean;
   isPreview?: boolean;
   onMarkComplete: () => void;
   totalLessons?: number;
+  memberName?: string;
 }) {
   // Convert YouTube URL to embed format
   const getYoutubeEmbed = (url: string) => {
@@ -1378,6 +1381,28 @@ function LessonPlayer({
     if (match) return `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
     if (url.includes("youtube.com/embed/")) return url;
     return url;
+  };
+
+  // Convert PDF URL to safe anti-download viewer
+  const getPdfViewerUrl = (url: string) => {
+    if (!url) return "";
+    if (url.includes("drive.google.com")) {
+      const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileIdMatch) {
+        return `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
+      }
+      return url.replace(/\/view(\?.*)?$/, "/preview");
+    }
+    if (
+      url.includes("heyzine.com") ||
+      url.includes("fliphtml5.com") ||
+      url.includes("issuu.com") ||
+      url.includes("calameo.com")
+    ) {
+      return url;
+    }
+    const separator = url.includes("#") ? "&" : "#";
+    return `${url}${separator}toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
   };
 
   const embedUrl = lesson.video_url ? getYoutubeEmbed(lesson.video_url) : null;
@@ -1399,9 +1424,12 @@ function LessonPlayer({
         </div>
       )}
 
-      {/* Video */}
+      {/* Video (Anti-Download & Context-Protected) */}
       {lesson.content_type === "video" && embedUrl && (
-        <div className="lms-video-wrap">
+        <div
+          className="lms-video-wrap"
+          onContextMenu={(e) => e.preventDefault()}
+        >
           <iframe
             src={embedUrl}
             title={lesson.title}
@@ -1412,9 +1440,12 @@ function LessonPlayer({
         </div>
       )}
 
-      {/* Audio */}
+      {/* Audio (Anti-Download: controlsList nodownload & no context menu) */}
       {lesson.content_type === "audio" && lesson.audio_url && (
-        <div className="lms-audio-wrap">
+        <div
+          className="lms-audio-wrap"
+          onContextMenu={(e) => e.preventDefault()}
+        >
           <div className="lms-audio-art">🎧</div>
           <div className="text-center mb-2">
             <span className="text-xs font-semibold text-rose-800 uppercase tracking-wider">
@@ -1424,22 +1455,46 @@ function LessonPlayer({
               Pasang earphone dan nikmati ruang tenang ini dalam posisi rileks.
             </p>
           </div>
-          <audio controls className="lms-audio" src={lesson.audio_url} />
+          <audio
+            controls
+            controlsList="nodownload noplaybackrate"
+            onContextMenu={(e) => e.preventDefault()}
+            className="lms-audio"
+            src={lesson.audio_url}
+          />
+          <div className="lms-media-protect-pill">
+            <span>🛡️ Audio Terproteksi Member VIP • Dilarang Menggandakan</span>
+          </div>
         </div>
       )}
 
-      {/* PDF */}
+      {/* PDF / E-Book In-Page Reader (Anti-Download Protection) */}
       {lesson.content_type === "pdf" && lesson.pdf_url && (
-        <div className="lms-pdf-wrap">
-          <a
-            href={lesson.pdf_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lms-btn-primary"
-            id="lms-pdf-open-btn"
-          >
-            {meta.pdfBtnLabel || "📄 Buka Lembar Panduan PDF"}
-          </a>
+        <div
+          className="lms-pdf-reader-wrap"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div className="lms-pdf-reader-header">
+            <span className="lms-pdf-header-title">
+              {meta.pdfBtnLabel ? meta.pdfBtnLabel : "📖 E-Book & Modul Panduan"}
+            </span>
+            <span className="lms-pdf-protection-badge">
+              🛡️ Mode Baca Eksklusif (Anti-Unduh Aktif)
+            </span>
+          </div>
+
+          <div className="lms-pdf-frame-container">
+            <iframe
+              src={getPdfViewerUrl(lesson.pdf_url)}
+              title={lesson.title}
+              className="lms-pdf-frame"
+              loading="lazy"
+            />
+          </div>
+
+          <div className="lms-pdf-footer-note">
+            💡 <em>Gunakan scroll / usap layar untuk membaca halaman berikutnya. Hak cipta materi dilindungi untuk Member Bunda {memberName || ""}.</em>
+          </div>
         </div>
       )}
 
@@ -1459,6 +1514,11 @@ function LessonPlayer({
           >
             {isCompleted ? meta.doneBtn : meta.markBtn}
           </button>
+        </div>
+
+        {/* Member Security Watermark */}
+        <div className="lms-member-watermark">
+          <span>🔒 Akses Khusus Member Bunda {memberName || "VIP"} • Dilindungi Hak Cipta & Terdaftar</span>
         </div>
 
         {/* Quick Jump to Playlist for Mobile */}
