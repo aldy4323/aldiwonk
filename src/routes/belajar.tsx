@@ -991,6 +991,69 @@ function CourseCard({
 }
 
 // ══════════════════════════════════════════════
+// LESSON CONTENT TYPE METADATA HELPER
+// ══════════════════════════════════════════════
+interface LessonMeta {
+  activeBadge: string;
+  activeIcon: string;
+  markBtn: string;
+  doneBtn: string;
+  badgeCategory: string;
+  pdfBtnLabel?: string;
+}
+
+function getLessonMeta(lesson: LmsLesson): LessonMeta {
+  const type = lesson.content_type || "video";
+  const titleLower = (lesson.title || "").toLowerCase();
+  const isEbook =
+    type === "pdf" &&
+    (titleLower.includes("ebook") ||
+      titleLower.includes("e-book") ||
+      titleLower.includes("buku") ||
+      titleLower.includes("kitab"));
+
+  if (type === "audio") {
+    return {
+      activeBadge: "Sedang Didengarkan",
+      activeIcon: "🎧",
+      markBtn: "Tandai Selesai Didengarkan ✨",
+      doneBtn: "✅ Selesai Didengarkan",
+      badgeCategory: "🎧 Audio Terapi & Afirmasi",
+    };
+  }
+
+  if (type === "pdf") {
+    return {
+      activeBadge: isEbook ? "Sedang Dibaca" : "Sedang Dibuka",
+      activeIcon: isEbook ? "📖" : "📄",
+      markBtn: isEbook ? "Tandai Selesai Dibaca ✨" : "Tandai Selesai Dipelajari ✨",
+      doneBtn: isEbook ? "✅ Selesai Dibaca" : "✅ Selesai Dipelajari",
+      badgeCategory: isEbook ? "📖 E-Book Pemulihan Mandiri" : "📄 Lembar Panduan Praktis",
+      pdfBtnLabel: isEbook ? "📖 Buka & Baca E-Book PDF" : "📄 Buka Lembar Panduan PDF",
+    };
+  }
+
+  if (type === "article") {
+    return {
+      activeBadge: "Sedang Dibaca",
+      activeIcon: "📝",
+      markBtn: "Tandai Selesai Dibaca ✨",
+      doneBtn: "✅ Selesai Dibaca",
+      badgeCategory: "📝 Naskah & Refleksi Batin",
+    };
+  }
+
+  // Default: Video
+  return {
+    activeBadge: "Sedang Diputar",
+    activeIcon: "▶️",
+    markBtn: "Tandai Selesai Ditonton ✨",
+    doneBtn: "✅ Selesai Ditonton",
+    badgeCategory: "🎬 Video Panduan Pemulihan",
+  };
+}
+
+// ══════════════════════════════════════════════
 // COURSE VIEW (Curriculum & Lesson Player)
 // ══════════════════════════════════════════════
 interface CourseViewProps {
@@ -1143,12 +1206,12 @@ function LmsCourseView({
           )}
         </main>
 
-        {/* 2. Daftar Video & Materi (Di bawah video di HP, di sidebar pada Desktop) */}
+        {/* 2. Daftar Materi (Di bawah konten di HP, di sidebar pada Desktop) */}
         <aside className="lms-sidebar" id="lms-playlist">
           <div className="lms-sidebar-header">
             <div>
-              <h4 className="lms-sidebar-title">🌸 Daftar Video Pemulihan Bunda</h4>
-              <p className="lms-sidebar-subtitle">Sentuh judul untuk langsung memutar video</p>
+              <h4 className="lms-sidebar-title">🌸 Daftar Materi Pemulihan Bunda</h4>
+              <p className="lms-sidebar-subtitle">Sentuh judul materi untuk mulai belajar</p>
             </div>
           </div>
 
@@ -1169,6 +1232,7 @@ function LmsCourseView({
                       const done = isCompleted(lesson.id);
                       const active = selectedLesson?.id === lesson.id;
                       const locked = isLessonLocked(lesson);
+                      const meta = getLessonMeta(lesson);
 
                       return (
                         <button
@@ -1187,11 +1251,11 @@ function LmsCourseView({
                           }}
                         >
                           <span className="lms-lesson-status">
-                            {locked ? "🔒" : active ? "▶️" : done ? "✅" : "○"}
+                            {locked ? "🔒" : active ? meta.activeIcon : done ? "✅" : "○"}
                           </span>
                           <div className="lms-lesson-text-wrap">
                             <span className="lms-lesson-name">{lesson.title}</span>
-                            {active && <span className="lms-playing-badge">Sedang Diputar</span>}
+                            {active && <span className="lms-playing-badge">{meta.activeBadge}</span>}
                           </div>
                           {locked ? (
                             <span className="lms-lesson-locked-pill">VIP</span>
@@ -1317,6 +1381,7 @@ function LessonPlayer({
   };
 
   const embedUrl = lesson.video_url ? getYoutubeEmbed(lesson.video_url) : null;
+  const meta = getLessonMeta(lesson);
 
   return (
     <div className="lms-lesson-player">
@@ -1373,7 +1438,7 @@ function LessonPlayer({
             className="lms-btn-primary"
             id="lms-pdf-open-btn"
           >
-            📄 Buka Lembar Panduan PDF
+            {meta.pdfBtnLabel || "📄 Buka Lembar Panduan PDF"}
           </a>
         </div>
       )}
@@ -1382,7 +1447,7 @@ function LessonPlayer({
       <div className="lms-lesson-info">
         <div className="lms-lesson-header">
           <div>
-            <span className="lms-lesson-badge-subtle">🌸 Ruang Pemulihan Bunda</span>
+            <span className="lms-lesson-badge-subtle">{meta.badgeCategory}</span>
             <h2 className="lms-lesson-title">{lesson.title}</h2>
             {lesson.description && <p className="lms-lesson-desc">{lesson.description}</p>}
           </div>
@@ -1392,7 +1457,7 @@ function LessonPlayer({
             onClick={!isCompleted ? onMarkComplete : undefined}
             disabled={isCompleted}
           >
-            {isCompleted ? "✅ Selesai Ditonton" : "Tandai Selesai Ditonton ✨"}
+            {isCompleted ? meta.doneBtn : meta.markBtn}
           </button>
         </div>
 
@@ -1405,7 +1470,7 @@ function LessonPlayer({
               document.getElementById("lms-playlist")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
-            <span>📋 Pilih Video Lainnya {totalLessons ? `(${totalLessons} Video)` : ""} ↓</span>
+            <span>📋 Pilih Materi Lainnya {totalLessons ? `(${totalLessons} Materi)` : ""} ↓</span>
           </button>
         </div>
 
