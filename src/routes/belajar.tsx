@@ -1383,7 +1383,7 @@ function LessonPlayer({
     return url;
   };
 
-  // Convert PDF URL to safe anti-download viewer
+  // Convert PDF URL to safe anti-download viewer that renders on Android, iOS & Desktop
   const getPdfViewerUrl = (url: string) => {
     if (!url) return "";
     if (url.includes("drive.google.com")) {
@@ -1401,8 +1401,12 @@ function LessonPlayer({
     ) {
       return url;
     }
-    const separator = url.includes("#") ? "&" : "#";
-    return `${url}${separator}toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+
+    // Direct PDF URL (Supabase, CDN, Server):
+    // Android Chrome deliberately does not render raw PDF in iframes and shows a "Buka" download button.
+    // Using Google Docs Viewer HTML5 embed renders the actual pages on mobile without downloading.
+    const cleanUrl = url.split("#")[0];
+    return `https://docs.google.com/viewer?url=${encodeURIComponent(cleanUrl)}&embedded=true`;
   };
 
   const embedUrl = lesson.video_url ? getYoutubeEmbed(lesson.video_url) : null;
@@ -1490,6 +1494,8 @@ function LessonPlayer({
               className="lms-pdf-frame"
               loading="lazy"
             />
+            {/* Transparent blocker to absorb popout clicks */}
+            <div className="lms-pdf-frame-blocker" title="Mode Baca Eksklusif" />
           </div>
 
           <div className="lms-pdf-footer-note">
