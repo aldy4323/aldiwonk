@@ -1543,51 +1543,25 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       line-height: 1.6;
     }
 
-    /* DISCLAIMER */
-    .disclaimer-card {
-      background: rgba(10, 17, 40, 0.95);
-      border: 1.5px solid rgba(244, 63, 94, 0.35);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    .disclaimer-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: #ff859b;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-
-    .disclaimer-text {
-      font-size: 12.5px;
-      color: var(--ivory-muted);
-      line-height: 1.6;
-      margin-bottom: 10px;
-    }
-
-    .disclaimer-emergency {
-      font-size: 13px;
-      color: #ffccd5;
-      font-weight: 700;
-      line-height: 1.55;
-    }
-
-    .disclaimer-emergency a {
-      color: #fff;
-      text-decoration: underline;
-    }
-
-    /* FOOTER */
+    /* FOOTER & DISCLAIMER */
     footer {
       text-align: center;
-      padding: 20px 0 30px;
+      padding: 24px 0 34px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 13px;
       color: var(--ivory-dim);
+    }
+
+    .footer-disclaimer {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--ivory-dim);
+      opacity: 0.65;
+      line-height: 1.6;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
     }
 
     /* FLOATING MOBILE BAR DENGAN MINI TIMER */
@@ -3044,21 +3018,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </div>
     </div>
 
-    <!-- C11. DISCLAIMER MEDIS WAJIB -->
-    <div class="disclaimer-card">
-      <div class="disclaimer-badge">PENTING · ETIKA KLINIS</div>
-      <p class="disclaimer-text">
-        Ruang Terapi Mandiri adalah sarana edukasi dan pendampingan mandiri, bukan pengganti penanganan psikiatris medis, terapi klinis tatap muka, atau tindakan darurat. Hasil tiap individu bervariasi sesuai kesiapan batin.
-      </p>
-      <p class="disclaimer-emergency">
-        Bila Bunda memiliki pikiran menyakiti diri sendiri atau dalam situasi rumah yang membahayakan fisik, segera hubungi layanan darurat kesehatan jiwa di <a href="tel:119">119 ext 8</a> atau hubungi keluarga terdekat.
-      </p>
-    </div>
-
-    <!-- C12. FOOTER -->
+    <!-- C11. FOOTER -->
     <footer>
       <p><strong>Coach Aldi Wonk Aksan</strong>, Certified Clinical Hypnotherapist · Teman Move On</p>
       <p style="margin-top: 6px; font-size: 11.5px; opacity: 0.65;">© 2026 Ruang Terapi Mandiri. Seluruh hak cipta dilindungi undang-undang.</p>
+      <p class="footer-disclaimer">
+        <strong>Pemberitahuan:</strong> Ruang Terapi Mandiri adalah sarana edukasi dan pendampingan refleksi batin mandiri bersama Coach Aldi Wonk Aksan, bukan penanganan medis psikiatri klinis atau tindakan darurat. Program ini dirancang untuk mendampingi Bunda menemukan ketenangan dan menata batin secara mandiri.
+      </p>
     </footer>
 
   </div>
