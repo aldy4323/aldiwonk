@@ -1372,6 +1372,8 @@ function LessonPlayer({
   totalLessons?: number;
   memberName?: string;
 }) {
+  const [isReadingFullscreen, setIsReadingFullscreen] = useState(false);
+
   // Convert YouTube URL to embed format
   const getYoutubeEmbed = (url: string) => {
     if (!url) return null;
@@ -1472,34 +1474,101 @@ function LessonPlayer({
         </div>
       )}
 
-      {/* PDF / E-Book In-Page Reader (Anti-Download Protection) */}
+      {/* PDF / E-Book Overview Card & Fullscreen Reader Trigger */}
       {lesson.content_type === "pdf" && lesson.pdf_url && (
-        <div
-          className="lms-pdf-reader-wrap"
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <div className="lms-pdf-reader-header">
-            <span className="lms-pdf-header-title">
-              {meta.pdfBtnLabel ? meta.pdfBtnLabel : "📖 E-Book & Modul Panduan"}
-            </span>
-            <span className="lms-pdf-protection-badge">
-              🛡️ Mode Baca Eksklusif (Anti-Unduh Aktif)
-            </span>
+        <div className="lms-ebook-card" onContextMenu={(e) => e.preventDefault()}>
+          <div className="lms-ebook-card-inner">
+            <div className="lms-ebook-cover-art">
+              <span className="lms-ebook-art-icon">📖</span>
+              <span className="lms-ebook-art-sparkle">✨</span>
+            </div>
+            <div className="lms-ebook-card-content">
+              <div className="lms-ebook-badge-row">
+                <span className="lms-ebook-badge">
+                  {meta.pdfBtnLabel?.includes("E-Book") ? "📖 E-Book Panduan Eksklusif" : "📄 Lembar Panduan Praktis"}
+                </span>
+                <span className="lms-pdf-protection-badge">🛡️ Mode Anti-Unduh</span>
+              </div>
+              <h3 className="lms-ebook-title">{lesson.title}</h3>
+              <p className="lms-ebook-desc">
+                {lesson.description ||
+                  "Materi bacaan terarah yang disiapkan khusus untuk memandu proses pemulihan batin Bunda. Buka dalam mode layar penuh untuk kenyamanan membaca optimal."}
+              </p>
+              <div className="lms-ebook-actions">
+                <button
+                  type="button"
+                  id="lms-open-reader-btn"
+                  className="lms-btn-read-fullscreen"
+                  onClick={() => setIsReadingFullscreen(true)}
+                >
+                  <span>📖 Buka & Baca E-Book (Layar Penuh) ✨</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="lms-pdf-frame-container">
+          <div className="lms-pdf-footer-note">
+            💡 <em>Mode Layar Penuh dirancang agar tulisan lebih besar, jelas, dan nyaman dibaca di layar HP tanpa gangguan.</em>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Reader Modal Overlay */}
+      {isReadingFullscreen && lesson.content_type === "pdf" && lesson.pdf_url && (
+        <div
+          className="lms-fullscreen-reader-modal"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {/* Header Bar */}
+          <div className="lms-reader-header-bar">
+            <div className="lms-reader-header-info">
+              <span className="lms-reader-book-tag">📖 Mode Baca Khusus Member</span>
+              <h3 className="lms-reader-book-title">{lesson.title}</h3>
+            </div>
+            <div className="lms-reader-header-right">
+              <span className="lms-reader-member-pill">
+                🔒 Bunda {memberName || "Member"}
+              </span>
+              <button
+                type="button"
+                className="lms-reader-close-btn"
+                onClick={() => setIsReadingFullscreen(false)}
+                title="Tutup Mode Baca"
+              >
+                ✕ Selesai Membaca
+              </button>
+            </div>
+          </div>
+
+          {/* Document Viewer Frame */}
+          <div className="lms-reader-frame-body">
             <iframe
               src={getPdfViewerUrl(lesson.pdf_url)}
               title={lesson.title}
-              className="lms-pdf-frame"
+              className="lms-reader-iframe"
               loading="lazy"
             />
             {/* Transparent blocker to absorb popout clicks */}
             <div className="lms-pdf-frame-blocker" title="Mode Baca Eksklusif" />
           </div>
 
-          <div className="lms-pdf-footer-note">
-            💡 <em>Gunakan scroll / usap layar untuk membaca halaman berikutnya. Hak cipta materi dilindungi untuk Member Bunda {memberName || ""}.</em>
+          {/* Floating Bottom Bar (Easy exit & mark complete) */}
+          <div className="lms-reader-footer-bar">
+            <p className="lms-reader-footer-text">
+              ✨ <em>Sudah selesai membaca? Tutup mode baca untuk menandai materi ini selesai.</em>
+            </p>
+            <button
+              type="button"
+              className="lms-reader-finish-btn"
+              onClick={() => {
+                setIsReadingFullscreen(false);
+                if (!isCompleted) {
+                  onMarkComplete();
+                }
+              }}
+            >
+              {isCompleted ? "✕ Tutup Mode Baca" : "✅ Selesai Membaca & Tandai Selesai ✨"}
+            </button>
           </div>
         </div>
       )}

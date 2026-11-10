@@ -410,52 +410,6 @@ export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
         },
       ],
     },
-    {
-      id: "mod-1-3",
-      course_id: "course-inner-child",
-      title: "Bab 3: Menjadi Rumah Aman untuk Diri Sendiri (Re-Parenting)",
-      description: "Membangun kehangatan batin baru dan rutinitas pemulihan harian yang realistis.",
-      sort_order: 3,
-      is_published: true,
-      lessons: [
-        {
-          id: "les-3-1",
-          module_id: "mod-1-3",
-          course_id: "course-inner-child",
-          title: "Komunikasi Tenang: Berkata 'Tidak' Tanpa Rasa Bersalah",
-          description:
-            "Rumus komunikasi asertif yang melindungi energi bunda dari tuntutan lingkungan yang menguras batin.",
-          content_type: "video",
-          video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          video_duration_minutes: 21,
-          article_content: null,
-          pdf_url: null,
-          audio_url: null,
-          thumbnail_url: null,
-          is_preview: false,
-          is_published: true,
-          sort_order: 1,
-        },
-        {
-          id: "les-3-2",
-          module_id: "mod-1-3",
-          course_id: "course-inner-child",
-          title: "Audio Meditasi Malam: Menutup Hari dengan Kehangatan",
-          description:
-            "Lepaskan beban pikiran sebelum tidur. Biarkan tubuh dan pikiran bunda beristirahat dalam pelukan kasih sayang.",
-          content_type: "audio",
-          video_url: null,
-          video_duration_minutes: 15,
-          article_content: null,
-          pdf_url: null,
-          audio_url: "https://actions.google.com/sounds/v1/water/rain_on_roof.ogg",
-          thumbnail_url: null,
-          is_preview: false,
-          is_published: true,
-          sort_order: 2,
-        },
-      ],
-    },
   ],
   "course-relasi-keluarga": [
     {
@@ -955,7 +909,22 @@ export function getLocalModulesMap(): Record<string, LmsModule[]> {
       return initial;
     }
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    if (parsed && typeof parsed === "object") {
+      // Auto-purge removed default module mod-1-3
+      let changed = false;
+      for (const k in parsed) {
+        if (Array.isArray(parsed[k])) {
+          const beforeLen = parsed[k].length;
+          parsed[k] = parsed[k].filter((m: any) => m.id !== "mod-1-3");
+          if (parsed[k].length !== beforeLen) changed = true;
+        }
+      }
+      if (changed) {
+        localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(parsed));
+      }
+      return parsed;
+    }
+    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
   } catch {
     return JSON.parse(JSON.stringify(DEFAULT_MODULES));
   }
