@@ -5,6 +5,22 @@ const env = (import.meta.env || {}) as Record<string, string | undefined>;
 export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || "";
 export const ADMIN_PASSCODE = env["VITE_ADMIN_PASSCODE"] || "aldiwonk2026";
 
+export function formatPhoneForDisplay(phone: string): string {
+  if (!phone) return "0838-2438-1172";
+  const cleaned = phone.replace(/[^0-9]/g, "");
+  if (cleaned.startsWith("62")) {
+    const local = "0" + cleaned.slice(2);
+    if (local.length >= 11) {
+      return `${local.slice(0, 4)}-${local.slice(4, 8)}-${local.slice(8)}`;
+    }
+    return local;
+  }
+  if (cleaned.startsWith("0") && cleaned.length >= 11) {
+    return `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}-${cleaned.slice(8)}`;
+  }
+  return phone;
+}
+
 export function cleanWhatsappNumber(phone: string): string {
   if (!phone) return "";
   let cleaned = phone.trim().replace(/[^0-9]/g, "");

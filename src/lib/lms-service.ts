@@ -871,20 +871,27 @@ const LOCAL_COURSES_KEY = "lms_custom_courses";
 const LOCAL_MODULES_KEY = "lms_custom_modules";
 
 export function getLocalCourses(): LmsCourse[] {
+  const defaultList: LmsCourse[] = JSON.parse(JSON.stringify(DEFAULT_COURSES));
   if (typeof window === "undefined" || !window.localStorage) {
-    return JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    return defaultList;
   }
   try {
     const raw = localStorage.getItem(LOCAL_COURSES_KEY);
     if (!raw) {
-      const initial = JSON.parse(JSON.stringify(DEFAULT_COURSES));
-      localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(initial));
-      return initial;
+      localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(defaultList));
+      return defaultList;
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      // Merge: keep all default courses and update/add with parsed so updates never disappear
+      const map = new Map<string, LmsCourse>();
+      for (const c of defaultList) map.set(c.id, c);
+      for (const c of parsed) map.set(c.id, { ...map.get(c.id), ...c });
+      return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
+    }
+    return defaultList;
   } catch {
-    return JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    return defaultList;
   }
 }
 
@@ -892,41 +899,37 @@ export function saveLocalCourses(courses: LmsCourse[]): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
     localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(courses));
+    window.dispatchEvent(new CustomEvent("lms-courses-updated"));
   } catch (err) {
     console.warn("[LMS] Gagal menyimpan courses ke localStorage:", err);
   }
 }
 
 export function getLocalModulesMap(): Record<string, LmsModule[]> {
+  const defaultMap: Record<string, LmsModule[]> = JSON.parse(JSON.stringify(DEFAULT_MODULES));
   if (typeof window === "undefined" || !window.localStorage) {
-    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    return defaultMap;
   }
   try {
     const raw = localStorage.getItem(LOCAL_MODULES_KEY);
     if (!raw) {
-      const initial = JSON.parse(JSON.stringify(DEFAULT_MODULES));
-      localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(initial));
-      return initial;
+      localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(defaultMap));
+      return defaultMap;
     }
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object") {
-      // Auto-purge removed default module mod-1-3
-      let changed = false;
-      for (const k in parsed) {
-        if (Array.isArray(parsed[k])) {
-          const beforeLen = parsed[k].length;
-          parsed[k] = parsed[k].filter((m: any) => m.id !== "mod-1-3");
-          if (parsed[k].length !== beforeLen) changed = true;
+      // Merge defaultMap with parsed modules
+      const merged: Record<string, LmsModule[]> = { ...defaultMap };
+      for (const courseId in parsed) {
+        if (Array.isArray(parsed[courseId])) {
+          merged[courseId] = parsed[courseId].filter((m: any) => m.id !== "mod-1-3");
         }
       }
-      if (changed) {
-        localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(parsed));
-      }
-      return parsed;
+      return merged;
     }
-    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    return defaultMap;
   } catch {
-    return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    return defaultMap;
   }
 }
 
@@ -934,6 +937,7 @@ export function saveLocalModules(modulesMap: Record<string, LmsModule[]>): void 
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
     localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(modulesMap));
+    window.dispatchEvent(new CustomEvent("lms-courses-updated"));
   } catch (err) {
     console.warn("[LMS] Gagal menyimpan modules ke localStorage:", err);
   }

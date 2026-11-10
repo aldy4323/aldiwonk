@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   getLmsSession,
   setLmsSession,
@@ -20,6 +20,7 @@ import {
   type LmsProgress,
   type MemberInfo,
 } from "../lib/lms-service";
+import { getActiveWhatsappNumber, formatPhoneForDisplay } from "../lib/site";
 
 export const Route = createFileRoute("/belajar")({
   component: LmsPortal,
@@ -32,6 +33,7 @@ function LmsPortal() {
   const [session, setSession] = useState(() => getLmsSession());
   const [memberInfo, setMemberInfo] = useState<MemberInfo | null>(null);
   const [view, setView] = useState<"login" | "dashboard" | "course">("login");
+  const [allCourses, setAllCourses] = useState<LmsCourse[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<LmsCourse | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<LmsLesson | null>(null);
 
@@ -42,6 +44,28 @@ function LmsPortal() {
     setSelectedCourse(null);
     setSelectedLesson(null);
     setView("login");
+  }, []);
+
+  // Listen to course updates from Admin panel or other tabs
+  useEffect(() => {
+    const handleCoursesUpdated = () => {
+      getPublishedCourses().then((courses) => {
+        if (courses && courses.length > 0) {
+          setAllCourses(courses);
+          setSelectedCourse((prev) => {
+            if (!prev) return courses[0] || null;
+            const updated = courses.find((c) => c.id === prev.id || c.slug === prev.slug);
+            return updated || prev || null;
+          });
+        }
+      });
+    };
+    window.addEventListener("lms-courses-updated", handleCoursesUpdated);
+    window.addEventListener("storage", handleCoursesUpdated);
+    return () => {
+      window.removeEventListener("lms-courses-updated", handleCoursesUpdated);
+      window.removeEventListener("storage", handleCoursesUpdated);
+    };
   }, []);
 
   useEffect(() => {
@@ -83,12 +107,22 @@ function LmsPortal() {
         }
       });
 
-      // Direct-to-Content: Otomatis buka materi utama Bunda jika belum ada kelas aktif
+      // Direct-to-Content: Otomatis buka materi kelas terakhir atau kelas utama
       getPublishedCourses().then((courses) => {
         if (courses && courses.length > 0) {
-          const target = isFree
-            ? courses.find((c) => c.access_tier === "free") || courses[0]
-            : courses.find((c) => c.access_tier === "vip") || courses[0];
+          setAllCourses(courses);
+          const savedCourseId =
+            typeof window !== "undefined"
+              ? localStorage.getItem("lms_last_active_course_id")
+              : null;
+          const savedCourse = savedCourseId
+            ? courses.find((c) => c.id === savedCourseId || c.slug === savedCourseId)
+            : null;
+          const target =
+            savedCourse ||
+            (isFree
+              ? courses.find((c) => c.access_tier === "free") || courses[0]
+              : courses.find((c) => c.access_tier === "vip") || courses[0]);
           if (target) {
             setSelectedCourse((prev) => prev || target);
             setView((prev) => (prev === "login" ? "course" : prev));
@@ -111,10 +145,20 @@ function LmsPortal() {
       try {
         const courses = await getPublishedCourses();
         if (courses && courses.length > 0) {
+          setAllCourses(courses);
           const isFree = info.tier === "free" || info.status === "free_prospect";
-          const target = isFree
-            ? courses.find((c) => c.access_tier === "free") || courses[0]
-            : courses.find((c) => c.access_tier === "vip") || courses[0];
+          const savedCourseId =
+            typeof window !== "undefined"
+              ? localStorage.getItem("lms_last_active_course_id")
+              : null;
+          const savedCourse = savedCourseId
+            ? courses.find((c) => c.id === savedCourseId || c.slug === savedCourseId)
+            : null;
+          const target =
+            savedCourse ||
+            (isFree
+              ? courses.find((c) => c.access_tier === "free") || courses[0]
+              : courses.find((c) => c.access_tier === "vip") || courses[0]);
           if (target) {
             setSelectedCourse(target);
             setSelectedLesson(null);
@@ -131,6 +175,9 @@ function LmsPortal() {
   );
 
   const handleOpenCourse = useCallback((course: LmsCourse) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lms_last_active_course_id", course.id);
+    }
     setSelectedCourse(course);
     setSelectedLesson(null);
     setView("course");
@@ -138,8 +185,6 @@ function LmsPortal() {
 
   const handleBackToDashboard = useCallback(() => {
     setView("dashboard");
-    setSelectedCourse(null);
-    setSelectedLesson(null);
   }, []);
 
   const isFreeUser = useMemo(() => {
@@ -167,11 +212,13 @@ function LmsPortal() {
       {view === "course" && selectedCourse && session && (
         <LmsCourseView
           course={selectedCourse}
+          allCourses={allCourses}
           phoneNumber={session.phone_number}
           memberName={session.member_name}
           isFreeUser={isFreeUser}
           selectedLesson={selectedLesson}
           onSelectLesson={setSelectedLesson}
+          onSwitchCourse={handleOpenCourse}
           onBack={handleBackToDashboard}
           onLogout={handleLogout}
         />
@@ -1058,28 +1105,45 @@ function getLessonMeta(lesson: LmsLesson): LessonMeta {
 // ══════════════════════════════════════════════
 interface CourseViewProps {
   course: LmsCourse;
+  allCourses?: LmsCourse[];
   phoneNumber: string;
   memberName: string;
   isFreeUser: boolean;
   selectedLesson: LmsLesson | null;
   onSelectLesson: (lesson: LmsLesson) => void;
+  onSwitchCourse?: (course: LmsCourse) => void;
   onBack: () => void;
   onLogout: () => void;
 }
 
 function LmsCourseView({
   course,
+  allCourses = [],
   phoneNumber,
   memberName,
   isFreeUser,
   selectedLesson,
   onSelectLesson,
+  onSwitchCourse,
   onBack,
   onLogout,
 }: CourseViewProps) {
   const [modules, setModules] = useState<LmsModule[]>([]);
   const [progress, setProgress] = useState<LmsProgress[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentLesson, setCurrentLesson] = useState<LmsLesson | null>(selectedLesson);
+
+  // Modals state
+  const [showSosModal, setShowSosModal] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [showCourseDropdown, setShowCourseDropdown] = useState(false);
+
+  const rawActiveWa = getActiveWhatsappNumber() || "6283824381172";
+  const formattedPhone = formatPhoneForDisplay(rawActiveWa);
+
+  const waTemanSiagaUrl = `https://wa.me/${rawActiveWa}?text=${encodeURIComponent(
+    `Halo Mas Aldi / Teman Siaga, saya Bunda ${memberName || "Member"} sedang belajar di materi "${course.title}". Saya butuh teman cerita & bimbingan batin...`
+  )}`;
 
   const isCourseVip = course.access_tier === "vip" || course.id !== "course-starter-kit";
 
@@ -1089,19 +1153,30 @@ function LmsCourseView({
       ([mods, prog]) => {
         setModules(mods);
         setProgress(prog);
-        // Otomatis pilih materi pertama yang belum selesai, atau materi pertama
         const allLessons = mods.flatMap((m) => m.lessons || []);
         const firstIncomplete = allLessons.find(
           (l) => !prog.some((p) => p.lesson_id === l.id && p.is_completed),
         );
-        const toSelect = firstIncomplete || allLessons[0];
-        if (!selectedLesson && toSelect) {
+        const toSelect = firstIncomplete || allLessons[0] || null;
+        setCurrentLesson((prev) => {
+          if (prev && allLessons.some((l) => l.id === prev.id)) {
+            return prev;
+          }
+          return toSelect;
+        });
+        if (toSelect && !selectedLesson) {
           onSelectLesson(toSelect);
         }
         setLoading(false);
       },
     );
   }, [course.id]);
+
+  useEffect(() => {
+    if (selectedLesson) {
+      setCurrentLesson(selectedLesson);
+    }
+  }, [selectedLesson]);
 
   const totalLessons = modules.reduce((a, m) => a + (m.lessons?.length || 0), 0);
   const completedLessons = progress.filter((p) => p.is_completed).length;
@@ -1117,15 +1192,18 @@ function LmsCourseView({
     return !lesson.is_preview; // If not preview, it's locked for free users
   };
 
-  const handleMarkComplete = async () => {
-    if (!selectedLesson) return;
-    const result = await markLessonComplete(phoneNumber, selectedLesson.id, course.id);
+  const activeLesson = currentLesson || selectedLesson || modules[0]?.lessons?.[0] || null;
+
+  const handleMarkComplete = async (lessonId?: string) => {
+    const targetId = lessonId || activeLesson?.id;
+    if (!targetId) return;
+    const result = await markLessonComplete(phoneNumber, targetId, course.id);
     if (result.success) {
       setProgress((prev) => {
-        const existing = prev.find((p) => p.lesson_id === selectedLesson.id);
+        const existing = prev.find((p) => p.lesson_id === targetId);
         if (existing) {
           return prev.map((p) =>
-            p.lesson_id === selectedLesson.id
+            p.lesson_id === targetId
               ? { ...p, is_completed: true, completed_at: new Date().toISOString() }
               : p,
           );
@@ -1135,7 +1213,7 @@ function LmsCourseView({
           {
             id: crypto.randomUUID(),
             phone_number: phoneNumber,
-            lesson_id: selectedLesson.id,
+            lesson_id: targetId,
             course_id: course.id,
             is_completed: true,
             completed_at: new Date().toISOString(),
@@ -1147,19 +1225,89 @@ function LmsCourseView({
     }
   };
 
-  const selectedIsLocked = selectedLesson ? isLessonLocked(selectedLesson) : false;
+  const selectedIsLocked = activeLesson ? isLessonLocked(activeLesson) : false;
   const selectedIsPreview =
-    isFreeUser && isCourseVip && selectedLesson ? selectedLesson.is_preview : false;
+    isFreeUser && isCourseVip && activeLesson ? activeLesson.is_preview : false;
 
   return (
     <div className="lms-course-view">
-      {/* Top Nav */}
+      {/* Top Nav: Bersih, Lega, Ramah Batin */}
       <nav className="lms-course-nav">
-        <button className="lms-btn-ghost" onClick={onBack} id="lms-back-btn">
-          ← Semua Kelas
-        </button>
+        {/* Kiri: Dropdown Kelas Tunggal yang Tenang */}
+        <div className="lms-course-nav-left">
+          <div className="lms-nav-course-dropdown-wrap">
+            <button
+              type="button"
+              className="lms-nav-course-select-btn"
+              onClick={() => setShowCourseDropdown((prev) => !prev)}
+              title="Sentuh untuk memilih kelas lain"
+            >
+              <span className="lms-course-flower">🌸</span>
+              <span className="lms-switcher-course-name">{course.title}</span>
+              <span className="lms-switcher-icon">{showCourseDropdown ? "▲" : "▼"}</span>
+            </button>
+
+            {showCourseDropdown && (
+              <div className="lms-nav-course-menu">
+                <div className="lms-nav-course-menu-header">
+                  <span>🌸 Pilihan Kelas Bunda</span>
+                  <button
+                    type="button"
+                    className="lms-menu-close-btn"
+                    onClick={() => setShowCourseDropdown(false)}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="lms-nav-course-list">
+                  {allCourses.map((c) => {
+                    const isCurrent = c.id === course.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`lms-nav-course-item ${isCurrent ? "active" : ""}`}
+                        onClick={() => {
+                          onSwitchCourse?.(c);
+                          setShowCourseDropdown(false);
+                        }}
+                      >
+                        <div className="lms-nav-item-top">
+                          <span className="lms-nav-item-title">{c.title}</span>
+                          {isCurrent && <span className="lms-nav-active-tag">Sedang Dipelajari</span>}
+                          {c.access_tier === "free" && !isCurrent && (
+                            <span className="lms-nav-free-tag">Gratis</span>
+                          )}
+                          {c.access_tier === "vip" && !isCurrent && (
+                            <span className="lms-nav-vip-tag">VIP</span>
+                          )}
+                        </div>
+                        <span className="lms-nav-item-meta">
+                          {c.total_modules} Modul • {c.total_duration_minutes || "—"} Menit
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="p-2 border-t border-stone-100 bg-stone-50/50">
+                  <button
+                    type="button"
+                    className="w-full text-left text-xs text-stone-600 hover:text-stone-900 px-2 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                    onClick={() => {
+                      setShowCourseDropdown(false);
+                      onBack();
+                    }}
+                  >
+                    <span>← Kembali ke Semua Kelas (Dashboard)</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Tengah: Indikator Selesai */}
         <div className="lms-course-nav-center">
-          <span className="lms-course-nav-title">{course.title}</span>
           <div className="lms-progress-pill">
             <div className="lms-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
@@ -1167,10 +1315,34 @@ function LmsCourseView({
             {completedLessons}/{totalLessons} materi selesai
           </span>
         </div>
+
+        {/* Kanan: Hanya 2 Tombol Bantuan Lembut + Profil */}
         <div className="lms-course-nav-right">
+          {/* S.O.S Panik (Warm Rose Soft Pill) */}
+          <button
+            type="button"
+            className="lms-nav-sos-btn"
+            onClick={() => setShowSosModal(true)}
+            title="Latihan Pernapasan Terpandu & Audio Penenang Darurat"
+          >
+            <span className="lms-sos-pulse-dot" />
+            <span>🚨 S.O.S Panik</span>
+          </button>
+
+          {/* Teman Siaga WA (Sage Green Calm Pill) */}
+          <a
+            href={waTemanSiagaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lms-nav-wa-btn"
+            title={`Chat Teman Siaga WA: ${formattedPhone}`}
+          >
+            <span>💬 Teman Siaga</span>
+          </a>
+
           {isFreeUser && (
             <a href="/#pricing" className="lms-nav-upgrade-pill hidden sm:inline-flex">
-              ⭐ Upgrade VIP
+              ⭐ VIP
             </a>
           )}
           <div className="lms-avatar lms-avatar-sm" title={memberName}>{memberName[0]?.toUpperCase()}</div>
@@ -1184,30 +1356,30 @@ function LmsCourseView({
         </div>
       </nav>
 
-      {/* Main Layout: Video Player FIRST (Atas pada HP), Playlist di bawahnya */}
+      {/* Main Layout: Video Player Utama & Daftar Materi */}
       <div className="lms-course-layout">
-        {/* 1. Area Pemutar Video Utama */}
+        {/* 1. Area Pemutar Video Utama (Langsung Tampil On-Point) */}
         <main className="lms-content-area" id="lms-player-view">
-          {!selectedLesson ? (
+          {!activeLesson ? (
             <div className="lms-content-empty">
               <span>🌸</span>
               <p>Sedang menyiapkan ruang tenang Bunda...</p>
             </div>
           ) : selectedIsLocked ? (
-            <LockedLessonTeaser lesson={selectedLesson} course={course} />
+            <LockedLessonTeaser lesson={activeLesson} course={course} />
           ) : (
             <LessonPlayer
-              lesson={selectedLesson}
-              isCompleted={isCompleted(selectedLesson.id)}
+              lesson={activeLesson}
+              isCompleted={isCompleted(activeLesson.id)}
               isPreview={selectedIsPreview}
-              onMarkComplete={handleMarkComplete}
+              onMarkComplete={() => handleMarkComplete(activeLesson.id)}
               totalLessons={totalLessons}
               memberName={memberName}
             />
           )}
         </main>
 
-        {/* 2. Daftar Materi (Di bawah konten di HP, di sidebar pada Desktop) */}
+        {/* 2. Daftar Materi (Fokus Playlist Bersih) */}
         <aside className="lms-sidebar" id="lms-playlist">
           <div className="lms-sidebar-header">
             <div>
@@ -1231,7 +1403,7 @@ function LmsCourseView({
                   <div className="lms-sidebar-lessons">
                     {(mod.lessons || []).map((lesson) => {
                       const done = isCompleted(lesson.id);
-                      const active = selectedLesson?.id === lesson.id;
+                      const active = activeLesson?.id === lesson.id;
                       const locked = isLessonLocked(lesson);
                       const meta = getLessonMeta(lesson);
 
@@ -1245,6 +1417,7 @@ function LmsCourseView({
                             locked ? "lms-lesson-locked-sidebar" : ""
                           }`}
                           onClick={() => {
+                            setCurrentLesson(lesson);
                             onSelectLesson(lesson);
                             if (typeof window !== "undefined" && window.innerWidth <= 900) {
                               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1271,7 +1444,710 @@ function LmsCourseView({
               ))}
             </div>
           )}
+
+          {/* Kotak Bantuan Lembut Terpadu di Bawah Playlist */}
+          <div className="lms-sidebar-care-card">
+            <div className="lms-care-header">
+              <span className="lms-care-icon">🕊️</span>
+              <div>
+                <h5 className="lms-care-title">Ruang Teman Siaga Bunda</h5>
+                <span className="lms-care-sub">WA: {formattedPhone}</span>
+              </div>
+            </div>
+            <p className="lms-care-desc">
+              Sedang merasa sesak atau butuh didengarkan tanpa penghakiman? Kami siap menemani batin Bunda.
+            </p>
+            <div className="lms-care-actions">
+              <a
+                href={waTemanSiagaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lms-care-wa-btn"
+              >
+                <span>💬 WhatsApp Teman Siaga</span>
+              </a>
+              <button
+                type="button"
+                className="lms-care-ai-btn"
+                onClick={() => setShowAiModal(true)}
+              >
+                <span>🔍 AI Penggali Akar Luka</span>
+              </button>
+            </div>
+          </div>
         </aside>
+      </div>
+
+      {/* Modal Dialogs */}
+      {showSosModal && (
+        <SosPanicModal
+          isOpen={showSosModal}
+          onClose={() => setShowSosModal(false)}
+          memberName={memberName}
+          waNumber={rawActiveWa}
+        />
+      )}
+
+      {showAiModal && (
+        <AiRootCauseModal
+          isOpen={showAiModal}
+          onClose={() => setShowAiModal(false)}
+          memberName={memberName}
+          waNumber={rawActiveWa}
+        />
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════
+// FITUR S.O.S PANIK MENYERANG & TERAPI PERNAPASAN
+// ══════════════════════════════════════════════
+
+const SOS_AUDIO_TRACKS = [
+  {
+    id: "overthinking",
+    title: "🎧 Audio Hipnoterapi Sering Overthinking (Coach Aldi)",
+    desc: "Panduan relaksasi hipnoterapi untuk menenangkan lonjakan hormon stres malam hari",
+    url: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
+  },
+  {
+    id: "water",
+    title: "🌊 Suara Aliran Air & Burung Hening",
+    desc: "Frekuensi suara alam yang merangsang saraf parasimpatis agar detak jantung mereda",
+    url: "https://actions.google.com/sounds/v1/water/gentle_stream_and_birds.ogg",
+  },
+  {
+    id: "rain",
+    title: "🌧️ Gemuruh Hujan Lembut Penenang Jiwa",
+    desc: "Derau putih (white noise) alami yang meredam pemicu kecemasan dan sesak batin",
+    url: "https://actions.google.com/sounds/v1/weather/rain_heavy_loud.ogg",
+  },
+];
+
+interface SosModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  memberName?: string;
+  waNumber: string;
+}
+
+function SosPanicModal({ isOpen, onClose, memberName, waNumber }: SosModalProps) {
+  const [technique, setTechnique] = useState<"426" | "478" | "box">("426");
+  const [phase, setPhase] = useState<"inhale" | "hold" | "exhale" | "holdAfter">("inhale");
+  const [secondsLeft, setSecondsLeft] = useState(4);
+  const [cyclesCompleted, setCyclesCompleted] = useState(0);
+  const [isBreathingActive, setIsBreathingActive] = useState(true);
+
+  const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [activeTab, setActiveTab] = useState<"breath" | "grounding">("breath");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const config = useMemo(() => {
+    if (technique === "478") return { inhale: 4, hold: 7, exhale: 8, holdAfter: 0 };
+    if (technique === "box") return { inhale: 4, hold: 4, exhale: 4, holdAfter: 4 };
+    return { inhale: 4, hold: 2, exhale: 6, holdAfter: 0 };
+  }, [technique]);
+
+  // Reset phase when technique changes
+  useEffect(() => {
+    setPhase("inhale");
+    setSecondsLeft(config.inhale);
+  }, [config]);
+
+  // Breathing timer
+  useEffect(() => {
+    if (!isBreathingActive || !isOpen) return;
+
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev > 1) return prev - 1;
+
+        if (phase === "inhale") {
+          setPhase("hold");
+          return config.hold;
+        } else if (phase === "hold") {
+          setPhase("exhale");
+          return config.exhale;
+        } else if (phase === "exhale") {
+          if (config.holdAfter > 0) {
+            setPhase("holdAfter");
+            return config.holdAfter;
+          } else {
+            setPhase("inhale");
+            setCyclesCompleted((c) => c + 1);
+            return config.inhale;
+          }
+        } else {
+          setPhase("inhale");
+          setCyclesCompleted((c) => c + 1);
+          return config.inhale;
+        }
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isBreathingActive, phase, config, isOpen]);
+
+  // Toggle audio
+  const toggleAudio = () => {
+    if (!audioRef.current) return;
+    if (isAudioPlaying) {
+      audioRef.current.pause();
+      setIsAudioPlaying(false);
+    } else {
+      audioRef.current
+        .play()
+        .then(() => setIsAudioPlaying(true))
+        .catch(() => {});
+    }
+  };
+
+  const handleTrackChange = (idx: number) => {
+    setSelectedTrackIndex(idx);
+    const targetTrack = SOS_AUDIO_TRACKS[idx];
+    if (audioRef.current && targetTrack) {
+      audioRef.current.src = targetTrack.url;
+      audioRef.current.load();
+      if (isAudioPlaying) {
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  };
+
+  // Close audio when modal closed
+  const handleModalClose = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      setIsAudioPlaying(false);
+    }
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  const waSosUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    `🚨 DARURAT S.O.S PANIK: Halo Teman Siaga Coach Aldi, saya Bunda ${memberName || "Member"} sedang mengalami serangan panik / sesak dada hebat saat ini. Mohon pendampingan segera.`
+  )}`;
+
+  const formattedPhone = formatPhoneForDisplay(waNumber);
+
+  return (
+    <div className="lms-sos-modal-backdrop" onClick={handleModalClose}>
+      <div className="lms-sos-modal-card" onClick={(e) => e.stopPropagation()}>
+        {/* Hidden Audio Element */}
+        <audio
+          ref={audioRef}
+          src={SOS_AUDIO_TRACKS[selectedTrackIndex]?.url || ""}
+          loop
+          preload="auto"
+          onEnded={() => setIsAudioPlaying(false)}
+        />
+
+        {/* Header */}
+        <div className="lms-sos-header">
+          <div className="lms-sos-header-left">
+            <span className="lms-sos-badge">
+              <span className="lms-sos-pulse-dot" /> Ruang Tenang Darurat S.O.S
+            </span>
+            <h2 className="lms-sos-title">Bunda, Tarik Napas Pelan... Bunda Aman</h2>
+            <p className="lms-sos-sub">
+              Malam ini Bunda tidak perlu menyelesaikan apa pun. Detak jantung kencang dan gemetar ini adalah cara tubuh membuang hormon stres. Biarkan tubuhmu tenang lapis demi lapis.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="lms-sos-close-btn"
+            onClick={handleModalClose}
+            title="Tutup Ruang Darurat"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Tab switch */}
+        <div className="lms-sos-tabs">
+          <button
+            type="button"
+            className={`lms-sos-tab-btn ${activeTab === "breath" ? "active" : ""}`}
+            onClick={() => setActiveTab("breath")}
+          >
+            <span>🌬️ Latihan Napas Vagus</span>
+          </button>
+          <button
+            type="button"
+            className={`lms-sos-tab-btn ${activeTab === "grounding" ? "active" : ""}`}
+            onClick={() => setActiveTab("grounding")}
+          >
+            <span>⚓ 5-4-3-2-1 Grounding</span>
+          </button>
+        </div>
+
+        {/* Tab 1: Breathing Therapy */}
+        {activeTab === "breath" && (
+          <div className="lms-sos-breath-section">
+            {/* Technique Selector */}
+            <div className="lms-breath-technique-selector">
+              <button
+                type="button"
+                className={`lms-technique-chip ${technique === "426" ? "active" : ""}`}
+                onClick={() => setTechnique("426")}
+              >
+                <strong>4-2-6</strong> Pelepas Adrenalin & Sesak
+              </button>
+              <button
+                type="button"
+                className={`lms-technique-chip ${technique === "478" ? "active" : ""}`}
+                onClick={() => setTechnique("478")}
+              >
+                <strong>4-7-8</strong> Penenang Saraf & Susah Tidur
+              </button>
+              <button
+                type="button"
+                className={`lms-technique-chip ${technique === "box" ? "active" : ""}`}
+                onClick={() => setTechnique("box")}
+              >
+                <strong>Box 4-4-4-4</strong> Keseimbangan Mental
+              </button>
+            </div>
+
+            {/* Visual Breathing Halo Circle */}
+            <div className="lms-breath-circle-container">
+              <div className={`lms-breath-halo ${phase}`}>
+                <div className="lms-breath-halo-inner">
+                  <div className="lms-breath-counter">{secondsLeft}</div>
+                  <div className="lms-breath-phase-name">
+                    {phase === "inhale" && "Tarik Napas"}
+                    {phase === "hold" && "Tahan"}
+                    {phase === "exhale" && "Hembuskan"}
+                    {phase === "holdAfter" && "Tahan Kosong"}
+                  </div>
+                </div>
+              </div>
+
+              {/* Dynamic Guidance Message */}
+              <div className="lms-breath-guidance-text">
+                {phase === "inhale" && (
+                  <p>
+                    🌿 <strong>Tarik napas perlahan lewat hidung...</strong> Rasakan udara sejuk mengisi rongga perut & dadamu.
+                  </p>
+                )}
+                {phase === "hold" && (
+                  <p>
+                    ✨ <strong>Tahan sebentar dalam keheningan...</strong> Rasakan tubuhmu mulai merasakan kembali rasa aman.
+                  </p>
+                )}
+                {phase === "exhale" && (
+                  <p>
+                    🕊️ <strong>Hembuskan panjang lewat mulut...</strong> Lepaskan semua sesak, gemetar, dan beban di pundakmu sampai tuntas.
+                  </p>
+                )}
+                {phase === "holdAfter" && (
+                  <p>
+                    🤍 <strong>Diam dalam rasa tenang...</strong> Batinmu perlahan kembali ke titik seimbang.
+                  </p>
+                )}
+              </div>
+
+              {/* Controls & Cycle Tracker */}
+              <div className="lms-breath-controls-row">
+                <button
+                  type="button"
+                  className="lms-btn-breath-toggle"
+                  onClick={() => setIsBreathingActive((prev) => !prev)}
+                >
+                  {isBreathingActive ? "⏸ Jeda Napas" : "▶ Lanjutkan Napas"}
+                </button>
+                <div className="lms-breath-cycle-badge">
+                  <span>Siklus Selesai: <strong>{cyclesCompleted}</strong> kali</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Audio Therapy Player Box */}
+            <div className="lms-sos-audio-box">
+              <div className="lms-audio-box-header">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🎵</span>
+                  <div>
+                    <h4 className="text-sm font-bold text-stone-100">
+                      Audio Terapi Pengiring Relaksasi
+                    </h4>
+                    <p className="text-xs text-stone-400">
+                      {SOS_AUDIO_TRACKS[selectedTrackIndex]?.title || ""}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={`lms-audio-play-pill ${isAudioPlaying ? "playing" : ""}`}
+                  onClick={toggleAudio}
+                >
+                  <span>{isAudioPlaying ? "⏸ Matikan Audio" : "▶ Putar Audio Penenang"}</span>
+                </button>
+              </div>
+
+              <div className="lms-audio-tracks-pills">
+                {SOS_AUDIO_TRACKS.map((t, idx) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`lms-audio-track-pill ${selectedTrackIndex === idx ? "active" : ""}`}
+                    onClick={() => handleTrackChange(idx)}
+                  >
+                    <span>{t.title.split("(")[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Grounding 5-4-3-2-1 */}
+        {activeTab === "grounding" && (
+          <div className="lms-sos-grounding-section">
+            <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-700/60 text-xs text-stone-300 mb-4 leading-relaxed">
+              💡 <em>Teknik ini langsung memutus rantai 'Overthinking' dengan memindahkan perhatian otak kembali ke panca indera saat ini.</em>
+            </div>
+            <div className="space-y-3">
+              <div className="lms-grounding-card">
+                <span className="lms-grounding-num">5</span>
+                <div>
+                  <h4 className="font-bold text-stone-100 text-sm">Lihat 5 Benda di Sekitarmu</h4>
+                  <p className="text-xs text-stone-300">Sebutkan dalam hati 5 benda yang terlihat (motif selimut, sudut pintu, warna lampu, gantungan baju, jam dinding).</p>
+                </div>
+              </div>
+              <div className="lms-grounding-card">
+                <span className="lms-grounding-num">4</span>
+                <div>
+                  <h4 className="font-bold text-stone-100 text-sm">Sentuh 4 Hal pada Tubuh / Ruangan</h4>
+                  <p className="text-xs text-stone-300">Rasakan tekstur sprei kasur, kehangatan telapak tanganmu sendiri, kelembutan bantal, atau hembusan udara.</p>
+                </div>
+              </div>
+              <div className="lms-grounding-card">
+                <span className="lms-grounding-num">3</span>
+                <div>
+                  <h4 className="font-bold text-stone-100 text-sm">Dengarkan 3 Suara yang Ada</h4>
+                  <p className="text-xs text-stone-300">Dengarkan audio penenang, hembusan napasmu sendiri, atau dengung kipas angin / suara malam.</p>
+                </div>
+              </div>
+              <div className="lms-grounding-card">
+                <span className="lms-grounding-num">2</span>
+                <div>
+                  <h4 className="font-bold text-stone-100 text-sm">Cium 2 Aroma di Udara</h4>
+                  <p className="text-xs text-stone-300">Hirup aroma bantal tempat tidur Bunda atau minyak aroma terapi jika ada.</p>
+                </div>
+              </div>
+              <div className="lms-grounding-card">
+                <span className="lms-grounding-num">1</span>
+                <div>
+                  <h4 className="font-bold text-stone-100 text-sm">Katakan 1 Kalimat Kasih untuk Dirimu</h4>
+                  <p className="text-xs text-stone-300 italic">"Aku aman sekarang. Aku tidak sendirian. Malam ini aku memilih memeluk diriku."</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Emergency Hotline Footer */}
+        <div className="lms-sos-footer">
+          <div className="lms-sos-footer-info">
+            <span className="text-xs text-stone-400">Masih merasa sesak atau butuh pendampingan langsung?</span>
+            <div className="text-xs font-semibold text-emerald-400">
+              WhatsApp Teman Siaga Aktif: <strong>{formattedPhone}</strong>
+            </div>
+          </div>
+          <a
+            href={waSosUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lms-btn-sos-wa"
+          >
+            <span>💬 Chat Darurat Teman Siaga WA</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════
+// FITUR AI PENGGALI AKAR LUKA BATIN
+// ══════════════════════════════════════════════
+
+interface AiModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  memberName?: string;
+  waNumber: string;
+}
+
+const ROOT_CAUSE_QUESTIONS = {
+  emotions: [
+    {
+      id: "sesak",
+      label: "Dada sesak, gemetar, atau cemas tiba-tiba",
+      icon: "💔",
+      desc: "Muncul reaksi fisik seperti panik tanpa alasan yang jelas",
+    },
+    {
+      id: "diabaikan",
+      label: "Takut diabaikan & merasa tidak berharga bagi pasangan",
+      icon: "🥀",
+      desc: "Merasa sangat rapuh jika pesan tidak dibalas atau pasangan dingin",
+    },
+    {
+      id: "marah",
+      label: "Amarah mendadak meledak pada hal-hal kecil",
+      icon: "⚡",
+      desc: "Sering tersulut emosi pada anak atau suami lalu menyesal hebat",
+    },
+    {
+      id: "momguilt",
+      label: "Mom Guilt: Merasa bersalah & bukan ibu yang baik",
+      icon: "🥺",
+      desc: "Selalu menuntut diri sempurna dan merasa gagal saat lelah",
+    },
+    {
+      id: "hampa",
+      label: "Mati rasa, hampa & capek menanggung semuanya sendirian",
+      icon: "🌧️",
+      desc: "Merasa tidak ada tempat bersandar dan harus selalu kuat",
+    },
+  ],
+  triggers: [
+    {
+      id: "kecil",
+      label: "Masa Kecil: Sering dibanding-bandingkan & dituntut serba bisa",
+      desc: "Hanya dipuji saat berprestasi atau menurut, jarang dipeluk apa adanya",
+    },
+    {
+      id: "ditinggal",
+      label: "Masa Lalu: Pernah diabaikan atau ditinggalkan orang terpercaya",
+      desc: "Pengalaman perpisahan atau penolakan yang membekas kuat di ingatan",
+    },
+    {
+      id: "khianat",
+      label: "Relasi: Mengalami kebohongan atau pengkhianatan pasangan",
+      desc: "Kehilangan rasa percaya dan merasa fondasi hidup runtuh seketika",
+    },
+    {
+      id: "ibu",
+      label: "Peran Rumah Tangga: Kehilangan identitas diri & berjuang sendiri",
+      desc: "Beban domestik yang berat tanpa apresiasi emosional yang hangat",
+    },
+  ],
+};
+
+function AiRootCauseModal({ isOpen, onClose, memberName, waNumber }: AiModalProps) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [selectedEmotion, setSelectedEmotion] = useState<string>("sesak");
+  const [selectedTrigger, setSelectedTrigger] = useState<string>("kecil");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleStartAnalysis = () => {
+    setIsAnalyzing(true);
+    setTimeout(() => {
+      setIsAnalyzing(false);
+      setStep(3);
+    }, 1200);
+  };
+
+  const getAnalysisResult = () => {
+    if (selectedEmotion === "diabaikan" || selectedTrigger === "ditinggal") {
+      return {
+        tag: "Trauma Pengabaian (Abandonment Wound)",
+        innerChildVoice: '"Tolong jangan tinggalkan aku... Aku takut sendirian di kegelapan."',
+        explanation:
+          "Bunda yang terkasih, reaksi cemas dan sesak saat pasangan bersikap dingin bukan karena Bunda berlebihan, melainkan karena alarm 'Abandonment Trauma' di alam bawah sadar Bunda menyala. Saat kecil atau di masa lalu, Bunda pernah merasa sendirian tanpa perlindungan, sehingga saat ini batin Bunda selalu siaga memindai tanda-tanda penolakan.",
+        affirmation:
+          "Bunda yang dewasa kini ada di sini untuk memeluk anak kecil di dalam dirimu. Bunda aman sekarang. Bunda tidak perlu mengemis pembuktian apa pun untuk layak dicintai seutuhnya.",
+        recommendedModul: "Bab 1: Menyadari Pola Luka & Mengakui Rasa Sakit",
+      };
+    }
+
+    if (selectedEmotion === "marah" || selectedTrigger === "khianat") {
+      return {
+        tag: "Trauma Pengkhianatan & Reaksi 'Fight' Terpendam",
+        innerChildVoice: '"Aku sudah tidak percaya lagi... Aku harus pasang perisai agar tidak disakiti lagi."',
+        explanation:
+          "Amarah yang meletup-letup adalah 'Secondary Emotion' (Emosi Sekunder). Di bawah amarah itu, sebenarnya ada kesedihan mendalam dan rasa aman yang terkoyak akibat pengkhianatan masa lalu. Otak bawah sadar memilih marah karena marah terasa lebih kuat daripada merasa terluka dan tidak berdaya.",
+        affirmation:
+          "Amarahku adalah bukti bahwa batasan diriku pernah dilanggar. Namun malam ini, aku mengizinkan diriku melepas senjata perisai ini. Aku aman memproses kesedihanku dengan lembut.",
+        recommendedModul: "Video Panduan: 5 Menit Melepaskan Trauma & Luka Batin",
+      };
+    }
+
+    if (selectedEmotion === "momguilt" || selectedTrigger === "kecil") {
+      return {
+        tag: "Pola 'Good Girl Conditioning' & Tuntutan Perfeksionisme",
+        innerChildVoice: '"Kalau aku beristirahat atau membuat kesalahan, aku akan dianggap buruk dan mengecewakan."',
+        explanation:
+          "Rasa bersalah (mom guilt) Bunda berakar dari masa kecil di mana kasih sayang terasa bersyarat: Bunda harus selalu pintar, rapi, dan tidak merepotkan orang lain. Akibatnya, saat Bunda merasa lelah mengurus rumah tangga, batin Bunda langsung menghukum diri sendiri.",
+        affirmation:
+          "Aku tidak harus menjadi ibu yang sempurna untuk menjadi ibu yang luar biasa. Mengistirahatkan diriku bukanlah dosa, melainkan bentuk cinta tertinggi untuk anak-anakku.",
+        recommendedModul: "Seni Menetapkan Batasan Sehat & Mengatasi Luka Relasi",
+      };
+    }
+
+    return {
+      tag: "Emotional Exhaustion & Hyper-Independence (Luka Kemandirian Berlebih)",
+      innerChildVoice: '"Tidak ada yang bisa aku andalkan... Aku harus kuat menanggung semuanya sendirian."',
+      explanation:
+        "Bunda merasa hampa dan mati rasa karena terbiasa menjadi 'pilar' bagi semua orang sementara tidak ada yang menopang Bunda saat lelah. Tubuh dan jiwa Bunda sudah mencapai titik jenuh kelelahan saraf (nervous system fatigue).",
+      affirmation:
+        "Malam ini aku meletakkan ransel beban yang terlalu berat ini di lantai. Aku berhak dibantu. Aku berhak bersandar tanpa rasa malu.",
+      recommendedModul: "Audio Terapi Pengantar Tidur: Lepaskan Beban & Sesak di Dada",
+    };
+  };
+
+  const result = getAnalysisResult();
+  const formattedPhone = formatPhoneForDisplay(waNumber);
+
+  const waAiUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    `Halo Mas Aldi & Teman Siaga, saya Bunda ${memberName || "Member"} baru saja menggunakan "AI Penggali Akar Luka Batin".\n\nHasil Temuan Batin:\n• Emosi: ${ROOT_CAUSE_QUESTIONS.emotions.find((e) => e.id === selectedEmotion)?.label}\n• Akar Luka: ${result.tag}\n\nSaya ingin melanjutkan bimbingan pendampingan untuk mengurai luka ini secara tuntas bersama Mas Aldi.`
+  )}`;
+
+  return (
+    <div className="lms-ai-modal-backdrop" onClick={onClose}>
+      <div className="lms-ai-modal-card" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="lms-ai-header">
+          <div className="flex items-center gap-2">
+            <span className="lms-ai-badge">✨ Metodologi Hypnotherapy & NLP</span>
+            <span className="text-xs text-stone-400">Langkah {step} dari 3</span>
+          </div>
+          <button type="button" className="lms-ai-close-btn" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+
+        <h3 className="lms-ai-title">🔍 AI Penggali Akar Luka Batin</h3>
+        <p className="lms-ai-sub">
+          Ruang aman reflektif untuk memetakan dari mana rasa sesak, overthinking, atau amarah Bunda berasal.
+        </p>
+
+        {/* Step 1: Emotion selection */}
+        {step === 1 && (
+          <div className="space-y-4 mt-4">
+            <h4 className="text-sm font-bold text-stone-200">
+              1. Apa sensasi atau emosi yang paling menusuk perasaan Bunda saat ini?
+            </h4>
+            <div className="space-y-2">
+              {ROOT_CAUSE_QUESTIONS.emotions.map((e) => (
+                <div
+                  key={e.id}
+                  className={`lms-ai-option-card ${selectedEmotion === e.id ? "active" : ""}`}
+                  onClick={() => setSelectedEmotion(e.id)}
+                >
+                  <span className="text-2xl">{e.icon}</span>
+                  <div>
+                    <div className="text-xs sm:text-sm font-semibold text-stone-100">{e.label}</div>
+                    <div className="text-[11px] text-stone-400 mt-0.5">{e.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                className="lms-btn-primary text-xs px-6 py-2.5"
+                onClick={() => setStep(2)}
+              >
+                Lanjut ke Langkah 2 ➔
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Trigger selection */}
+        {step === 2 && (
+          <div className="space-y-4 mt-4">
+            <h4 className="text-sm font-bold text-stone-200">
+              2. Kapan sensasi batin seperti ini pertama kali Bunda kenali dalam ingatan?
+            </h4>
+            <div className="space-y-2">
+              {ROOT_CAUSE_QUESTIONS.triggers.map((t) => (
+                <div
+                  key={t.id}
+                  className={`lms-ai-option-card ${selectedTrigger === t.id ? "active" : ""}`}
+                  onClick={() => setSelectedTrigger(t.id)}
+                >
+                  <div>
+                    <div className="text-xs sm:text-sm font-semibold text-stone-100">{t.label}</div>
+                    <div className="text-[11px] text-stone-400 mt-0.5">{t.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between items-center pt-2">
+              <button
+                type="button"
+                className="lms-btn-ghost text-xs"
+                onClick={() => setStep(1)}
+              >
+                ← Kembali
+              </button>
+              <button
+                type="button"
+                className="lms-btn-primary text-xs px-6 py-2.5"
+                onClick={handleStartAnalysis}
+                disabled={isAnalyzing}
+              >
+                {isAnalyzing ? "Memproses Akar Luka…" : "✨ Lihat Hasil Analisis Akar Luka ➔"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Analysis result */}
+        {step === 3 && (
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30">
+              <div className="text-xs font-bold uppercase tracking-wider text-rose-300">
+                Peta Akar Luka Batin Bunda:
+              </div>
+              <h4 className="text-base sm:text-lg font-bold text-white mt-1">{result.tag}</h4>
+              <div className="mt-2 p-2.5 rounded-xl bg-black/40 border border-rose-500/20 text-xs italic text-rose-200">
+                🗣️ Suara Inner Child: {result.innerChildVoice}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 text-xs text-stone-300 leading-relaxed space-y-3">
+              <p>{result.explanation}</p>
+              <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-200">
+                <strong>🕊️ Kalimat Pemulihan Batin Hari Ini:</strong>
+                <p className="mt-1 italic">{result.affirmation}</p>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200">
+              💡 <strong>Rekomendasi Modul Kelas LMS:</strong> {result.recommendedModul}
+            </div>
+
+            <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-between items-center">
+              <button
+                type="button"
+                className="lms-btn-ghost text-xs w-full sm:w-auto"
+                onClick={() => setStep(1)}
+              >
+                🔄 Ulangi Analisis
+              </button>
+              <a
+                href={waAiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lms-btn-primary text-xs w-full sm:w-auto text-center"
+                style={{ background: "#166534" }}
+              >
+                💬 Lanjutkan Curhat ke Teman Siaga WA ({formattedPhone}) ➔
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1407,7 +2283,7 @@ function LessonPlayer({
     // Direct PDF URL (Supabase, CDN, Server):
     // Android Chrome deliberately does not render raw PDF in iframes and shows a "Buka" download button.
     // Using Google Docs Viewer HTML5 embed renders the actual pages on mobile without downloading.
-    const cleanUrl = url.split("#")[0];
+    const cleanUrl = url.split("#")[0] || "";
     return `https://docs.google.com/viewer?url=${encodeURIComponent(cleanUrl)}&embedded=true`;
   };
 

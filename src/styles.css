@@ -2405,6 +2405,751 @@ h3,
   }
 }
 
+/* ══════════════════════════════════════════════
+   LMS CALM SANCTUARY: MINIMALIST, GENTLE & ZERO CLUTTER
+   Dirancang Khusus untuk Klien Luka Batin & Pemulihan Trauma
+   ══════════════════════════════════════════════ */
+
+/* Nav Left & Course Switcher */
+.lms-course-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.lms-nav-course-dropdown-wrap {
+  position: relative;
+}
+
+.lms-nav-course-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(226, 174, 186, 0.5);
+  padding: 0.45rem 1rem;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4a2828;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  max-width: 280px;
+  box-shadow: 0 2px 6px rgba(196, 135, 122, 0.08);
+}
+.lms-nav-course-select-btn:hover {
+  background: #ffffff;
+  border-color: #d88194;
+  box-shadow: 0 4px 12px rgba(216, 129, 148, 0.15);
+}
+.lms-course-flower {
+  font-size: 1rem;
+}
+.lms-switcher-course-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+.lms-switcher-icon {
+  font-size: 0.65rem;
+  color: #9c8a8a;
+}
+
+/* Nav Course Dropdown Menu */
+.lms-nav-course-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  background: #ffffff;
+  border: 1px solid var(--lms-warm-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(62, 41, 41, 0.16);
+  z-index: 200;
+  overflow: hidden;
+  animation: lmsFadeUp 0.2s ease;
+}
+.lms-nav-course-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #fdf8f5;
+  border-bottom: 1px solid var(--lms-warm-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5c3545;
+}
+.lms-menu-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 0.85rem;
+  color: #9c8a8a;
+  cursor: pointer;
+}
+.lms-nav-course-list {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.lms-nav-course-item {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+.lms-nav-course-item:hover {
+  background: #fdf5f7;
+  border-color: #f7d6de;
+}
+.lms-nav-course-item.active {
+  background: #fdf2f4;
+  border-color: #f43f5e;
+}
+.lms-nav-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lms-nav-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3d2929;
+}
+.lms-nav-active-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #f43f5e;
+  background: #fee2e2;
+  padding: 2px 6px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.lms-nav-vip-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.lms-nav-free-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #047857;
+  background: #d1fae5;
+  padding: 2px 6px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.lms-nav-item-meta {
+  font-size: 0.7rem;
+  color: #8b7575;
+  margin-top: 3px;
+}
+
+/* Nav Action Buttons: S.O.S & Teman Siaga (Calm, Soft, Non-Alarming) */
+.lms-nav-sos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff1f2;
+  color: #be123c !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  border: 1px solid #fecdd3;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.lms-nav-sos-btn:hover {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.15);
+}
+
+.lms-sos-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #e11d48;
+  display: inline-block;
+  box-shadow: 0 0 6px #e11d48;
+  animation: pulse-dot 1.4s infinite ease-in-out;
+}
+
+.lms-nav-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.lms-nav-wa-btn:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+/* Unified Calm Support Card at Bottom of Sidebar */
+.lms-sidebar-care-card {
+  margin: 1.5rem 1rem 1rem;
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fdf8f5 0%, #fff7f9 100%);
+  border: 1px solid rgba(226, 174, 186, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.lms-care-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lms-care-icon {
+  font-size: 1.25rem;
+}
+.lms-care-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4a2828;
+  margin: 0;
+}
+.lms-care-sub {
+  font-size: 0.7rem;
+  color: #9c7a7a;
+}
+.lms-care-desc {
+  font-size: 0.76rem;
+  color: #6d5555;
+  line-height: 1.45;
+  margin: 0;
+}
+.lms-care-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+.lms-care-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: #166534;
+  color: #ffffff !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.2s;
+  text-align: center;
+}
+.lms-care-wa-btn:hover {
+  opacity: 0.92;
+}
+.lms-care-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #6b21a8 !important;
+  border: 1px solid #d8b4fe;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.lms-care-ai-btn:hover {
+  background: #faf5ff;
+  border-color: #c084fc;
+}
+
+/* Floating Action Dock: Hapus untuk ketenangan visual klien */
+.lms-floating-dock {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════
+   S.O.S PANIC & BREATHING THERAPY MODAL
+   ══════════════════════════════════════════════ */
+.lms-sos-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(8, 12, 24, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: lmsFadeUp 0.3s ease;
+}
+.lms-sos-modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #0e1529 0%, #080c18 100%);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  border-radius: 24px;
+  padding: 1.75rem;
+  color: #faf8f2;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(244, 63, 94, 0.15);
+}
+@media (max-width: 640px) {
+  .lms-sos-modal-card {
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
+}
+.lms-sos-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+.lms-sos-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f43f5e;
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  padding: 2px 10px;
+  border-radius: 100px;
+  margin-bottom: 0.5rem;
+}
+.lms-sos-title {
+  font-family: var(--lms-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.3;
+}
+.lms-sos-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin: 0.35rem 0 0 0;
+  line-height: 1.5;
+}
+.lms-sos-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.lms-sos-close-btn:hover {
+  background: rgba(244, 63, 94, 0.3);
+  border-color: #f43f5e;
+}
+
+/* S.O.S Tabs */
+.lms-sos-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.75rem;
+}
+.lms-sos-tab-btn {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.lms-sos-tab-btn.active {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+/* Technique Chips */
+.lms-breath-technique-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.lms-technique-chip {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 0.7rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.lms-technique-chip strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #ffffff;
+}
+.lms-technique-chip.active {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: #d4af37;
+  color: #fef08a;
+}
+.lms-technique-chip.active strong {
+  color: #fef08a;
+}
+
+/* Breathing Visual Halo */
+.lms-breath-circle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem 1.5rem;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.08) 0%, transparent 70%);
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+}
+.lms-breath-halo {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  transition: transform 1s ease-in-out, border-color 1s ease, box-shadow 1s ease;
+}
+.lms-breath-halo.inhale {
+  transform: scale(1.32);
+  border-color: #f43f5e;
+  box-shadow: 0 0 45px rgba(244, 63, 94, 0.5), inset 0 0 30px rgba(244, 63, 94, 0.25);
+  transition: transform 4s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.8s ease, box-shadow 0.8s ease;
+}
+.lms-breath-halo.hold {
+  transform: scale(1.32);
+  border-color: #d4af37;
+  box-shadow: 0 0 45px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(212, 175, 55, 0.25);
+}
+.lms-breath-halo.exhale {
+  transform: scale(0.85);
+  border-color: #10b981;
+  box-shadow: 0 0 35px rgba(16, 185, 129, 0.4), inset 0 0 20px rgba(16, 185, 129, 0.2);
+  transition: transform 6s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.8s ease, box-shadow 0.8s ease;
+}
+.lms-breath-halo.holdAfter {
+  transform: scale(0.85);
+  border-color: #64748b;
+  box-shadow: 0 0 20px rgba(100, 116, 139, 0.3);
+}
+
+.lms-breath-halo-inner {
+  text-align: center;
+}
+.lms-breath-counter {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+.lms-breath-phase-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fce7f3;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lms-breath-guidance-text {
+  text-align: center;
+  margin-top: 1.5rem;
+  min-height: 44px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+}
+
+.lms-breath-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.lms-btn-breath-toggle {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 0.45rem 1.15rem;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lms-btn-breath-toggle:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.lms-breath-cycle-badge {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.lms-breath-cycle-badge strong {
+  color: #f43f5e;
+}
+
+/* Audio Box in S.O.S */
+.lms-sos-audio-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.lms-audio-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.lms-audio-play-pill {
+  background: rgba(244, 63, 94, 0.2);
+  border: 1px solid #f43f5e;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lms-audio-play-pill.playing {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+.lms-audio-tracks-pills {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+}
+.lms-audio-track-pill {
+  padding: 0.35rem 0.75rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.lms-audio-track-pill.active {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #d4af37;
+  color: #fef08a;
+  font-weight: 700;
+}
+
+/* Grounding Cards */
+.lms-grounding-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lms-grounding-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(244, 63, 94, 0.2);
+  color: #f43f5e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+/* S.O.S Footer */
+.lms-sos-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1.25rem;
+  flex-wrap: wrap;
+}
+.lms-btn-sos-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #166534;
+  color: #ffffff !important;
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(22, 101, 52, 0.35);
+  transition: opacity 0.2s;
+}
+.lms-btn-sos-wa:hover {
+  opacity: 0.92;
+}
+
+/* ══════════════════════════════════════════════
+   AI PENGGALI AKAR LUKA BATIN MODAL
+   ══════════════════════════════════════════════ */
+.lms-ai-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(15, 10, 25, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: lmsFadeUp 0.3s ease;
+}
+.lms-ai-modal-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #18122b 0%, #0d081a 100%);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 24px;
+  padding: 1.75rem;
+  color: #faf8f2;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(168, 85, 247, 0.15);
+}
+@media (max-width: 640px) {
+  .lms-ai-modal-card {
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
+}
+.lms-ai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.lms-ai-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 2px 10px;
+  border-radius: 100px;
+}
+.lms-ai-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.lms-ai-title {
+  font-family: var(--lms-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+.lms-ai-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin: 0.25rem 0 0 0;
+  line-height: 1.5;
+}
+
+.lms-ai-option-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.lms-ai-option-card:hover {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: #c084fc;
+}
+.lms-ai-option-card.active {
+  background: rgba(168, 85, 247, 0.22);
+  border-color: #c084fc;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.25);
+}
+
 /* Accessibility: Honor prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,
