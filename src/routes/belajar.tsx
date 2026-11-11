@@ -21,6 +21,7 @@ import {
   type MemberInfo,
 } from "../lib/lms-service";
 import { getActiveWhatsappNumber, formatPhoneForDisplay } from "../lib/site";
+import { PdfViewer } from "../components/site/pdf-viewer";
 
 export const Route = createFileRoute("/belajar")({
   component: LmsPortal,
@@ -2261,32 +2262,6 @@ function LessonPlayer({
     return url;
   };
 
-  // Convert PDF URL to safe anti-download viewer that renders on Android, iOS & Desktop
-  const getPdfViewerUrl = (url: string) => {
-    if (!url) return "";
-    if (url.includes("drive.google.com")) {
-      const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (fileIdMatch) {
-        return `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
-      }
-      return url.replace(/\/view(\?.*)?$/, "/preview");
-    }
-    if (
-      url.includes("heyzine.com") ||
-      url.includes("fliphtml5.com") ||
-      url.includes("issuu.com") ||
-      url.includes("calameo.com")
-    ) {
-      return url;
-    }
-
-    // Direct PDF URL (Supabase, CDN, Server):
-    // Android Chrome deliberately does not render raw PDF in iframes and shows a "Buka" download button.
-    // Using Google Docs Viewer HTML5 embed renders the actual pages on mobile without downloading.
-    const cleanUrl = url.split("#")[0] || "";
-    return `https://docs.google.com/viewer?url=${encodeURIComponent(cleanUrl)}&embedded=true`;
-  };
-
   const embedUrl = lesson.video_url ? getYoutubeEmbed(lesson.video_url) : null;
   const meta = getLessonMeta(lesson);
 
@@ -2418,14 +2393,11 @@ function LessonPlayer({
 
           {/* Document Viewer Frame */}
           <div className="lms-reader-frame-body">
-            <iframe
-              src={getPdfViewerUrl(lesson.pdf_url)}
+            <PdfViewer
+              url={lesson.pdf_url}
               title={lesson.title}
-              className="lms-reader-iframe"
-              loading="lazy"
+              memberName={memberName}
             />
-            {/* Transparent blocker to absorb popout clicks */}
-            <div className="lms-pdf-frame-blocker" title="Mode Baca Eksklusif" />
           </div>
 
           {/* Floating Bottom Bar (Easy exit & mark complete) */}
