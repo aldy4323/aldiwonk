@@ -401,6 +401,18 @@ function LmsDashboard({ member, isFreeUser, onOpenCourse, onLogout }: DashboardP
   const firstName = liveMember.name.split(" ")[0] || "Bunda";
   const entitlement = liveMember.entitlement_type || "premium_companion";
 
+  const isAdmin =
+    typeof window !== "undefined" &&
+    (window.location.search.includes("admin=1") ||
+      liveMember.phone_number?.includes("83824381172") ||
+      liveMember.name.toLowerCase().includes("admin") ||
+      liveMember.name.toLowerCase().includes("aldi"));
+
+  const rawActiveWa = getActiveWhatsappNumber() || "6283824381172";
+  const waCompanionUrl = `https://wa.me/${rawActiveWa}?text=${encodeURIComponent(
+    `Halo Mas Aldi, saya Bunda ${firstName}. Saya member ruang pemulihan batin. Saat ini saya butuh teman cerita & bimbingan batin...`
+  )}`;
+
   // Welcoming WhatsApp template generator
   const welcomingText = `🌸 *Selamat Datang Bunda di Komunitas Pemulihan Batin!* 🌸
 
@@ -451,7 +463,7 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
       }
 
       setRenewSuccessMsg(
-        `✅ Berhasil! Masa aktif bertambah 7 hari dengan tipe entitlement: ${renewPlan}.`,
+        `✅ Berhasil! Masa aktif bertambah 7 hari dengan tipe: ${renewPlan === "lms_only" ? "Belajar Mandiri" : "Teman Siaga VIP"}.`,
       );
       // Refresh member details
       const updated = await getMemberDetails(liveMember.phone_number);
@@ -471,9 +483,9 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
       <nav className="lms-nav">
         <div className="lms-nav-brand">
           <span className="lms-nav-logo">🌸</span>
-          <span className="lms-nav-title">Pusat Edukasi</span>
+          <span className="lms-nav-title">Ruang Pemulihan Batin</span>
           {isFreeUser ? (
-            <span className="lms-tier-pill free">Free Starter</span>
+            <span className="lms-tier-pill free">🌿 Starter Kit Gratis</span>
           ) : entitlement === "lms_only" ? (
             <span
               className="lms-tier-pill"
@@ -487,14 +499,14 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
                 borderRadius: "100px",
               }}
             >
-              🌿 Mandiri (LMS Only)
+              🌿 Belajar Mandiri
             </span>
           ) : (
-            <span className="lms-tier-pill vip">⭐ Special Bonus VIP</span>
+            <span className="lms-tier-pill vip">⭐ Pendampingan Teman Siaga</span>
           )}
         </div>
         <div className="lms-nav-right">
-          {!isFreeUser && (
+          {!isFreeUser && daysLeft <= 2 && (
             <button
               type="button"
               className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/15 text-amber-900 border border-amber-500/30 hover:bg-amber-500/25 transition-all flex items-center gap-1"
@@ -503,24 +515,26 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
                 setRenewSuccessMsg("");
                 setRenewError("");
               }}
-              title="Perpanjang paket membership (+7 Hari)"
+              title="Masa aktif hampir selesai (+7 Hari)"
             >
               <span>⚡</span>
-              <span className="hidden sm:inline">Perpanjang (+7 Hari)</span>
+              <span>Sisa {daysLeft} Hari · Perpanjang</span>
             </button>
           )}
-          <button
-            type="button"
-            className="lms-share-wa-btn"
-            onClick={() => setShowShareModal(true)}
-            title="Bagikan link ke grup WhatsApp"
-          >
-            <span>📱</span>
-            <span className="hidden sm:inline">Link Sambutan Grup</span>
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="lms-share-wa-btn"
+              onClick={() => setShowShareModal(true)}
+              title="Bagikan link ke grup WhatsApp"
+            >
+              <span>📱</span>
+              <span className="hidden sm:inline">Link Sambutan Grup</span>
+            </button>
+          )}
           <div className="lms-nav-user">
             <div className="lms-avatar">{firstName[0]?.toUpperCase()}</div>
-            <span className="lms-nav-name">{firstName}</span>
+            <span className="lms-nav-name">Bunda {firstName}</span>
           </div>
           <button id="lms-logout-btn" className="lms-btn-ghost" onClick={onLogout}>
             Keluar
@@ -702,206 +716,231 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
         </div>
       )}
 
-      {/* Hero / Welcome */}
+      {/* Hero / Welcome & Status Hub */}
       <section className="lms-welcome">
         <div className="lms-welcome-inner">
           <div className="lms-welcome-text">
+            <div className="lms-welcome-pill-tag">
+              {isFreeUser ? "🌸 Ruang Belajar Gratis" : "🌷 Ruang Aman Pemulihan Bunda"}
+            </div>
             <h2 className="lms-welcome-greeting">Halo, Bunda {firstName} 🌷</h2>
             <p className="lms-welcome-sub">
               {isFreeUser
-                ? "Selamat datang di ruang aman pemulihan batin. Nikmati Starter Kit gratis yang disiapkan khusus untuk menemani langkah awal Bunda menemukan rasa damai."
+                ? "Tarik napas perlahan dan istirahatkan pikiran sejenak. Nikmati Starter Kit gratis yang disiapkan khusus untuk menemani langkah awal Bunda menemukan rasa damai."
                 : entitlement === "lms_only"
-                  ? "Bunda sedang berada di Program Pemulihan Mandiri 7 Hari. Luangkan waktu tenang untuk mempraktikkan teknik pelepasan batin dan mendengarkan audio afirmasi."
-                  : "Kamu luar biasa karena memilih untuk pulih. Pendamping Teman Siaga & konsultasi nomor premium siap menemani perjalanan batin Bunda."}
+                  ? "Tarik napas perlahan dan lepaskan lelah di dada. Luangkan waktu santai untuk mempraktikkan pelepasan emosi dan mendengarkan audio afirmasi."
+                  : "Tarik napas perlahan dan lepaskan lelah di dada. Bunda sudah berada di tempat yang aman. Mas Aldi siap mendengarkan dan menemani perjalanan batin Bunda."}
             </p>
           </div>
 
-          <div className={`lms-membership-badge ${isFreeUser ? "lms-badge-free" : ""}`}>
-            <div className="lms-badge-top">
-              <span className="lms-badge-icon">
-                {isFreeUser ? "🌿" : entitlement === "lms_only" ? "🌿" : "✨"}
-              </span>
-              <span className="lms-badge-label">
+          <div className="lms-status-box">
+            <div className="lms-status-badge-header">
+              <span className="lms-status-dot" />
+              <span>
                 {isFreeUser
-                  ? "Akses Komunitas"
+                  ? "Starter Kit Gratis"
                   : entitlement === "lms_only"
-                    ? "Program Mandiri 7 Hari"
-                    : "Paket Special Bonus"}
+                    ? "Program Mandiri (7 Hari)"
+                    : "Paket Teman Siaga Aktif"}
               </span>
             </div>
-            <div className="lms-badge-days">{isFreeUser ? "Free" : daysLeft}</div>
-            <div className="lms-badge-sub">{isFreeUser ? "Starter Kit Aktif" : "hari tersisa"}</div>
+            <div className="lms-status-days-row">
+              <span className="lms-status-number">{isFreeUser ? "Aktif" : daysLeft}</span>
+              <span className="lms-status-unit">{isFreeUser ? "Selamanya" : "Hari Tersisa"}</span>
+            </div>
             {formattedEndDate && formattedEndDate !== "-" && !isFreeUser && (
-              <div className="lms-badge-date">s/d {formattedEndDate}</div>
+              <div className="lms-status-date">Masa aktif s/d {formattedEndDate}</div>
+            )}
+            {!isFreeUser && (
+              <button
+                type="button"
+                className="lms-status-renew-btn"
+                onClick={() => {
+                  setShowRenewModal(true);
+                  setRenewSuccessMsg("");
+                  setRenewError("");
+                }}
+              >
+                ⚡ Perpanjang Masa Aktif
+              </button>
             )}
           </div>
         </div>
       </section>
 
-      {/* SPECIAL COMPANION BANNER FOR PREMIUM COMPANIONS */}
-      {!isFreeUser && entitlement === "premium_companion" && (
-        <section className="lms-upgrade-banner-section">
-          <div
-            className="lms-upgrade-card"
-            style={{
-              background: "linear-gradient(135deg, #fffbf0 0%, #fff6e8 100%)",
-              borderColor: "rgba(212, 175, 55, 0.4)",
-            }}
-          >
-            <div className="lms-upgrade-content">
-              <div
-                className="lms-upgrade-tag"
-                style={{ background: "linear-gradient(135deg, #d4af37, #b89124)" }}
-              >
-                <span>⭐</span> Fasilitas Entitlement: Special Bonus
+      {/* 2 PINTU AKSES UTAMA (ON-POINT & SIMPLE UNTUK BUNDA) */}
+      <section className="lms-action-hub-section">
+        <div className="lms-action-hub-grid">
+          
+          {/* PINTU 1: JALUR TEMAN SIAGA WHATSAPP (Bila punya hak Teman Siaga) */}
+          {!isFreeUser && entitlement === "premium_companion" ? (
+            <div className="lms-action-card lms-action-card-wa">
+              <div>
+                <div className="lms-card-top-tag wa">
+                  <span className="lms-pulse-dot" />
+                  <span>🟢 Mas Aldi Siaga Menemani Bunda</span>
+                </div>
+                <h3 className="lms-action-title">
+                  💬 Butuh Teman Cerita Saat Ini?
+                </h3>
+                <p className="lms-action-desc">
+                  Jika dada terasa sesak, overthinking tengah malam, atau butuh didengarkan tanpa dihakimi — Mas Aldi siap mendengarkan Bunda via WhatsApp nomor privat.
+                </p>
               </div>
-              <h3 className="lms-upgrade-title">
-                Pendamping Teman Siaga 24 Jam & Nomor WA Premium Aktif
-              </h3>
-              <p className="lms-upgrade-desc">
-                Bunda berhak mendapatkan bimbingan penuh penguraian akar luka batin dan konsultasi privat via WhatsApp nomor premium bersama <strong>Aldi Wonk Aksan</strong>. Siaga mendengarkan tanpa menghakimi, terutama saat overthinking dini hari.
-              </p>
-              <div className="lms-upgrade-actions">
-                <a
-                  href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%2C%20saya%20member%20Paket%207%20Hari%20Special%20Bonus.%20Mohon%20panduan%20pendampingan%20batin%20saya%20ya."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lms-btn-primary"
-                  style={{
-                    background: "#166534",
-                    color: "#fff",
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                    fontWeight: 600,
-                    padding: "0.75rem 1.75rem",
-                    borderRadius: "100px",
-                  }}
-                >
-                  💬 Chat Nomor WhatsApp Premium Bunda
-                </a>
+              <div>
+                <div className="lms-action-btn-wrap">
+                  <a
+                    href={waCompanionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lms-primary-wa-action-btn"
+                  >
+                    <span>💬 Chat Curhat Mas Aldi Sekarang</span>
+                    <span>→</span>
+                  </a>
+                </div>
+                <div className="lms-action-privacy">
+                  <span>🔒</span>
+                  <span>Ruang privat 1-on-1 · Rahasia curhat Bunda aman terlindungi</span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* UPGRADE TEASER FOR LMS_ONLY MEMBERS */}
-      {!isFreeUser && entitlement === "lms_only" && (
-        <section className="lms-upgrade-banner-section">
-          <div className="lms-upgrade-card">
-            <div className="lms-upgrade-content">
-              <div className="lms-upgrade-tag">
-                <span>🌟</span> Rekomendasi Pendampingan
+          ) : !isFreeUser && entitlement === "lms_only" ? (
+            <div className="lms-action-card lms-action-card-upgrade">
+              <div>
+                <div className="lms-card-top-tag upgrade">
+                  <span>🌟 Rekomendasi Pendampingan</span>
+                </div>
+                <h3 className="lms-action-title">
+                  💬 Ingin Didampingi Curhat via WhatsApp?
+                </h3>
+                <p className="lms-action-desc">
+                  Paket Bunda saat ini adalah belajar mandiri. Jika Bunda merasa butuh teman siaga yang mendengarkan tanpa menghakimi dan menelusuri akar trauma, Bunda bisa menambah fasilitas WhatsApp bersama Mas Aldi.
+                </p>
               </div>
-              <h3 className="lms-upgrade-title">
-                Ingin Didampingi Curhat & Penguraian Akar Luka Batin?
-              </h3>
-              <p className="lms-upgrade-desc">
-                Paket Bunda saat ini adalah <strong>Program Pemulihan Mandiri (LMS Only)</strong>. Jika Bunda butuh teman siaga yang mendengarkan tanpa menghakimi dan menelusuri akar trauma masa lalu, Bunda bisa upgrade ke <strong>Paket 7 Hari Special Bonus (Rp 97.000)</strong> kapan saja.
-              </p>
-              <div className="lms-upgrade-actions">
+              <div className="lms-action-btn-wrap">
                 <button
                   type="button"
-                  className="lms-btn-primary lms-upgrade-btn"
+                  className="lms-primary-wa-action-btn"
                   onClick={() => {
                     setRenewPlan("premium_companion");
                     setShowRenewModal(true);
                   }}
                 >
-                  Upgrade ke Paket Special Bonus (Rp 97.000) ✨
+                  <span>✨ Tambah Teman Siaga WA (Rp 97rb)</span>
+                  <span>→</span>
                 </button>
               </div>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* UPGRADE TEASER CARD FOR FREE USERS */}
-      {isFreeUser && (
-        <section className="lms-upgrade-banner-section">
-          <div className="lms-upgrade-card">
-            <div className="lms-upgrade-content">
-              <div className="lms-upgrade-tag">
-                <span>🌟</span> Ruang Pemulihan Batin Intensif
+          ) : (
+            <div className="lms-action-card lms-action-card-upgrade">
+              <div>
+                <div className="lms-card-top-tag upgrade">
+                  <span>🌟 Bimbingan Penuh Mas Aldi</span>
+                </div>
+                <h3 className="lms-action-title">
+                  Buka Seluruh Kelas & Teman Siaga VIP
+                </h3>
+                <p className="lms-action-desc">
+                  Dapatkan pendampingan 24 jam bersama Mas Aldi, akses 10+ audio terapi relaksasi saraf, dan workbook pelepasan trauma batin.
+                </p>
               </div>
-              <h3 className="lms-upgrade-title">
-                Siap Menuntaskan Akar Luka Batin & Overthinking?
-              </h3>
-              <p className="lms-upgrade-desc">
-                Bunda saat ini memiliki akses ke <strong>Starter Kit</strong>. Untuk bimbingan
-                terstruktur, audio afirmasi mendalam, dan konsultasi mingguan bersama{" "}
-                <strong>Aldi Wonk Aksan</strong>, buka kelas penuh dengan Membership VIP.
-              </p>
-
-              <div className="lms-upgrade-perks">
-                <div className="lms-upgrade-perk">
-                  <span>✅</span>
-                  <span>Akses Penuh Kelas "Memeluk Inner Child" & "Batasan Sehat"</span>
-                </div>
-                <div className="lms-upgrade-perk">
-                  <span>✅</span>
-                  <span>10+ Audio Terapi Relaksasi Saraf & Meditasi Malam</span>
-                </div>
-                <div className="lms-upgrade-perk">
-                  <span>✅</span>
-                  <span>Workbook Jurnal Terapi Reflektif Terpandu</span>
-                </div>
-                <div className="lms-upgrade-perk">
-                  <span>✅</span>
-                  <span>Sesi Tanya Jawab Langsung & Grup Intim Pemulihan</span>
-                </div>
-              </div>
-
-              <div className="lms-upgrade-actions">
-                <a
-                  href="/#pricing"
-                  className="lms-btn-primary lms-upgrade-btn"
-                  id="lms-upgrade-cta"
-                >
-                  Buka Seluruh Kelas VIP Sekarang ✨
-                </a>
-                <a
-                  href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lms-btn-ghost lms-upgrade-wa"
-                >
-                  💬 Konsultasi via WhatsApp
+              <div className="lms-action-btn-wrap">
+                <a href="/#pricing" className="lms-primary-wa-action-btn">
+                  <span>Buka Akses Penuh VIP ✨</span>
+                  <span>→</span>
                 </a>
               </div>
             </div>
-          </div>
-        </section>
-      )}
+          )}
 
-      {/* Stats bar */}
-      <div className="lms-stats-bar">
-        <div className="lms-stat">
-          <div className="lms-stat-value">{courses.length}</div>
-          <div className="lms-stat-label">Kelas Tersedia</div>
+          {/* PINTU 2: JALUR MATERI & AUDIO TERAPI */}
+          <div className="lms-action-card lms-action-card-study">
+            <div>
+              <div className="lms-card-top-tag study">
+                <span>🎧 Ruang Tenang Mandiri</span>
+              </div>
+              <h3 className="lms-action-title">
+                🎧 Dengarkan Materi & Audio Terapi
+              </h3>
+              <p className="lms-action-desc">
+                Nikmati audio panduan relaksasi batin, pelepasan lelah di dada, dan pemulihan luka batin di saat Bunda punya waktu tenang sendiri.
+              </p>
+            </div>
+            <div>
+              <div className="lms-action-btn-wrap">
+                <button
+                  type="button"
+                  className="lms-primary-study-action-btn"
+                  onClick={() => {
+                    const el = document.getElementById("lms-courses-section");
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth" });
+                    } else if (courses[0]) {
+                      onOpenCourse(courses[0]);
+                    }
+                  }}
+                >
+                  <span>🎧 Pilih & Mulai Dengarkan Materi</span>
+                  <span>↓</span>
+                </button>
+              </div>
+              <div className="lms-action-privacy">
+                <span>🌸</span>
+                <span>{courses.length} ruang materi tersedia · Dengarkan santai tanpa terburu-buru</span>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <div className="lms-stat-divider" />
-        <div className="lms-stat">
-          <div className="lms-stat-value">{courses.reduce((a, c) => a + c.total_modules, 0)}</div>
-          <div className="lms-stat-label">Modul</div>
+      </section>
+
+      {/* PANDUAN LANGKAH PEMULIHAN YANG MENENTRAMKAN */}
+      <section className="lms-guide-roadmap-section">
+        <div className="lms-guide-roadmap-card">
+          <div className="lms-guide-header">
+            <span className="lms-guide-icon">🌱</span>
+            <div>
+              <h4 className="lms-guide-title">Urutan Langkah Pemulihan yang Disarankan:</h4>
+              <p className="lms-guide-subtitle">
+                Bunda tidak perlu bingung mulai dari mana. Ikuti 3 tahapan lembut ini:
+              </p>
+            </div>
+          </div>
+          <div className="lms-guide-steps-grid">
+            <div className="lms-guide-step-item active">
+              <div className="lms-step-number">1</div>
+              <div className="lms-step-info">
+                <strong>Starter Kit (Penenang Awal)</strong>
+                <span>Ruang napas & melepas sesak di dada (⏱️ 35 mnt)</span>
+              </div>
+            </div>
+            <div className="lms-guide-step-item">
+              <div className="lms-step-number">2</div>
+              <div className="lms-step-info">
+                <strong>Memeluk Inner Child</strong>
+                <span>Kenali akar luka masa lalu & berdamai (⏱️ 1j 55m)</span>
+              </div>
+            </div>
+            <div className="lms-guide-step-item">
+              <div className="lms-step-number">3</div>
+              <div className="lms-step-info">
+                <strong>Batasan Sehat & Relasi</strong>
+                <span>Lindungi kedamaian hati dari luka relasi (⏱️ 1j 25m)</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="lms-stat-divider" />
-        <div className="lms-stat">
-          <div className="lms-stat-value">{isFreeUser ? "Aktif" : `${daysLeft}h`}</div>
-          <div className="lms-stat-label">{isFreeUser ? "Status Akses" : "Sisa Akses"}</div>
-        </div>
-      </div>
+      </section>
 
       {/* Courses Grid */}
-      <section className="lms-courses-section">
+      <section id="lms-courses-section" className="lms-courses-section">
         <div className="lms-section-header">
-          <h3 className="lms-section-title">📚 Kurikulum & Kelas Pembelajaran</h3>
+          <h3 className="lms-section-title">🌸 Pilihan Materi & Audio Pemulihan Bunda</h3>
           <p className="lms-section-sub">
             {isFreeUser
-              ? "Pilih kelas di bawah ini. Materi Starter Kit terbuka penuh, dan materi VIP memiliki video pratinjau gratis."
-              : "Mulai perjalanan pemulihan kamu dari sini."}
+              ? "Pilih materi di bawah ini. Starter Kit terbuka penuh gratis, dan materi VIP memiliki video pratinjau gratis."
+              : "Dengarkan di saat Bunda punya waktu tenang. Pilih materi yang paling Bunda butuhkan saat ini:"}
           </p>
         </div>
 
@@ -995,12 +1034,16 @@ function CourseCard({
 
         {/* Tier / Featured Badge */}
         {isFreeStarter ? (
-          <span className="lms-starter-free-badge">🎁 Akses Penuh (Gratis)</span>
+          <span className="lms-starter-free-badge">✨ Langkah 1: Mulai dari Sini (Gratis)</span>
         ) : isFreeUser ? (
           <span className="lms-vip-locked-badge">🔒 Khusus Member VIP</span>
         ) : course.is_featured ? (
-          <span className="lms-featured-badge">⭐ Featured</span>
-        ) : null}
+          <span className="lms-featured-badge">⭐ Disarankan</span>
+        ) : (
+          <span className="lms-starter-free-badge" style={{ background: "rgba(16, 185, 129, 0.9)" }}>
+            🌿 Materi Batin
+          </span>
+        )}
 
         <span className={`lms-level-badge ${levelColors[course.level] || ""}`}>
           {getLevelLabel(course.level as "beginner" | "intermediate" | "advanced")}
@@ -1012,24 +1055,24 @@ function CourseCard({
         <h4 className="lms-course-title">{course.title}</h4>
         <p className="lms-course-desc">{course.description}</p>
         <div className="lms-course-meta">
-          <span>📂 {course.total_modules} modul</span>
+          <span>📂 {course.total_modules} Modul</span>
           {course.total_duration_minutes > 0 && (
-            <span className="tabular-nums">⏱ {formatDuration(course.total_duration_minutes)}</span>
+            <span className="tabular-nums">⏱️ {formatDuration(course.total_duration_minutes)}</span>
           )}
         </div>
 
         <div className="lms-card-footer-action">
           {isFreeStarter ? (
-            <span className="lms-btn-outline lms-course-btn inline-block text-center">
-              Mulai Belajar Gratis →
+            <span className="lms-btn-outline lms-course-btn inline-block text-center w-full">
+              Buka Materi Gratis →
             </span>
           ) : isFreeUser ? (
-            <span className="lms-btn-outline lms-course-btn lms-vip-preview-btn inline-block text-center">
+            <span className="lms-btn-outline lms-course-btn lms-vip-preview-btn inline-block text-center w-full">
               Buka Modul (Ada Pratinjau) 🔒
             </span>
           ) : (
-            <span className="lms-btn-outline lms-course-btn inline-block text-center">
-              Mulai Belajar →
+            <span className="lms-btn-outline lms-course-btn inline-block text-center w-full">
+              Buka Materi & Putar Audio →
             </span>
           )}
         </div>
