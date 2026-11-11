@@ -20,7 +20,13 @@ import {
   type LmsProgress,
   type MemberInfo,
 } from "../lib/lms-service";
-import { getActiveWhatsappNumber, formatPhoneForDisplay } from "../lib/site";
+import {
+  getActiveWhatsappNumber,
+  getActiveCompanionWhatsappNumber,
+  getActiveAiWhatsappNumber,
+  formatPhoneForDisplay,
+} from "../lib/site";
+import { useMarketingConfig } from "../lib/content-store";
 import { PdfViewer } from "../components/site/pdf-viewer";
 
 export const Route = createFileRoute("/belajar")({
@@ -346,7 +352,9 @@ function LmsLogin({ onSuccess }: LoginProps) {
         <div className="lms-login-footer">
           <p>Belum terdaftar atau butuh bantuan?</p>
           <a
-            href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%2C%20saya%20sudah%20bayar%20tapi%20butuh%20bantuan%20login%20ke%20Ruang%20Belajar%20LMS."
+            href={`https://wa.me/${getActiveWhatsappNumber()}?text=${encodeURIComponent(
+              "Halo Mas Aldi, saya sudah bayar tapi butuh bantuan login ke Ruang Belajar LMS.",
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
             className="lms-link font-semibold"
@@ -401,16 +409,26 @@ function LmsDashboard({ member, isFreeUser, onOpenCourse, onLogout }: DashboardP
   const firstName = liveMember.name.split(" ")[0] || "Bunda";
   const entitlement = liveMember.entitlement_type || "premium_companion";
 
+  const marketingConfig = useMarketingConfig();
+  const mainWaNumber = getActiveWhatsappNumber(marketingConfig);
+  const companionWaNumber = getActiveCompanionWhatsappNumber(marketingConfig);
+  const aiWaNumber = getActiveAiWhatsappNumber(marketingConfig);
+  const formattedCompanionPhone = formatPhoneForDisplay(companionWaNumber);
+  const formattedAiPhone = formatPhoneForDisplay(aiWaNumber);
+
   const isAdmin =
     typeof window !== "undefined" &&
     (window.location.search.includes("admin=1") ||
-      liveMember.phone_number?.includes("83824381172") ||
+      liveMember.phone_number?.includes("87858087062") ||
+      liveMember.phone_number?.includes(mainWaNumber) ||
       liveMember.name.toLowerCase().includes("admin") ||
       liveMember.name.toLowerCase().includes("aldi"));
 
-  const rawActiveWa = getActiveWhatsappNumber() || "6283824381172";
-  const waCompanionUrl = `https://wa.me/${rawActiveWa}?text=${encodeURIComponent(
-    `Halo Mas Aldi, saya Bunda ${firstName}. Saya member ruang pemulihan batin. Saat ini saya butuh teman cerita & bimbingan batin...`
+  const waCompanionUrl = `https://wa.me/${companionWaNumber}?text=${encodeURIComponent(
+    `Halo Teman Siaga & Mas Aldi, saya Bunda ${firstName}. Saya member ruang pemulihan batin. Saat ini saya butuh teman cerita & pendampingan batin...`
+  )}`;
+  const waDashboardAiUrl = `https://wa.me/${aiWaNumber}?text=${encodeURIComponent(
+    `Halo AI Penggali Akar Luka Batin, saya Bunda ${firstName}. Saya ingin mulai sesi refleksi untuk menggali akar luka batin saya.`
   )}`;
 
   // Welcoming WhatsApp template generator
@@ -778,13 +796,13 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
               <div>
                 <div className="lms-card-top-tag wa">
                   <span className="lms-pulse-dot" />
-                  <span>🟢 Mas Aldi Siaga Menemani Bunda</span>
+                  <span>🟢 Teman Siaga Aktif Menemani Bunda</span>
                 </div>
                 <h3 className="lms-action-title">
-                  💬 Butuh Teman Cerita Saat Ini?
+                  💬 Butuh Teman Cerita &amp; Pendampingan?
                 </h3>
                 <p className="lms-action-desc">
-                  Jika dada terasa sesak, overthinking tengah malam, atau butuh didengarkan tanpa dihakimi — Mas Aldi siap mendengarkan Bunda via WhatsApp nomor privat.
+                  Jika dada terasa sesak, overthinking tengah malam, atau butuh didengarkan tanpa dihakimi — Teman Siaga siap mendampingi Bunda via WhatsApp ({formattedCompanionPhone}).
                 </p>
               </div>
               <div>
@@ -795,13 +813,25 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
                     rel="noopener noreferrer"
                     className="lms-primary-wa-action-btn"
                   >
-                    <span>💬 Chat Curhat Mas Aldi Sekarang</span>
+                    <span>💬 Chat Pendampingan &amp; Teman Siaga</span>
+                    <span>→</span>
+                  </a>
+                </div>
+                <div className="mt-2.5">
+                  <a
+                    href={waDashboardAiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    <span>🔍</span>
+                    <span>AI Penggali Akar Luka Batin (WA: {formattedAiPhone})</span>
                     <span>→</span>
                   </a>
                 </div>
                 <div className="lms-action-privacy">
                   <span>🔒</span>
-                  <span>Ruang privat 1-on-1 · Rahasia curhat Bunda aman terlindungi</span>
+                  <span>Ruang privat 1-on-1 · WA Teman Siaga: {formattedCompanionPhone}</span>
                 </div>
               </div>
             </div>
@@ -1182,11 +1212,13 @@ function LmsCourseView({
   const [showAiModal, setShowAiModal] = useState(false);
   const [showCourseDropdown, setShowCourseDropdown] = useState(false);
 
-  const rawActiveWa = getActiveWhatsappNumber() || "6283824381172";
-  const formattedPhone = formatPhoneForDisplay(rawActiveWa);
+  const marketingConfig = useMarketingConfig();
+  const companionWaNumber = getActiveCompanionWhatsappNumber(marketingConfig);
+  const aiWaNumber = getActiveAiWhatsappNumber(marketingConfig);
+  const formattedPhone = formatPhoneForDisplay(companionWaNumber);
 
-  const waTemanSiagaUrl = `https://wa.me/${rawActiveWa}?text=${encodeURIComponent(
-    `Halo Mas Aldi / Teman Siaga, saya Bunda ${memberName || "Member"} sedang belajar di materi "${course.title}". Saya butuh teman cerita & bimbingan batin...`
+  const waTemanSiagaUrl = `https://wa.me/${companionWaNumber}?text=${encodeURIComponent(
+    `Halo Teman Siaga & Mas Aldi, saya Bunda ${memberName || "Member"} sedang belajar di materi "${course.title}". Saya butuh teman cerita & pendampingan batin...`
   )}`;
 
   const isCourseVip = course.access_tier === "vip" || course.id !== "course-starter-kit";
@@ -1528,7 +1560,7 @@ function LmsCourseView({
           isOpen={showSosModal}
           onClose={() => setShowSosModal(false)}
           memberName={memberName}
-          waNumber={rawActiveWa}
+          waNumber={companionWaNumber}
         />
       )}
 
@@ -1537,7 +1569,7 @@ function LmsCourseView({
           isOpen={showAiModal}
           onClose={() => setShowAiModal(false)}
           memberName={memberName}
-          waNumber={rawActiveWa}
+          waNumber={aiWaNumber}
         />
       )}
     </div>
@@ -2052,7 +2084,7 @@ function AiRootCauseModal({ isOpen, onClose, memberName, waNumber }: AiModalProp
   const formattedPhone = formatPhoneForDisplay(waNumber);
 
   const waAiUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Halo Mas Aldi & Teman Siaga, saya Bunda ${memberName || "Member"} baru saja menggunakan "AI Penggali Akar Luka Batin".\n\nHasil Temuan Batin:\n• Emosi: ${ROOT_CAUSE_QUESTIONS.emotions.find((e) => e.id === selectedEmotion)?.label}\n• Akar Luka: ${result.tag}\n\nSaya ingin melanjutkan bimbingan pendampingan untuk mengurai luka ini secara tuntas bersama Mas Aldi.`
+    `Halo AI Penggali Akar Luka Batin, saya Bunda ${memberName || "Member"} baru saja menggunakan "AI Penggali Akar Luka Batin".\n\nHasil Temuan Batin:\n• Emosi: ${ROOT_CAUSE_QUESTIONS.emotions.find((e) => e.id === selectedEmotion)?.label}\n• Akar Luka: ${result.tag}\n\nMohon bantu saya menggali dan mengurai akar luka batin ini lebih dalam.`
   )}`;
 
   return (
@@ -2187,7 +2219,7 @@ function AiRootCauseModal({ isOpen, onClose, memberName, waNumber }: AiModalProp
                 className="lms-btn-primary text-xs w-full sm:w-auto text-center"
                 style={{ background: "#166534" }}
               >
-                💬 Lanjutkan Curhat ke Teman Siaga WA ({formattedPhone}) ➔
+                💬 Lanjutkan ke AI Penggali Akar Luka WA ({formattedPhone}) ➔
               </a>
             </div>
           </div>
@@ -2263,7 +2295,9 @@ function LockedLessonTeaser({ lesson, course }: { lesson: LmsLesson; course: Lms
             Buka Akses Penuh Membership VIP ✨
           </a>
           <a
-            href="https://wa.me/6283824381172?text=Halo%20Mas%20Aldi%20%2F%20Admin%2C%20saya%20anggota%20grup%20sambutan%20dan%20tertarik%20upgrade%20ke%20Membership%20VIP"
+            href={`https://wa.me/${getActiveWhatsappNumber()}?text=${encodeURIComponent(
+              "Halo Mas Aldi / Admin, saya anggota grup sambutan dan tertarik upgrade ke Membership VIP",
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
             className="lms-btn-ghost lms-locked-wa"

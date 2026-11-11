@@ -134,8 +134,16 @@ export function MarketingManager() {
   }, []);
 
   function handleSave() {
-    const cleanedNumber = cleanWhatsappNumber(config.whatsappNumber);
-    const updatedConfig = { ...config, whatsappNumber: cleanedNumber };
+    const cleanedNumber = cleanWhatsappNumber(config.whatsappNumber) || "6287858087062";
+    const cleanedCompanion =
+      cleanWhatsappNumber(config.companionWhatsappNumber || "") || "6285338351744";
+    const cleanedAi = cleanWhatsappNumber(config.aiWhatsappNumber || "") || "6287858087060";
+    const updatedConfig = {
+      ...config,
+      whatsappNumber: cleanedNumber,
+      companionWhatsappNumber: cleanedCompanion,
+      aiWhatsappNumber: cleanedAi,
+    };
     setConfig(updatedConfig);
     setMarketingConfig(updatedConfig);
     setSaved(true);
@@ -341,32 +349,53 @@ export function MarketingManager() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm flex items-center gap-2">
                 <Phone className="size-4 text-emerald-500" />
-                Nomor WhatsApp Aktif
+                Pengaturan Nomor WhatsApp Resmi (3 Jalur Layanan)
               </CardTitle>
               <CardDescription className="text-xs">
-                Format internasional tanpa + (mis: 6283824381172)
+                Format internasional tanpa + (mis: 6287858087062)
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Field
-                label="Nomor WhatsApp (format: 628xxx)"
+                label="1. Nomor WhatsApp Utama Coach Aldi (Konsultasi, Landing Page & Admin)"
                 value={config.whatsappNumber}
                 onChange={(v) => setConfig((c) => ({ ...c, whatsappNumber: v }))}
-                placeholder="6283824381172"
-                hint="Gunakan format internasional: 62 + nomor tanpa 0 di depan."
+                placeholder="6287858087062"
+                hint="Dipakai pada tombol WhatsApp utama, halaman /membership, /membership-offer, /sambutan, dan alert krisis."
+              />
+              <Field
+                label="2. Nomor Pendampingan & Teman Siaga"
+                value={config.companionWhatsappNumber || "6285338351744"}
+                onChange={(v) => setConfig((c) => ({ ...c, companionWhatsappNumber: v }))}
+                placeholder="6285338351744"
+                hint="Dipakai pada seluruh jalur Pendampingan, Teman Siaga, dan S.O.S Panik di Ruang Belajar (/belajar)."
+              />
+              <Field
+                label="3. Nomor AI Penggali Akar Luka Batin"
+                value={config.aiWhatsappNumber || "6287858087060"}
+                onChange={(v) => setConfig((c) => ({ ...c, aiWhatsappNumber: v }))}
+                placeholder="6287858087060"
+                hint="Dipakai khusus untuk fitur AI Penggali Akar Luka Batin di Ruang Belajar (/belajar)."
               />
               <div className="flex items-start gap-2.5 text-xs text-muted-foreground bg-emerald-950/20 border border-emerald-500/30 rounded-md p-3">
                 <Info className="size-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-semibold text-emerald-300">
-                    Otomatis Sinkron Ke Seluruh Landing Page
+                    Otomatis Sinkron Ke Seluruh Halaman
                   </p>
                   <p className="leading-relaxed">
-                    Nomor aktif{" "}
+                    Utama:{" "}
                     <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">
-                      {cleanWhatsappNumber(config.whatsappNumber) || "Belum diisi"}
+                      {cleanWhatsappNumber(config.whatsappNumber) || "6287858087062"}
                     </code>{" "}
-                    ini digunakan otomatis pada tombol konsultasi di seluruh halaman.
+                    · Teman Siaga:{" "}
+                    <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">
+                      {cleanWhatsappNumber(config.companionWhatsappNumber || "") || "6285338351744"}
+                    </code>{" "}
+                    · AI Akar Luka:{" "}
+                    <code className="bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-300 font-mono">
+                      {cleanWhatsappNumber(config.aiWhatsappNumber || "") || "6287858087060"}
+                    </code>
                   </p>
                 </div>
               </div>

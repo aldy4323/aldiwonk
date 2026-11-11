@@ -1,5 +1,11 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { getActiveWhatsappNumber, getActiveGroupInviteUrl, DEFAULT_GROUP_INVITE_URL } from "./site";
+import {
+  getActiveWhatsappNumber,
+  getActiveGroupInviteUrl,
+  formatPhoneForDisplay,
+  DEFAULT_GROUP_INVITE_URL,
+} from "./site";
+import { resolveMainWhatsappNumber } from "./validation";
 import { DEFAULT_LANDING_PAGES } from "./landing-page-service";
 
 interface CachedLandingPage {
@@ -11,7 +17,33 @@ const memoryCache = new Map<string, CachedLandingPage>();
 const CACHE_TTL_MS = 5 * 1000; // 5 seconds in-memory cache
 
 let cachedGroupUrl: { url: string; timestamp: number } | null = null;
+let cachedWaNumber: { phone: string; timestamp: number } | null = null;
 const GROUP_URL_TTL_MS = 15 * 1000;
+
+export async function getLatestWhatsappNumberAsync(): Promise<string> {
+  const now = Date.now();
+  if (cachedWaNumber && now - cachedWaNumber.timestamp < GROUP_URL_TTL_MS) {
+    return cachedWaNumber.phone;
+  }
+  let phone = getActiveWhatsappNumber();
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("whatsapp_number")
+        .eq("id", "default")
+        .maybeSingle();
+      if (data?.whatsapp_number && typeof data.whatsapp_number === "string") {
+        phone = resolveMainWhatsappNumber(data.whatsapp_number);
+      }
+    } catch (_e) {
+      // ignore
+    }
+  }
+  const resolved = resolveMainWhatsappNumber(phone);
+  cachedWaNumber = { phone: resolved, timestamp: now };
+  return resolved;
+}
 
 export async function getLatestGroupInviteUrlAsync(): Promise<string> {
   const now = Date.now();
@@ -135,11 +167,14 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   }
 
   // Replace dynamic WhatsApp numbers if active number is configured
-  const activeWaNumber = getActiveWhatsappNumber();
+  const activeWaNumber = await getLatestWhatsappNumberAsync();
+  const activeWaDisplay = formatPhoneForDisplay(activeWaNumber);
   const activeGroupUrl = await getLatestGroupInviteUrlAsync();
 
   let processedHtml = activeWaNumber
-    ? htmlContent.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+    ? htmlContent
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay)
     : htmlContent;
 
   if (activeGroupUrl) {

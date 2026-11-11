@@ -156,7 +156,7 @@ WITH CHECK (true);
 -- 4. Table for Global Site & Marketing Settings
 CREATE TABLE IF NOT EXISTS public.site_settings (
     id VARCHAR(50) PRIMARY KEY DEFAULT 'default',
-    whatsapp_number TEXT NOT NULL DEFAULT '6283824381172',
+    whatsapp_number TEXT NOT NULL DEFAULT '6287858087062',
     wa_consult_template TEXT,
     wa_followup_template TEXT,
     email_provider TEXT DEFAULT 'none',
@@ -194,7 +194,7 @@ WITH CHECK (true);
 
 -- Insert initial default row
 INSERT INTO public.site_settings (id, whatsapp_number)
-VALUES ('default', '6283824381172')
+VALUES ('default', '6287858087062')
 ON CONFLICT (id) DO NOTHING;
 
 -- 5. Table for Realtime Page Visits Analytics

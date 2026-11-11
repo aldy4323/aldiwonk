@@ -220,7 +220,7 @@ function RuangSambutanPage() {
   const displayName = "Bunda";
 
   // Prefilled WhatsApp consultation URL from dynamic admin config
-  const rawTargetPhone = content.wa?.targetPhone || "6285183041984";
+  const rawTargetPhone = content.wa?.targetPhone || "6287858087062";
   const cleanPhone = normalizePhone(rawTargetPhone);
   const rawMsg =
     content.wa?.messageTemplate ||

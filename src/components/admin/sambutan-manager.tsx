@@ -1293,7 +1293,7 @@ export function SambutanManager() {
                   });
                   setHasUnsavedChanges(true);
                 }}
-                placeholder="6285183041984"
+                placeholder="6287858087062"
                 className="bg-background border-border text-foreground text-xs h-9 focus-visible:ring-2 focus-visible:ring-[#d85c63]"
               />
             </div>

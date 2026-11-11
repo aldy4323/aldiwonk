@@ -1,12 +1,23 @@
 import { getMarketingConfig, type MarketingConfig } from "./content-store";
+import {
+  DEFAULT_AI_WHATSAPP_NUMBER,
+  DEFAULT_COMPANION_WHATSAPP_NUMBER,
+  DEFAULT_MAIN_WHATSAPP_NUMBER,
+  resolveMainWhatsappNumber,
+  resolveSubWhatsappNumber,
+} from "./validation";
 
 const env = (import.meta.env || {}) as Record<string, string | undefined>;
 
-export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || "";
+export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || DEFAULT_MAIN_WHATSAPP_NUMBER;
+export const COMPANION_WHATSAPP_NUMBER =
+  env["VITE_COMPANION_WHATSAPP_NUMBER"] || DEFAULT_COMPANION_WHATSAPP_NUMBER;
+export const AI_WHATSAPP_NUMBER =
+  env["VITE_AI_WHATSAPP_NUMBER"] || DEFAULT_AI_WHATSAPP_NUMBER;
 export const ADMIN_PASSCODE = env["VITE_ADMIN_PASSCODE"] || "aldiwonk2026";
 
 export function formatPhoneForDisplay(phone: string): string {
-  if (!phone) return "0838-2438-1172";
+  if (!phone) return "0878-5808-7062";
   const cleaned = phone.replace(/[^0-9]/g, "");
   if (cleaned.startsWith("62")) {
     const local = "0" + cleaned.slice(2);
@@ -26,6 +37,8 @@ export function cleanWhatsappNumber(phone: string): string {
   let cleaned = phone.trim().replace(/[^0-9]/g, "");
   if (cleaned.startsWith("0")) {
     cleaned = "62" + cleaned.slice(1);
+  } else if (cleaned.startsWith("8")) {
+    cleaned = "62" + cleaned;
   }
   return cleaned;
 }
@@ -34,12 +47,39 @@ export function getActiveWhatsappNumber(customConfig?: MarketingConfig): string 
   try {
     const config = customConfig || getMarketingConfig();
     if (config?.whatsappNumber && config.whatsappNumber.trim()) {
-      return cleanWhatsappNumber(config.whatsappNumber);
+      return resolveMainWhatsappNumber(config.whatsappNumber);
     }
   } catch (_e) {
     // fallback
   }
-  return cleanWhatsappNumber(WHATSAPP_NUMBER);
+  return resolveMainWhatsappNumber(WHATSAPP_NUMBER);
+}
+
+export function getActiveCompanionWhatsappNumber(customConfig?: MarketingConfig): string {
+  try {
+    const config = customConfig || getMarketingConfig();
+    if (config?.companionWhatsappNumber && config.companionWhatsappNumber.trim()) {
+      return resolveSubWhatsappNumber(
+        config.companionWhatsappNumber,
+        DEFAULT_COMPANION_WHATSAPP_NUMBER,
+      );
+    }
+  } catch (_e) {
+    // fallback
+  }
+  return resolveSubWhatsappNumber(COMPANION_WHATSAPP_NUMBER, DEFAULT_COMPANION_WHATSAPP_NUMBER);
+}
+
+export function getActiveAiWhatsappNumber(customConfig?: MarketingConfig): string {
+  try {
+    const config = customConfig || getMarketingConfig();
+    if (config?.aiWhatsappNumber && config.aiWhatsappNumber.trim()) {
+      return resolveSubWhatsappNumber(config.aiWhatsappNumber, DEFAULT_AI_WHATSAPP_NUMBER);
+    }
+  } catch (_e) {
+    // fallback
+  }
+  return resolveSubWhatsappNumber(AI_WHATSAPP_NUMBER, DEFAULT_AI_WHATSAPP_NUMBER);
 }
 
 export function getActiveWaConsultTemplate(customConfig?: MarketingConfig): string {

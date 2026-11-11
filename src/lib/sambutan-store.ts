@@ -11,6 +11,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from "./supabase";
+import { DEFAULT_MAIN_WHATSAPP_NUMBER, resolveMainWhatsappNumber } from "./validation";
 
 export interface WelcomeVideoItem {
   id: string;
@@ -100,7 +101,7 @@ export const DEFAULT_SAMBUTAN_CONTENT: WelcomePageContent = {
     duration: "08:00",
   },
   wa: {
-    targetPhone: "6285183041984",
+    targetPhone: DEFAULT_MAIN_WHATSAPP_NUMBER,
     ctaText: "💬 Bicarakan yang Bunda Rasakan ke Mas Aldi (Privat & Rahasia)",
     messageTemplate:
       "Halo Mas Aldi Wonk Aksan, saya Bunda (dari Ruang Sambutan Komunitas). Saya baru saja menonton materi sambutan dan ingin berkonsultasi privat mengenai luka batin yang sedang saya hadapi...",
@@ -148,6 +149,7 @@ export function getSambutanContent(): WelcomePageContent {
       wa: {
         ...DEFAULT_SAMBUTAN_CONTENT.wa,
         ...(parsed.wa || {}),
+        targetPhone: resolveMainWhatsappNumber(parsed.wa?.targetPhone),
       },
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
@@ -191,6 +193,7 @@ export async function fetchRemoteSambutanContent(): Promise<WelcomePageContent |
           wa: {
             ...DEFAULT_SAMBUTAN_CONTENT.wa,
             ...(remote.wa || {}),
+            targetPhone: resolveMainWhatsappNumber(remote.wa?.targetPhone),
           },
           updatedAt: remote.updatedAt || new Date().toISOString(),
         };

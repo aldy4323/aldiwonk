@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fetchLandingPageBySlug, type LandingPage } from "@/lib/landing-page-service";
 import { useMarketingConfig } from "@/lib/content-store";
-import { getActiveWhatsappNumber, getActiveGroupInviteUrl } from "@/lib/site";
+import { getActiveWhatsappNumber, getActiveGroupInviteUrl, formatPhoneForDisplay } from "@/lib/site";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "@/lib/default-membership-content";
 
 export const Route = createFileRoute("/$slug")({
@@ -105,8 +105,11 @@ function DynamicLandingPageRoute() {
   }
 
   // Dynamically replace any hardcoded wa.me/XXXXXX numbers in the generated HTML with the active WhatsApp number from Dashboard
+  const activeWaDisplay = formatPhoneForDisplay(activeWaNumber);
   let processedHtml = activeWaNumber
-    ? currentPage.html_content.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+    ? currentPage.html_content
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay)
     : currentPage.html_content;
 
   const activeGroupInvite = getActiveGroupInviteUrl(marketingConfig);
@@ -127,7 +130,9 @@ function DynamicLandingPageRoute() {
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
     if (activeWaNumber) {
-      processedHtml = processedHtml.replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`);
+      processedHtml = processedHtml
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
     }
   }
 

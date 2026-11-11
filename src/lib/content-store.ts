@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { normalizePhoneNumber } from "./validation";
+import {
+  DEFAULT_AI_WHATSAPP_NUMBER,
+  DEFAULT_COMPANION_WHATSAPP_NUMBER,
+  DEFAULT_MAIN_WHATSAPP_NUMBER,
+  normalizePhoneNumber,
+  resolveMainWhatsappNumber,
+  resolveSubWhatsappNumber,
+} from "./validation";
 
 /**
  * Content Store — aldiwonk authority page
@@ -81,6 +88,8 @@ export interface PixelConfig {
 
 export interface MarketingConfig {
   whatsappNumber: string;
+  companionWhatsappNumber?: string;
+  aiWhatsappNumber?: string;
   waConsultTemplate: string;
   waFollowupTemplate: string;
   emailProvider: "none" | "self-hosted" | "brevo" | "mailchimp" | "convertkit";
@@ -530,7 +539,9 @@ export const DEFAULT_PIXELS: PixelConfig = {
 };
 
 export const DEFAULT_MARKETING: MarketingConfig = {
-  whatsappNumber: "6283844481172",
+  whatsappNumber: DEFAULT_MAIN_WHATSAPP_NUMBER,
+  companionWhatsappNumber: DEFAULT_COMPANION_WHATSAPP_NUMBER,
+  aiWhatsappNumber: DEFAULT_AI_WHATSAPP_NUMBER,
   waConsultTemplate:
     "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
@@ -769,13 +780,27 @@ export function usePixelConfig(): PixelConfig {
 
 // Marketing Config
 export function getMarketingConfig(): MarketingConfig {
-  return load(KEYS.marketing, DEFAULT_MARKETING);
+  const loaded = load(KEYS.marketing, DEFAULT_MARKETING);
+  return {
+    ...loaded,
+    whatsappNumber: resolveMainWhatsappNumber(loaded.whatsappNumber),
+    companionWhatsappNumber: resolveSubWhatsappNumber(
+      loaded.companionWhatsappNumber,
+      DEFAULT_COMPANION_WHATSAPP_NUMBER,
+    ),
+    aiWhatsappNumber: resolveSubWhatsappNumber(loaded.aiWhatsappNumber, DEFAULT_AI_WHATSAPP_NUMBER),
+  };
 }
 
 export function setMarketingConfig(data: MarketingConfig): void {
   const normalizedData: MarketingConfig = {
     ...data,
-    whatsappNumber: normalizePhoneNumber(data.whatsappNumber),
+    whatsappNumber: resolveMainWhatsappNumber(data.whatsappNumber),
+    companionWhatsappNumber: resolveSubWhatsappNumber(
+      data.companionWhatsappNumber,
+      DEFAULT_COMPANION_WHATSAPP_NUMBER,
+    ),
+    aiWhatsappNumber: resolveSubWhatsappNumber(data.aiWhatsappNumber, DEFAULT_AI_WHATSAPP_NUMBER),
   };
   save(KEYS.marketing, normalizedData);
   if (typeof window !== "undefined") {
@@ -806,6 +831,8 @@ export function setMarketingConfig(data: MarketingConfig): void {
               ...currentSiteContent,
               wa_group_invite_url: normalizedData.waGroupInviteUrl,
               ebook_download_url: normalizedData.ebookDownloadUrl,
+              companion_whatsapp_number: normalizedData.companionWhatsappNumber,
+              ai_whatsapp_number: normalizedData.aiWhatsappNumber,
             },
             updated_at: new Date().toISOString(),
           })
@@ -842,15 +869,25 @@ export function useMarketingConfig(): MarketingConfig {
             if (!error && data && data.whatsapp_number) {
               const sc = (data.site_content as Record<string, unknown>) || {};
               const remoteConfig: MarketingConfig = {
-                whatsappNumber: data.whatsapp_number,
+                whatsappNumber: resolveMainWhatsappNumber(data.whatsapp_number),
+                companionWhatsappNumber: resolveSubWhatsappNumber(
+                  sc["companion_whatsapp_number"] as string | undefined,
+                  DEFAULT_COMPANION_WHATSAPP_NUMBER,
+                ),
+                aiWhatsappNumber: resolveSubWhatsappNumber(
+                  sc["ai_whatsapp_number"] as string | undefined,
+                  DEFAULT_AI_WHATSAPP_NUMBER,
+                ),
                 waConsultTemplate: data.wa_consult_template || DEFAULT_MARKETING.waConsultTemplate,
                 waFollowupTemplate:
                   data.wa_followup_template || DEFAULT_MARKETING.waFollowupTemplate,
                 emailProvider: data.email_provider || DEFAULT_MARKETING.emailProvider,
                 emailApiKey: data.email_api_key || "",
                 emailListId: data.email_list_id || "",
-                ebookDownloadUrl: (sc.ebook_download_url as string) || DEFAULT_MARKETING.ebookDownloadUrl,
-                waGroupInviteUrl: (sc.wa_group_invite_url as string) || DEFAULT_MARKETING.waGroupInviteUrl,
+                ebookDownloadUrl:
+                  (sc["ebook_download_url"] as string) || DEFAULT_MARKETING.ebookDownloadUrl || "",
+                waGroupInviteUrl:
+                  (sc["wa_group_invite_url"] as string) || DEFAULT_MARKETING.waGroupInviteUrl || "",
               };
               save(KEYS.marketing, remoteConfig);
               setConfig(remoteConfig);

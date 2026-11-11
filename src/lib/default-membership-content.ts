@@ -2977,7 +2977,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           Coach Aldi ingin program ini benar-benar menjadi jalan ketenangan bagi Bunda, bukan beban tambahan. Masuklah ke Ruang Terapi Mandiri, dengarkan audionya, dan sapa asisten AI di WhatsApp selama 7 hari.
         </p>
         <p style="margin-top: 8px;">
-          Jika dalam 7 hari Bunda merasa program ini tidak membantu meredakan sesak di dada Bunda sedikit pun, cukup kirim 1 pesan ke WhatsApp Admin kami di <a href="https://wa.me/6283844481172?text=Halo%20Admin,%20saya%20ingin%20mengajukan%20refund%20Ruang%20Terapi%20Mandiri" target="_blank" rel="noopener noreferrer">0838-4448-1172</a>. Uang Rp 97.000 Bunda kami kembalikan 100% utuh tanpa pertanyaan berbelit-belit.
+          Jika dalam 7 hari Bunda merasa program ini tidak membantu meredakan sesak di dada Bunda sedikit pun, cukup kirim 1 pesan ke WhatsApp Admin kami di <a href="https://wa.me/6287858087062?text=Halo%20Admin,%20saya%20ingin%20mengajukan%20refund%20Ruang%20Terapi%20Mandiri" target="_blank" rel="noopener noreferrer">0878-5808-7062</a>. Uang Rp 97.000 Bunda kami kembalikan 100% utuh tanpa pertanyaan berbelit-belit.
         </p>
       </div>
     </div>
@@ -3076,7 +3076,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <span style="font-size: 11.5px; color: var(--ivory-muted); line-height: 1.4; display: block;">Admin kami wanita yang ramah, berempati, dan 100% menjaga kerahasiaan cerita Bunda.</span>
         </div>
       </div>
-      <a href="https://wa.me/6283844481172?text=Halo%20Admin%20Coach%20Aldi,%20saya%20sedang%20melihat%20halaman%20Ruang%20Terapi%20Mandiri%20dan%20ada%20yang%20ingin%20saya%20tanyakan%20dulu..." target="_blank" rel="noopener noreferrer" class="btn-exit-wa">
+      <a href="https://wa.me/6287858087062?text=Halo%20Admin%20Coach%20Aldi,%20saya%20sedang%20melihat%20halaman%20Ruang%20Terapi%20Mandiri%20dan%20ada%20yang%20ingin%20saya%20tanyakan%20dulu..." target="_blank" rel="noopener noreferrer" class="btn-exit-wa">
         Chat WhatsApp Admin Sekarang (100% Rahasia) →
       </a>
       <button type="button" class="btn-exit-dismiss" id="btn-exit-dismiss">

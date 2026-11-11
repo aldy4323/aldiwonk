@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Standardize Indonesian phone numbers to standard E.164 format without leading '+'
- * e.g., '083824381172' -> '6283824381172', '+62 838-2438-1172' -> '6283824381172'
+ * e.g., '087858087062' -> '6287858087062', '+62 878-5808-7062' -> '6287858087062'
  */
 export function normalizePhoneNumber(phone: string): string {
   if (!phone) return "-";
@@ -17,6 +17,40 @@ export function normalizePhoneNumber(phone: string): string {
   }
 
   return digits || "-";
+}
+
+export const DEFAULT_MAIN_WHATSAPP_NUMBER = "6287858087062";
+export const DEFAULT_COMPANION_WHATSAPP_NUMBER = "6285338351744";
+export const DEFAULT_AI_WHATSAPP_NUMBER = "6287858087060";
+
+const RETIRED_WHATSAPP_NUMBERS = new Set([
+  "6283824381172",
+  "6283844481172",
+  "6285183041984",
+]);
+
+/**
+ * Resolve Coach Aldi's primary WhatsApp number, migrating retired placeholder numbers.
+ */
+export function resolveMainWhatsappNumber(raw?: string | null): string {
+  if (!raw) return DEFAULT_MAIN_WHATSAPP_NUMBER;
+  const normalized = normalizePhoneNumber(raw);
+  if (normalized === "-" || !normalized || RETIRED_WHATSAPP_NUMBERS.has(normalized)) {
+    return DEFAULT_MAIN_WHATSAPP_NUMBER;
+  }
+  return normalized;
+}
+
+/**
+ * Resolve specialized WhatsApp numbers (Pendampingan/Teman Siaga or AI Penggali Akar Luka Batin).
+ */
+export function resolveSubWhatsappNumber(raw: string | null | undefined, fallback: string): string {
+  if (!raw) return fallback;
+  const normalized = normalizePhoneNumber(raw);
+  if (normalized === "-" || !normalized || RETIRED_WHATSAPP_NUMBERS.has(normalized)) {
+    return fallback;
+  }
+  return normalized;
 }
 
 /**

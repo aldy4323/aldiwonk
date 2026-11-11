@@ -153,6 +153,8 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
           : !hasAccess
             ? "revoke_access_and_kick_group_expired"
             : "deny_bot_consultation_lms_only",
+      companion_wa_phone: "6285338351744",
+      ai_wa_phone: "6287858087060",
       welcome_message: `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
       crisis_protocol: {
         keywords: [
@@ -169,7 +171,7 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
           "kekerasan fisik",
         ],
         emergency_message: `🚨 Bunda, keselamatan Bunda adalah yang paling utama.\n\nBila Bunda memiliki pikiran untuk menyakiti diri, merasa tidak aman di rumah, atau mengalami situasi darurat, segera hubungi layanan bantuan darurat berikut:\n\n📞 Hotline Kesehatan Jiwa: 119 ext 8 (Bisa langsung ditelepon dari HP)\n📞 Sahabat Perempuan dan Anak (SAPA): 129\n📞 Layanan Darurat Terdekat: 112\n\nBunda tidak sendirian. Tolong utamakan keselamatan diri Bunda sekarang dan hubungi bantuan di atas.`,
-        coach_wa_alert_phone: "6283844481172",
+        coach_wa_alert_phone: "6287858087062",
         coach_wa_alert_message: `🚨 [ALERT PROTOKOL KRISIS] Terdeteksi pesan darurat dari klien ${customer.name} (${customer.phone_number}). Segera tinjau percakapan di WhatsApp.`,
       },
     };
