@@ -1992,99 +1992,19 @@ const ROOT_CAUSE_QUESTIONS = {
       desc: "Merasa tidak ada tempat bersandar dan harus selalu kuat",
     },
   ],
-  triggers: [
-    {
-      id: "kecil",
-      label: "Masa Kecil: Sering dibanding-bandingkan & dituntut serba bisa",
-      desc: "Hanya dipuji saat berprestasi atau menurut, jarang dipeluk apa adanya",
-    },
-    {
-      id: "ditinggal",
-      label: "Masa Lalu: Pernah diabaikan atau ditinggalkan orang terpercaya",
-      desc: "Pengalaman perpisahan atau penolakan yang membekas kuat di ingatan",
-    },
-    {
-      id: "khianat",
-      label: "Relasi: Mengalami kebohongan atau pengkhianatan pasangan",
-      desc: "Kehilangan rasa percaya dan merasa fondasi hidup runtuh seketika",
-    },
-    {
-      id: "ibu",
-      label: "Peran Rumah Tangga: Kehilangan identitas diri & berjuang sendiri",
-      desc: "Beban domestik yang berat tanpa apresiasi emosional yang hangat",
-    },
-  ],
 };
 
 function AiRootCauseModal({ isOpen, onClose, memberName, waNumber }: AiModalProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedEmotion, setSelectedEmotion] = useState<string>("sesak");
-  const [selectedTrigger, setSelectedTrigger] = useState<string>("kecil");
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [customNote, setCustomNote] = useState<string>("");
 
   if (!isOpen) return null;
 
-  const handleStartAnalysis = () => {
-    setIsAnalyzing(true);
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      setStep(3);
-    }, 1200);
-  };
-
-  const getAnalysisResult = () => {
-    if (selectedEmotion === "diabaikan" || selectedTrigger === "ditinggal") {
-      return {
-        tag: "Trauma Pengabaian (Abandonment Wound)",
-        innerChildVoice: '"Tolong jangan tinggalkan aku... Aku takut sendirian di kegelapan."',
-        explanation:
-          "Bunda yang terkasih, reaksi cemas dan sesak saat pasangan bersikap dingin bukan karena Bunda berlebihan, melainkan karena alarm 'Abandonment Trauma' di alam bawah sadar Bunda menyala. Saat kecil atau di masa lalu, Bunda pernah merasa sendirian tanpa perlindungan, sehingga saat ini batin Bunda selalu siaga memindai tanda-tanda penolakan.",
-        affirmation:
-          "Bunda yang dewasa kini ada di sini untuk memeluk anak kecil di dalam dirimu. Bunda aman sekarang. Bunda tidak perlu mengemis pembuktian apa pun untuk layak dicintai seutuhnya.",
-        recommendedModul: "Bab 1: Menyadari Pola Luka & Mengakui Rasa Sakit",
-      };
-    }
-
-    if (selectedEmotion === "marah" || selectedTrigger === "khianat") {
-      return {
-        tag: "Trauma Pengkhianatan & Reaksi 'Fight' Terpendam",
-        innerChildVoice: '"Aku sudah tidak percaya lagi... Aku harus pasang perisai agar tidak disakiti lagi."',
-        explanation:
-          "Amarah yang meletup-letup adalah 'Secondary Emotion' (Emosi Sekunder). Di bawah amarah itu, sebenarnya ada kesedihan mendalam dan rasa aman yang terkoyak akibat pengkhianatan masa lalu. Otak bawah sadar memilih marah karena marah terasa lebih kuat daripada merasa terluka dan tidak berdaya.",
-        affirmation:
-          "Amarahku adalah bukti bahwa batasan diriku pernah dilanggar. Namun malam ini, aku mengizinkan diriku melepas senjata perisai ini. Aku aman memproses kesedihanku dengan lembut.",
-        recommendedModul: "Video Panduan: 5 Menit Melepaskan Trauma & Luka Batin",
-      };
-    }
-
-    if (selectedEmotion === "momguilt" || selectedTrigger === "kecil") {
-      return {
-        tag: "Pola 'Good Girl Conditioning' & Tuntutan Perfeksionisme",
-        innerChildVoice: '"Kalau aku beristirahat atau membuat kesalahan, aku akan dianggap buruk dan mengecewakan."',
-        explanation:
-          "Rasa bersalah (mom guilt) Bunda berakar dari masa kecil di mana kasih sayang terasa bersyarat: Bunda harus selalu pintar, rapi, dan tidak merepotkan orang lain. Akibatnya, saat Bunda merasa lelah mengurus rumah tangga, batin Bunda langsung menghukum diri sendiri.",
-        affirmation:
-          "Aku tidak harus menjadi ibu yang sempurna untuk menjadi ibu yang luar biasa. Mengistirahatkan diriku bukanlah dosa, melainkan bentuk cinta tertinggi untuk anak-anakku.",
-        recommendedModul: "Seni Menetapkan Batasan Sehat & Mengatasi Luka Relasi",
-      };
-    }
-
-    return {
-      tag: "Emotional Exhaustion & Hyper-Independence (Luka Kemandirian Berlebih)",
-      innerChildVoice: '"Tidak ada yang bisa aku andalkan... Aku harus kuat menanggung semuanya sendirian."',
-      explanation:
-        "Bunda merasa hampa dan mati rasa karena terbiasa menjadi 'pilar' bagi semua orang sementara tidak ada yang menopang Bunda saat lelah. Tubuh dan jiwa Bunda sudah mencapai titik jenuh kelelahan saraf (nervous system fatigue).",
-      affirmation:
-        "Malam ini aku meletakkan ransel beban yang terlalu berat ini di lantai. Aku berhak dibantu. Aku berhak bersandar tanpa rasa malu.",
-      recommendedModul: "Audio Terapi Pengantar Tidur: Lepaskan Beban & Sesak di Dada",
-    };
-  };
-
-  const result = getAnalysisResult();
   const formattedPhone = formatPhoneForDisplay(waNumber);
+  const selectedEmotionData = ROOT_CAUSE_QUESTIONS.emotions.find((e) => e.id === selectedEmotion);
 
   const waAiUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Halo AI Penggali Akar Luka Batin, saya Bunda ${memberName || "Member"} baru saja menggunakan "AI Penggali Akar Luka Batin".\n\nHasil Temuan Batin:\n• Emosi: ${ROOT_CAUSE_QUESTIONS.emotions.find((e) => e.id === selectedEmotion)?.label}\n• Akar Luka: ${result.tag}\n\nMohon bantu saya menggali dan mengurai akar luka batin ini lebih dalam.`
+    `Halo AI Penggali Akar Luka Batin, saya Bunda ${memberName || "Member"}.\n\nSensasi yang sedang saya rasakan saat ini:\n• ${selectedEmotionData?.label || "Sensasi batin tidak nyaman"}${selectedEmotionData?.desc ? ` (${selectedEmotionData.desc})` : ""}${customNote.trim() ? `\n\nCatatan situasi yang sedang dirasakan:\n"${customNote.trim()}"` : ""}\n\nMohon bantu saya membreakdown dan menggali apa sebenarnya akar luka batin di balik sensasi ini, serta langkah pemulihannya.`
   )}`;
 
   return (
@@ -2093,137 +2013,75 @@ function AiRootCauseModal({ isOpen, onClose, memberName, waNumber }: AiModalProp
         {/* Header */}
         <div className="lms-ai-header">
           <div className="flex items-center gap-2">
-            <span className="lms-ai-badge">✨ Metodologi Hypnotherapy & NLP</span>
-            <span className="text-xs text-stone-400">Langkah {step} dari 3</span>
+            <span className="lms-ai-badge">✨ AI WhatsApp Penggali Akar Luka</span>
           </div>
-          <button type="button" className="lms-ai-close-btn" onClick={onClose}>
+          <button type="button" className="lms-ai-close-btn" onClick={onClose} aria-label="Tutup">
             ✕
           </button>
         </div>
 
         <h3 className="lms-ai-title">🔍 AI Penggali Akar Luka Batin</h3>
         <p className="lms-ai-sub">
-          Ruang aman reflektif untuk memetakan dari mana rasa sesak, overthinking, atau amarah Bunda berasal.
+          Pilih sensasi batin yang Bunda rasakan saat ini. Setelah ini, AI Penggali Akar Luka di WhatsApp akan membedah dan membreakdown apa sebenarnya akar luka batin Bunda.
         </p>
 
-        {/* Step 1: Emotion selection */}
-        {step === 1 && (
-          <div className="space-y-4 mt-4">
-            <h4 className="text-sm font-bold text-stone-200">
-              1. Apa sensasi atau emosi yang paling menusuk perasaan Bunda saat ini?
-            </h4>
-            <div className="space-y-2">
-              {ROOT_CAUSE_QUESTIONS.emotions.map((e) => (
-                <div
-                  key={e.id}
-                  className={`lms-ai-option-card ${selectedEmotion === e.id ? "active" : ""}`}
-                  onClick={() => setSelectedEmotion(e.id)}
-                >
-                  <span className="text-2xl">{e.icon}</span>
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold text-stone-100">{e.label}</div>
-                    <div className="text-[11px] text-stone-400 mt-0.5">{e.desc}</div>
-                  </div>
+        {/* Emotion selection */}
+        <div className="space-y-4 mt-4">
+          <h4 className="text-sm font-bold text-stone-200">
+            Apa sensasi atau emosi yang paling menusuk perasaan Bunda saat ini?
+          </h4>
+          <div className="space-y-2">
+            {ROOT_CAUSE_QUESTIONS.emotions.map((e) => (
+              <div
+                key={e.id}
+                className={`lms-ai-option-card ${selectedEmotion === e.id ? "active" : ""}`}
+                onClick={() => setSelectedEmotion(e.id)}
+              >
+                <span className="text-2xl">{e.icon}</span>
+                <div className="flex-1">
+                  <div className="text-xs sm:text-sm font-semibold text-stone-100">{e.label}</div>
+                  <div className="text-[11px] text-stone-400 mt-0.5">{e.desc}</div>
                 </div>
-              ))}
-            </div>
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                className="lms-btn-primary text-xs px-6 py-2.5"
-                onClick={() => setStep(2)}
-              >
-                Lanjut ke Langkah 2 ➔
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Trigger selection */}
-        {step === 2 && (
-          <div className="space-y-4 mt-4">
-            <h4 className="text-sm font-bold text-stone-200">
-              2. Kapan sensasi batin seperti ini pertama kali Bunda kenali dalam ingatan?
-            </h4>
-            <div className="space-y-2">
-              {ROOT_CAUSE_QUESTIONS.triggers.map((t) => (
-                <div
-                  key={t.id}
-                  className={`lms-ai-option-card ${selectedTrigger === t.id ? "active" : ""}`}
-                  onClick={() => setSelectedTrigger(t.id)}
-                >
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold text-stone-100">{t.label}</div>
-                    <div className="text-[11px] text-stone-400 mt-0.5">{t.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-between items-center pt-2">
-              <button
-                type="button"
-                className="lms-btn-ghost text-xs"
-                onClick={() => setStep(1)}
-              >
-                ← Kembali
-              </button>
-              <button
-                type="button"
-                className="lms-btn-primary text-xs px-6 py-2.5"
-                onClick={handleStartAnalysis}
-                disabled={isAnalyzing}
-              >
-                {isAnalyzing ? "Memproses Akar Luka…" : "✨ Lihat Hasil Analisis Akar Luka ➔"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Analysis result */}
-        {step === 3 && (
-          <div className="space-y-4 mt-4">
-            <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30">
-              <div className="text-xs font-bold uppercase tracking-wider text-rose-300">
-                Peta Akar Luka Batin Bunda:
+                {selectedEmotion === e.id && (
+                  <span className="text-purple-400 font-bold text-sm">✓</span>
+                )}
               </div>
-              <h4 className="text-base sm:text-lg font-bold text-white mt-1">{result.tag}</h4>
-              <div className="mt-2 p-2.5 rounded-xl bg-black/40 border border-rose-500/20 text-xs italic text-rose-200">
-                🗣️ Suara Inner Child: {result.innerChildVoice}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 text-xs text-stone-300 leading-relaxed space-y-3">
-              <p>{result.explanation}</p>
-              <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-200">
-                <strong>🕊️ Kalimat Pemulihan Batin Hari Ini:</strong>
-                <p className="mt-1 italic">{result.affirmation}</p>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200">
-              💡 <strong>Rekomendasi Modul Kelas LMS:</strong> {result.recommendedModul}
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-between items-center">
-              <button
-                type="button"
-                className="lms-btn-ghost text-xs w-full sm:w-auto"
-                onClick={() => setStep(1)}
-              >
-                🔄 Ulangi Analisis
-              </button>
-              <a
-                href={waAiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lms-btn-primary text-xs w-full sm:w-auto text-center"
-                style={{ background: "#166534" }}
-              >
-                💬 Lanjutkan ke AI Penggali Akar Luka WA ({formattedPhone}) ➔
-              </a>
-            </div>
+            ))}
           </div>
-        )}
+
+          {/* Optional notes */}
+          <div className="mt-3">
+            <label className="text-xs text-stone-300 font-medium block mb-1">
+              Catatan / situasi yang sedang dihadapi (opsional):
+            </label>
+            <textarea
+              rows={2}
+              value={customNote}
+              onChange={(e) => setCustomNote(e.target.value)}
+              placeholder="Ceritakan sedikit jika ada hal spesifik yang memicu sensasi ini..."
+              className="w-full text-xs p-2.5 rounded-xl bg-black/40 border border-purple-500/20 text-white placeholder-stone-500 focus:outline-none focus:border-purple-400 transition-colors"
+            />
+          </div>
+
+          {/* Action button straight to WhatsApp */}
+          <div className="pt-2">
+            <a
+              href={waAiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lms-btn-primary text-xs sm:text-sm w-full py-3.5 px-6 flex items-center justify-center gap-2 text-center font-bold"
+              style={{ background: "#166534" }}
+              onClick={() => {
+                setTimeout(onClose, 600);
+              }}
+            >
+              <span>💬 Lanjutkan ke WhatsApp untuk Bedah Akar Luka ({formattedPhone}) ➔</span>
+            </a>
+            <p className="text-[11px] text-stone-400 text-center mt-2">
+              🔒 Terhubung langsung ke WhatsApp AI Penggali Akar Luka • Siap membreakdown akar luka batin Bunda 24 jam
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
