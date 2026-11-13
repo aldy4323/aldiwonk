@@ -181,6 +181,7 @@ h3,
   background: var(--lms-gradient-hero);
   position: relative;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .lms-bg {
@@ -2597,13 +2598,31 @@ h3,
 /* Responsive */
 @media (max-width: 768px) {
   .lms-nav {
-    padding: 0.75rem 1rem;
+    padding: 0.55rem 0.75rem;
+    gap: 0.4rem;
+    justify-content: space-between;
+  }
+  .lms-nav-brand {
+    min-width: 0;
+    flex: 1 1 auto;
   }
   .lms-nav-name {
     display: none;
   }
   .lms-nav-title {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lms-tier-pill {
+    display: none;
+  }
+  .lms-nav-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
   }
   .lms-welcome {
     padding: 1.5rem 1rem 1rem;
@@ -2661,14 +2680,89 @@ h3,
     grid-template-columns: 1fr;
   }
   .lms-course-nav {
-    gap: 0.5rem;
-    padding: 0.75rem 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.55rem 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    box-sizing: border-box;
   }
-  .lms-course-nav-title {
-    font-size: 0.82rem;
+  .lms-course-nav-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
   }
-  .lms-progress-pill {
-    width: 100px;
+  .lms-nav-course-select-btn {
+    max-width: 100%;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .lms-switcher-course-name {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Di mobile, sembunyikan progress bar di tengah navbar agar tidak mendorong tombol aksi keluar layar */
+  .lms-course-nav-center {
+    display: none;
+  }
+  /* Progress bar tipis elegan menempel di bagian bawah sticky nav (mirip YouTube / Instagram) */
+  .lms-course-nav-progress-bar {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f43f5e 0%, #fb7185 100%);
+    box-shadow: 0 0 6px rgba(244, 63, 94, 0.4);
+    transition: width 0.4s ease;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .lms-course-nav-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+  .lms-nav-sos-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(225, 29, 72, 0.15);
+  }
+  .lms-nav-wa-btn {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.74rem;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .lms-wa-btn-full {
+    display: none;
+  }
+  .lms-wa-btn-compact {
+    display: inline;
+  }
+  .lms-avatar-sm {
+    width: 26px;
+    height: 26px;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  #lms-course-logout-btn {
+    display: none;
   }
   .lms-course-layout {
     display: flex;
@@ -2739,6 +2833,37 @@ h3,
   }
   .lms-login-title {
     font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .lms-course-nav {
+    padding: 0.45rem 0.5rem;
+    gap: 0.25rem;
+  }
+  .lms-course-nav-left {
+    max-width: 46%;
+  }
+  .lms-switcher-course-name {
+    max-width: 80px;
+  }
+  .lms-nav-sos-btn {
+    padding: 0.3rem 0.45rem;
+    font-size: 0.7rem;
+    gap: 3px;
+  }
+  .lms-sos-label-full {
+    display: none !important;
+  }
+  .lms-sos-label-compact {
+    display: inline !important;
+  }
+  .lms-nav-wa-btn {
+    padding: 0.3rem 0.45rem;
+    font-size: 0.7rem;
+  }
+  .lms-avatar-sm {
+    display: none;
   }
 }
 
@@ -2899,6 +3024,22 @@ h3,
 }
 
 /* Nav Action Buttons: S.O.S & Teman Siaga (Calm, Soft, Non-Alarming) */
+.lms-sos-label-full {
+  display: inline;
+}
+.lms-sos-label-compact {
+  display: none;
+}
+.lms-wa-btn-full {
+  display: inline;
+}
+.lms-wa-btn-compact {
+  display: none;
+}
+.lms-course-nav-progress-bar {
+  display: none;
+}
+
 .lms-nav-sos-btn {
   display: inline-flex;
   align-items: center;
@@ -2949,6 +3090,30 @@ h3,
 .lms-nav-wa-btn:hover {
   background: #dcfce7;
   border-color: #86efac;
+}
+
+.lms-care-sos-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: #fff1f2;
+  color: #be123c !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid #fecdd3;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.1);
+  margin-bottom: 0.4rem;
+}
+.lms-care-sos-btn:hover {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.18);
 }
 
 /* Unified Calm Support Card at Bottom of Sidebar */

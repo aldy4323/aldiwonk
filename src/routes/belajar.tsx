@@ -387,6 +387,7 @@ function LmsDashboard({ member, isFreeUser, onOpenCourse, onLogout }: DashboardP
   const [renewLoading, setRenewLoading] = useState(false);
   const [renewSuccessMsg, setRenewSuccessMsg] = useState("");
   const [renewError, setRenewError] = useState("");
+  const [showSosModal, setShowSosModal] = useState(false);
   const [liveMember, setLiveMember] = useState<MemberInfo>(member);
 
   useEffect(() => {
@@ -524,6 +525,18 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
           )}
         </div>
         <div className="lms-nav-right">
+          {/* S.O.S Panik Button */}
+          <button
+            type="button"
+            className="lms-nav-sos-btn"
+            onClick={() => setShowSosModal(true)}
+            title="Ruang Tenang Darurat S.O.S: Latihan Napas & Audio Penenang"
+          >
+            <span className="lms-sos-pulse-dot" />
+            <span className="lms-sos-label-full">🚨 S.O.S Panik</span>
+            <span className="lms-sos-label-compact">🚨 S.O.S</span>
+          </button>
+
           {!isFreeUser && daysLeft <= 2 && (
             <button
               type="button"
@@ -1008,6 +1021,16 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
           </Link>
         </p>
       </footer>
+
+      {/* S.O.S Panik Modal */}
+      {showSosModal && (
+        <SosPanicModal
+          isOpen={showSosModal}
+          onClose={() => setShowSosModal(false)}
+          memberName={liveMember.name}
+          waNumber={companionWaNumber}
+        />
+      )}
     </div>
   );
 }
@@ -1382,7 +1405,14 @@ function LmsCourseView({
           </div>
         </div>
 
-        {/* Tengah: Indikator Selesai */}
+        {/* Progress Bar Tipis Khusus Mobile di Bawah Nav */}
+        <div
+          className="lms-course-nav-progress-bar"
+          style={{ width: `${progressPct}%` }}
+          title={`${completedLessons}/${totalLessons} materi selesai`}
+        />
+
+        {/* Tengah: Indikator Selesai (Desktop) */}
         <div className="lms-course-nav-center">
           <div className="lms-progress-pill">
             <div className="lms-progress-fill" style={{ width: `${progressPct}%` }} />
@@ -1392,17 +1422,18 @@ function LmsCourseView({
           </span>
         </div>
 
-        {/* Kanan: Hanya 2 Tombol Bantuan Lembut + Profil */}
+        {/* Kanan: Tombol Bantuan S.O.S + Teman Siaga + Profil */}
         <div className="lms-course-nav-right">
           {/* S.O.S Panik (Warm Rose Soft Pill) */}
           <button
             type="button"
             className="lms-nav-sos-btn"
             onClick={() => setShowSosModal(true)}
-            title="Latihan Pernapasan Terpandu & Audio Penenang Darurat"
+            title="Latihan Pernapasan Terpandu & Audio Penenang Darurat (S.O.S)"
           >
             <span className="lms-sos-pulse-dot" />
-            <span>🚨 S.O.S Panik</span>
+            <span className="lms-sos-label-full">🚨 S.O.S Panik</span>
+            <span className="lms-sos-label-compact">🚨 S.O.S</span>
           </button>
 
           {/* Teman Siaga WA (Sage Green Calm Pill) */}
@@ -1413,7 +1444,9 @@ function LmsCourseView({
             className="lms-nav-wa-btn"
             title={`Chat Teman Siaga WA: ${formattedPhone}`}
           >
-            <span>💬 Teman Siaga</span>
+            <span>💬</span>
+            <span className="lms-wa-btn-full">Teman Siaga</span>
+            <span className="lms-wa-btn-compact">WA</span>
           </a>
 
           {isFreeUser && (
@@ -1534,6 +1567,14 @@ function LmsCourseView({
               Sedang merasa sesak atau butuh didengarkan tanpa penghakiman? Kami siap menemani batin Bunda.
             </p>
             <div className="lms-care-actions">
+              <button
+                type="button"
+                className="lms-care-sos-btn"
+                onClick={() => setShowSosModal(true)}
+              >
+                <span className="lms-sos-pulse-dot" />
+                <span>🚨 Ruang Tenang S.O.S Panik</span>
+              </button>
               <a
                 href={waTemanSiagaUrl}
                 target="_blank"
