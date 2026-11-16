@@ -76,6 +76,14 @@ export function LmsManager() {
     checkLmsDatabaseStatus().then((res) => {
       setTablesExist(res.tablesExist);
     });
+
+    const handleSync = () => {
+      loadCourses();
+    };
+    window.addEventListener("lms-courses-updated", handleSync);
+    return () => {
+      window.removeEventListener("lms-courses-updated", handleSync);
+    };
   }, []);
 
   const loadCourses = async () => {
@@ -94,16 +102,18 @@ export function LmsManager() {
 
   const handleDeleteCourse = async (id: string, title: string) => {
     if (!confirm(`Hapus kursus "${title}"? Semua modul dan pelajaran akan ikut terhapus.`)) return;
+    setCourses((prev) => prev.filter((c) => c.id !== id));
     const result = await deleteCourse(id);
     if (result.success) {
       toast.success("Kursus berhasil dihapus");
-      loadCourses();
+      await loadCourses();
       if (selectedCourse?.id === id) {
         setView("courses");
         setSelectedCourse(null);
       }
     } else {
       toast.error(result.error || "Gagal menghapus kursus");
+      await loadCourses();
     }
   };
 
@@ -659,23 +669,32 @@ function CourseDetailView({
 
   const handleDeleteModule = async (id: string, title: string) => {
     if (!confirm(`Hapus modul "${title}"?`)) return;
+    setModules((prev) => prev.filter((m) => m.id !== id));
     const result = await deleteModule(id);
     if (result.success) {
       toast.success("Modul dihapus");
-      loadModules();
+      await loadModules();
     } else {
       toast.error(result.error || "Gagal menghapus");
+      await loadModules();
     }
   };
 
   const handleDeleteLesson = async (id: string, title: string) => {
     if (!confirm(`Hapus pelajaran "${title}"?`)) return;
+    setModules((prev) =>
+      prev.map((m) => ({
+        ...m,
+        lessons: (m.lessons || []).filter((l) => l.id !== id),
+      })),
+    );
     const result = await deleteLesson(id);
     if (result.success) {
       toast.success("Pelajaran dihapus");
-      loadModules();
+      await loadModules();
     } else {
       toast.error(result.error || "Gagal menghapus");
+      await loadModules();
     }
   };
 

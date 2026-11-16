@@ -165,22 +165,6 @@ CREATE POLICY "Public full access lms_sessions"
 INSERT INTO public.lms_courses (id, title, slug, description, cover_image_url, instructor_name, level, category, total_modules, total_duration_minutes, is_published, is_featured, access_tier, sort_order)
 VALUES 
 (
-  'course-starter-kit',
-  '🌸 Starter Kit: 3 Langkah Awal Menemukan Ruang Tenang Batin',
-  'starter-kit-pemulihan',
-  'Materi sambutan spesial untuk bunda di grup komunitas. Ruang aman untuk melepas sesak di dada, menenangkan sistem saraf yang lelah, dan memahami kebutuhan diri tanpa rasa bersalah.',
-  'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop',
-  'Aldi Wonk Aksan',
-  'beginner',
-  'starter-kit',
-  3,
-  35,
-  true,
-  true,
-  'free',
-  0
-),
-(
   'course-inner-child',
   'Memeluk Inner Child: Langkah Pertama Menuju Pulih & Damai',
   'memeluk-inner-child',
@@ -218,90 +202,4 @@ ON CONFLICT (id) DO UPDATE SET
   description = EXCLUDED.description,
   access_tier = EXCLUDED.access_tier,
   is_published = EXCLUDED.is_published;
-
--- Modules Starter Kit
-INSERT INTO public.lms_modules (id, course_id, title, description, sort_order, is_published)
-VALUES
-(
-  'mod-start-1',
-  'course-starter-kit',
-  'Langkah 1: Menyapa Hatimu yang Lelah (Selamat Datang Bunda)',
-  'Pesan sambutan hangat dari Mas Aldi Wonk Aksan. Mengenali bahwa kelelahan batin dan overthinking bunda bukanlah kegagalan.',
-  1,
-  true
-),
-(
-  'mod-start-2',
-  'course-starter-kit',
-  'Langkah 2: Menenangkan Sistem Saraf dalam 5 Menit',
-  'Latihan terarah untuk menurunkan detak jantung, meredakan sesak di dada, dan mengembalikan rasa aman ke dalam tubuh.',
-  2,
-  true
-),
-(
-  'mod-start-3',
-  'course-starter-kit',
-  'Langkah 3: Lembar Refleksi Diri 3 Hari',
-  'Mengenali tombol pemicu (trigger) emosi harian dan pesan tersembunyi di balik amarah atau rasa bersalah.',
-  3,
-  true
-)
-ON CONFLICT (id) DO UPDATE SET
-  title = EXCLUDED.title,
-  description = EXCLUDED.description,
-  sort_order = EXCLUDED.sort_order,
-  is_published = EXCLUDED.is_published;
-
--- Lessons Starter Kit
-INSERT INTO public.lms_lessons (id, module_id, course_id, title, description, content_type, video_url, video_duration_minutes, is_preview, is_published, access_tier, sort_order)
-VALUES
-(
-  'les-start-1',
-  'mod-start-1',
-  'course-starter-kit',
-  'Bunda, Kamu Tidak Sendirian: Pesan Sambutan dari Mas Aldi',
-  'Video pengantar khusus anggota baru grup. Memahami cara kerja ruang pemulihan ini dan langkah pertama yang perlu kamu ambil hari ini.',
-  'video',
-  'https://www.youtube.com/watch?v=EEa3cFnQOFQ',
-  12,
-  true,
-  true,
-  'free',
-  1
-),
-(
-  'les-start-2',
-  'mod-start-2',
-  'course-starter-kit',
-  'Audio Panduan: Relaksasi Saraf Vagus & Pernapasan Tenang',
-  'Putar audio ini saat merasa cemas, kewalahan menghadapi anak, atau overthinking di malam hari.',
-  'audio',
-  NULL,
-  8,
-  true,
-  true,
-  'free',
-  1
-),
-(
-  'les-start-3',
-  'mod-start-3',
-  'course-starter-kit',
-  'Lembar Jurnal: Mengurai Pemicu Emosi Tanpa Menghakimi Diri',
-  'Panduan refleksi 3 pertanyaan harian untuk memahami apa yang sebenarnya sedang dipelukan oleh tubuh dan jiwamu.',
-  'article',
-  NULL,
-  15,
-  true,
-  true,
-  'free',
-  1
-)
-ON CONFLICT (id) DO UPDATE SET
-  title = EXCLUDED.title,
-  video_url = EXCLUDED.video_url,
-  video_duration_minutes = EXCLUDED.video_duration_minutes,
-  is_preview = EXCLUDED.is_preview,
-  is_published = EXCLUDED.is_published,
-  access_tier = EXCLUDED.access_tier;
 `;

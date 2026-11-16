@@ -105,28 +105,6 @@ export interface MemberInfo {
 
 export const DEFAULT_COURSES: LmsCourse[] = [
   {
-    id: "course-starter-kit",
-    title: "🌸 Starter Kit: 3 Langkah Awal Menemukan Ruang Tenang Batin",
-    slug: "starter-kit-pemulihan",
-    description:
-      "Materi sambutan spesial untuk bunda di grup komunitas. Ruang aman untuk melepas sesak di dada, menenangkan sistem saraf yang lelah, dan memahami kebutuhan diri tanpa rasa bersalah.",
-    cover_image_url:
-      "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop",
-    instructor_name: "Aldi Wonk Aksan",
-    level: "beginner",
-    category: "starter-kit",
-    total_modules: 3,
-    total_duration_minutes: 35,
-    is_published: true,
-    is_featured: true,
-    access_tier: "free",
-    required_membership_days: null,
-    sort_order: 0,
-    tags: ["Starter Kit", "Grup Sambutan", "Audio Tenang", "Free Access"],
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
     id: "course-inner-child",
     title: "Memeluk Inner Child: Langkah Pertama Menuju Pulih & Damai",
     slug: "memeluk-inner-child",
@@ -173,119 +151,6 @@ export const DEFAULT_COURSES: LmsCourse[] = [
 ];
 
 export const DEFAULT_MODULES: Record<string, LmsModule[]> = {
-  "course-starter-kit": [
-    {
-      id: "mod-start-1",
-      course_id: "course-starter-kit",
-      title: "Langkah 1: Menyapa Hatimu yang Lelah (Selamat Datang Bunda)",
-      description:
-        "Pesan sambutan hangat dari Mas Aldi Wonk Aksan. Mengenali bahwa kelelahan batin dan overthinking bunda bukanlah kegagalan.",
-      sort_order: 1,
-      is_published: true,
-      lessons: [
-        {
-          id: "les-start-1",
-          module_id: "mod-start-1",
-          course_id: "course-starter-kit",
-          title: "Bunda, Kamu Tidak Sendirian: Pesan Sambutan dari Mas Aldi",
-          description:
-            "Video pengantar khusus anggota baru grup. Memahami cara kerja ruang pemulihan ini dan langkah pertama yang perlu kamu ambil hari ini.",
-          content_type: "video",
-          video_url: "https://www.youtube.com/watch?v=EEa3cFnQOFQ",
-          video_duration_minutes: 12,
-          article_content: null,
-          pdf_url: null,
-          audio_url: null,
-          thumbnail_url: null,
-          is_preview: true,
-          is_published: true,
-          access_tier: "free",
-          sort_order: 1,
-        },
-      ],
-    },
-    {
-      id: "mod-start-2",
-      course_id: "course-starter-kit",
-      title: "Langkah 2: Menenangkan Sistem Saraf dalam 5 Menit",
-      description:
-        "Latihan terarah untuk menurunkan detak jantung, meredakan sesak di dada, dan mengembalikan rasa aman ke dalam tubuh.",
-      sort_order: 2,
-      is_published: true,
-      lessons: [
-        {
-          id: "les-start-2",
-          module_id: "mod-start-2",
-          course_id: "course-starter-kit",
-          title: "Audio Panduan: Relaksasi Saraf Vagus & Pernapasan Tenang",
-          description:
-            "Putar audio ini saat merasa cemas, kewalahan menghadapi anak, atau overthinking di malam hari.",
-          content_type: "audio",
-          video_url: null,
-          video_duration_minutes: 8,
-          article_content: null,
-          pdf_url: null,
-          audio_url: "https://actions.google.com/sounds/v1/water/gentle_stream_and_birds.ogg",
-          thumbnail_url: null,
-          is_preview: true,
-          is_published: true,
-          access_tier: "free",
-          sort_order: 1,
-        },
-      ],
-    },
-    {
-      id: "mod-start-3",
-      course_id: "course-starter-kit",
-      title: "Langkah 3: Lembar Refleksi Diri 3 Hari",
-      description:
-        "Mengenali tombol pemicu (trigger) emosi harian dan pesan tersembunyi di balik amarah atau rasa bersalah.",
-      sort_order: 3,
-      is_published: true,
-      lessons: [
-        {
-          id: "les-start-3",
-          module_id: "mod-start-3",
-          course_id: "course-starter-kit",
-          title: "Lembar Jurnal: Mengurai Pemicu Emosi Tanpa Menghakimi Diri",
-          description:
-            "Panduan bacaan & refleksi interaktif untuk menemukan apa yang sebenarnya batinmu butuhkan saat ini.",
-          content_type: "article",
-          video_url: null,
-          video_duration_minutes: 15,
-          article_content: `<div class="space-y-4 text-base leading-relaxed text-stone-700">
-            <div class="p-4 bg-rose-50/80 rounded-2xl border border-rose-200/80 mb-4">
-              <span class="inline-block px-3 py-1 bg-rose-600 text-white rounded-full text-xs font-bold uppercase tracking-wider mb-2">🎁 Starter Kit Komunitas</span>
-              <h3 class="text-xl font-semibold text-rose-950">🌿 Menemukan Akar Pemicu Emosi Bunda</h3>
-              <p class="text-sm text-stone-600 mt-1">Gunakan panduan ini kapan pun bunda merasa ingin meledak atau tiba-tiba merasa sangat hampa.</p>
-            </div>
-            
-            <p>Bunda yang terkasih, saat kita mudah tersulut emosi oleh hal kecil (misalnya anak menumpahkan susu atau pasangan tidak merespons), biasanya yang merespons bukanlah diri kita yang dewasa, melainkan <strong>bagian diri kita yang terluka di masa lalu</strong> yang merasa tidak dihargai atau diabaikan.</p>
-
-            <div class="p-5 bg-white/90 rounded-2xl border border-rose-100 shadow-sm space-y-3">
-              <h4 class="font-bold text-rose-900">3 Pertanyaan Refleksi Hari Ini:</h4>
-              <ul class="list-disc list-inside space-y-2 text-stone-700">
-                <li><strong>Saat emosi memuncak tadi:</strong> Apa kalimat yang terlintas di kepalamu? ("Aku tidak dihargai", "Semua beban harus aku yang pikul", atau "Aku sendirian"?)</li>
-                <li><strong>Tubuhmu berbicara:</strong> Di mana rasa tidak nyaman itu menetap? Apakah di leher yang tegang, rahang mengatup, atau perut mual?</li>
-                <li><strong>Kebutuhan sejati:</strong> Jika ada satu hal yang paling batinmu butuhkan saat ini, apakah itu istirahat 15 menit tanpa gangguan, pelukan tanpa tuntutan, atau didengarkan tanpa diceramahi?</li>
-              </ul>
-            </div>
-
-            <p class="italic text-rose-900/90 font-medium bg-rose-50/60 p-4 rounded-xl border-l-4 border-rose-500">
-              “Pemulihan batin tidak dimulai dengan menjadi orang yang sempurna. Pemulihan batin dimulai saat kamu berhenti menghukum dirimu atas luka yang bukan salahmu.” — Aldi Wonk Aksan
-            </p>
-          </div>`,
-          pdf_url: null,
-          audio_url: null,
-          thumbnail_url: null,
-          is_preview: true,
-          is_published: true,
-          access_tier: "free",
-          sort_order: 1,
-        },
-      ],
-    },
-  ],
   "course-inner-child": [
     {
       id: "mod-1-1",
@@ -869,9 +734,102 @@ export async function lmsLogout() {
 
 const LOCAL_COURSES_KEY = "lms_custom_courses";
 const LOCAL_MODULES_KEY = "lms_custom_modules";
+const LOCAL_DELETED_COURSES_KEY = "lms_deleted_courses";
+const LOCAL_DELETED_MODULES_KEY = "lms_deleted_modules";
+const LOCAL_DELETED_LESSONS_KEY = "lms_deleted_lessons";
+
+export function getDeletedCourseIds(): Set<string> {
+  const set = new Set<string>(["course-starter-kit"]);
+  if (typeof window === "undefined" || !window.localStorage) return set;
+  try {
+    const raw = localStorage.getItem(LOCAL_DELETED_COURSES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        arr.forEach((id) => {
+          if (typeof id === "string") set.add(id);
+        });
+      }
+    }
+  } catch {}
+  return set;
+}
+
+export function addDeletedCourseId(id: string): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const set = getDeletedCourseIds();
+    set.add(id);
+    localStorage.setItem(LOCAL_DELETED_COURSES_KEY, JSON.stringify(Array.from(set)));
+  } catch {}
+}
+
+export function removeDeletedCourseId(id: string): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const set = getDeletedCourseIds();
+    set.delete(id);
+    localStorage.setItem(LOCAL_DELETED_COURSES_KEY, JSON.stringify(Array.from(set)));
+  } catch {}
+}
+
+export function getDeletedModuleIds(): Set<string> {
+  const set = new Set<string>(["mod-1-3", "mod-start-1", "mod-start-2", "mod-start-3"]);
+  if (typeof window === "undefined" || !window.localStorage) return set;
+  try {
+    const raw = localStorage.getItem(LOCAL_DELETED_MODULES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        arr.forEach((id) => {
+          if (typeof id === "string") set.add(id);
+        });
+      }
+    }
+  } catch {}
+  return set;
+}
+
+export function addDeletedModuleId(id: string): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const set = getDeletedModuleIds();
+    set.add(id);
+    localStorage.setItem(LOCAL_DELETED_MODULES_KEY, JSON.stringify(Array.from(set)));
+  } catch {}
+}
+
+export function getDeletedLessonIds(): Set<string> {
+  const set = new Set<string>(["les-start-1", "les-start-2", "les-start-3"]);
+  if (typeof window === "undefined" || !window.localStorage) return set;
+  try {
+    const raw = localStorage.getItem(LOCAL_DELETED_LESSONS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        arr.forEach((id) => {
+          if (typeof id === "string") set.add(id);
+        });
+      }
+    }
+  } catch {}
+  return set;
+}
+
+export function addDeletedLessonId(id: string): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const set = getDeletedLessonIds();
+    set.add(id);
+    localStorage.setItem(LOCAL_DELETED_LESSONS_KEY, JSON.stringify(Array.from(set)));
+  } catch {}
+}
 
 export function getLocalCourses(): LmsCourse[] {
-  const defaultList: LmsCourse[] = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+  const deletedIds = getDeletedCourseIds();
+  const defaultList: LmsCourse[] = JSON.parse(JSON.stringify(DEFAULT_COURSES)).filter(
+    (c: LmsCourse) => !deletedIds.has(c.id),
+  );
   if (typeof window === "undefined" || !window.localStorage) {
     return defaultList;
   }
@@ -882,11 +840,19 @@ export function getLocalCourses(): LmsCourse[] {
       return defaultList;
     }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      // Merge: keep all default courses and update/add with parsed so updates never disappear
+    if (Array.isArray(parsed)) {
+      const filtered = parsed.filter((c: LmsCourse) => c && c.id && !deletedIds.has(c.id));
+      if (filtered.length !== parsed.length) {
+        localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(filtered));
+      }
+
       const map = new Map<string, LmsCourse>();
-      for (const c of defaultList) map.set(c.id, c);
-      for (const c of parsed) map.set(c.id, { ...map.get(c.id), ...c });
+      for (const c of filtered) map.set(c.id, c);
+      for (const c of defaultList) {
+        if (!map.has(c.id) && !deletedIds.has(c.id)) {
+          map.set(c.id, c);
+        }
+      }
       return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
     }
     return defaultList;
@@ -898,7 +864,9 @@ export function getLocalCourses(): LmsCourse[] {
 export function saveLocalCourses(courses: LmsCourse[]): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
-    localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(courses));
+    const deletedIds = getDeletedCourseIds();
+    const cleanCourses = courses.filter((c) => !deletedIds.has(c.id));
+    localStorage.setItem(LOCAL_COURSES_KEY, JSON.stringify(cleanCourses));
     window.dispatchEvent(new CustomEvent("lms-courses-updated"));
   } catch (err) {
     console.warn("[LMS] Gagal menyimpan courses ke localStorage:", err);
@@ -906,7 +874,15 @@ export function saveLocalCourses(courses: LmsCourse[]): void {
 }
 
 export function getLocalModulesMap(): Record<string, LmsModule[]> {
+  const deletedModIds = getDeletedModuleIds();
+  const deletedLesIds = getDeletedLessonIds();
+  const deletedCourseIds = getDeletedCourseIds();
+
   const defaultMap: Record<string, LmsModule[]> = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+  for (const cId of deletedCourseIds) {
+    delete defaultMap[cId];
+  }
+
   if (typeof window === "undefined" || !window.localStorage) {
     return defaultMap;
   }
@@ -918,12 +894,30 @@ export function getLocalModulesMap(): Record<string, LmsModule[]> {
     }
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object") {
-      // Merge defaultMap with parsed modules
       const merged: Record<string, LmsModule[]> = { ...defaultMap };
+      let changed = false;
+
       for (const courseId in parsed) {
-        if (Array.isArray(parsed[courseId])) {
-          merged[courseId] = parsed[courseId].filter((m: any) => m.id !== "mod-1-3");
+        if (deletedCourseIds.has(courseId)) {
+          delete parsed[courseId];
+          delete merged[courseId];
+          changed = true;
+          continue;
         }
+        if (Array.isArray(parsed[courseId])) {
+          const filtered = parsed[courseId]
+            .filter((m: LmsModule) => m && m.id && !deletedModIds.has(m.id))
+            .map((m: LmsModule) => ({
+              ...m,
+              lessons: (m.lessons || []).filter((l: LmsLesson) => l && l.id && !deletedLesIds.has(l.id)),
+            }));
+          merged[courseId] = filtered;
+          if (filtered.length !== parsed[courseId].length) changed = true;
+        }
+      }
+
+      if (changed) {
+        localStorage.setItem(LOCAL_MODULES_KEY, JSON.stringify(merged));
       }
       return merged;
     }
@@ -944,6 +938,9 @@ export function saveLocalModules(modulesMap: Record<string, LmsModule[]>): void 
 }
 
 export function getLocalModulesByCourse(courseId: string): LmsModule[] {
+  const deletedCourseIds = getDeletedCourseIds();
+  if (deletedCourseIds.has(courseId)) return [];
+
   const map = getLocalModulesMap();
   if (map[courseId]) return map[courseId];
   if (DEFAULT_MODULES[courseId]) {
@@ -956,27 +953,36 @@ export function getLocalModulesByCourse(courseId: string): LmsModule[] {
 }
 
 function mergeCoursesWithLocal(remoteCourses: LmsCourse[]): LmsCourse[] {
-  const local = getLocalCourses();
-  const map = new Map<string, LmsCourse>();
-  for (const c of local) map.set(c.id, c);
-  for (const c of remoteCourses) map.set(c.id, { ...map.get(c.id), ...c });
-  return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
+  const deletedIds = getDeletedCourseIds();
+  const filteredRemote = remoteCourses.filter((c) => !deletedIds.has(c.id));
+  const remoteIdSet = new Set(filteredRemote.map((c) => c.id));
+
+  // Only take local courses that are not in remote and not deleted (e.g. offline-created courses)
+  const local = getLocalCourses().filter((c) => !deletedIds.has(c.id) && !remoteIdSet.has(c.id));
+
+  return [...filteredRemote, ...local].sort((a, b) => a.sort_order - b.sort_order);
 }
 
 function mergeModulesWithLocal(courseId: string, remoteModules: LmsModule[]): LmsModule[] {
-  const local = getLocalModulesByCourse(courseId);
-  const map = new Map<string, LmsModule>();
-  for (const m of local) map.set(m.id, m);
-  for (const m of remoteModules) {
-    const localMod = map.get(m.id);
-    const mergedLessons = (m.lessons && m.lessons.length > 0) ? m.lessons : (localMod?.lessons || []);
-    map.set(m.id, {
-      ...localMod,
+  const deletedModIds = getDeletedModuleIds();
+  const deletedLesIds = getDeletedLessonIds();
+
+  const filteredRemote = remoteModules
+    .filter((m) => !deletedModIds.has(m.id))
+    .map((m) => ({
       ...m,
-      lessons: mergedLessons.sort((a, b) => a.sort_order - b.sort_order),
-    });
-  }
-  return Array.from(map.values()).sort((a, b) => a.sort_order - b.sort_order);
+      lessons: (m.lessons || []).filter((l: LmsLesson) => !deletedLesIds.has(l.id)),
+    }));
+
+  const remoteIdSet = new Set(filteredRemote.map((m) => m.id));
+  const local = getLocalModulesByCourse(courseId)
+    .filter((m) => !deletedModIds.has(m.id) && !remoteIdSet.has(m.id))
+    .map((m) => ({
+      ...m,
+      lessons: (m.lessons || []).filter((l: LmsLesson) => !deletedLesIds.has(l.id)),
+    }));
+
+  return [...filteredRemote, ...local].sort((a, b) => a.sort_order - b.sort_order);
 }
 
 /**
@@ -1019,6 +1025,7 @@ export async function checkLmsDatabaseStatus(): Promise<{
 // ── Courses ───────────────────────────────────────────────────
 
 export async function getPublishedCourses(): Promise<LmsCourse[]> {
+  const deletedIds = getDeletedCourseIds();
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -1027,17 +1034,18 @@ export async function getPublishedCourses(): Promise<LmsCourse[]> {
         .eq("is_published", true)
         .order("sort_order", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        return mergeCoursesWithLocal(data).filter((c) => c.is_published);
+      if (!error && data) {
+        return mergeCoursesWithLocal(data).filter((c) => c.is_published && !deletedIds.has(c.id));
       }
     } catch {
       // Fallback below
     }
   }
-  return getLocalCourses().filter((c) => c.is_published);
+  return getLocalCourses().filter((c) => c.is_published && !deletedIds.has(c.id));
 }
 
 export async function getCourseBySlug(slug: string): Promise<LmsCourse | null> {
+  const deletedIds = getDeletedCourseIds();
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -1047,17 +1055,18 @@ export async function getCourseBySlug(slug: string): Promise<LmsCourse | null> {
         .eq("is_published", true)
         .maybeSingle();
 
-      if (!error && data) {
+      if (!error && data && !deletedIds.has(data.id)) {
         return data;
       }
     } catch {
       // Fallback below
     }
   }
-  return getLocalCourses().find((c) => c.slug === slug) || null;
+  return getLocalCourses().find((c) => c.slug === slug && !deletedIds.has(c.id)) || null;
 }
 
 export async function getAllCoursesAdmin(): Promise<LmsCourse[]> {
+  const deletedIds = getDeletedCourseIds();
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -1065,14 +1074,14 @@ export async function getAllCoursesAdmin(): Promise<LmsCourse[]> {
         .select("*")
         .order("sort_order", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        return mergeCoursesWithLocal(data);
+      if (!error && data) {
+        return mergeCoursesWithLocal(data).filter((c) => !deletedIds.has(c.id));
       }
     } catch {
       // Fallback below
     }
   }
-  return getLocalCourses();
+  return getLocalCourses().filter((c) => !deletedIds.has(c.id));
 }
 
 export async function upsertCourse(
@@ -1080,6 +1089,7 @@ export async function upsertCourse(
 ): Promise<{ success: boolean; data?: LmsCourse; error?: string; isLocalFallback?: boolean }> {
   const currentCourses = getLocalCourses();
   const id = course.id || ("course-" + (course.slug || Date.now()));
+  removeDeletedCourseId(id);
   const now = new Date().toISOString();
   const completeCourse: LmsCourse = {
     id,
@@ -1139,6 +1149,8 @@ export async function upsertCourse(
 }
 
 export async function deleteCourse(id: string): Promise<{ success: boolean; error?: string }> {
+  addDeletedCourseId(id);
+
   const currentCourses = getLocalCourses().filter((c) => c.id !== id);
   saveLocalCourses(currentCourses);
 
@@ -1148,7 +1160,13 @@ export async function deleteCourse(id: string): Promise<{ success: boolean; erro
 
   if (supabase) {
     try {
-      await supabase.from("lms_courses").delete().eq("id", id);
+      await supabase.from("lms_member_progress").delete().eq("course_id", id);
+      await supabase.from("lms_lessons").delete().eq("course_id", id);
+      await supabase.from("lms_modules").delete().eq("course_id", id);
+      const { error } = await supabase.from("lms_courses").delete().eq("id", id);
+      if (error) {
+        console.warn("[LMS] Supabase deleteCourse error:", error.message);
+      }
     } catch (err) {
       console.warn("[LMS] Supabase deleteCourse exception (deleted locally):", err);
     }
@@ -1293,6 +1311,8 @@ export async function upsertModule(
 }
 
 export async function deleteModule(id: string): Promise<{ success: boolean; error?: string }> {
+  addDeletedModuleId(id);
+
   const modulesMap = getLocalModulesMap();
   for (const courseId in modulesMap) {
     const list = modulesMap[courseId];
@@ -1304,7 +1324,14 @@ export async function deleteModule(id: string): Promise<{ success: boolean; erro
 
   if (supabase) {
     try {
-      await supabase.from("lms_modules").delete().eq("id", id);
+      await supabase.from("lms_member_progress").delete().eq("module_id", id);
+    } catch {}
+    try {
+      await supabase.from("lms_lessons").delete().eq("module_id", id);
+      const { error } = await supabase.from("lms_modules").delete().eq("id", id);
+      if (error) {
+        console.warn("[LMS] Supabase deleteModule error:", error.message);
+      }
     } catch (err) {
       console.warn("[LMS] Supabase deleteModule exception (deleted locally):", err);
     }
@@ -1330,6 +1357,7 @@ export async function upsertLesson(
   modulesMap[lesson.course_id] = courseMods;
 
   const id = lesson.id || ("les-" + Date.now());
+  removeDeletedLessonId(id);
   const completeLesson: LmsLesson = {
     id,
     module_id: lesson.module_id,
@@ -1431,6 +1459,8 @@ export async function upsertLesson(
 }
 
 export async function deleteLesson(id: string): Promise<{ success: boolean; error?: string }> {
+  addDeletedLessonId(id);
+
   const modulesMap = getLocalModulesMap();
   for (const cId in modulesMap) {
     const list = modulesMap[cId];
@@ -1446,7 +1476,13 @@ export async function deleteLesson(id: string): Promise<{ success: boolean; erro
 
   if (supabase) {
     try {
-      await supabase.from("lms_lessons").delete().eq("id", id);
+      await supabase.from("lms_member_progress").delete().eq("lesson_id", id);
+    } catch {}
+    try {
+      const { error } = await supabase.from("lms_lessons").delete().eq("id", id);
+      if (error) {
+        console.warn("[LMS] Supabase deleteLesson error:", error.message);
+      }
     } catch (err) {
       console.warn("[LMS] Supabase deleteLesson exception (deleted locally):", err);
     }

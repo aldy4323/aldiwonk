@@ -1051,7 +1051,7 @@ function CourseCard({
     advanced: "lms-badge-red",
   };
 
-  const isFreeStarter = course.access_tier === "free" || course.id === "course-starter-kit";
+  const isFreeStarter = course.access_tier === "free";
 
   return (
     <div
@@ -1244,7 +1244,7 @@ function LmsCourseView({
     `Halo Teman Siaga & Mas Aldi, saya Bunda ${memberName || "Member"} sedang belajar di materi "${course.title}". Saya butuh teman cerita & pendampingan batin...`
   )}`;
 
-  const isCourseVip = course.access_tier === "vip" || course.id !== "course-starter-kit";
+  const isCourseVip = course.access_tier !== "free";
 
   useEffect(() => {
     setLoading(true);
