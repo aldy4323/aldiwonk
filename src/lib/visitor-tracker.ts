@@ -118,6 +118,23 @@ export async function trackPageView(path: string, pageTitle?: string): Promise<s
   // Always save locally for fallback / instant response
   saveLocalVisit(record);
 
+  // 1. Try first-party /api/track endpoint first (completely bypasses ad blockers & CORS)
+  try {
+    const res = await fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.id) {
+        return json.id;
+      }
+    }
+  } catch (_apiErr) {
+    // Continue to direct Supabase fallback
+  }
+
   if (!supabase) return tempId;
 
   try {
@@ -167,9 +184,19 @@ export async function pingActiveSession(pageViewId: string | null, path: string)
       target.last_ping_at = nowStr;
       localStorage.setItem(LOCAL_STORAGE_VISITS_KEY, JSON.stringify(list));
     }
-  } catch (err) {
+  } catch (_err) {
     // Ignore local ping error
   }
+
+  // 1. Try first-party ping endpoint
+  try {
+    fetch("/api/track/ping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: pageViewId, session_id }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_e) {}
 
   if (!supabase) return;
 
@@ -185,7 +212,7 @@ export async function pingActiveSession(pageViewId: string | null, path: string)
         .order("created_at", { ascending: false })
         .limit(1);
     }
-  } catch (err) {
+  } catch (_err) {
     // Ignore ping error
   }
 }
@@ -206,30 +233,46 @@ export interface AnalyticsStats {
 // 3. Fetch Full Analytics Stats (Supabase + Local Fallback)
 export async function fetchAnalyticsStats(): Promise<AnalyticsStats> {
   let visits: PageViewRecord[] = [];
+  let exactTotalCount: number | null = null;
+  let exactTodayCount: number | null = null;
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTodayIso = new Date(startOfToday).toISOString();
+  const twoMinutesAgo = new Date(now.getTime() - 2 * 60 * 1000).getTime();
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
-        .from("page_views")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1000);
+      const [allVisitsRes, todayCountRes] = await Promise.all([
+        supabase
+          .from("page_views")
+          .select("*", { count: "exact" })
+          .order("created_at", { ascending: false })
+          .limit(1000),
+        supabase
+          .from("page_views")
+          .select("*", { count: "exact", head: true })
+          .gte("created_at", startOfTodayIso),
+      ]);
 
-      if (!error && data && data.length > 0) {
-        visits = data as PageViewRecord[];
+      if (!allVisitsRes.error && allVisitsRes.data && allVisitsRes.data.length > 0) {
+        visits = allVisitsRes.data as PageViewRecord[];
+        if (typeof allVisitsRes.count === "number") {
+          exactTotalCount = allVisitsRes.count;
+        }
       } else {
         visits = getLocalVisits();
       }
-    } catch (err) {
+
+      if (!todayCountRes.error && typeof todayCountRes.count === "number") {
+        exactTodayCount = todayCountRes.count;
+      }
+    } catch (_err) {
       visits = getLocalVisits();
     }
   } else {
     visits = getLocalVisits();
   }
-
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const twoMinutesAgo = new Date(now.getTime() - 2 * 60 * 1000).getTime();
 
   // Active Live Visitors: Pinged within last 2 minutes
   const activeSessions = new Set<string>();
@@ -240,9 +283,9 @@ export async function fetchAnalyticsStats(): Promise<AnalyticsStats> {
     }
   });
 
-  const totalViewsCount = visits.length;
+  const totalViewsCount = exactTotalCount ?? visits.length;
   const todayVisits = visits.filter((v) => new Date(v.created_at).getTime() >= startOfToday);
-  const todayViewsCount = todayVisits.length;
+  const todayViewsCount = exactTodayCount ?? todayVisits.length;
 
   // Unique Visitors
   const totalUniqueSet = new Set(visits.map((v) => v.visitor_id || v.session_id));

@@ -754,6 +754,99 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       });
     }
 
+    // 8. ENDPOINT: /api/track & /api/analytics/track
+    if (pathname === "/api/track" || pathname === "/api/analytics/track") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED" }),
+          { status: 405, headers: jsonHeaders },
+        );
+      }
+
+      const body = await request.json().catch(() => ({}));
+      const path = (body?.path || "/").trim();
+      const page_title = (body?.page_title || body?.title || path).trim();
+      const referrer = (body?.referrer || request.headers.get("referer") || "Direct / Bookmark").trim();
+      const user_agent = (body?.user_agent || request.headers.get("user-agent") || "").trim();
+      const device_type = body?.device_type || "desktop";
+      const session_id = (body?.session_id || "s_" + Math.random().toString(36).substring(2, 11)).trim();
+      const visitor_id = (body?.visitor_id || "v_" + Math.random().toString(36).substring(2, 11)).trim();
+      const nowStr = new Date().toISOString();
+
+      let newId = "pv_" + Math.random().toString(36).substring(2, 11);
+
+      if (isSupabaseConfigured && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from("page_views")
+            .insert({
+              path,
+              page_title,
+              referrer,
+              user_agent,
+              device_type,
+              session_id,
+              visitor_id,
+              created_at: nowStr,
+              last_ping_at: nowStr,
+            })
+            .select("id")
+            .single();
+
+          if (!error && data?.id) {
+            newId = data.id;
+          }
+        } catch (dbErr) {
+          console.warn("[API /api/track] Supabase insert error:", dbErr);
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ success: true, id: newId }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
+
+    // 9. ENDPOINT: /api/track/ping & /api/analytics/ping
+    if (pathname === "/api/track/ping" || pathname === "/api/analytics/ping") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED" }),
+          { status: 405, headers: jsonHeaders },
+        );
+      }
+
+      const body = await request.json().catch(() => ({}));
+      const id = body?.id;
+      const session_id = body?.session_id;
+      const nowStr = new Date().toISOString();
+
+      if (isSupabaseConfigured && supabase) {
+        try {
+          if (id && !id.startsWith("pv_")) {
+            await supabase
+              .from("page_views")
+              .update({ last_ping_at: nowStr })
+              .eq("id", id);
+          } else if (session_id) {
+            await supabase
+              .from("page_views")
+              .update({ last_ping_at: nowStr })
+              .eq("session_id", session_id)
+              .order("created_at", { ascending: false })
+              .limit(1);
+          }
+        } catch (_pingErr) {
+          // ignore ping error
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
+
     // Unmatched /api/... path
     return new Response(
       JSON.stringify({
