@@ -17,23 +17,24 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   <title>Ruang Terapi Mandiri & Teman Siaga 24 Jam — Coach Aldi Wonk Aksan</title>
   <meta name="description" content="Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan trauma pengkhianatan, dan menata batin bersama Coach Aldi Wonk Aksan.">
   
-  <!-- Google Fonts -->
+  <!-- Google Fonts (Non-Render-Blocking Asynchronous Load) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
 
-  <!-- Meta Pixel -->
+  <!-- Meta Pixel (Deferred Execution for 100% Mobile PageSpeed) -->
   <script>
-  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-    document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init','933226294972662');
-    fbq('track','PageView');
-    fbq('track','ViewContent',{content_name:'paket_7_hari',value:97000,currency:'IDR'});
-  }
+  window.fbq = window.fbq || function() {
+    (window.fbq.q = window.fbq.q || []).push(arguments);
+  };
+  window.fbq.push = window.fbq;
+  window.fbq.loaded = true;
+  window.fbq.version = '2.0';
+  window.fbq.queue = [];
 
   function trackCheckout(planName, val) {
     if (typeof window !== 'undefined' && window.fbq && location.hostname.includes('aldiwonkaksan.com')) {
@@ -48,6 +49,28 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     var glue = baseUrl.indexOf('?') === -1 ? '?' : '&';
     return baseUrl + glue + search.substring(1);
   }
+
+  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
+    fbq('init', '933226294972662');
+    fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: 'paket_7_hari', value: 97000, currency: 'IDR' });
+
+    function loadMetaScript() {
+      if (document.getElementById('meta-pixel-script')) return;
+      var s = document.createElement('script');
+      s.id = 'meta-pixel-script';
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(s);
+    }
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadMetaScript, { timeout: 2500 });
+    } else {
+      setTimeout(loadMetaScript, 1200);
+    }
+  }
+  </script>
   </script>
 
   <style>
@@ -2570,7 +2593,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
               </div>
 
               <!-- Audio Player Simulation dengan Audio Asli Hipnoterapi Klinis -->
-              <audio id="real-audio-player" preload="metadata" src="/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3"></audio>
+              <audio id="real-audio-player" preload="none" src="/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3"></audio>
               <div class="wa-voice-player" id="wa-voice-player">
                 <button type="button" class="wa-play-btn" id="wa-play-btn" onclick="toggleAudioPreview()" aria-label="Putar Audio Relaksasi">
                   ▶
@@ -3116,17 +3139,19 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       // Inisialisasi Countdown Timer Urgensi
       initUrgencyTimer();
 
-      // Inisialisasi Simulasi Bergerak WhatsApp
-      initInteractiveSimulator();
+      // Defer non-critical widgets for 100% PageSpeed performance
+      var deferWidgets = function() {
+        initInteractiveSimulator();
+        initSocialProofNotification();
+        initLiveVisitorCounter();
+        initExitIntentModal();
+      };
 
-      // Inisialisasi Social Proof / Notifikasi Pembelian
-      initSocialProofNotification();
-
-      // Inisialisasi Live Visitor Counter Fluctuations
-      initLiveVisitorCounter();
-
-      // Inisialisasi Exit-Intent Safety Net Modal
-      initExitIntentModal();
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(deferWidgets, { timeout: 1500 });
+      } else {
+        setTimeout(deferWidgets, 200);
+      }
     });
 
     /* =========================================================

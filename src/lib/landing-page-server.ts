@@ -194,6 +194,31 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   return createLandingPageResponse(processedHtml, slug);
 }
 
+function optimizeHtmlForPerformance(html: string): string {
+  let optimized = html;
+
+  // 1. Convert render-blocking Google Fonts stylesheet to asynchronous non-blocking preload
+  optimized = optimized.replace(
+    /<link\s+href="https:\/\/fonts\.googleapis\.com\/css2\?([^"]+)"\s+rel="stylesheet">/gi,
+    `<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?$1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?$1" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?$1"></noscript>`,
+  );
+
+  // 2. Audio preload none to prevent early bandwidth/connection usage
+  optimized = optimized.replace(/<audio([^>]*)\spreload="(?:metadata|auto)"/gi, '<audio$1 preload="none"');
+
+  // 3. Optimize Meta Pixel to non-blocking deferred loading
+  optimized = optimized.replace(
+    /document\s*,\s*['"]script['"]\s*,\s*['"]https:\/\/connect\.facebook\.net\/en_US\/fbevents\.js['"]\s*\);/g,
+    `/* deferred */);
+    function _loadFb(){if(document.getElementById('meta-pixel-script'))return;var s=document.createElement('script');s.id='meta-pixel-script';s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(s);}
+    if('requestIdleCallback' in window){requestIdleCallback(_loadFb,{timeout:2500});}else{setTimeout(_loadFb,1200);}`,
+  );
+
+  return optimized;
+}
+
 function injectAnalyticsScript(html: string, slug: string): string {
   if (html.includes('data-analytics="aldiwonk-realtime-tracker"')) {
     return html;
@@ -204,117 +229,126 @@ function injectAnalyticsScript(html: string, slug: string): string {
 <script data-analytics="aldiwonk-realtime-tracker">
 (function() {
   if (typeof window === "undefined") return;
-  try {
-    var VID_KEY = "aldiwonk_visitor_id";
-    var SID_KEY = "aldiwonk_session_id";
-    
-    function getVid() {
-      try {
-        var v = localStorage.getItem(VID_KEY);
-        if (!v) {
-          v = "v_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
-          localStorage.setItem(VID_KEY, v);
-        }
-        return v;
-      } catch (e) {
-        return "v_anon_" + Math.random().toString(36).substring(2, 10);
-      }
-    }
 
-    function getSid() {
-      try {
-        var s = sessionStorage.getItem(SID_KEY);
-        if (!s) {
-          s = "s_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
-          sessionStorage.setItem(SID_KEY, s);
-        }
-        return s;
-      } catch (e) {
-        return "s_anon_" + Math.random().toString(36).substring(2, 10);
-      }
-    }
-
-    function getDevice() {
-      var ua = navigator.userAgent || "";
-      var w = window.innerWidth || (window.screen ? window.screen.width : 1024);
-      if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua) || (w >= 640 && w < 1024)) {
-        return "tablet";
-      }
-      if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/i.test(ua) || w < 640) {
-        return "mobile";
-      }
-      return "desktop";
-    }
-
-    var pathname = window.location.pathname || "/${slug}";
-    var pageTitle = document.title || "Landing Page";
-    var referrer = document.referrer || "Direct / Bookmark";
-    var visitorId = getVid();
-    var sessionId = getSid();
-    var deviceType = getDevice();
-    var activeId = null;
-
-    var payload = {
-      path: pathname,
-      page_title: pageTitle,
-      referrer: referrer,
-      user_agent: navigator.userAgent || "",
-      device_type: deviceType,
-      session_id: sessionId,
-      visitor_id: visitorId
-    };
-
-    // 1. Send page view via first-party /api/track
-    fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      keepalive: true
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data && data.id) {
-        activeId = data.id;
-      }
-    })
-    .catch(function() {
-      // Fallback: direct Supabase REST insert
-      try {
-        var sbUrl = "https://gighhtxqtieuzyxdinnv.supabase.co/rest/v1/page_views";
-        var sbKey = "sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ";
-        fetch(sbUrl, {
-          method: "POST",
-          headers: {
-            "apikey": sbKey,
-            "Authorization": "Bearer " + sbKey,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify(payload)
-        })
-        .then(function(r) { return r.json(); })
-        .then(function(d) {
-          if (d && d[0] && d[0].id) {
-            activeId = d[0].id;
+  function runAnalytics() {
+    try {
+      var VID_KEY = "aldiwonk_visitor_id";
+      var SID_KEY = "aldiwonk_session_id";
+      
+      function getVid() {
+        try {
+          var v = localStorage.getItem(VID_KEY);
+          if (!v) {
+            v = "v_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
+            localStorage.setItem(VID_KEY, v);
           }
-        })
-        .catch(function() {});
-      } catch (_err) {}
-    });
+          return v;
+        } catch (e) {
+          return "v_anon_" + Math.random().toString(36).substring(2, 10);
+        }
+      }
 
-    // 2. Active session heartbeat ping every 25 seconds for Realtime Live Active status
-    setInterval(function() {
-      var pingPayload = { id: activeId, session_id: sessionId };
-      fetch("/api/track/ping", {
+      function getSid() {
+        try {
+          var s = sessionStorage.getItem(SID_KEY);
+          if (!s) {
+            s = "s_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
+            sessionStorage.setItem(SID_KEY, s);
+          }
+          return s;
+        } catch (e) {
+          return "s_anon_" + Math.random().toString(36).substring(2, 10);
+        }
+      }
+
+      function getDevice() {
+        var ua = navigator.userAgent || "";
+        var w = window.innerWidth || (window.screen ? window.screen.width : 1024);
+        if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua) || (w >= 640 && w < 1024)) {
+          return "tablet";
+        }
+        if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/i.test(ua) || w < 640) {
+          return "mobile";
+        }
+        return "desktop";
+      }
+
+      var pathname = window.location.pathname || "/${slug}";
+      var pageTitle = document.title || "Landing Page";
+      var referrer = document.referrer || "Direct / Bookmark";
+      var visitorId = getVid();
+      var sessionId = getSid();
+      var deviceType = getDevice();
+      var activeId = null;
+
+      var payload = {
+        path: pathname,
+        page_title: pageTitle,
+        referrer: referrer,
+        user_agent: navigator.userAgent || "",
+        device_type: deviceType,
+        session_id: sessionId,
+        visitor_id: visitorId
+      };
+
+      // 1. Send page view via first-party /api/track
+      fetch("/api/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pingPayload),
+        body: JSON.stringify(payload),
         keepalive: true
-      }).catch(function() {});
-    }, 25000);
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.id) {
+          activeId = data.id;
+        }
+      })
+      .catch(function() {
+        // Fallback: direct Supabase REST insert
+        try {
+          var sbUrl = "https://gighhtxqtieuzyxdinnv.supabase.co/rest/v1/page_views";
+          var sbKey = "sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ";
+          fetch(sbUrl, {
+            method: "POST",
+            headers: {
+              "apikey": sbKey,
+              "Authorization": "Bearer " + sbKey,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify(payload)
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            if (d && d[0] && d[0].id) {
+              activeId = d[0].id;
+            }
+          })
+          .catch(function() {});
+        } catch (_err) {}
+      });
 
-  } catch (e) {
-    console.warn("[Analytics] tracker error:", e);
+      // 2. Active session heartbeat ping every 25 seconds for Realtime Live Active status
+      setInterval(function() {
+        var pingPayload = { id: activeId, session_id: sessionId };
+        fetch("/api/track/ping", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pingPayload),
+          keepalive: true
+        }).catch(function() {});
+      }, 25000);
+
+    } catch (e) {
+      console.warn("[Analytics] tracker error:", e);
+    }
+  }
+
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(runAnalytics, { timeout: 2000 });
+  } else {
+    setTimeout(runAnalytics, 150);
   }
 })();
 </script>`;
@@ -326,12 +360,13 @@ function injectAnalyticsScript(html: string, slug: string): string {
 }
 
 function createLandingPageResponse(html: string, slug: string): Response {
-  const finalHtml = injectAnalyticsScript(html, slug);
+  const optimizedHtml = optimizeHtmlForPerformance(html);
+  const finalHtml = injectAnalyticsScript(optimizedHtml, slug);
   return new Response(finalHtml, {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=10, stale-while-revalidate=30",
+      "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600",
       "X-Landing-Page": slug,
       "X-Render-Mode": "standalone-fast",
     },
