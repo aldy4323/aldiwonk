@@ -20,6 +20,9 @@ export interface MembershipRecord {
   membership_end_at: string;
   package_days: PackageDays;
   notes?: string | null;
+  trial_reminder_sent_at?: string | null;
+  trial_reminder_message_id?: string | null;
+  first_inbound_at?: string | null;
   is_test_data: boolean;
   created_at: string;
   updated_at: string;
@@ -544,8 +547,13 @@ const INITIAL_SEED_MAPPINGS: MayarProductMapping[] = [
 ];
 
 // Helper to interact with local storage when Supabase is unreachable
+// In-memory fallback for server runtime (Node.js/SSR/API routes)
+const serverMemoryStore = new Map<string, any>();
+
 function getLocalItem<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+  if (typeof window === "undefined") {
+    return serverMemoryStore.has(key) ? (serverMemoryStore.get(key) as T) : fallback;
+  }
   try {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : fallback;
@@ -555,7 +563,10 @@ function getLocalItem<T>(key: string, fallback: T): T {
 }
 
 function setLocalItem<T>(key: string, value: T): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") {
+    serverMemoryStore.set(key, value);
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (_e) {
@@ -657,11 +668,35 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
     return timeB - timeA;
   });
 
-  return merged.map((m) => ({
-    ...m,
-    status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
-    entitlement_type: resolveEntitlementType(m),
-  }));
+  return merged.map((m: any) => {
+    let reminderSentAt = m.trial_reminder_sent_at || null;
+    let reminderMsgId = m.trial_reminder_message_id || null;
+    let firstInboundAt = m.first_inbound_at || null;
+
+    if (!reminderSentAt && m.notes) {
+      const matchReminder = m.notes.match(/\[(?:trial_reminder_sent|reminder_sent):\s*([^|\]]+)(?:\|\s*msg(?:_id)?:\s*([^\]]+))?\]/i);
+      if (matchReminder) {
+        reminderSentAt = matchReminder[1]?.trim() || null;
+        if (matchReminder[2]) reminderMsgId = matchReminder[2]?.trim();
+      }
+    }
+
+    if (!firstInboundAt && m.notes) {
+      const matchInbound = m.notes.match(/\[(?:inbound_wa_received|first_inbound):\s*([^\]]+)\]/i);
+      if (matchInbound) {
+        firstInboundAt = matchInbound[1]?.trim() || null;
+      }
+    }
+
+    return {
+      ...m,
+      status: calculateEffectiveStatus(m.membership_end_at, m.is_blocked),
+      entitlement_type: resolveEntitlementType(m),
+      trial_reminder_sent_at: reminderSentAt,
+      trial_reminder_message_id: reminderMsgId,
+      first_inbound_at: firstInboundAt,
+    };
+  });
 }
 
 /**
@@ -2473,12 +2508,12 @@ export async function sendMetaConversionsPurchaseEvent(params: {
   const userData: Record<string, string[]> = {};
   if (params.email && params.email.trim()) {
     const hashedEmail = await sha256Hex(params.email.trim().toLowerCase());
-    userData.em = [hashedEmail];
+    userData["em"] = [hashedEmail];
   }
   if (params.phone && params.phone.trim()) {
     const cleanPhone = params.phone.replace(/[^0-9]/g, "");
     const hashedPhone = await sha256Hex(cleanPhone);
-    userData.ph = [hashedPhone];
+    userData["ph"] = [hashedPhone];
   }
 
   const payload = {
@@ -3024,5 +3059,354 @@ export async function processMayarWebhook(
       : `Transaksi Mayar berhasil diproses. Masa aktif ${customerId} diperbarui +${packageDays} hari.`,
     customer_id: customerId,
     days_added: packageDays,
+  };
+}
+
+/**
+ * Interface untuk Candidate Follow-up Reminder Trial 3 Hari
+ */
+export interface TrialCandidateItem {
+  membership_id: string;
+  customer_id: string;
+  phone: string;
+  phone_number: string;
+  name: string | null;
+  registered_at_iso: string;
+  membership_start_at_iso: string;
+  membership_end_at_iso: string;
+  reminder_sent_at_iso: string | null;
+  first_inbound_at_iso: string | null;
+  entitlement_type: EntitlementType;
+  status: MembershipStatus;
+  package_days: number;
+  notes?: string | null;
+}
+
+/**
+ * Mengambil daftar member trial_companion yang:
+ * - status masih active;
+ * - sudah lebih dari 1 jam sejak pendaftaran;
+ * - belum pernah mengirim pesan WhatsApp masuk;
+ * - belum pernah menerima follow-up reminder.
+ */
+export async function fetchTrialFollowupCandidates(options?: {
+  minAgeMinutes?: number | undefined;
+  testPhone?: string | undefined;
+  force?: boolean | undefined;
+}): Promise<TrialCandidateItem[]> {
+  const minAgeMinutes = typeof options?.minAgeMinutes === "number" ? options.minAgeMinutes : 60;
+  const testPhone = options?.testPhone ? normalizePhoneNumber(options.testPhone) : null;
+  const force = Boolean(options?.force);
+
+  const memberships = await fetchMemberships();
+  const nowMs = Date.now();
+  const cutoffTimeMs = nowMs - minAgeMinutes * 60 * 1000;
+
+  const candidates: TrialCandidateItem[] = [];
+
+  for (const m of memberships) {
+    const entitlement = resolveEntitlementType(m);
+
+    // Filter entitlement: harus trial_companion (atau trial 3 hari)
+    const isTrialCompanion =
+      entitlement === "trial_companion" ||
+      (m.package_days === 3 && (m.notes?.toLowerCase().includes("trial") || m.notes?.toLowerCase().includes("pendampingan 3 hari")));
+
+    if (!isTrialCompanion) {
+      if (!testPhone || (m.phone_number !== testPhone && !m.old_phone_numbers?.includes(testPhone))) {
+        continue;
+      }
+    }
+
+    // Filter status: masih active dan tidak diblokir
+    const effectiveStatus = calculateEffectiveStatus(m.membership_end_at, m.is_blocked);
+    if (effectiveStatus !== "active" || m.is_blocked) {
+      continue;
+    }
+
+    // Filter nomor spesifik jika sedang menguji nomor tertentu
+    if (testPhone) {
+      const isMatch =
+        m.phone_number === testPhone ||
+        (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(testPhone));
+      if (!isMatch) {
+        continue;
+      }
+    }
+
+    // Filter waktu pendaftaran: sudah lebih dari 1 jam sejak pendaftaran (kecuali jika force/test bypass)
+    const registeredAtStr = m.created_at || m.membership_start_at || new Date().toISOString();
+    const registeredAtMs = new Date(registeredAtStr).getTime();
+
+    if (!force && registeredAtMs > cutoffTimeMs) {
+      continue;
+    }
+
+    // Filter: Belum pernah mengirim pesan WhatsApp masuk
+    if (m.first_inbound_at) {
+      continue;
+    }
+    if (
+      m.notes &&
+      (m.notes.includes("[inbound_wa_received") ||
+        m.notes.includes("[first_inbound") ||
+        m.notes.includes("[inbound_wa"))
+    ) {
+      continue;
+    }
+
+    // Filter: Belum pernah menerima follow-up reminder
+    if (m.trial_reminder_sent_at) {
+      continue;
+    }
+    if (
+      m.notes &&
+      (m.notes.includes("[trial_reminder_sent") ||
+        m.notes.includes("[reminder_sent"))
+    ) {
+      continue;
+    }
+
+    candidates.push({
+      membership_id: m.id,
+      customer_id: m.customer_id,
+      phone: m.phone_number,
+      phone_number: m.phone_number,
+      name: m.name || null,
+      registered_at_iso: registeredAtStr,
+      membership_start_at_iso: m.membership_start_at,
+      membership_end_at_iso: m.membership_end_at,
+      reminder_sent_at_iso: m.trial_reminder_sent_at || null,
+      first_inbound_at_iso: m.first_inbound_at || null,
+      entitlement_type: entitlement,
+      status: effectiveStatus,
+      package_days: m.package_days || 3,
+      notes: m.notes || null,
+    });
+  }
+
+  return candidates;
+}
+
+/**
+ * Menandai bahwa reminder follow-up trial telah berhasil dikirim ke bot WhatsApp dengan messageId
+ */
+export async function markTrialReminderSent(payload: {
+  membership_id?: string | undefined;
+  phone?: string | undefined;
+  customer_id?: string | undefined;
+  message_id: string;
+  sent_at?: string | undefined;
+}): Promise<{
+  success: boolean;
+  message: string;
+  membership_id?: string;
+  customer_id?: string;
+  phone?: string;
+  name?: string;
+  message_id?: string;
+  reminder_sent_at_iso?: string;
+}> {
+  const { membership_id, phone, customer_id, message_id, sent_at } = payload;
+  if (!message_id) {
+    return {
+      success: false,
+      message: "Parameter 'message_id' wajib disertakan.",
+    };
+  }
+
+  const normalizedPhone = phone ? normalizePhoneNumber(phone) : null;
+  const memberships = await fetchMemberships();
+
+  const target = memberships.find((m) => {
+    if (membership_id && m.id === membership_id) return true;
+    if (customer_id && m.customer_id.toLowerCase() === customer_id.toLowerCase()) return true;
+    if (
+      normalizedPhone &&
+      (m.phone_number === normalizedPhone ||
+        (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  if (!target) {
+    return {
+      success: false,
+      message: "Data membership tidak ditemukan untuk ditandai reminder terkirim.",
+    };
+  }
+
+  const effectiveSentAt = sent_at || new Date().toISOString();
+  const reminderTag = `[trial_reminder_sent: ${effectiveSentAt} | msg_id: ${message_id}]`;
+  const existingNotes = target.notes || "";
+  const updatedNotes = existingNotes.includes(reminderTag)
+    ? existingNotes
+    : existingNotes ? `${existingNotes} | ${reminderTag}` : reminderTag;
+
+  // 1. Update di Supabase
+  if (supabase) {
+    const updatePayload: any = {
+      trial_reminder_sent_at: effectiveSentAt,
+      trial_reminder_message_id: message_id,
+      notes: updatedNotes,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from("memberships")
+      .update(updatePayload)
+      .eq("id", target.id);
+
+    if (error) {
+      // Fallback jika kolom trial_reminder_sent_at belum termigrasi
+      delete updatePayload.trial_reminder_sent_at;
+      delete updatePayload.trial_reminder_message_id;
+      await supabase.from("memberships").update(updatePayload).eq("id", target.id);
+    }
+
+    // Catat ke hermes_sync_logs
+    try {
+      await supabase.from("hermes_sync_logs").insert({
+        membership_id: target.id,
+        customer_id: target.customer_id,
+        phone_number: target.phone_number,
+        action: "retry_sync", // Safe enum value in schema
+        wa_status: "success",
+        attempts: 1,
+        group_action: `trial_followup_reminder | msg:${message_id}`,
+        last_attempt_at: effectiveSentAt,
+      });
+    } catch (_logErr) {}
+  }
+
+  // 2. Update di Local Storage (fallback)
+  const localList = getLocalItem<MembershipRecord[]>(LOCAL_STORAGE_MEMBERSHIPS_KEY, []);
+  const updatedLocal = localList.map((m) =>
+    m.id === target.id || m.phone_number === target.phone_number
+      ? {
+          ...m,
+          trial_reminder_sent_at: effectiveSentAt,
+          trial_reminder_message_id: message_id,
+          notes: updatedNotes,
+          updated_at: new Date().toISOString(),
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedLocal);
+
+  // 3. Catat di Audit Log
+  await logAdminAction("TRIAL_FOLLOWUP_REMINDER_SENT", target.customer_id, {
+    membership_id: target.id,
+    customer_id: target.customer_id,
+    phone_number: target.phone_number,
+    message_id,
+    sent_at: effectiveSentAt,
+  });
+
+  return {
+    success: true,
+    message: "Follow-up reminder trial 3 hari berhasil ditandai sebagai terkirim.",
+    membership_id: target.id,
+    customer_id: target.customer_id,
+    phone: target.phone_number,
+    name: target.name,
+    message_id,
+    reminder_sent_at_iso: effectiveSentAt,
+  };
+}
+
+/**
+ * Menandai bahwa member telah mengirim pesan WhatsApp masuk pertama kali
+ */
+export async function markTrialInboundReceived(payload: {
+  phone?: string | undefined;
+  membership_id?: string | undefined;
+  customer_id?: string | undefined;
+  received_at?: string | undefined;
+  message?: string | undefined;
+}): Promise<{
+  success: boolean;
+  message: string;
+  phone?: string;
+  first_inbound_at_iso?: string;
+}> {
+  const { phone, membership_id, customer_id, received_at, message } = payload;
+  const normalizedPhone = phone ? normalizePhoneNumber(phone) : null;
+  const memberships = await fetchMemberships();
+
+  const target = memberships.find((m) => {
+    if (membership_id && m.id === membership_id) return true;
+    if (customer_id && m.customer_id.toLowerCase() === customer_id.toLowerCase()) return true;
+    if (
+      normalizedPhone &&
+      (m.phone_number === normalizedPhone ||
+        (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)))
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  if (!target) {
+    return {
+      success: false,
+      message: "Data membership tidak ditemukan untuk mencatat pesan masuk.",
+    };
+  }
+
+  // Jika sudah pernah tercatat, jangan overwrite waktu pertama kali masuk
+  const effectiveInboundAt = target.first_inbound_at || received_at || new Date().toISOString();
+  const inboundTag = `[inbound_wa_received: ${effectiveInboundAt}]`;
+  const existingNotes = target.notes || "";
+  const updatedNotes = existingNotes.includes(inboundTag)
+    ? existingNotes
+    : existingNotes ? `${existingNotes} | ${inboundTag}` : inboundTag;
+
+  if (supabase) {
+    const updatePayload: any = {
+      first_inbound_at: effectiveInboundAt,
+      notes: updatedNotes,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from("memberships")
+      .update(updatePayload)
+      .eq("id", target.id);
+
+    if (error) {
+      delete updatePayload.first_inbound_at;
+      await supabase.from("memberships").update(updatePayload).eq("id", target.id);
+    }
+  }
+
+  const localList = getLocalItem<MembershipRecord[]>(LOCAL_STORAGE_MEMBERSHIPS_KEY, []);
+  const updatedLocal = localList.map((m) =>
+    m.id === target.id || m.phone_number === target.phone_number
+      ? {
+          ...m,
+          first_inbound_at: effectiveInboundAt,
+          notes: updatedNotes,
+          updated_at: new Date().toISOString(),
+        }
+      : m,
+  );
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, updatedLocal);
+
+  await logAdminAction("INBOUND_WA_RECEIVED", target.customer_id, {
+    membership_id: target.id,
+    customer_id: target.customer_id,
+    phone_number: target.phone_number,
+    message_snippet: message ? message.slice(0, 80) : undefined,
+    received_at: effectiveInboundAt,
+  });
+
+  return {
+    success: true,
+    message: "Pesan WhatsApp masuk berhasil dicatat.",
+    phone: target.phone_number,
+    first_inbound_at_iso: effectiveInboundAt,
   };
 }

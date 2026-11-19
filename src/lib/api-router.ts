@@ -13,6 +13,9 @@ import {
   createManualMembership,
   getMembershipQuotaStatus,
   logAdminAction,
+  fetchTrialFollowupCandidates,
+  markTrialReminderSent,
+  markTrialInboundReceived,
   type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
@@ -221,15 +224,37 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         typeof process !== "undefined" ? process.env["HERMES_GROUP_INVITE_URL"] : null;
       const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
-      // Entitlement resolution: mandatory lms_only vs premium_companion
+      // Entitlement resolution: mandatory lms_only vs premium_companion vs trial_companion
       const entitlementType: EntitlementType = resolveEntitlementType(customer);
-      const isBotAccessAllowed = hasAccess && entitlementType === "premium_companion";
+      const isBotAccessAllowed =
+        hasAccess &&
+        (entitlementType === "premium_companion" || entitlementType === "trial_companion");
+
+      // Auto-record first inbound WhatsApp for trial_companion members if not yet recorded
+      const isInbound =
+        url.searchParams.get("inbound") === "true" ||
+        Boolean(body?.inbound) ||
+        Boolean(body?.message);
+
+      if (entitlementType === "trial_companion" && (isInbound || !customer.first_inbound_at)) {
+        try {
+          markTrialInboundReceived({
+            phone: customer.phone_number,
+            membership_id: customer.id,
+            customer_id: customer.customer_id,
+            message: body?.message || "WhatsApp inbound check-access",
+          }).catch(() => {});
+        } catch (_inErr) {}
+      }
+
       const packageName =
-        entitlementType === "lms_only"
-          ? "Program Pemulihan Mandiri 7 Hari"
-          : customer.package_days
-            ? `Paket ${customer.package_days} Hari Special Bonus`
-            : "Paket 7 Hari Special Bonus";
+        entitlementType === "trial_companion"
+          ? "Program Pendampingan Batin 3 Hari (Trial Gratis)"
+          : entitlementType === "lms_only"
+            ? "Program Pemulihan Mandiri 7 Hari"
+            : customer.package_days
+              ? `Paket ${customer.package_days} Hari Special Bonus`
+              : "Paket 7 Hari Special Bonus";
 
       return new Response(
         JSON.stringify({
@@ -241,13 +266,15 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           access_type: entitlementType,
           product_type: entitlementType,
           package_name: packageName,
-          package_days: customer.package_days || 7,
+          package_days: customer.package_days || (entitlementType === "trial_companion" ? 3 : 7),
           notes: customer.notes || null,
           has_access: hasAccess,
           status: status,
           bot_access_allowed: isBotAccessAllowed,
           bot_access_message: isBotAccessAllowed
-            ? "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
+            ? entitlementType === "trial_companion"
+              ? "Akses bot konsultasi aktif (Trial Bimbingan 3 Hari Gratis)."
+              : "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
             : entitlementType === "lms_only"
               ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
               : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
@@ -270,7 +297,10 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
                 : "deny_bot_consultation_lms_only",
           companion_wa_phone: "6285338351744",
           ai_wa_phone: "6287858087060",
-          welcome_message: `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
+          welcome_message:
+            entitlementType === "trial_companion"
+              ? `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Teman Siaga AI 24 Jam dari Coach Aldi Wonk Aksan untuk Program Pendampingan Batin 3 Hari (Gratis).\n\nSaya di sini untuk menemani Bunda menstabilkan emosi, mengurai overthinking, dan meredakan rasa sesak di dada. Sesi ini 100% rahasia & aman. Silakan sapa saya kapan saja Bunda butuh bercerita.`
+              : `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
           crisis_protocol: {
             keywords: [
               "bunuh diri",
@@ -429,6 +459,197 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         }),
         { status: success ? 200 : 500, headers: jsonHeaders },
       );
+    }
+
+    // 3c. ENDPOINT: /api/hermes/trial-followup & /api/hermes/trial-followup/candidates
+    // Mengambil daftar member trial_companion untuk follow-up reminder
+    if (pathname === "/api/hermes/trial-followup" || pathname === "/api/hermes/trial-followup/candidates") {
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
+
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
+      }
+
+      // Check if this POST request is actually a callback payload
+      if (body?.message_id || body?.messageId || body?.action === "callback") {
+        const membership_id = body?.membership_id || body?.id || url.searchParams.get("membership_id") || "";
+        const phone = body?.phone || body?.phone_number || url.searchParams.get("phone") || "";
+        const customer_id = body?.customer_id || url.searchParams.get("customer_id") || "";
+        const message_id = body?.message_id || body?.messageId || "";
+        const sent_at = body?.sent_at || body?.timestamp || new Date().toISOString();
+
+        if (!message_id) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "MISSING_MESSAGE_ID",
+              message: "Parameter 'message_id' wajib disertakan setelah bot WhatsApp berhasil mengirim pesan.",
+            }),
+            { status: 400, headers: jsonHeaders },
+          );
+        }
+
+        const callbackRes = await markTrialReminderSent({
+          membership_id,
+          phone,
+          customer_id,
+          message_id,
+          sent_at,
+        });
+
+        return new Response(JSON.stringify(callbackRes), {
+          status: callbackRes.success ? 200 : 404,
+          headers: jsonHeaders,
+        });
+      }
+
+      // Default: Fetch trial candidates
+      const phoneParam = url.searchParams.get("phone") || url.searchParams.get("phone_number") || body?.phone || body?.phone_number || "";
+      const rawMinAge = url.searchParams.get("min_age_minutes") || body?.min_age_minutes;
+      const minAgeMinutes = rawMinAge !== null && rawMinAge !== undefined && !isNaN(Number(rawMinAge)) ? Number(rawMinAge) : 60;
+      const force = url.searchParams.get("force") === "true" || body?.force === true;
+
+      const candidates = await fetchTrialFollowupCandidates({
+        minAgeMinutes,
+        testPhone: phoneParam || undefined,
+        force,
+      });
+
+      const formattedCandidates = candidates.map((c) => ({
+        membership_id: c.membership_id,
+        phone: c.phone,
+        phone_number: c.phone_number,
+        name: c.name,
+        registered_at_iso: c.registered_at_iso,
+        membership_end_at_iso: c.membership_end_at_iso,
+        reminder_sent_at_iso: c.reminder_sent_at_iso,
+        customer_id: c.customer_id,
+        entitlement_type: c.entitlement_type,
+        status: c.status,
+        package_days: c.package_days,
+      }));
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          total_candidates: formattedCandidates.length,
+          candidates: formattedCandidates,
+          criteria: {
+            entitlement: "trial_companion",
+            status: "active",
+            min_age_minutes: minAgeMinutes,
+            unresponded_wa_only: true,
+            unsent_reminder_only: true,
+            test_phone_filtered: Boolean(phoneParam),
+            force_time_bypassed: force,
+          },
+          timestamp: new Date().toISOString(),
+        }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
+
+    // 3d. ENDPOINT: /api/hermes/trial-followup/callback
+    // Callback setelah bot WhatsApp berhasil mengirim pesan & memperoleh messageId
+    if (pathname === "/api/hermes/trial-followup/callback") {
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
+
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
+      }
+
+      const membership_id = body?.membership_id || body?.id || url.searchParams.get("membership_id") || "";
+      const phone = body?.phone || body?.phone_number || url.searchParams.get("phone") || "";
+      const customer_id = body?.customer_id || url.searchParams.get("customer_id") || "";
+      const message_id = body?.message_id || body?.messageId || url.searchParams.get("message_id") || "";
+      const sent_at = body?.sent_at || body?.timestamp || new Date().toISOString();
+
+      if (!message_id) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_MESSAGE_ID",
+            message: "Parameter 'message_id' wajib disertakan setelah bot WhatsApp berhasil mengirim pesan.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      if (!membership_id && !phone && !customer_id) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_IDENTIFIER",
+            message: "Parameter 'membership_id' atau 'phone' atau 'customer_id' diperlukan untuk menandai reminder.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      const callbackRes = await markTrialReminderSent({
+        membership_id,
+        phone,
+        customer_id,
+        message_id,
+        sent_at,
+      });
+
+      return new Response(JSON.stringify(callbackRes), {
+        status: callbackRes.success ? 200 : 404,
+        headers: jsonHeaders,
+      });
+    }
+
+    // 3e. ENDPOINT: /api/hermes/trial-followup/inbound & /api/hermes/inbound
+    // Mencatat pesan WhatsApp masuk dari calon klien (sehingga lolos dari target reminder)
+    if (pathname === "/api/hermes/trial-followup/inbound" || pathname === "/api/hermes/inbound") {
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
+
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
+      }
+
+      const phone = body?.phone || body?.phone_number || url.searchParams.get("phone") || "";
+      const membership_id = body?.membership_id || body?.id || url.searchParams.get("membership_id") || "";
+      const customer_id = body?.customer_id || url.searchParams.get("customer_id") || "";
+      const message = body?.message || body?.text || "";
+      const received_at = body?.received_at || body?.timestamp || new Date().toISOString();
+
+      if (!phone && !membership_id && !customer_id) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_IDENTIFIER",
+            message: "Parameter 'phone' atau 'membership_id' wajib disertakan.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      const inboundRes = await markTrialInboundReceived({
+        phone,
+        membership_id,
+        customer_id,
+        message,
+        received_at,
+      });
+
+      return new Response(JSON.stringify(inboundRes), {
+        status: inboundRes.success ? 200 : 404,
+        headers: jsonHeaders,
+      });
     }
 
     // 4. ENDPOINT: /api/webhooks/mayar

@@ -16,6 +16,7 @@ import { Route as SambutanRouteImport } from './routes/sambutan'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as ApiHermesCheckAccessRouteImport } from './routes/api/hermes/check-access'
 import { Route as ApiHermesSyncRouteImport } from './routes/api/hermes/sync'
+import { Route as ApiHermesTrialFollowupRouteImport } from './routes/api/hermes/trial-followup'
 import { Route as ApiHermesUpdateStatusRouteImport } from './routes/api/hermes/update-status'
 import { Route as ApiWebhooksMayarRouteImport } from './routes/api/webhooks/mayar'
 
@@ -54,6 +55,11 @@ const ApiHermesSyncRoute = ApiHermesSyncRouteImport.update({
   path: '/api/hermes/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHermesTrialFollowupRoute = ApiHermesTrialFollowupRouteImport.update({
+  id: '/api/hermes/trial-followup',
+  path: '/api/hermes/trial-followup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHermesUpdateStatusRoute = ApiHermesUpdateStatusRouteImport.update({
   id: '/api/hermes/update-status',
   path: '/api/hermes/update-status',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/trial-followup': typeof ApiHermesTrialFollowupRoute
   '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
   '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/trial-followup': typeof ApiHermesTrialFollowupRoute
   '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
   '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/api/hermes/check-access': typeof ApiHermesCheckAccessRoute
   '/api/hermes/sync': typeof ApiHermesSyncRoute
+  '/api/hermes/trial-followup': typeof ApiHermesTrialFollowupRoute
   '/api/hermes/update-status': typeof ApiHermesUpdateStatusRoute
   '/api/webhooks/mayar': typeof ApiWebhooksMayarRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
+    | '/api/hermes/trial-followup'
     | '/api/hermes/update-status'
     | '/api/webhooks/mayar'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
+    | '/api/hermes/trial-followup'
     | '/api/hermes/update-status'
     | '/api/webhooks/mayar'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/hermes/check-access'
     | '/api/hermes/sync'
+    | '/api/hermes/trial-followup'
     | '/api/hermes/update-status'
     | '/api/webhooks/mayar'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   ApiHermesCheckAccessRoute: typeof ApiHermesCheckAccessRoute
   ApiHermesSyncRoute: typeof ApiHermesSyncRoute
+  ApiHermesTrialFollowupRoute: typeof ApiHermesTrialFollowupRoute
   ApiHermesUpdateStatusRoute: typeof ApiHermesUpdateStatusRoute
   ApiWebhooksMayarRoute: typeof ApiWebhooksMayarRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHermesSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hermes/trial-followup': {
+      id: '/api/hermes/trial-followup'
+      path: '/api/hermes/trial-followup'
+      fullPath: '/api/hermes/trial-followup'
+      preLoaderRoute: typeof ApiHermesTrialFollowupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hermes/update-status': {
       id: '/api/hermes/update-status'
       path: '/api/hermes/update-status'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   ApiHermesCheckAccessRoute: ApiHermesCheckAccessRoute,
   ApiHermesSyncRoute: ApiHermesSyncRoute,
+  ApiHermesTrialFollowupRoute: ApiHermesTrialFollowupRoute,
   ApiHermesUpdateStatusRoute: ApiHermesUpdateStatusRoute,
   ApiWebhooksMayarRoute: ApiWebhooksMayarRoute,
 }
