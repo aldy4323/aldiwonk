@@ -4,6 +4,8 @@ import { fetchLandingPageBySlug, type LandingPage } from "@/lib/landing-page-ser
 import { useMarketingConfig } from "@/lib/content-store";
 import { getActiveWhatsappNumber, getActiveGroupInviteUrl, formatPhoneForDisplay } from "@/lib/site";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "@/lib/default-membership-content";
+import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "@/lib/default-pendampingan-3hari";
+import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "@/lib/default-pendampingan-3hari-sukses";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -129,6 +131,33 @@ function DynamicLandingPageRoute() {
       !processedHtml.includes("Audio Relaksasi Redakan Marah & Emosi"))
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
+    if (activeWaNumber) {
+      processedHtml = processedHtml
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
+    }
+  }
+
+  // Fallback guard: pendampingan-3hari & sukses-pendampingan
+  if (
+    (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
+    (!processedHtml || !processedHtml.includes("sukses-pendampingan"))
+  ) {
+    processedHtml = DEFAULT_PENDAMPINGAN_3HARI_PAGE.html_content;
+    if (activeWaNumber) {
+      processedHtml = processedHtml
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
+    }
+  }
+
+  if (
+    (slug === "sukses-pendampingan" ||
+      slug === "sukses-pendamping" ||
+      slug === "pendampingan-3hari-sukses") &&
+    !processedHtml
+  ) {
+    processedHtml = DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE.html_content;
     if (activeWaNumber) {
       processedHtml = processedHtml
         .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)

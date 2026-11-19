@@ -18,7 +18,7 @@ export interface LandingPage {
   updated_at: string;
 }
 
-const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v1";
+const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v2";
 
 // Sample initial default landing pages so the user has examples immediately
 export const DEFAULT_LANDING_PAGES: LandingPage[] = [
@@ -33,6 +33,11 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
     ...DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE,
     id: "sukses-pendampingan-alias",
     slug: "sukses-pendampingan",
+  },
+  {
+    ...DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE,
+    id: "sukses-pendamping-alias",
+    slug: "sukses-pendamping",
   },
   DEFAULT_MEMBERSHIP_PLANS_PAGE,
   DEFAULT_MEMBERSHIP_LANDING_PAGE,
@@ -215,9 +220,8 @@ function getLocalLandingPages(): LandingPage[] {
         parsed.push(def);
         updated = true;
       } else if (
-        def.slug === "membership-offer" &&
-        (!parsed[idx]?.html_content?.includes("social-proof-toast") ||
-          !parsed[idx]?.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi"))
+        parsed[idx]?.html_content !== def.html_content ||
+        parsed[idx]?.title !== def.title
       ) {
         parsed[idx] = def;
         updated = true;
@@ -299,6 +303,19 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
             ...(data as LandingPage),
             html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,
           };
+        } else if (
+          (sanitizedSlug === "pendampingan-3hari" || sanitizedSlug === "trial-3hari") &&
+          !data.html_content?.includes("sukses-pendampingan")
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === sanitizedSlug,
+          );
+          if (defaultPage) {
+            return {
+              ...(data as LandingPage),
+              html_content: defaultPage.html_content,
+            };
+          }
         }
         return data as LandingPage;
       }

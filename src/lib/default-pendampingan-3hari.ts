@@ -1174,20 +1174,6 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       };
       var issueLabel = issueTextMap[issue] || issue;
 
-      // Send to Backend Optin endpoint
-      var pseudoEmail = cleanPhone + '@wa-lead.aldiwonk.com';
-      fetch('/api/marketing/optin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name,
-          email: pseudoEmail,
-          phone: phone,
-          sourceSlug: 'pendampingan-3hari',
-          sourceTitle: 'Pendampingan Batin 3 Hari (Gratis) - Masalah: ' + issueLabel
-        })
-      }).catch(function() {});
-
       // Preserve query params (UTM, fbclid, etc.)
       var currentSearch = window.location.search || '';
       var extra = '';
@@ -1195,12 +1181,40 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         var cleanSearch = currentSearch.replace(/^\?/, '');
         extra = '&' + cleanSearch;
       }
-      var successUrl = '/pendampingan-3hari-sukses?name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(cleanPhone) + '&issue=' + encodeURIComponent(issueLabel) + extra;
+      var targetUrl = '/sukses-pendampingan?name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(cleanPhone) + '&issue=' + encodeURIComponent(issueLabel) + extra;
 
-      // Redirect to dedicated Success Page
-      setTimeout(function() {
-        window.location.href = successUrl;
-      }, 500);
+      function performRedirect() {
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.href = targetUrl;
+            return;
+          }
+        } catch (_err) {}
+        window.location.href = targetUrl;
+      }
+
+      // Send to Backend Optin endpoint
+      var pseudoEmail = cleanPhone + '@wa-lead.aldiwonk.com';
+      try {
+        fetch('/api/marketing/optin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            email: pseudoEmail,
+            phone: phone,
+            sourceSlug: 'pendampingan-3hari',
+            sourceTitle: 'Pendampingan Batin 3 Hari (Gratis) - Masalah: ' + issueLabel
+          })
+        }).finally(function() {
+          performRedirect();
+        });
+      } catch (err) {
+        performRedirect();
+      }
+
+      // Safety fallback timer to ensure redirect happens
+      setTimeout(performRedirect, 600);
 
       return false;
     }

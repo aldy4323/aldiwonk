@@ -154,6 +154,14 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
             (p) => p.slug.toLowerCase() === "membership-offer",
           );
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
+        } else if (
+          (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
+          !data.html_content?.includes("sukses-pendampingan")
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === slug,
+          );
+          htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else {
           htmlContent = data.html_content;
         }
