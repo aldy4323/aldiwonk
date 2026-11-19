@@ -859,7 +859,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         <h2 class="form-title">Amankan Pendampingan 3 Hari Bunda</h2>
         <p class="form-sub">Isi data di bawah ini untuk menghubungkan nomor WhatsApp Bunda ke sistem Teman Siaga & menerima panduan batin Hari ke-1.</p>
 
-        <form id="optin-form" onsubmit="return handleFormSubmit(event)">
+        <form id="optin-form" action="/sukses-pendampingan" method="GET" onsubmit="return handleFormSubmit(event)">
           <div class="form-group">
             <label class="form-label">Nama Panggilan Bunda</label>
             <input type="text" id="name" name="name" required placeholder="Contoh: Bunda R / Sarah" class="form-control">
@@ -1129,6 +1129,16 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   </div>
 
   <script>
+    // Auto-forward if user lands with submitted query parameters (e.g. from fallback submission)
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('name') && params.get('phone')) {
+          window.location.replace('/sukses-pendampingan' + window.location.search);
+        }
+      } catch (_e) {}
+    })();
+
     // Live visitor counter variation
     var visitorEl = document.getElementById('visitor-count');
     if (visitorEl) {
@@ -1140,12 +1150,14 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
     // Form Submission Handler
     function handleFormSubmit(e) {
-      e.preventDefault();
-      var form = e.target;
+      if (e && e.preventDefault) e.preventDefault();
+      var form = e && e.target ? e.target : document.getElementById('optin-form');
       var btn = document.getElementById('btn-submit');
-      var name = document.getElementById('name').value.trim();
-      var phone = document.getElementById('phone').value.trim();
-      var issueEl = form.querySelector('input[name="issue"]:checked');
+      var nameInput = document.getElementById('name');
+      var phoneInput = document.getElementById('phone');
+      var name = nameInput ? nameInput.value.trim() : '';
+      var phone = phoneInput ? phoneInput.value.trim() : '';
+      var issueEl = form ? form.querySelector('input[name="issue"]:checked') : null;
       var issue = issueEl ? issueEl.value : 'overthinking';
 
       if (!name || !phone) {
@@ -1153,17 +1165,18 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         return false;
       }
 
-      var originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>Menghubungkan ke WhatsApp...</span>';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Menghubungkan ke WhatsApp...</span>';
+      }
 
       // Meta Pixel Event
       trackLead(name);
 
-      // Clean phone number for WhatsApp link
-      var cleanPhone = phone.replace(/\\D/g, '');
-      if (cleanPhone.startsWith('0')) {
-        cleanPhone = '62' + cleanPhone.slice(1);
+      // Clean phone number
+      var cleanPhone = phone.replace(/[^0-9]/g, '');
+      if (cleanPhone.indexOf('0') === 0) {
+        cleanPhone = '62' + cleanPhone.substring(1);
       }
 
       var issueTextMap = {
@@ -1174,11 +1187,11 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       };
       var issueLabel = issueTextMap[issue] || issue;
 
-      // Preserve query params (UTM, fbclid, etc.)
+      // Preserve query params safely without regex
       var currentSearch = window.location.search || '';
       var extra = '';
-      if (currentSearch) {
-        var cleanSearch = currentSearch.replace(/^\?/, '');
+      if (currentSearch && currentSearch.length > 1) {
+        var cleanSearch = currentSearch.charAt(0) === '?' ? currentSearch.substring(1) : currentSearch;
         extra = '&' + cleanSearch;
       }
       var targetUrl = '/sukses-pendampingan?name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(cleanPhone) + '&issue=' + encodeURIComponent(issueLabel) + extra;
