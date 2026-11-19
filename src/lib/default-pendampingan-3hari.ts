@@ -1206,6 +1206,31 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         window.location.href = targetUrl;
       }
 
+      // Direct REST insert to Supabase diagnostic_submissions as ironclad intake (Lead CRM)
+      try {
+        fetch('https://gighhtxqtieuzyxdinnv.supabase.co/rest/v1/diagnostic_submissions', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': 'sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ',
+            'Authorization': 'Bearer sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            test_type: 'pendampingan-3hari',
+            initial_name: name,
+            phone_number: cleanPhone,
+            score: 3,
+            max_score: 3,
+            level_title: 'Trial Pendampingan 3 Hari',
+            verdict: issueLabel,
+            notes: '[Entitlement: trial_companion] Pendaftaran Trial 3 Hari - Masalah: ' + issueLabel,
+            status: 'new'
+          })
+        }).catch(function() {});
+      } catch (_e) {}
+
       // Send directly to dedicated trial registration endpoint
       try {
         fetch('/api/membership/trial', {

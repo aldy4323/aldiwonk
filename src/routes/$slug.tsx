@@ -6,6 +6,8 @@ import { getActiveWhatsappNumber, getActiveGroupInviteUrl, formatPhoneForDisplay
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "@/lib/default-membership-content";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "@/lib/default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "@/lib/default-pendampingan-3hari-sukses";
+import { registerTrialMember } from "@/lib/membership-service";
+import { saveDiagnosticSubmission } from "@/lib/lead-service";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -70,6 +72,42 @@ function DynamicLandingPageRoute() {
       });
     }
   }, [slug, currentPage]);
+
+  // Client-side auto-activation & CRM registration on landing on sukses-pendampingan
+  useEffect(() => {
+    const isSuccessSlug =
+      slug === "sukses-pendampingan" ||
+      slug === "sukses-pendamping" ||
+      slug === "pendampingan-3hari-sukses";
+
+    if (isSuccessSlug && typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const phone = params.get("phone") || params.get("phone_number");
+      const name = params.get("name") || "Bunda";
+      const issue = params.get("issue") || "";
+
+      if (phone) {
+        // 1. Ensure registered as trial member
+        registerTrialMember({
+          name,
+          phone_number: phone,
+          issue: issue || undefined,
+        }).catch((err) => console.warn("[Route $slug] registerTrialMember notice:", err));
+
+        // 2. Ensure registered in diagnostic submissions (CRM)
+        saveDiagnosticSubmission({
+          test_type: "pendampingan-3hari",
+          initial_name: name,
+          phone_number: phone,
+          score: 3,
+          max_score: 3,
+          level_title: "Trial Pendampingan 3 Hari",
+          verdict: issue || "Pendaftaran Program Pendampingan Batin 3 Hari Gratis",
+          answers_json: [3, 3, 3],
+        }).catch((err) => console.warn("[Route $slug] saveDiagnosticSubmission notice:", err));
+      }
+    }
+  }, [slug]);
 
   if (isLoading) {
     return (
@@ -169,6 +207,28 @@ function DynamicLandingPageRoute() {
         .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
         .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
     }
+  }
+
+  // Inject URL params into processedHtml for sukses-pendampingan so it renders immediately inside iframe
+  if (isSuksesPendampingan && typeof window !== "undefined" && processedHtml) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const regName = params.get("name");
+      const regPhone = params.get("phone") || params.get("phone_number");
+
+      if (regName) {
+        processedHtml = processedHtml.replace(
+          /<strong id="display-name"[^>]*>.*?<\/strong>/gi,
+          `<strong id="display-name" style="color: #ffffff;">${regName}</strong>`,
+        );
+      }
+      if (regPhone) {
+        processedHtml = processedHtml.replace(
+          /href="\/belajar"/gi,
+          `href="/belajar?phone=${encodeURIComponent(regPhone)}"`,
+        );
+      }
+    } catch (_paramErr) {}
   }
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically

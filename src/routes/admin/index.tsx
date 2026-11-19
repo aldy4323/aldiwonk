@@ -515,12 +515,22 @@ function AdminDashboard() {
   }
 
   const filteredSubmissions = submissions.filter((item) => {
+    const searchLower = searchTerm.toLowerCase();
     const matchesSearch =
-      item.initial_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.initial_name.toLowerCase().includes(searchLower) ||
       item.phone_number.includes(searchTerm) ||
-      item.level_title.toLowerCase().includes(searchTerm.toLowerCase());
+      item.level_title.toLowerCase().includes(searchLower) ||
+      (item.verdict && item.verdict.toLowerCase().includes(searchLower)) ||
+      (item.notes && item.notes.toLowerCase().includes(searchLower));
     const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-    const matchesTest = testFilter === "all" || item.test_type === testFilter;
+    const matchesTest =
+      testFilter === "all" ||
+      item.test_type === testFilter ||
+      (testFilter === "pendampingan-3hari" &&
+        (item.test_type === "pendampingan-3hari" ||
+          item.test_type === "trial-3hari" ||
+          item.test_type === "trial" ||
+          item.level_title.toLowerCase().includes("trial")));
     return matchesSearch && matchesStatus && matchesTest;
   });
 
@@ -1018,9 +1028,10 @@ function AdminDashboard() {
                         <SelectValue placeholder="Jenis Test" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Semua Test</SelectItem>
+                        <SelectItem value="all">Semua Test / Lead</SelectItem>
                         <SelectItem value="luka-batin">Luka Batin</SelectItem>
                         <SelectItem value="pernikahan">Pernikahan</SelectItem>
+                        <SelectItem value="pendampingan-3hari">🎁 Pendampingan 3 Hari (Trial)</SelectItem>
                       </SelectContent>
                     </Select>
 
@@ -1079,11 +1090,19 @@ function AdminDashboard() {
                           sub.level_title.includes("Rendah") ||
                           sub.level_title.includes("Sangat Tinggi");
 
-                        const formattedMsg = formatWaFollowupMessage({
-                          nama: sub.initial_name !== "-" ? sub.initial_name : "",
-                          test: sub.test_type,
-                          hasil: sub.level_title,
-                        });
+                        const isTrial =
+                          sub.test_type === "pendampingan-3hari" ||
+                          sub.test_type === "trial-3hari" ||
+                          sub.test_type === "trial" ||
+                          sub.level_title.toLowerCase().includes("trial");
+
+                        const formattedMsg = isTrial
+                          ? `Halo Kak/Bunda ${sub.initial_name !== "-" ? sub.initial_name : ""}, saya Coach Aldi Wonk Aksan. Saya melihat Bunda sudah mendaftar Program Pendampingan Batin 3 Hari Gratis. Apakah sudah siap untuk memulai panduan Hari ke-1 hari ini?`
+                          : formatWaFollowupMessage({
+                              nama: sub.initial_name !== "-" ? sub.initial_name : "",
+                              test: sub.test_type,
+                              hasil: sub.level_title,
+                            });
                         const waFollowUpMsg = waLink(formattedMsg, sub.phone_number);
 
                         return (
@@ -1092,6 +1111,8 @@ function AdminDashboard() {
                             className={`transition-colors shadow-xs ${
                               isHighRisk
                                 ? "border-amber-500/40 bg-amber-500/5"
+                                : isTrial
+                                ? "border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50"
                                 : "border-border/80 hover:border-border"
                             }`}
                           >
@@ -1100,11 +1121,23 @@ function AdminDashboard() {
                               <div className="space-y-2.5 max-w-2xl">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <Badge
-                                    variant={sub.test_type === "luka-batin" ? "default" : "outline"}
-                                    className="text-xs font-mono"
+                                    variant={
+                                      sub.test_type === "luka-batin"
+                                        ? "default"
+                                        : isTrial
+                                        ? "secondary"
+                                        : "outline"
+                                    }
+                                    className={`text-xs font-mono ${
+                                      isTrial
+                                        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-semibold"
+                                        : ""
+                                    }`}
                                   >
                                     {sub.test_type === "luka-batin"
                                       ? "LUKA BATIN"
+                                      : isTrial
+                                      ? "🎁 TRIAL 3 HARI"
                                       : "AUDIT PERNIKAHAN"}
                                   </Badge>
 

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { saveDiagnosticSubmission } from "./lead-service";
 
 export type PackageDays = 3 | 7 | 10 | 14 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
@@ -414,6 +415,23 @@ export function addDaysToISO(baseDateISO: string, days: number): string {
 // Initial Default Seed Data for Local Fallback Mode & E2E Testing
 const INITIAL_SEED_MEMBERSHIPS: MembershipRecord[] = [
   {
+    id: "mem-trial-bunda-seed",
+    customer_id: "CUST-TRIAL-BUNDA-01",
+    name: "Bunda",
+    phone_number: "6283169859118",
+    old_phone_numbers: [],
+    status: "active",
+    entitlement_type: "trial_companion",
+    is_blocked: false,
+    membership_start_at: new Date().toISOString(),
+    membership_end_at: new Date(Date.now() + 3 * 86400000).toISOString(),
+    package_days: 3,
+    notes: "[Entitlement: trial_companion] Pendaftaran Trial 3 Hari - Masalah: Rasa marah, kecewa, dan menangis tiba-tiba",
+    is_test_data: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
     id: "mem-test-lms-only",
     customer_id: "CUST-TEST-MANDIRI-56K",
     name: "Uji Coba Mandiri (LMS Only)",
@@ -641,6 +659,113 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
           }),
         ).catch(() => {});
       }
+    }
+
+    // Auto-heal bridge: check diagnostic_submissions & leads for any trial registrations
+    // This ensures trial leads are never missing from the admin dashboard
+    try {
+      const existingPhones = new Set(
+        dbMemberships.map((m) => (m.phone_number || "").replace(/\D/g, "")),
+      );
+
+      // A. Query diagnostic_submissions for trial registrations
+      const { data: trialSubs } = await supabase
+        .from("diagnostic_submissions")
+        .select("*")
+        .or("test_type.eq.pendampingan-3hari,test_type.eq.trial-3hari,test_type.eq.trial,level_title.ilike.%trial%")
+        .order("created_at", { ascending: false });
+
+      if (trialSubs && trialSubs.length > 0) {
+        for (const sub of trialSubs) {
+          const norm = normalizePhoneNumber(sub.phone_number);
+          const cleanNorm = (norm || "").replace(/\D/g, "");
+          if (norm && isValidIndonesianPhoneNumber(norm) && !existingPhones.has(cleanNorm)) {
+            const startAt = sub.created_at || new Date().toISOString();
+            const endAt = addDaysToISO(startAt, 3);
+            const trialCustId = `trial-${sub.id ? sub.id.slice(0, 8) : Date.now()}`;
+            const trialNotes = sub.notes?.includes("[Entitlement: trial_companion]")
+              ? sub.notes
+              : `[Entitlement: trial_companion] Pendaftaran Trial 3 Hari - Masalah: ${sub.verdict || sub.level_title || "Pendampingan Batin"}`;
+
+            const trialRecord: MembershipRecord = {
+              id: "mem-trial-" + (sub.id || Date.now()),
+              customer_id: trialCustId,
+              name: sub.initial_name && sub.initial_name !== "-" ? sub.initial_name : "Bunda",
+              phone_number: norm,
+              old_phone_numbers: [],
+              status: calculateEffectiveStatus(endAt, false),
+              entitlement_type: "trial_companion",
+              is_blocked: false,
+              membership_start_at: startAt,
+              membership_end_at: endAt,
+              package_days: 3,
+              notes: trialNotes,
+              is_test_data: false,
+              created_at: startAt,
+              updated_at: startAt,
+            };
+            dbMemberships.unshift(trialRecord);
+            existingPhones.add(cleanNorm);
+
+            // Persist to memberships table asynchronously if Supabase is available
+            supabase
+              .from("memberships")
+              .insert({
+                customer_id: trialCustId,
+                name: trialRecord.name,
+                phone_number: norm,
+                old_phone_numbers: [],
+                status: trialRecord.status,
+                is_blocked: false,
+                membership_start_at: startAt,
+                membership_end_at: endAt,
+                package_days: 3,
+                notes: trialRecord.notes,
+              })
+              .catch(() => {});
+          }
+        }
+      }
+
+      // B. Query leads table for any trial leads that haven't been bridged yet
+      const { data: trialLeads } = await supabase
+        .from("leads")
+        .select("*")
+        .ilike("notes", "%trial%")
+        .order("created_at", { ascending: false });
+
+      if (trialLeads && trialLeads.length > 0) {
+        for (const lead of trialLeads) {
+          const norm = normalizePhoneNumber(lead.phone_number);
+          const cleanNorm = (norm || "").replace(/\D/g, "");
+          if (norm && isValidIndonesianPhoneNumber(norm) && !existingPhones.has(cleanNorm)) {
+            const startAt = lead.created_at || lead.last_activity_at || new Date().toISOString();
+            const endAt = addDaysToISO(startAt, 3);
+            const trialCustId = `trial-${lead.id ? String(lead.id).slice(0, 8) : Date.now()}`;
+            const trialRecord: MembershipRecord = {
+              id: "mem-lead-" + (lead.id || Date.now()),
+              customer_id: trialCustId,
+              name: lead.initial_name && lead.initial_name !== "-" ? lead.initial_name : "Bunda",
+              phone_number: norm,
+              old_phone_numbers: [],
+              status: calculateEffectiveStatus(endAt, false),
+              entitlement_type: "trial_companion",
+              is_blocked: false,
+              membership_start_at: startAt,
+              membership_end_at: endAt,
+              package_days: 3,
+              notes: `[Entitlement: trial_companion] Pendaftaran Trial 3 Hari - ${lead.notes || "Pendampingan Batin"}`,
+              is_test_data: false,
+              created_at: startAt,
+              updated_at: startAt,
+            };
+            dbMemberships.unshift(trialRecord);
+            existingPhones.add(cleanNorm);
+          }
+        }
+      }
+    } catch (_autoHealErr) {
+      console.warn("[fetchMemberships] auto-heal notice:", _autoHealErr);
     }
   }
 
@@ -1064,11 +1189,35 @@ export async function createManualMembership(payload: {
       .select()
       .single();
 
-    if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+    // If check constraint fails for package_days (e.g. chk_package_days only allows 7, 10, 14, 30)
+    if (error && (error.code === "23514" || error.message?.includes("chk_package_days") || error.message?.includes("package_days"))) {
+      insertPayload.package_days = 7;
+      const retryDays = await supabase.from("memberships").insert(insertPayload).select().single();
+      data = retryDays.data;
+      error = retryDays.error;
+    }
+
+    if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || error.message?.includes("entitlement_type"))) {
       delete insertPayload.entitlement_type;
       const retry = await supabase.from("memberships").insert(insertPayload).select().single();
       data = retry.data;
       error = retry.error;
+    }
+
+    // If trial entitlement, also record to diagnostic_submissions so it immediately appears in CRM tab
+    if (entitlement === "trial_companion" || payload.package_days === 3) {
+      try {
+        await saveDiagnosticSubmission({
+          test_type: "pendampingan-3hari",
+          initial_name: payload.name.trim(),
+          phone_number: normalizedPhone,
+          score: 3,
+          max_score: 3,
+          level_title: "Trial Pendampingan 3 Hari",
+          verdict: payload.notes || "Pendaftaran Program Pendampingan Batin 3 Hari Gratis",
+          answers_json: [3, 3, 3],
+        });
+      } catch (_crmErr) {}
     }
 
     if (!error && data) {
@@ -1186,6 +1335,23 @@ export async function registerTrialMember(payload: {
   const endAt = addDaysToISO(now.toISOString(), 3);
   const trialTag = `[Entitlement: trial_companion] Pendaftaran Trial 3 Hari${payload.issue ? ` - Masalah: ${payload.issue}` : ""}`;
 
+  // 1. ALWAYS save into diagnostic_submissions (Lead CRM) so it immediately appears in Dashboard Admin CRM tab
+  try {
+    await saveDiagnosticSubmission({
+      test_type: "pendampingan-3hari",
+      initial_name: effectiveName,
+      phone_number: normalizedPhone,
+      score: 3,
+      max_score: 3,
+      level_title: "Trial Pendampingan 3 Hari",
+      verdict: payload.issue || "Pendaftaran Program Pendampingan Batin 3 Hari Gratis",
+      notes: trialTag,
+      answers_json: [3, 3, 3],
+    });
+  } catch (diagErr) {
+    console.warn("[registerTrialMember] saveDiagnosticSubmission notice:", diagErr);
+  }
+
   const allMemberships = await fetchMemberships();
   const existing = allMemberships.find(
     (m) =>
@@ -1214,12 +1380,20 @@ export async function registerTrialMember(payload: {
     };
 
     if (supabase) {
-      const { error } = await supabase
+      let { error } = await supabase
         .from("memberships")
         .update(updatePayload)
         .eq("id", existing.id);
 
-      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+      // Handle package_days check constraint violation
+      if (error && (error.code === "23514" || error.message?.includes("chk_package_days") || error.message?.includes("package_days"))) {
+        updatePayload.package_days = 7;
+        const retryDays = await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
+        error = retryDays.error;
+      }
+
+      // Handle entitlement_type column/constraint issue
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || error.message?.includes("entitlement_type"))) {
         delete updatePayload.entitlement_type;
         await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
       }
@@ -1279,7 +1453,16 @@ export async function registerTrialMember(payload: {
         .select()
         .single();
 
-      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+      // Handle package_days check constraint violation (fallback to 7 while keeping exact 3-day endAt)
+      if (error && (error.code === "23514" || error.message?.includes("chk_package_days") || error.message?.includes("package_days"))) {
+        insertPayload.package_days = 7;
+        const retryDays = await supabase.from("memberships").insert(insertPayload).select().single();
+        data = retryDays.data;
+        error = retryDays.error;
+      }
+
+      // Handle entitlement_type column/constraint issue
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || error.message?.includes("entitlement_type"))) {
         delete insertPayload.entitlement_type;
         const retry = await supabase.from("memberships").insert(insertPayload).select().single();
         data = retry.data;

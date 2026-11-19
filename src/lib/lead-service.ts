@@ -213,10 +213,48 @@ export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      let list = !error && data ? (data as DiagnosticSubmission[]) : [];
+
+      // Auto-heal check: if there are leads in public.leads table (e.g. trial opt-in) not yet in diagnostic_submissions
+      try {
+        const { data: trialLeads } = await supabase
+          .from("leads")
+          .select("*")
+          .ilike("notes", "%trial%")
+          .order("created_at", { ascending: false });
+
+        if (trialLeads && trialLeads.length > 0) {
+          const existingPhones = new Set(list.map((s) => (s.phone_number || "").replace(/\D/g, "")));
+          for (const lead of trialLeads) {
+            const cleanPhone = (lead.phone_number || "").replace(/\D/g, "");
+            if (cleanPhone && !existingPhones.has(cleanPhone)) {
+              const subItem: DiagnosticSubmission = {
+                id: `lead-${lead.id || Date.now()}`,
+                test_type: "pendampingan-3hari",
+                initial_name: lead.initial_name && lead.initial_name !== "-" ? lead.initial_name : "Bunda",
+                email: lead.email || "-",
+                phone_number: lead.phone_number,
+                score: 3,
+                max_score: 3,
+                level_title: "Trial Pendampingan 3 Hari",
+                verdict: lead.notes || "Pendaftaran Program Pendampingan Batin 3 Hari Gratis",
+                status: (lead.status as SubmissionStatus) || "new",
+                notes: lead.notes,
+                created_at: lead.created_at || lead.last_activity_at || new Date().toISOString(),
+              };
+              list.unshift(subItem);
+              existingPhones.add(cleanPhone);
+            }
+          }
+        }
+      } catch (_leadsErr) {
+        console.warn("Notice checking trial leads:", _leadsErr);
+      }
+
+      if (list.length > 0) {
         // Cache to local storage for offline resilience
-        saveLocalSubmissions(data as DiagnosticSubmission[]);
-        return data as DiagnosticSubmission[];
+        saveLocalSubmissions(list);
+        return list;
       }
     } catch (err) {
       console.warn("Gagal mengambil data dari Supabase, memuat dari penyimpanan lokal:", err);

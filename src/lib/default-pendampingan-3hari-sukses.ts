@@ -467,6 +467,11 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
     // Extract name, phone, and issue from URL params
     (function() {
       var params = new URLSearchParams(window.location.search);
+      if (!params.get('phone') && window.parent && window.parent !== window) {
+        try {
+          params = new URLSearchParams(window.parent.location.search);
+        } catch (_e) {}
+      }
       var name = params.get('name') || '';
       var phone = params.get('phone') || '';
       var issue = params.get('issue') || '';
@@ -494,14 +499,42 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
         btnLms.href = '/belajar?phone=' + encodeURIComponent(phone);
       }
 
-      // Ensure trial membership is confirmed in database
+      // Ensure trial membership & CRM lead is confirmed in database
       if (phone) {
+        var cleanPhone = phone.replace(/[^0-9]/g, '');
+        if (cleanPhone.indexOf('0') === 0) cleanPhone = '62' + cleanPhone.substring(1);
+
         try {
           fetch('/api/membership/trial', {
             method: 'POST',
             keepalive: true,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: name, phone: phone, issue: issue })
+            body: JSON.stringify({ name: name, phone: cleanPhone, issue: issue })
+          }).catch(function() {});
+        } catch (_e) {}
+
+        // Direct REST insert to Supabase diagnostic_submissions (Lead CRM)
+        try {
+          fetch('https://gighhtxqtieuzyxdinnv.supabase.co/rest/v1/diagnostic_submissions', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': 'sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ',
+              'Authorization': 'Bearer sb_publishable_aqnDkCRPvR-UR8igtUqReQ_akh6lRgJ',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({
+              test_type: 'pendampingan-3hari',
+              initial_name: name || 'Bunda',
+              phone_number: cleanPhone,
+              score: 3,
+              max_score: 3,
+              level_title: 'Trial Pendampingan 3 Hari',
+              verdict: issue || 'Pendaftaran Program Pendampingan Batin 3 Hari Gratis',
+              notes: '[Entitlement: trial_companion] Pendaftaran Trial 3 Hari' + (issue ? ' - Masalah: ' + issue : ''),
+              status: 'new'
+            })
           }).catch(function() {});
         } catch (_e) {}
       }
