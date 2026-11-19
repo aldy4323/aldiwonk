@@ -145,7 +145,18 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
         .maybeSingle();
 
       if (!error && data && data.is_published) {
-        htmlContent = data.html_content;
+        if (
+          slug === "membership-offer" &&
+          (!data.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi") ||
+            data.html_content?.includes("Ruang Terapi Mandiri"))
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === "membership-offer",
+          );
+          htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
+        } else {
+          htmlContent = data.html_content;
+        }
       }
     } catch (err) {
       console.warn("[LandingPageServer] Supabase fetch error:", err);
