@@ -10,6 +10,7 @@ import {
   sanitizeGroupInviteUrl,
   resolveEntitlementType,
   createOrRenewMembershipCheckout,
+  createManualMembership,
   getMembershipQuotaStatus,
   logAdminAction,
   type EntitlementType,
@@ -558,6 +559,21 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           );
         } catch (dbErr: any) {
           console.warn("[Optin DB notice]:", dbErr?.message);
+        }
+      }
+
+      // 1b. Automatically create 3-day trial membership with 'trial_companion' entitlement
+      if (sourceSlug.includes("pendampingan-3hari") || sourceSlug.includes("trial-3hari")) {
+        try {
+          await createManualMembership({
+            name,
+            phone_number: phone,
+            package_days: 3,
+            entitlement_type: "trial_companion",
+            notes: `[Entitlement: trial_companion] Pendaftaran Otomatis Landing Page Trial 3 Hari (${sourceTitle})`,
+          });
+        } catch (memErr: any) {
+          console.warn("[Optin Trial Membership creation notice]:", memErr?.message);
         }
       }
 

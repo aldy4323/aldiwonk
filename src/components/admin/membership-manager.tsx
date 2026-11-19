@@ -750,6 +750,7 @@ export function MembershipManager() {
                 <SelectContent>
                   <SelectItem value="all">Semua Entitlement</SelectItem>
                   <SelectItem value="premium_companion">⭐ Special Bonus (Premium)</SelectItem>
+                  <SelectItem value="trial_companion">🎁 Trial 3 Hari (Gratis)</SelectItem>
                   <SelectItem value="lms_only">🌿 Mandiri (LMS Only)</SelectItem>
                 </SelectContent>
               </Select>
@@ -818,7 +819,11 @@ export function MembershipManager() {
                             <span className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
                               Paket {cust.package_days} Hari
                             </span>
-                            {custEntitlement === "lms_only" ? (
+                            {custEntitlement === "trial_companion" ? (
+                              <span className="text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/35 px-1.5 py-0.5 rounded font-medium">
+                                🎁 Trial 3 Hari
+                              </span>
+                            ) : custEntitlement === "lms_only" ? (
                               <span className="text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30 px-1.5 py-0.5 rounded font-medium">
                                 🌿 Mandiri (LMS Only)
                               </span>
@@ -1143,7 +1148,11 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {isMandiri ? (
+                      {map.entitlement_type === "trial_companion" ? (
+                        <Badge className="bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px] font-normal">
+                          🎁 Trial 3 Hari (Gratis)
+                        </Badge>
+                      ) : isMandiri ? (
                         <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-normal">
                           📖 Mandiri (LMS Only)
                         </Badge>
@@ -1393,6 +1402,9 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="max-w-[90vw]">
+                  <SelectItem value="trial_companion">
+                    🎁 Trial Pendampingan 3 Hari (trial_companion) — Lolos Bot WA 3 Hari
+                  </SelectItem>
                   <SelectItem value="premium_companion">
                     👑 Special Bonus (premium_companion) — Pendampingan WA
                   </SelectItem>
@@ -1402,7 +1414,7 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                 </SelectContent>
               </Select>
               <span className="text-[11px] text-muted-foreground">
-                Menentukan izin gerbang bot WhatsApp (Special Bonus lolos, Mandiri ditolak).
+                Menentukan izin gerbang bot WhatsApp (Special Bonus & Trial lolos, Mandiri ditolak).
               </span>
             </div>
 
@@ -1418,6 +1430,7 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="3">3 Hari (Trial Gratis)</SelectItem>
                   <SelectItem value="7">7 Hari (Standar Penawaran)</SelectItem>
                   <SelectItem value="14">14 Hari</SelectItem>
                   <SelectItem value="30">30 Hari</SelectItem>
@@ -1723,6 +1736,9 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="max-w-[90vw]">
+                  <SelectItem value="trial_companion">
+                    🎁 Trial 3 Hari (trial_companion) — Lolos Bot Trial 3 Hari
+                  </SelectItem>
                   <SelectItem value="premium_companion">
                     👑 Special Bonus (premium_companion) — Lolos Bot & Akses Penuh
                   </SelectItem>

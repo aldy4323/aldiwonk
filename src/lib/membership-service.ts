@@ -1,9 +1,9 @@
 import { supabase } from "./supabase";
 
-export type PackageDays = 7 | 10 | 14 | 30;
+export type PackageDays = 3 | 7 | 10 | 14 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
 export type HermesWaStatus = "pending" | "success" | "failed";
-export type EntitlementType = "lms_only" | "premium_companion";
+export type EntitlementType = "lms_only" | "premium_companion" | "trial_companion";
 
 export interface MembershipRecord {
   id: string;
@@ -676,6 +676,9 @@ export function resolveEntitlementType(m: {
   notes?: string | null;
 }): EntitlementType {
   const rawType = (m.entitlement_type || "").trim().toLowerCase();
+  if (rawType === "trial_companion" || rawType === "trial_3hari" || rawType === "trial") {
+    return "trial_companion";
+  }
   if (rawType === "lms_only" || rawType === "lms" || rawType === "mandiri") {
     return "lms_only";
   }
@@ -688,6 +691,9 @@ export function resolveEntitlementType(m: {
   const tagMatches = Array.from(notes.matchAll(/\[entitlement:\s*([a-zA-Z0-9_]+)\]/gi));
   if (tagMatches.length > 0) {
     const lastTag = tagMatches[tagMatches.length - 1]![1]!.toLowerCase().trim();
+    if (lastTag === "trial_companion" || lastTag === "trial" || lastTag === "trial_3hari") {
+      return "trial_companion";
+    }
     if (lastTag === "lms_only" || lastTag === "mandiri" || lastTag === "lms") {
       return "lms_only";
     }
@@ -700,6 +706,15 @@ export function resolveEntitlementType(m: {
   const notesLower = notes.toLowerCase();
   const segments = notesLower.split("|").map((s) => s.trim()).filter(Boolean);
   const lastSegment = segments[segments.length - 1] || notesLower;
+
+  if (
+    lastSegment.includes("trial 3 hari") ||
+    lastSegment.includes("trial bimbingan") ||
+    lastSegment.includes("pendampingan 3 hari") ||
+    lastSegment.includes("trial_companion")
+  ) {
+    return "trial_companion";
+  }
 
   if (
     lastSegment.includes("pemulihan mandiri") ||

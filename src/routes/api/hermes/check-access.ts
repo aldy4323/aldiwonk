@@ -109,13 +109,17 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
     const DEFAULT_GROUP_INVITE = sanitizeGroupInviteUrl(rawInvite);
 
     const entitlementType: EntitlementType = resolveEntitlementType(customer);
-    const isBotAccessAllowed = hasAccess && entitlementType === "premium_companion";
+    const isBotAccessAllowed =
+      hasAccess &&
+      (entitlementType === "premium_companion" || entitlementType === "trial_companion");
     const packageName =
-      entitlementType === "lms_only"
-        ? "Program Pemulihan Mandiri 7 Hari"
-        : customer.package_days
-          ? `Paket ${customer.package_days} Hari Special Bonus`
-          : "Paket 7 Hari Special Bonus";
+      entitlementType === "trial_companion"
+        ? "Program Pendampingan Batin 3 Hari (Trial Gratis)"
+        : entitlementType === "lms_only"
+          ? "Program Pemulihan Mandiri 7 Hari"
+          : customer.package_days
+            ? `Paket ${customer.package_days} Hari Special Bonus`
+            : "Paket 7 Hari Special Bonus";
 
     return {
       found: true,
@@ -126,13 +130,15 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
       access_type: entitlementType,
       product_type: entitlementType,
       package_name: packageName,
-      package_days: customer.package_days || 7,
+      package_days: customer.package_days || (entitlementType === "trial_companion" ? 3 : 7),
       notes: customer.notes || null,
       has_access: hasAccess,
       status: status,
       bot_access_allowed: isBotAccessAllowed,
       bot_access_message: isBotAccessAllowed
-        ? "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
+        ? entitlementType === "trial_companion"
+          ? "Akses bot konsultasi aktif (Trial Bimbingan 3 Hari Gratis)."
+          : "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
         : entitlementType === "lms_only"
           ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
           : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
@@ -155,7 +161,10 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
             : "deny_bot_consultation_lms_only",
       companion_wa_phone: "6285338351744",
       ai_wa_phone: "6287858087060",
-      welcome_message: `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
+      welcome_message:
+        entitlementType === "trial_companion"
+          ? `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Teman Siaga AI 24 Jam dari Coach Aldi Wonk Aksan untuk Program Pendampingan Batin 3 Hari (Gratis).\n\nSaya di sini untuk menemani Bunda menstabilkan emosi, mengurai overthinking, dan meredakan rasa sesak di dada. Sesi ini 100% rahasia & aman. Silakan sapa saya kapan saja Bunda butuh bercerita.`
+          : `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
       crisis_protocol: {
         keywords: [
           "bunuh diri",
