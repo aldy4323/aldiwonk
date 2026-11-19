@@ -1151,7 +1151,186 @@ export async function createManualMembership(payload: {
     is_test_data: payload.is_test_data,
   });
 
-  return newRecord;
+  return {
+    ...newRecord,
+    status: "active",
+    entitlement_type: entitlement,
+  };
+}
+
+/**
+ * Mendaftarkan atau mengaktifkan member Trial 3 Hari (trial_companion)
+ * Berjalan secara idempoten: jika nomor sudah ada di database, status & masa aktifnya diperbarui ke aktif 3 hari.
+ */
+export async function registerTrialMember(payload: {
+  name: string;
+  phone_number: string;
+  issue?: string | undefined;
+  is_test_data?: boolean | undefined;
+}): Promise<{
+  success: boolean;
+  customer?: MembershipRecord;
+  message?: string;
+  error?: string;
+}> {
+  const normalizedPhone = normalizePhoneNumber(payload.phone_number);
+  if (!normalizedPhone || !isValidIndonesianPhoneNumber(normalizedPhone)) {
+    return {
+      success: false,
+      error: "Format nomor WhatsApp tidak valid. Gunakan format Indonesia yang valid.",
+    };
+  }
+
+  const effectiveName = payload.name?.trim() || "Bunda";
+  const now = new Date();
+  const endAt = addDaysToISO(now.toISOString(), 3);
+  const trialTag = `[Entitlement: trial_companion] Pendaftaran Trial 3 Hari${payload.issue ? ` - Masalah: ${payload.issue}` : ""}`;
+
+  const allMemberships = await fetchMemberships();
+  const existing = allMemberships.find(
+    (m) =>
+      m.phone_number === normalizedPhone ||
+      (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)),
+  );
+
+  let finalCustomer: MembershipRecord;
+
+  if (existing) {
+    const existingNotes = existing.notes || "";
+    const mergedNotes = existingNotes.includes("[Entitlement: trial_companion]")
+      ? existingNotes
+      : existingNotes ? `${existingNotes} | ${trialTag}` : trialTag;
+
+    const updatePayload: any = {
+      name: effectiveName !== "Bunda" ? effectiveName : existing.name || effectiveName,
+      status: "active",
+      is_blocked: false,
+      package_days: 3,
+      entitlement_type: "trial_companion",
+      membership_start_at: now.toISOString(),
+      membership_end_at: endAt,
+      notes: mergedNotes,
+      updated_at: now.toISOString(),
+    };
+
+    if (supabase) {
+      const { error } = await supabase
+        .from("memberships")
+        .update(updatePayload)
+        .eq("id", existing.id);
+
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete updatePayload.entitlement_type;
+        await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
+      }
+    }
+
+    finalCustomer = {
+      ...existing,
+      name: updatePayload.name,
+      status: "active",
+      is_blocked: false,
+      package_days: 3,
+      entitlement_type: "trial_companion",
+      membership_start_at: now.toISOString(),
+      membership_end_at: endAt,
+      notes: mergedNotes,
+      updated_at: now.toISOString(),
+    };
+  } else {
+    const customerId = generateCustomerId();
+    const newRecord: MembershipRecord = {
+      id: "mem-" + Date.now(),
+      customer_id: customerId,
+      name: effectiveName,
+      phone_number: normalizedPhone,
+      old_phone_numbers: [],
+      status: "active",
+      is_blocked: false,
+      membership_start_at: now.toISOString(),
+      membership_end_at: endAt,
+      package_days: 3,
+      entitlement_type: "trial_companion",
+      notes: trialTag,
+      is_test_data: Boolean(payload.is_test_data),
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    };
+
+    if (supabase) {
+      const insertPayload: any = {
+        customer_id: customerId,
+        name: effectiveName,
+        phone_number: normalizedPhone,
+        old_phone_numbers: [],
+        status: "active",
+        is_blocked: false,
+        membership_start_at: now.toISOString(),
+        membership_end_at: endAt,
+        package_days: 3,
+        entitlement_type: "trial_companion",
+        notes: trialTag,
+        is_test_data: Boolean(payload.is_test_data),
+      };
+
+      let { data, error } = await supabase
+        .from("memberships")
+        .insert(insertPayload)
+        .select()
+        .single();
+
+      if (error && (error.code === "PGRST204" || error.code === "42703" || error.message?.includes("entitlement_type"))) {
+        delete insertPayload.entitlement_type;
+        const retry = await supabase.from("memberships").insert(insertPayload).select().single();
+        data = retry.data;
+        error = retry.error;
+      }
+
+      if (!error && data) {
+        newRecord.id = data.id;
+      }
+    }
+
+    finalCustomer = newRecord;
+  }
+
+  // Update in local cache / memory
+  const localList = getLocalItem<MembershipRecord[]>(LOCAL_STORAGE_MEMBERSHIPS_KEY, []);
+  const map = new Map<string, MembershipRecord>();
+  for (const m of localList) map.set(m.phone_number, m);
+  map.set(finalCustomer.phone_number, finalCustomer);
+  setLocalItem(LOCAL_STORAGE_MEMBERSHIPS_KEY, Array.from(map.values()));
+
+  // Upsert into leads table for CRM visibility
+  if (supabase) {
+    try {
+      await supabase.from("leads").upsert(
+        {
+          phone_number: normalizedPhone,
+          initial_name: effectiveName,
+          status: "contacted",
+          notes: `[Trial 3 Hari] ${payload.issue || "Pendampingan Batin"}`,
+          last_activity_at: now.toISOString(),
+        },
+        { onConflict: "phone_number" },
+      );
+    } catch (_lErr) {}
+  }
+
+  // Audit log
+  await logAdminAction("REGISTER_TRIAL_MEMBERSHIP", finalCustomer.customer_id, {
+    name: effectiveName,
+    phone_number: normalizedPhone,
+    package_days: 3,
+    entitlement_type: "trial_companion",
+    issue: payload.issue || null,
+  });
+
+  return {
+    success: true,
+    customer: finalCustomer,
+    message: `Pendaftaran Trial 3 Hari untuk ${effectiveName} (${normalizedPhone}) berhasil diaktifkan.`,
+  };
 }
 
 /**

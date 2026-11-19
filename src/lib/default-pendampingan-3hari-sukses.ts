@@ -480,6 +480,18 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
       if (btnWa) {
         btnWa.href = 'https://wa.me/6285338351744?text=' + encodeURIComponent(textMsg);
       }
+
+      // Ensure trial membership is confirmed in database
+      if (phone) {
+        try {
+          fetch('/api/membership/trial', {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, phone: phone, issue: issue })
+          }).catch(function() {});
+        } catch (_e) {}
+      }
     })();
   </script>
 </body>

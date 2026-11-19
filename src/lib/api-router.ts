@@ -16,6 +16,7 @@ import {
   fetchTrialFollowupCandidates,
   markTrialReminderSent,
   markTrialInboundReceived,
+  registerTrialMember,
   type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
@@ -112,6 +113,67 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           membership_end_at_wib: formatInWIB(checkoutResult.customer?.membership_end_at || ""),
           redirect_url: `/belajar?phone=${encodeURIComponent(checkoutResult.customer?.phone_number || "")}&registered=true`,
           message: checkoutResult.message,
+        }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
+
+    // 0b. ENDPOINT: /api/membership/trial & /api/trial/register (Pendaftaran Trial 3 Hari Otomatis)
+    if (pathname === "/api/membership/trial" || pathname === "/api/trial/register") {
+      let body: any = {};
+      if (request.method === "POST") {
+        body = await request.json().catch(() => ({}));
+      }
+
+      const name = body?.name || url.searchParams.get("name") || "";
+      const phone = body?.phone || body?.phone_number || body?.whatsapp || url.searchParams.get("phone") || url.searchParams.get("phone_number") || "";
+      const issue = body?.issue || body?.problem || url.searchParams.get("issue") || "";
+
+      if (!phone) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "MISSING_PHONE",
+            message: "Nomor WhatsApp wajib diisi.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      const trialResult = await registerTrialMember({
+        name: name || "Bunda",
+        phone_number: phone,
+        issue: issue || undefined,
+        is_test_data: Boolean(body?.is_test_data || url.searchParams.get("is_test_data")),
+      });
+
+      if (!trialResult.success || !trialResult.customer) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: trialResult.error || "TRIAL_REGISTRATION_FAILED",
+            message: trialResult.error || "Gagal mengaktifkan membership trial 3 hari.",
+          }),
+          { status: 400, headers: jsonHeaders },
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          customer_id: trialResult.customer.customer_id,
+          name: trialResult.customer.name,
+          phone_number: trialResult.customer.phone_number,
+          entitlement_type: "trial_companion",
+          access_type: "trial_companion",
+          product_type: "trial_companion",
+          package_name: "Program Pendampingan Batin 3 Hari (Trial Gratis)",
+          package_days: 3,
+          status: "active",
+          membership_end_at: trialResult.customer.membership_end_at,
+          membership_end_at_wib: formatInWIB(trialResult.customer.membership_end_at),
+          redirect_url: `/sukses-pendampingan?name=${encodeURIComponent(trialResult.customer.name)}&phone=${encodeURIComponent(trialResult.customer.phone_number)}&issue=${encodeURIComponent(issue)}`,
+          message: trialResult.message,
         }),
         { status: 200, headers: jsonHeaders },
       );

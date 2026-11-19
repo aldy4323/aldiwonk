@@ -7,6 +7,7 @@ import {
 } from "./site";
 import { resolveMainWhatsappNumber } from "./validation";
 import { DEFAULT_LANDING_PAGES } from "./landing-page-service";
+import { registerTrialMember } from "./membership-service";
 
 interface CachedLandingPage {
   html: string;
@@ -190,6 +191,20 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
     slug === "sukses-pendampingan" ||
     slug === "sukses-pendamping" ||
     slug === "pendampingan-3hari-sukses";
+
+  // Auto-activate trial membership server-side on visit if phone query parameter is present
+  if (isSuksesPendampingan) {
+    const regPhone = url.searchParams.get("phone");
+    const regName = url.searchParams.get("name") || "Bunda";
+    const regIssue = url.searchParams.get("issue") || undefined;
+    if (regPhone) {
+      registerTrialMember({
+        name: regName,
+        phone_number: regPhone,
+        issue: regIssue,
+      }).catch((e) => console.warn("[LandingPageServer] registerTrialMember error:", e));
+    }
+  }
 
   const rawActiveWa = await getLatestWhatsappNumberAsync();
   const activeWaNumber = isSuksesPendampingan ? "6285338351744" : rawActiveWa;

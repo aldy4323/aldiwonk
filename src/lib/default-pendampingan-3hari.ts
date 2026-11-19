@@ -1206,18 +1206,17 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         window.location.href = targetUrl;
       }
 
-      // Send to Backend Optin endpoint
-      var pseudoEmail = cleanPhone + '@wa-lead.aldiwonk.com';
+      // Send directly to dedicated trial registration endpoint
       try {
-        fetch('/api/marketing/optin', {
+        fetch('/api/membership/trial', {
           method: 'POST',
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: name,
-            email: pseudoEmail,
-            phone: phone,
-            sourceSlug: 'pendampingan-3hari',
-            sourceTitle: 'Pendampingan Batin 3 Hari (Gratis) - Masalah: ' + issueLabel
+            phone: cleanPhone,
+            issue: issueLabel,
+            source: 'pendampingan-3hari'
           })
         }).finally(function() {
           performRedirect();
@@ -1226,8 +1225,8 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         performRedirect();
       }
 
-      // Safety fallback timer to ensure redirect happens
-      setTimeout(performRedirect, 600);
+      // Safety fallback timer to ensure redirect happens smoothly
+      setTimeout(performRedirect, 1500);
 
       return false;
     }
