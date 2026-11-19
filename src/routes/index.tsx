@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Pendampingan trauma & hipnoterapi klinis eksklusif korban perselingkuhan bersama Aldi Wonk Aksan (CHt, CI). Privasi 100% terjamin (NDA Protected).",
+          "Pendampingan luka batin & hipnoterapi eksklusif pemulihan hati bersama Aldi Wonk Aksan (CHt, CI). Privasi 100% terjamin (NDA Protected).",
       },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       {
@@ -263,7 +263,7 @@ function Index() {
                 ["Trauma Specialist", "Pemulihan trauma & luka batin"],
                 ["CHt · CI", "Hypnotherapist & Instructor"],
                 ["C.LC", "Certified Life Coach"],
-                ["1.000+ Jam", "Pendampingan klinis"],
+                ["1.000+ Jam", "Sesi pendampingan"],
               ].map(([a, b]) => (
                 <div key={a}>
                   <p className="font-display text-lg text-gold">{a}</p>

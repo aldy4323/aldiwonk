@@ -203,7 +203,7 @@ function getLocalLandingPages(): LandingPage[] {
       } else if (
         def.slug === "membership-offer" &&
         (!parsed[idx]?.html_content?.includes("social-proof-toast") ||
-          !parsed[idx]?.html_content?.includes("Audio Hipnoterapi Sering Marah-Marah"))
+          !parsed[idx]?.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi"))
       ) {
         parsed[idx] = def;
         updated = true;
@@ -264,7 +264,7 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
         if (
           sanitizedSlug === "membership-offer" &&
           (!data.html_content?.includes("social-proof-toast") ||
-            !data.html_content?.includes("Audio Hipnoterapi Sering Marah-Marah"))
+            !data.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi"))
         ) {
           // Auto update Supabase row with the latest content
           supabase

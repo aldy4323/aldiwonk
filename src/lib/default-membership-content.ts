@@ -2,10 +2,10 @@ import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   id: "e9a667b2-65f5-46aa-b2b7-a8fa2e0d37e2",
-  title: "Ruang Terapi Mandiri & Program Pendampingan 24 Jam — Coach Aldi Wonk Aksan",
+  title: "Ruang Pendampingan Mandiri & Program Bimbingan Batin 24 Jam — Coach Aldi Wonk Aksan",
   slug: "membership-offer",
-  prompt: "Halaman penawaran program pemulihan luka batin 7 hari dan asisten AI 24 jam WhatsApp (Interactive Animated Chat Therapy Simulator)",
-  meta_description: "Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan trauma pengkhianatan, dan menata batin bersama Coach Aldi Wonk Aksan.",
+  prompt: "Halaman penawaran program bimbingan batin 7 hari dan asisten AI 24 jam WhatsApp (Interactive Animated Chat Simulator)",
+  meta_description: "Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan luka batin pengkhianatan, dan menata hati bersama Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-10-29T00:00:00.000Z",
   updated_at: new Date().toISOString(),
@@ -14,8 +14,8 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruang Terapi Mandiri & Teman Siaga 24 Jam — Coach Aldi Wonk Aksan</title>
-  <meta name="description" content="Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan trauma pengkhianatan, dan menata batin bersama Coach Aldi Wonk Aksan.">
+  <title>Ruang Pendampingan Mandiri & Teman Siaga 24 Jam — Coach Aldi Wonk Aksan</title>
+  <meta name="description" content="Teman siaga 24 jam di WhatsApp untuk meredakan overthinking, memulihkan luka batin pengkhianatan, dan menata hati bersama Coach Aldi Wonk Aksan.">
   
   <!-- Google Fonts (Non-Render-Blocking Asynchronous Load) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -509,7 +509,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     }
 
     /* =====================================================
-       INTERACTIVE ANIMATED WHATSAPP SIMULATOR & TERAPI JAM 02.00
+       INTERACTIVE ANIMATED WHATSAPP SIMULATOR & PENDAMPINGAN JAM 02.00
        ===================================================== */
     .wa-interactive-wrapper {
       margin-bottom: 30px;
@@ -822,7 +822,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     }
 
     /* =====================================================
-       MINI-TERAPI ELEMEN DI DALAM CHAT (BREATHING & AUDIO)
+       MINI-RELAKSASI ELEMEN DI DALAM CHAT (BREATHING & AUDIO)
        ===================================================== */
     .therapy-embed-card {
       background: #111b21;
@@ -2356,7 +2356,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     <!-- C2. HERO SECTION -->
     <header>
       <div class="badge-coach">
-        🛡️ Inovasi Pemulihan Batin 24 Jam · Coach Aldi Wonk Aksan (Clinical Hypnotherapist)
+        🛡️ Inovasi Pendampingan Batin 24 Jam · Coach Aldi Wonk Aksan (Mindset & Relationship Coach)
       </div>
       
       <h1>
@@ -2365,7 +2365,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </h1>
       
       <p class="lead-text">
-        Bukan kata klise <em>"harus sabar"</em>. Ini protokol hipnoterapi klinis Coach Aldi + asisten AI privat yang siap meredakan overthinking, menenangkan detak jantung, dan memulihkan batin Bunda detik ini juga.
+        Bukan kata klise <em>"harus sabar"</em>. Ini bimbingan relaksasi batin Coach Aldi + asisten AI privat yang siap meredakan overthinking, menenangkan pikiran kalut, dan memulihkan batin Bunda detik ini juga.
       </p>
 
       <div class="hero-pills">
@@ -2380,7 +2380,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         </a>
 
         <a href="#wa-simulator" class="btn-hero-peek">
-          <span>💬</span> Coba Simulasi Terapi Chat Bergerak di Bawah ↓
+          <span>💬</span> Coba Simulasi Chat Pendampingan Bergerak di Bawah ↓
         </a>
       </div>
 
@@ -2392,7 +2392,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         <span style="font-size: 22px; flex-shrink: 0;">💡</span>
         <div>
           <strong>Kenapa 9 dari 10 Bunda merasa dadanya longgar hanya dalam 3 menit?</strong>
-          Di bawah ini ada simulasi nyata bagaimana Asisten AI menuntun napas dan menenangkan rasa cemas jam 02.00 dini hari.
+          Di bawah ini ada simulasi nyata bagaimana Asisten AI menuntun napas dan menenangkan rasa was-was jam 02.00 dini hari.
         </div>
       </div>
     </header>
@@ -2414,9 +2414,9 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           </p>
         </div>
         <div class="pain-card">
-          <div class="pain-card-title">📳 Trauma Dering Notifikasi</div>
+          <div class="pain-card-title">📳 Was-was Dering Notifikasi</div>
           <p class="pain-card-text">
-            Setiap kali HP berbunyi atau bergetar, jantung Bunda berdegup kencang karena rasa cemas dan kecurigaan yang tak tertahankan.
+            Setiap kali HP berbunyi atau bergetar, jantung Bunda berdegup kencang karena rasa gelisah dan kecurigaan yang tak tertahankan.
           </p>
         </div>
         <div class="pain-card">
@@ -2441,16 +2441,16 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     <!-- C4. THE BREAKTHROUGH: NOVELTY & SOLUSI BARU -->
     <div class="breakthrough-box">
       <div class="breakthrough-kicker">Mengapa Ini Terobosan Baru</div>
-      <h2 class="breakthrough-title">Mengapa Video Saja Tidak Cukup, dan Sesi Terapi Biasa Sering Terlambat?</h2>
+      <h2 class="breakthrough-title">Mengapa Video Saja Tidak Cukup, dan Sesi Konsultasi Biasa Sering Terlambat?</h2>
       
       <div class="contrast-grid">
         <div class="contrast-item old-way">
           <div class="contrast-label">❌ Cara Lama yang Sering Bikin Lelah:</div>
-          Sesi konseling tatap muka biayanya <strong>Rp 500.000 – Rp 1.500.000 per sesi</strong>, harus booking hari sebelumnya, dan <strong>mereka tidur di jam 2 dini hari</strong> saat luka batin Bunda kambuh. Menonton video di internet sering membuat makin bingung tanpa ada yang menemani.
+          Sesi konsultasi tatap muka biayanya <strong>Rp 500.000 – Rp 1.500.000 per sesi</strong>, harus booking hari sebelumnya, dan <strong>mereka tidur di jam 2 dini hari</strong> saat beban batin Bunda memuncak. Menonton video di internet sering membuat makin bingung tanpa ada yang menemani.
         </div>
         <div class="contrast-item new-way">
-          <div class="contrast-label">✨ Solusi Baru: Ruang Terapi Mandiri di Saku Bunda</div>
-          Protokol hipnoterapi terstruktur dari Coach Aldi Wonk Aksan yang dipandu secara interaktif oleh <strong>Asisten AI Siaga 24 Jam langsung di WhatsApp pribadi Bunda</strong>.
+          <div class="contrast-label">✨ Solusi Baru: Ruang Pendampingan Mandiri di Saku Bunda</div>
+          Protokol bimbingan batin terstruktur dari Coach Aldi Wonk Aksan yang dipandu secara interaktif oleh <strong>Asisten AI Siaga 24 Jam langsung di WhatsApp pribadi Bunda</strong>.
         </div>
       </div>
 
@@ -2486,11 +2486,11 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       </div>
     </div>
 
-    <!-- C5. INTERACTIVE LIVE WHATSAPP SIMULATOR & TERAPI JAM 02.00 -->
+    <!-- C5. INTERACTIVE LIVE WHATSAPP SIMULATOR & PENDAMPINGAN JAM 02.00 -->
     <div class="wa-interactive-wrapper">
       <div class="sim-header-box">
         <div class="sim-badge">✨ Simulasi Bergerak Langsung</div>
-        <h2 class="sim-headline">Rasakan Sendiri: Respon Empatik & Terapi Bawah Sadar di Jam 02:00 WIB</h2>
+        <h2 class="sim-headline">Rasakan Sendiri: Respon Empatik & Bimbingan Relaksasi Batin di Jam 02:00 WIB</h2>
         <p class="sim-subheadline">
           Pilih salah satu kondisi di bawah untuk melihat bagaimana Asisten AI mendampingi Bunda secara interaktif:
         </p>
@@ -2562,7 +2562,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
             <div class="typing-dot"></div>
           </div>
 
-          <!-- BUBBLE 2: ASISTEN AI (DENGAN TERAPI NAPAS / AUDIO EMBED) -->
+          <!-- BUBBLE 2: ASISTEN AI (DENGAN RELAKSASI NAPAS / AUDIO EMBED) -->
           <div class="wa-bubble ai" id="bubble-ai">
             <span class="wa-sender">Teman Siaga</span>
             <div id="text-ai-intro">
@@ -2592,7 +2592,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
                 </div>
               </div>
 
-              <!-- Audio Player Simulation dengan Audio Asli Hipnoterapi Klinis -->
+              <!-- Audio Player Simulation dengan Audio Asli Bimbingan Relaksasi -->
               <audio id="real-audio-player" preload="none" src="/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3"></audio>
               <div class="wa-voice-player" id="wa-voice-player">
                 <button type="button" class="wa-play-btn" id="wa-play-btn" onclick="toggleAudioPreview()" aria-label="Putar Audio Relaksasi">
@@ -2623,7 +2623,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
                     <div class="wa-audio-progress-fill" id="audio-progress-fill"></div>
                   </div>
                   <div class="wa-audio-meta">
-                    <span id="audio-title">🎧 Audio: Melepaskan Overthinking & Cemas</span>
+                    <span id="audio-title">🎧 Audio: Melepaskan Overthinking & Keresahan</span>
                     <span id="audio-time">00:00 / 09:45</span>
                   </div>
                 </div>
@@ -2631,7 +2631,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
               <div class="audio-caption-note">
                 <span>🧘‍♀️</span>
-                <span><strong>Audio Relaksasi Nyata:</strong> Ketuk tombol play di atas untuk mendengarkan suara tenang Coach Aldi yang merilekskan saraf & menurunkan detak jantung.</span>
+                <span><strong>Audio Relaksasi Nyata:</strong> Ketuk tombol play di atas untuk mendengarkan suara tenang Coach Aldi yang merilekskan pikiran & menenangkan perasaan.</span>
               </div>
             </div>
 
@@ -2664,7 +2664,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       <!-- SIMULATOR CALLOUT BANNER -->
       <div class="sim-cta-callout">
         <div class="sim-cta-text">
-          💬 <strong>Inilah bedanya Ruang Terapi Mandiri.</strong> Di saat orang lain tertidur pulas dan sesi terapi tutup, Asisten AI selalu siaga di WhatsApp Bunda.
+          💬 <strong>Inilah bedanya Ruang Pendampingan Mandiri.</strong> Di saat orang lain tertidur pulas dan sesi konsultasi tutup, Asisten AI selalu siaga di WhatsApp Bunda.
         </div>
         <a href="#paket" class="sim-cta-btn">Ambil Akses 24 Jam (Rp 97rb) →</a>
       </div>
@@ -2679,13 +2679,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         <div class="timeline-step">
           <span class="timeline-time">Menit 01–10</span>
           <div class="timeline-text">
-            <strong>Menenangkan Tubuh & Napas:</strong> Mengendurkan ketegangan saraf otot dan menurunkan lonjakan detak jantung saat cemas melanda.
+            <strong>Menenangkan Tubuh & Pikiran:</strong> Mengendurkan ketegangan tubuh dan menurunkan lonjakan kepanikan saat overthinking melanda.
           </div>
         </div>
         <div class="timeline-step">
           <span class="timeline-time">Menit 11–20</span>
           <div class="timeline-text">
-            <strong>Mengenali & Melepaskan Muatan Luka:</strong> Memutus siklus ingatan berulang tanpa harus menyiksa diri kembali ke momen trauma.
+            <strong>Mengenali & Melepaskan Muatan Luka:</strong> Memutus siklus ingatan berulang tanpa harus menyiksa diri kembali ke momen luka masa lalu.
           </div>
         </div>
         <div class="timeline-step">
@@ -2717,7 +2717,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           </div>
           <div class="wa-chat-body">
             <div class="wa-testi-bubble wa-testi-bubble-incoming">
-              Bunda N, bagaimana napas dan detak jantungnya malam ini? Apakah rasa cemasnya sudah mulai melonggar?
+              Bunda N, bagaimana napas dan perasaan malam ini? Apakah rasa gelisahnya sudah mulai melonggar?
               <div class="wa-meta"><span>01:40</span></div>
             </div>
             <div class="wa-testi-bubble wa-testi-bubble-outgoing">
@@ -2786,7 +2786,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     <!-- C8. CHECKOUT CARD & IRRESISTIBLE VALUE STACK DENGAN TIMER URGENSI -->
     <div class="checkout-card" id="paket">
       <div class="card-kicker">Mulai Ketenangan Batin Bunda</div>
-      <h2 class="card-title">Paket Lengkap Ruang Terapi Mandiri 7 Hari</h2>
+      <h2 class="card-title">Paket Lengkap Ruang Pendampingan Mandiri 7 Hari</h2>
       <p class="card-subtitle">
         Semua yang Bunda butuhkan untuk melewati masa krisis pengkhianatan dengan aman, tenang, dan terjaga.
       </p>
@@ -2842,7 +2842,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Akses 7 Hari Sesi Menggali Akar Luka Batin</strong> (Menemukan sumber trauma tersembunyi yang memicu overthinking & sesak di dada)</span>
+              <span><strong>Akses 7 Hari Sesi Menggali Akar Beban Batin</strong> (Menemukan pemicu tersembunyi yang membuat overthinking & sesak di dada)</span>
             </div>
             <span class="stack-item-val">Rp 199.000</span>
           </div>
@@ -2850,7 +2850,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Video Panduan: "5 Menit Melepaskan Trauma & Luka Batin"</strong> (Jurus cepat hentikan luka batin & sakit hati)</span>
+              <span><strong>Video Panduan: "5 Menit Melepaskan Beban Hati & Luka Batin"</strong> (Jurus cepat tenangkan pikiran kalut & sakit hati)</span>
             </div>
             <span class="stack-item-val">Rp 250.000</span>
           </div>
@@ -2874,7 +2874,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Audio Terapi Pengantar Tidur: Lepaskan Beban & Sesak di Dada</strong> (Tinggal dengar sebelum tidur, bantu tidur pulas & tenang)</span>
+              <span><strong>Audio Relaksasi Pengantar Tidur: Lepaskan Beban & Sesak di Dada</strong> (Tinggal dengar sebelum tidur, bantu tidur pulas & tenang)</span>
             </div>
             <span class="stack-item-val">Rp 199.000</span>
           </div>
@@ -2882,7 +2882,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="stack-item">
             <div class="stack-item-title">
               <span style="color:#5cf095; flex-shrink: 0;">✓</span>
-              <span><strong>Bonus Khusus: Audio Hipnoterapi Sering Marah-Marah</strong> (Cara cepat meredakan amarah & emosi meledak dengan hipnoterapi 5 menit)</span>
+              <span><strong>Bonus Khusus: Audio Relaksasi Redakan Marah & Emosi</strong> (Cara cepat meredakan amarah & emosi meledak dengan audio panduan 5 menit)</span>
             </div>
             <span class="stack-item-val">Rp 99.000</span>
           </div>
@@ -2910,14 +2910,14 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       <!-- PRICING ANCHORING COMPARISON -->
       <div class="pricing-anchor-grid">
         <div class="anchor-card-old">
-          <div class="anchor-badge-grey">TERAPI TATAP MUKA BIASA</div>
-          <div class="anchor-title">Konseling Offline / Sesi Klinis</div>
+          <div class="anchor-badge-grey">KONSULTASI TATAP MUKA BIASA</div>
+          <div class="anchor-title">Konsultasi Offline Tatap Muka</div>
           <div class="anchor-price">Rp 750rb – 1,5 Juta</div>
-          <div class="anchor-note">Harus antri jadwal, keluar rumah, dan tutup jam 2 dini hari saat luka batin Bunda kambuh.</div>
+          <div class="anchor-note">Harus antri jadwal, keluar rumah, dan tutup jam 2 dini hari saat beban batin Bunda memuncak.</div>
         </div>
         <div class="anchor-card-new">
           <div class="anchor-badge-gold">PILIHAN PALING HEMAT & TEPAT</div>
-          <div class="anchor-title">Ruang Terapi Mandiri 24 Jam</div>
+          <div class="anchor-title">Ruang Pendampingan Mandiri 24 Jam</div>
           <div class="anchor-price">Rp 97.000 <small style="font-size: 11px; color: var(--ivory-dim);">(Rp 13.800/hari)</small></div>
           <div class="anchor-note">Siaga 24 jam di WA Bunda kapan pun dibutuhkan, 100% privat, sekali bayar untuk 7 hari penuh.</div>
         </div>
@@ -2945,7 +2945,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
             <span class="step-circle" style="background: #10b981; color: #fff;">3</span>
             <div class="step-content">
               <strong>WhatsApp Bunda Berbunyi Otomatis</strong>
-              <p>Dalam 60 detik, sistem otomatis mengirim link aktivasi Asisten AI & audio terapi ke WA Bunda.</p>
+              <p>Dalam 60 detik, sistem otomatis mengirim link aktivasi Asisten AI & audio relaksasi ke WA Bunda.</p>
             </div>
           </div>
         </div>
@@ -2997,10 +2997,10 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       <div class="guarantee-content">
         <h4>Garansi Ketenangan Batin 7 Hari Penuh — Tanpa Debat</h4>
         <p>
-          Coach Aldi ingin program ini benar-benar menjadi jalan ketenangan bagi Bunda, bukan beban tambahan. Masuklah ke Ruang Terapi Mandiri, dengarkan audionya, dan sapa asisten AI di WhatsApp selama 7 hari.
+          Coach Aldi ingin program ini benar-benar menjadi jalan ketenangan bagi Bunda, bukan beban tambahan. Masuklah ke Ruang Pendampingan Mandiri, dengarkan audionya, dan sapa asisten AI di WhatsApp selama 7 hari.
         </p>
         <p style="margin-top: 8px;">
-          Jika dalam 7 hari Bunda merasa program ini tidak membantu meredakan sesak di dada Bunda sedikit pun, cukup kirim 1 pesan ke WhatsApp Admin kami di <a href="https://wa.me/6287858087062?text=Halo%20Admin,%20saya%20ingin%20mengajukan%20refund%20Ruang%20Terapi%20Mandiri" target="_blank" rel="noopener noreferrer">0878-5808-7062</a>. Uang Rp 97.000 Bunda kami kembalikan 100% utuh tanpa pertanyaan berbelit-belit.
+          Jika dalam 7 hari Bunda merasa program ini tidak membantu meredakan sesak di dada Bunda sedikit pun, cukup kirim 1 pesan ke WhatsApp Admin kami di <a href="https://wa.me/6287858087062?text=Halo%20Admin,%20saya%20ingin%20mengajukan%20refund%20Ruang%20Pendampingan%20Mandiri" target="_blank" rel="noopener noreferrer">0878-5808-7062</a>. Uang Rp 97.000 Bunda kami kembalikan 100% utuh tanpa pertanyaan berbelit-belit.
         </p>
       </div>
     </div>
@@ -3012,7 +3012,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
       <div class="faq-item">
         <div class="faq-q">Apakah asisten di WhatsApp ini benar-benar aktif jam 2 dini hari?</div>
-        <div class="faq-a">Ya, 100% aktif 24 jam nonstop setiap hari. Sistem AI telah diprogram khusus dengan panduan hipnoterapi klinis Coach Aldi untuk mendampingi Bunda kapan pun serangan panik atau overthinking muncul.</div>
+        <div class="faq-a">Ya, 100% aktif 24 jam nonstop setiap hari. Sistem AI telah diprogram khusus dengan panduan bimbingan batin Coach Aldi untuk mendampingi Bunda kapan pun kegelisahan atau overthinking muncul.</div>
       </div>
 
       <div class="faq-item">
@@ -3043,10 +3043,10 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
     <!-- C11. FOOTER -->
     <footer>
-      <p><strong>Coach Aldi Wonk Aksan</strong>, Certified Clinical Hypnotherapist · Teman Move On</p>
-      <p style="margin-top: 6px; font-size: 11.5px; opacity: 0.65;">© 2026 Ruang Terapi Mandiri. Seluruh hak cipta dilindungi undang-undang.</p>
+      <p><strong>Coach Aldi Wonk Aksan</strong>, Certified Hypnotherapist · Teman Move On</p>
+      <p style="margin-top: 6px; font-size: 11.5px; opacity: 0.65;">© 2026 Ruang Pendampingan Mandiri. Seluruh hak cipta dilindungi undang-undang.</p>
       <p class="footer-disclaimer">
-        <strong>Pemberitahuan:</strong> Ruang Terapi Mandiri adalah sarana edukasi dan pendampingan refleksi batin mandiri bersama Coach Aldi Wonk Aksan, bukan penanganan medis psikiatri klinis atau tindakan darurat. Program ini dirancang untuk mendampingi Bunda menemukan ketenangan dan menata batin secara mandiri.
+        <strong>Penafian Edukasi & Batasan Layanan:</strong> Ruang Pendampingan Mandiri adalah sarana edukasi, bimbingan mindset, dan pendampingan refleksi batin mandiri bersama Coach Aldi Wonk Aksan. Layanan ini <u>bukan pengganti pengobatan medis, diagnosis dokter/psikolog, terapi klinis, konseling psikiatri, atau penanganan gawat darurat mental</u>. Program ini bertujuan mendampingi Bunda menata pikiran secara positif dan menemukan ketenangan emosi secara mandiri.
       </p>
     </footer>
 
@@ -3067,7 +3067,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <span id="sp-buyer-city" class="sp-buyer-city">Surabaya</span>
         </div>
         <div class="sp-message">
-          Baru saja mengambil <span id="sp-product-name" class="sp-product-highlight">Ruang Terapi Mandiri 7 Hari</span>
+          Baru saja mengambil <span id="sp-product-name" class="sp-product-highlight">Ruang Pendampingan Mandiri 7 Hari</span>
         </div>
         <div class="sp-footer">
           <span class="sp-time" id="sp-time-ago">3 menit lalu</span>
@@ -3099,7 +3099,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <span style="font-size: 11.5px; color: var(--ivory-muted); line-height: 1.4; display: block;">Admin kami wanita yang ramah, berempati, dan 100% menjaga kerahasiaan cerita Bunda.</span>
         </div>
       </div>
-      <a href="https://wa.me/6287858087062?text=Halo%20Admin%20Coach%20Aldi,%20saya%20sedang%20melihat%20halaman%20Ruang%20Terapi%20Mandiri%20dan%20ada%20yang%20ingin%20saya%20tanyakan%20dulu..." target="_blank" rel="noopener noreferrer" class="btn-exit-wa">
+      <a href="https://wa.me/6287858087062?text=Halo%20Admin%20Coach%20Aldi,%20saya%20sedang%20melihat%20halaman%20Ruang%20Pendampingan%20Mandiri%20dan%20ada%20yang%20ingin%20saya%20tanyakan%20dulu..." target="_blank" rel="noopener noreferrer" class="btn-exit-wa">
         Chat WhatsApp Admin Sekarang (100% Rahasia) →
       </a>
       <button type="button" class="btn-exit-dismiss" id="btn-exit-dismiss">
@@ -3221,7 +3221,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         textAiIntro: "Bunda, letakkan dulu HP-nya sebentar di kasur. Tarik napas pelan bersama saya... Bunda aman sekarang. Gemetar itu adalah respon alami tubuh membuang kelebihan hormon stres.<br><br>Malam ini kita tidak perlu mencari bukti baru lagi, dan tidak perlu mengambil keputusan apa pun jam 2 dini hari ini. Tugas Bunda malam ini hanya satu: menjaga tubuh Bunda agar bisa istirahat.",
         showBreathing: true,
         showAudio: true,
-        audioTitle: "🎧 Audio Hipnoterapi: Runtuhkan Overthinking (Coach Aldi)",
+        audioTitle: "🎧 Audio Relaksasi Batin: Runtuhkan Overthinking (Coach Aldi)",
         audioDuration: "00:00 / 09:45",
         audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Apakah detak jantung Bunda sudah terasa lebih tenang sekarang?",
@@ -3237,7 +3237,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         textAiIntro: "Bunda, menangislah jika air mata itu ingin keluar. Di sini tidak ada yang akan menyuruh Bunda 'harus sabar' atau menyalahkan Bunda. Rasa sakit Bunda valid 100%.<br><br>Tapi dengarkan saya: tindakan pengkhianatan pasangan adalah cerminan dari ketidakmampuannya menjaga komitmen, BUKAN bukti bahwa Bunda kurang berharga. Jangan biarkan tindakannya merusak harga diri Bunda malam ini.",
         showBreathing: false,
         showAudio: true,
-        audioTitle: "🕊️ Audio Hipnoterapi: Memulihkan Kedaulatan & Ketenangan",
+        audioTitle: "🕊️ Audio Relaksasi Batin: Memulihkan Kedaulatan & Ketenangan",
         audioDuration: "00:00 / 09:45",
         audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Tarik napas panjang, Bunda. Bunda berharga, sangat berharga.",
@@ -3253,7 +3253,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         textAiIntro: "Pikiran Bunda sedang masuk mode 'waspada bahaya' (fight or flight). Otak Bunda ingin melindungi, tapi caranya justru membuat tubuh kelelahan.<br><br>Mari kita istirahatkan pikiran rasional. Pasang headset Bunda, pejamkan mata, dan dengarkan panduan suara tenang ini untuk mengendurkan saraf bawah sadar...",
         showBreathing: true,
         showAudio: true,
-        audioTitle: "🌙 Audio Terapi: Mengendurkan Saraf Tidur (Deep Sleep)",
+        audioTitle: "🌙 Audio Relaksasi Batin: Mengendurkan Pikiran Menjelang Tidur (Deep Sleep)",
         audioDuration: "00:00 / 09:45",
         audioSrc: "/uploads/audio/audio-1792295128633-athin_hypnotherapy_-_sering_overthinking.mp3",
         textAiOutro: "Rebahkan tubuh seutuhnya. Izinkan diri Bunda beristirahat malam ini.",
@@ -3523,18 +3523,18 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       if (!toast || !elName || !elCity || !elProduct || !elTime) return;
 
       var notifications = [
-        { name: "Bunda Dian", city: "Surabaya", product: "Ruang Terapi Mandiri 7 Hari", time: "2 menit lalu", icon: "🛡️" },
+        { name: "Bunda Dian", city: "Surabaya", product: "Ruang Pendampingan Mandiri 7 Hari", time: "2 menit lalu", icon: "🛡️" },
         { name: "Ibu Rahma", city: "Jakarta Selatan", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "4 menit lalu", icon: "✨" },
-        { name: "Bunda Shinta", city: "Bandung", product: "Ruang Terapi Mandiri 7 Hari", time: "6 menit lalu", icon: "🌸" },
-        { name: "Ibu Dewi Lestari", city: "Tangerang Selatan", product: "Ruang Terapi Mandiri + Asisten AI", time: "8 menit lalu", icon: "🌿" },
+        { name: "Bunda Shinta", city: "Bandung", product: "Ruang Pendampingan Mandiri 7 Hari", time: "6 menit lalu", icon: "🌸" },
+        { name: "Ibu Dewi Lestari", city: "Tangerang Selatan", product: "Ruang Pendampingan Mandiri + Asisten AI", time: "8 menit lalu", icon: "🌿" },
         { name: "Bunda Citra", city: "Bekasi", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "11 menit lalu", icon: "🛡️" },
-        { name: "Ibu dr. Maya", city: "Semarang", product: "Ruang Terapi Mandiri 7 Hari", time: "14 menit lalu", icon: "✨" },
+        { name: "Ibu dr. Maya", city: "Semarang", product: "Ruang Pendampingan Mandiri 7 Hari", time: "14 menit lalu", icon: "✨" },
         { name: "Bunda Anita", city: "Makassar", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "5 menit lalu", icon: "🌸" },
-        { name: "Ibu Rina K.", city: "Medan", product: "Ruang Terapi Mandiri + Asisten AI", time: "12 menit lalu", icon: "🌿" },
-        { name: "Bunda Wahyuni", city: "Yogyakarta", product: "Ruang Terapi Mandiri 7 Hari", time: "9 menit lalu", icon: "🛡️" },
+        { name: "Ibu Rina K.", city: "Medan", product: "Ruang Pendampingan Mandiri + Asisten AI", time: "12 menit lalu", icon: "🌿" },
+        { name: "Bunda Wahyuni", city: "Yogyakarta", product: "Ruang Pendampingan Mandiri 7 Hari", time: "9 menit lalu", icon: "🛡️" },
         { name: "Ibu Fitri", city: "Malang", product: "Sesi Pendampingan 24 Jam WhatsApp", time: "16 menit lalu", icon: "✨" },
-        { name: "Bunda Ratna", city: "Denpasar", product: "Ruang Terapi Mandiri 7 Hari", time: "3 menit lalu", icon: "🌸" },
-        { name: "Ibu Nurul", city: "Depok", product: "Ruang Terapi Mandiri + Asisten AI", time: "7 menit lalu", icon: "🌿" }
+        { name: "Bunda Ratna", city: "Denpasar", product: "Ruang Pendampingan Mandiri 7 Hari", time: "3 menit lalu", icon: "🌸" },
+        { name: "Ibu Nurul", city: "Depok", product: "Ruang Pendampingan Mandiri + Asisten AI", time: "7 menit lalu", icon: "🌿" }
       ];
 
       var currentIndex = Math.floor(Math.random() * notifications.length);

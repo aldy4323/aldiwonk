@@ -166,7 +166,7 @@ function RootShell({ children }: { children: ReactNode }) {
         logo: "https://aldiwonkaksan.com/logo.png",
         image: "https://aldiwonkaksan.com/logo.png",
         description:
-          "Layanan pemulihan trauma perselingkuhan & hipnoterapi klinis privat untuk eksekutif & high-profile clients.",
+          "Layanan pendampingan batin, pemulihan hubungan & hipnoterapi privat untuk eksekutif & high-profile clients.",
         priceRange: "$$$",
         address: {
           "@type": "PostalAddress",
@@ -180,13 +180,13 @@ function RootShell({ children }: { children: ReactNode }) {
         "@id": "https://aldiwonkaksan.com/#practitioner",
         name: "Aldi Wonk Aksan",
         honorificSuffix: "CHt, CI, C.LC",
-        jobTitle: "Trauma Recovery Specialist & Clinical Hypnotherapist",
+        jobTitle: "Mindset & Relationship Coach, Certified Hypnotherapist",
         worksFor: {
           "@id": "https://aldiwonkaksan.com/#organization",
         },
         url: "https://aldiwonkaksan.com",
         description:
-          "Praktisi pemulihan trauma perselingkuhan & hipnoterapi klinis tersertifikasi.",
+          "Praktisi pendampingan batin, pemulihan hubungan & hipnoterapi tersertifikasi.",
       },
     ],
   };

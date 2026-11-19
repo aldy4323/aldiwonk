@@ -121,12 +121,12 @@ function DynamicLandingPageRoute() {
   }
 
   // Fallback guard: if slug is membership-offer and html somehow doesn't have the latest offer stack or social-proof-toast,
-  // ensure it uses the latest DEFAULT_MEMBERSHIP_LANDING_PAGE content with social proof notifications
+  // ensure it uses the latest DEFAULT_MEMBERSHIP_LANDING_PAGE content with social proof notifications and compliant copy
   if (
     slug === "membership-offer" &&
     (!processedHtml ||
       !processedHtml.includes("social-proof-toast") ||
-      !processedHtml.includes("Audio Hipnoterapi Sering Marah-Marah"))
+      !processedHtml.includes("Audio Relaksasi Redakan Marah & Emosi"))
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
     if (activeWaNumber) {
