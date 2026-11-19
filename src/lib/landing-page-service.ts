@@ -3,6 +3,8 @@ import { getActiveWhatsappNumber } from "./site";
 import { LandingPagePayloadSchema } from "./validation";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
 import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
+import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "./default-pendampingan-3hari";
+import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "./default-pendampingan-3hari-sukses";
 
 export interface LandingPage {
   id: string;
@@ -20,6 +22,18 @@ const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v1";
 
 // Sample initial default landing pages so the user has examples immediately
 export const DEFAULT_LANDING_PAGES: LandingPage[] = [
+  DEFAULT_PENDAMPINGAN_3HARI_PAGE,
+  {
+    ...DEFAULT_PENDAMPINGAN_3HARI_PAGE,
+    id: "pendampingan-3hari-trial-alias",
+    slug: "trial-3hari",
+  },
+  DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE,
+  {
+    ...DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE,
+    id: "sukses-pendampingan-alias",
+    slug: "sukses-pendampingan",
+  },
   DEFAULT_MEMBERSHIP_PLANS_PAGE,
   DEFAULT_MEMBERSHIP_LANDING_PAGE,
   {
@@ -236,8 +250,14 @@ export async function fetchLandingPages(): Promise<LandingPage[]> {
         .order("created_at", { ascending: false });
 
       if (!error && data) {
-        saveLocalLandingPages(data as LandingPage[]);
-        return data as LandingPage[];
+        const pages = [...(data as LandingPage[])];
+        for (const def of DEFAULT_LANDING_PAGES) {
+          if (!pages.some((p) => p.slug.toLowerCase() === def.slug.toLowerCase())) {
+            pages.push(def);
+          }
+        }
+        saveLocalLandingPages(pages);
+        return pages;
       }
     } catch (err) {
       console.warn("[LandingPageService] Supabase fetch error, fallback to local:", err);
