@@ -254,6 +254,28 @@ function LmsLogin({ onSuccess }: LoginProps) {
   const [loginError, setLoginError] = useState("");
   const [loginStep, setLoginStep] = useState<"input" | "verifying">("input");
 
+  // Auto-login if phone is provided in URL
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const p = new URLSearchParams(window.location.search);
+      const autoPhone = (p.get("phone") || p.get("wa") || "").trim();
+      if (autoPhone.length >= 9) {
+        setLoginLoading(true);
+        setLoginStep("verifying");
+        lmsLogin(autoPhone)
+          .then((result) => {
+            if (result.success && result.member && result.session) {
+              onSuccess(result.member, getLmsSession());
+            } else {
+              setLoginStep("input");
+            }
+          })
+          .catch(() => setLoginStep("input"))
+          .finally(() => setLoginLoading(false));
+      }
+    }
+  }, [onSuccess]);
+
   // Handle Member Login
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -758,9 +780,11 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
             <p className="lms-welcome-sub">
               {isFreeUser
                 ? "Tarik napas perlahan dan istirahatkan pikiran sejenak. Nikmati Starter Kit gratis yang disiapkan khusus untuk menemani langkah awal Bunda menemukan rasa damai."
-                : entitlement === "lms_only"
-                  ? "Tarik napas perlahan dan lepaskan lelah di dada. Luangkan waktu santai untuk mempraktikkan pelepasan emosi dan mendengarkan audio afirmasi."
-                  : "Tarik napas perlahan dan lepaskan lelah di dada. Bunda sudah berada di tempat yang aman. Mas Aldi siap mendengarkan dan menemani perjalanan batin Bunda."}
+                : entitlement === "trial_companion"
+                  ? "Tarik napas perlahan dan lepaskan lelah di dada. Selamat menikmati akses penuh ruang belajar materi pemulihan dan Teman Siaga 24 Jam selama 3 hari gratis."
+                  : entitlement === "lms_only"
+                    ? "Tarik napas perlahan dan lepaskan lelah di dada. Luangkan waktu santai untuk mempraktikkan pelepasan emosi dan mendengarkan audio afirmasi."
+                    : "Tarik napas perlahan dan lepaskan lelah di dada. Bunda sudah berada di tempat yang aman. Mas Aldi siap mendengarkan dan menemani perjalanan batin Bunda."}
             </p>
           </div>
 
@@ -770,9 +794,11 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
               <span>
                 {isFreeUser
                   ? "Starter Kit Gratis"
-                  : entitlement === "lms_only"
-                    ? "Program Mandiri (7 Hari)"
-                    : "Paket Teman Siaga Aktif"}
+                  : entitlement === "trial_companion"
+                    ? "🎁 Trial Bimbingan (3 Hari)"
+                    : entitlement === "lms_only"
+                      ? "Program Mandiri (7 Hari)"
+                      : "Paket Teman Siaga Aktif"}
               </span>
             </div>
             <div className="lms-status-days-row">
@@ -804,12 +830,16 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
         <div className="lms-action-hub-grid">
           
           {/* PINTU 1: JALUR TEMAN SIAGA WHATSAPP (Bila punya hak Teman Siaga) */}
-          {!isFreeUser && entitlement === "premium_companion" ? (
+          {!isFreeUser && (entitlement === "premium_companion" || entitlement === "trial_companion") ? (
             <div className="lms-action-card lms-action-card-wa">
               <div>
                 <div className="lms-card-top-tag wa">
                   <span className="lms-pulse-dot" />
-                  <span>🟢 Teman Siaga Aktif Menemani Bunda</span>
+                  <span>
+                    {entitlement === "trial_companion"
+                      ? "🟢 Teman Siaga 24 Jam Aktif (Trial 3 Hari)"
+                      : "🟢 Teman Siaga Aktif Menemani Bunda"}
+                  </span>
                 </div>
                 <h3 className="lms-action-title">
                   💬 Butuh Teman Cerita &amp; Pendampingan?

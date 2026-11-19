@@ -398,6 +398,14 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
           ✓ Pesan di WhatsApp sudah tertulis otomatis, Bunda cukup tekan tombol Kirim.
         </div>
 
+        <!-- TOMBOL ALTERNATIF KE RUANG BELAJAR (LMS FULL ACCESS) -->
+        <div style="margin-top: 14px; text-align: center;">
+          <a id="btn-lms" href="/belajar" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 18px; background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; color: #fce8a6; font-weight: 600; font-size: 13.5px; text-decoration: none; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+            <span>🌸</span>
+            <span>Buka Ruang Belajar & Audio Relaksasi Mandiri (Akses Penuh) →</span>
+          </a>
+        </div>
+
         <!-- 3 STEPS -->
         <div class="steps-section">
           <div class="steps-heading">3 Petunjuk Memulai Pendampingan:</div>
@@ -479,6 +487,11 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
       var btnWa = document.getElementById('btn-wa');
       if (btnWa) {
         btnWa.href = 'https://wa.me/6285338351744?text=' + encodeURIComponent(textMsg);
+      }
+
+      var btnLms = document.getElementById('btn-lms');
+      if (btnLms && phone) {
+        btnLms.href = '/belajar?phone=' + encodeURIComponent(phone);
       }
 
       // Ensure trial membership is confirmed in database
