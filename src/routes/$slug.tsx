@@ -107,10 +107,16 @@ function DynamicLandingPageRoute() {
   }
 
   // Dynamically replace any hardcoded wa.me/XXXXXX numbers in the generated HTML with the active WhatsApp number from Dashboard
-  const activeWaDisplay = formatPhoneForDisplay(activeWaNumber);
-  let processedHtml = activeWaNumber
+  const isSuksesPendampingan =
+    slug === "sukses-pendampingan" ||
+    slug === "sukses-pendamping" ||
+    slug === "pendampingan-3hari-sukses";
+
+  const effectiveWaNumber = isSuksesPendampingan ? "6285338351744" : activeWaNumber;
+  const activeWaDisplay = formatPhoneForDisplay(effectiveWaNumber);
+  let processedHtml = effectiveWaNumber
     ? currentPage.html_content
-        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
         .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay)
     : currentPage.html_content;
 
@@ -131,9 +137,9 @@ function DynamicLandingPageRoute() {
       !processedHtml.includes("Audio Relaksasi Redakan Marah & Emosi"))
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
-    if (activeWaNumber) {
+    if (effectiveWaNumber) {
       processedHtml = processedHtml
-        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
         .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
     }
   }
@@ -144,9 +150,9 @@ function DynamicLandingPageRoute() {
     (!processedHtml || !processedHtml.includes("sukses-pendampingan"))
   ) {
     processedHtml = DEFAULT_PENDAMPINGAN_3HARI_PAGE.html_content;
-    if (activeWaNumber) {
+    if (effectiveWaNumber) {
       processedHtml = processedHtml
-        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
         .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
     }
   }
@@ -158,9 +164,9 @@ function DynamicLandingPageRoute() {
     !processedHtml
   ) {
     processedHtml = DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE.html_content;
-    if (activeWaNumber) {
+    if (effectiveWaNumber) {
       processedHtml = processedHtml
-        .replace(/wa\.me\/[0-9]+/g, `wa.me/${activeWaNumber}`)
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
         .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
     }
   }

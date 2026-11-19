@@ -186,7 +186,13 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   }
 
   // Replace dynamic WhatsApp numbers if active number is configured
-  const activeWaNumber = await getLatestWhatsappNumberAsync();
+  const isSuksesPendampingan =
+    slug === "sukses-pendampingan" ||
+    slug === "sukses-pendamping" ||
+    slug === "pendampingan-3hari-sukses";
+
+  const rawActiveWa = await getLatestWhatsappNumberAsync();
+  const activeWaNumber = isSuksesPendampingan ? "6285338351744" : rawActiveWa;
   const activeWaDisplay = formatPhoneForDisplay(activeWaNumber);
   const activeGroupUrl = await getLatestGroupInviteUrlAsync();
 
