@@ -2686,9 +2686,11 @@ export function resolveMayarPackageDays(
     };
   }
 
-  // Step 2: Detect explicit Special Bonus / Pendampingan 7 Hari (Rp 97.000 / premium_companion)
+  // Step 2: Detect explicit Special Bonus / Pendampingan 7 Hari (Rp 97.000 / Rp 35.000 / premium_companion)
   const isSpecialBonusMatch =
     rawAmount === 97000 ||
+    rawAmount === 35000 ||
+    rawAmount === 29000 ||
     combinedProductText.includes("pendampingan-7-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-7-hari") ||
     combinedProductText.includes("paket-7-hari-special-bonus") ||
@@ -2747,6 +2749,8 @@ export function resolveMayarPackageDays(
   // Step 4: Detect explicit durations (14-hari, 30-hari, or legacy 10-hari)
   const has14DayExplicit =
     rawAmount === 149000 ||
+    rawAmount === 59000 ||
+    rawAmount === 49000 ||
     combinedProductText.includes("pendampingan-14-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-14-hari") ||
     /\b(14-hari|14\s*hari|14d|empat\s*belas\s*hari)\b/i.test(cleanProdName) ||
@@ -2792,6 +2796,9 @@ export function resolveMayarPackageDays(
 
   const has30DayExplicit =
     rawAmount === 199000 ||
+    rawAmount === 99000 ||
+    rawAmount === 89000 ||
+    rawAmount === 79000 ||
     combinedProductText.includes("pendampingan-30-hari-konsultasi-luka-batin") ||
     combinedProductText.includes("pendampingan-30-hari") ||
     /\b(30-hari|30\s*hari|30d|tiga\s*puluh\s*hari|1\s*bulan|sebulan)\b/i.test(cleanProdName) ||

@@ -753,7 +753,7 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
 
               <div className="pt-3 text-center border-t border-stone-200 mt-2">
                 <p className="text-[11.5px] text-stone-600">
-                  Ingin perpanjang <strong>14 Hari (Rp 149rb)</strong> atau <strong>30 Hari (Rp 199rb)</strong> lebih hemat?{" "}
+                  Ingin perpanjang <strong>14 Hari (Rp 59rb)</strong> atau <strong>30 Hari (Rp 99rb)</strong> lebih hemat?{" "}
                   <a
                     href="/membership"
                     target="_blank"

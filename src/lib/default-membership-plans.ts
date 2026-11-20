@@ -23,7 +23,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init','933226294972662');
     fbq('track','PageView');
-    fbq('track','ViewContent',{content_name:'paket_membership',value:97000,currency:'IDR'});
+    fbq('track','ViewContent',{content_name:'paket_membership',value:99000,currency:'IDR'});
   }
   function trackCheckout(planName, val) {
     if (typeof window !== 'undefined' && window.fbq && location.hostname === 'www.aldiwonkaksan.com') {
@@ -723,11 +723,11 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <div class="price-box">
             <div class="price-main">
               <span class="price-currency">Rp</span>
-              <span class="price-amount">97.000</span>
+              <span class="price-amount">35.000</span>
               <span class="price-period">/ 7 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 13.900 per hari</span>
+              <span class="daily-tag">⚡ Sekitar Rp 5.000 per hari</span>
               <span style="color: var(--ivory-dim);">1x bayar</span>
             </div>
           </div>
@@ -755,7 +755,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 97000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 7 Hari →
           </a>
           <div class="plan-guarantee-note">🔒 Garansi 7 hari uang kembali</div>
@@ -776,12 +776,12 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <div class="price-box">
             <div class="price-main">
               <span class="price-currency">Rp</span>
-              <span class="price-amount">149.000</span>
+              <span class="price-amount">59.000</span>
               <span class="price-period">/ 14 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 10.600 per hari</span>
-              <span class="contrast-tag">Cuma +Rp 52rb dari 7 Hari</span>
+              <span class="daily-tag">⚡ Sekitar Rp 4.200 per hari</span>
+              <span class="contrast-tag">Cuma +Rp 24rb dari 7 Hari</span>
             </div>
           </div>
 
@@ -808,7 +808,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 149000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 14 Hari →
           </a>
           <div class="plan-guarantee-note">✨ Opsi ideal untuk konsistensi pemulihan</div>
@@ -829,12 +829,12 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <div class="price-box">
             <div class="price-main">
               <span class="price-currency">Rp</span>
-              <span class="price-amount">199.000</span>
+              <span class="price-amount">99.000</span>
               <span class="price-period">/ 30 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 6.600 per hari</span>
-              <span class="contrast-tag">Selisih Cuma Rp 50rb dari 14 Hari</span>
+              <span class="daily-tag">⚡ Sekitar Rp 3.300 per hari</span>
+              <span class="contrast-tag">Selisih Cuma Rp 40rb dari 14 Hari</span>
             </div>
           </div>
 
@@ -865,7 +865,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 199000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 30 Hari (Best Value) →
           </a>
           <div class="plan-guarantee-note">🛡️ Investasi terbaik untuk pendampingan lebih panjang</div>
@@ -933,26 +933,26 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           </tr>
           <tr>
             <td>Investasi</td>
-            <td class="center">Rp 97.000</td>
-            <td class="center">Rp 149.000</td>
-            <td class="center"><strong style="color: #fff; font-size: 15px;">Rp 199.000</strong></td>
+            <td class="center">Rp 35.000</td>
+            <td class="center">Rp 59.000</td>
+            <td class="center"><strong style="color: #fff; font-size: 15px;">Rp 99.000</strong></td>
           </tr>
           <tr>
             <td>Biaya Harian Setara</td>
-            <td class="center">Sekitar Rp 13.900/hari</td>
-            <td class="center">Sekitar Rp 10.600/hari</td>
-            <td class="center"><strong style="color: #5cf095;">Sekitar Rp 6.600/hari</strong></td>
+            <td class="center">Sekitar Rp 5.000/hari</td>
+            <td class="center">Sekitar Rp 4.200/hari</td>
+            <td class="center"><strong style="color: #5cf095;">Sekitar Rp 3.300/hari</strong></td>
           </tr>
           <tr>
             <td></td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 97000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 149000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 199000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
             </td>
           </tr>
         </tbody>

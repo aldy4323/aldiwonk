@@ -4,6 +4,7 @@ import { fetchLandingPageBySlug, type LandingPage } from "@/lib/landing-page-ser
 import { useMarketingConfig } from "@/lib/content-store";
 import { getActiveWhatsappNumber, getActiveGroupInviteUrl, formatPhoneForDisplay } from "@/lib/site";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "@/lib/default-membership-content";
+import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "@/lib/default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "@/lib/default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "@/lib/default-pendampingan-3hari-sukses";
 import { registerTrialMember } from "@/lib/membership-service";
@@ -175,6 +176,21 @@ function DynamicLandingPageRoute() {
       !processedHtml.includes("Audio Relaksasi Redakan Marah & Emosi"))
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content;
+    if (effectiveWaNumber) {
+      processedHtml = processedHtml
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
+    }
+  }
+
+  // Fallback guard: membership plans
+  if (
+    slug === "membership" &&
+    (!processedHtml ||
+      !processedHtml.includes("35.000") ||
+      !processedHtml.includes("99.000"))
+  ) {
+    processedHtml = DEFAULT_MEMBERSHIP_PLANS_PAGE.html_content;
     if (effectiveWaNumber) {
       processedHtml = processedHtml
         .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)

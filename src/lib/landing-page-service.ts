@@ -317,6 +317,23 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
             html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,
           };
         } else if (
+          sanitizedSlug === "membership" &&
+          (!data.html_content?.includes("35.000") || !data.html_content?.includes("99.000"))
+        ) {
+          // Auto update Supabase row with the latest membership plans content
+          supabase
+            .from("landing_pages")
+            .update({
+              html_content: DEFAULT_MEMBERSHIP_PLANS_PAGE.html_content,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", data.id)
+            .then(() => {});
+          return {
+            ...(data as LandingPage),
+            html_content: DEFAULT_MEMBERSHIP_PLANS_PAGE.html_content,
+          };
+        } else if (
           (sanitizedSlug === "pendampingan-3hari" || sanitizedSlug === "trial-3hari") &&
           (!data.html_content?.includes("sukses-pendampingan") ||
             data.html_content?.includes("Clinical") ||
