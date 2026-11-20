@@ -185,7 +185,12 @@ function DynamicLandingPageRoute() {
   // Fallback guard: pendampingan-3hari & sukses-pendampingan
   if (
     (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
-    (!processedHtml || !processedHtml.includes("sukses-pendampingan"))
+    (!processedHtml ||
+      !processedHtml.includes("sukses-pendampingan") ||
+      processedHtml.includes("Clinical") ||
+      processedHtml.includes("clinical") ||
+      processedHtml.includes("klinis") ||
+      processedHtml.includes("Klinis"))
   ) {
     processedHtml = DEFAULT_PENDAMPINGAN_3HARI_PAGE.html_content;
     if (effectiveWaNumber) {

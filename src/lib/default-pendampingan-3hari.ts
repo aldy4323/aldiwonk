@@ -819,7 +819,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <header class="header">
     <div class="container">
       <div class="brand-title">Aldi Wonk Aksan</div>
-      <div class="brand-sub">Certified Clinical Hypnotherapist & Emotional Recovery Coach</div>
+      <div class="brand-sub">Certified Hypnotherapist & Emotional Recovery Coach</div>
     </div>
   </header>
 
@@ -827,7 +827,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <section class="hero-section">
     <div class="container">
       <div class="eyebrow-pill">
-        <span>✨ Ruang Pertolongan Pertama Batin & Teman Siaga 24 Jam</span>
+        <span>✨ Ruang Tenang Batin & Teman Siaga 24 Jam</span>
       </div>
 
       <h1 class="hero-title">
@@ -879,7 +879,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
                 <span>Overthinking parah & susah memejamkan mata</span>
               </label>
               <label class="radio-card">
-                <input type="radio" name="issue" value="sesak_trauma">
+                <input type="radio" name="issue" value="sesak_luka">
                 <span>Dada sesak mendadak teringat bayangan luka/pengkhianatan</span>
               </label>
               <label class="radio-card">
@@ -978,12 +978,12 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         <!-- HARI 1 -->
         <div class="roadmap-card">
           <span class="day-pill">Hari ke-1</span>
-          <h3 class="roadmap-title">Pelepasan Sesak & Stabilisasi Emosi</h3>
-          <p class="roadmap-desc">Fokus menurunkan intensitas kepanikan fisik dan mengeluarkan uneg-uneg yang mengganjal di dada.</p>
+          <h3 class="roadmap-title">Pelepasan Sesak & Ketenangan Emosi</h3>
+          <p class="roadmap-desc">Fokus melepaskan ketegangan pikiran dan mengeluarkan uneg-uneg yang mengganjal di dada.</p>
           <ul class="roadmap-list">
             <li><span class="check">✓</span> Akses curhat bebas tanpa sensor & tanpa takut dihakimi</li>
-            <li><span class="check">✓</span> Audio grounding instan untuk meredakan tremor dada</li>
-            <li><span class="check">✓</span> Evaluasi tingkat muatan luka emosi bawah sadar</li>
+            <li><span class="check">✓</span> Audio relaksasi instan untuk melegakan napas dan menenangkan detak dada</li>
+            <li><span class="check">✓</span> Evaluasi tingkat muatan beban emosi bawah sadar</li>
           </ul>
         </div>
 
@@ -1023,7 +1023,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
           Mengapa Program Pendampingan 3 Hari Ini Gratis?
         </h3>
         <p>
-          Kami paham betul: <strong>saat hati sedang terluka parah, Bunda butuh pertolongan pertama tanpa beban keraguan finansial.</strong>
+          Kami paham betul: <strong>saat hati sedang kalut dan lelah, Bunda butuh teman pendampingan tanpa beban keraguan finansial.</strong>
         </p>
         <p>
           Banyak orang yang sudah kelelahan mencoba berbagai cara namun tidak berhasil, sehingga takut kembali kecewa. Program 3 hari ini kami sediakan 100% gratis agar Bunda bisa langsung merasakan sendiri bagaimana rasanya memiliki ruang aman dan penopang batin sebelum memutuskan komitmen pemulihan jangka panjang.
@@ -1042,9 +1042,9 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         <img src="/logo.png" alt="Coach Aldi Wonk Aksan" class="practitioner-img">
         <div class="practitioner-info">
           <h3>Aldi Wonk Aksan</h3>
-          <div class="credentials">CHt, CI, C.LC — Certified Clinical Hypnotherapist & Emotional Coach</div>
+          <div class="credentials">CHt, CI, C.LC — Certified Hypnotherapist & Emotional Recovery Coach</div>
           <p>
-            Berpengalaman mendampingi ratusan istri dan individu yang mengalami trauma pengkhianatan, overthinking akut, serta luka batin mendalam. Menggunakan pendekatan ilmiah pemrograman pikiran bawah sadar dan regulasi sistem saraf tanpa penghakiman moral atau nasihat klise.
+            Berpengalaman mendampingi ratusan istri dan individu yang menghadapi luka pengkhianatan, overthinking berkepanjangan, serta beban emosi mendalam. Menggunakan pendekatan pemrograman pikiran bawah sadar dan pemulihan ketenangan batin alami tanpa penghakiman moral atau nasihat klise.
           </p>
         </div>
       </div>
@@ -1076,7 +1076,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
         <div class="testi-card">
           <div class="testi-stars">★★★★★</div>
-          <p class="testi-text">"Pikiran saya yang biasanya mutar mikirin pengkhianatan akhirnya bisa berhenti. Coach Aldi bener-bener tahu cara menenangkan sistem saraf yang korslet."</p>
+          <p class="testi-text">"Pikiran saya yang biasanya mutar mikirin kejadian buruk akhirnya bisa berhenti. Coach Aldi bener-bener tahu cara menuntun pikiran yang kalut kembali tenang dan damai."</p>
           <div class="testi-author">Bunda N.</div>
           <div class="testi-city">Bandung · Karyawati</div>
         </div>
@@ -1117,7 +1117,8 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <footer class="footer">
     <div class="container">
       <p>© 2026 Coach Aldi Wonk Aksan. Ruang Pendampingan Batin & Pemulihan Hati 24 Jam.</p>
-      <p style="margin-top: 6px; font-size: 11px;">Privasi Dilindungi Hukum · Layanan Edukasi & Regulasi Emosi Bawah Sadar</p>
+      <p style="margin-top: 6px; font-size: 11px;">Privasi Dilindungi Hukum · Layanan Edukasi & Pendampingan Emosi Bawah Sadar</p>
+      <p style="margin-top: 10px; font-size: 11px; color: #64748b; line-height: 1.5; max-width: 650px; margin-left: auto; margin-right: auto;">Penafian: Program ini merupakan sarana edukasi, bimbingan mindset, dan pendampingan refleksi emosi mandiri (coaching & self-development), bukan pengganti nasihat, diagnosis, pengobatan medis, atau terapi psikologis profesional.</p>
     </div>
   </footer>
 
@@ -1181,7 +1182,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
       var issueTextMap = {
         'overthinking': 'Overthinking parah & susah memejamkan mata',
-        'sesak_trauma': 'Dada sesak mendadak teringat luka/pengkhianatan',
+        'sesak_luka': 'Dada sesak mendadak teringat luka/pengkhianatan',
         'marah_kecewa': 'Rasa marah, kecewa, dan menangis tiba-tiba',
         'bingung': 'Bingung harus mengambil keputusan apa ke depan'
       };
@@ -1263,7 +1264,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_PAGE: LandingPage = {
   id: "pendampingan-3hari-gratis",
   title: "Program Pendampingan Batin 3 Hari (Gratis) — Coach Aldi Wonk Aksan",
   slug: "pendampingan-3hari",
-  prompt: "Landing page pendampingan batin 3 hari gratis untuk meredakan overthinking, memulihkan trauma luka batin, dan teman siaga 24 jam WhatsApp.",
+  prompt: "Landing page pendampingan batin 3 hari gratis untuk meredakan overthinking, memulihkan luka hati, dan teman siaga 24 jam WhatsApp.",
   meta_description: "Ikuti program pendampingan batin 3 hari gratis langsung di WhatsApp. Teman siaga 24 jam untuk meredakan overthinking, memulihkan luka hati, dan menenangkan jiwa bersama Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-11-19T00:00:00.000Z",

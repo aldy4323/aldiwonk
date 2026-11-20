@@ -157,7 +157,11 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
           (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
-          !data.html_content?.includes("sukses-pendampingan")
+          (!data.html_content?.includes("sukses-pendampingan") ||
+            data.html_content?.includes("Clinical") ||
+            data.html_content?.includes("clinical") ||
+            data.html_content?.includes("klinis") ||
+            data.html_content?.includes("Klinis"))
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,

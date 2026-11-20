@@ -305,12 +305,25 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
           };
         } else if (
           (sanitizedSlug === "pendampingan-3hari" || sanitizedSlug === "trial-3hari") &&
-          !data.html_content?.includes("sukses-pendampingan")
+          (!data.html_content?.includes("sukses-pendampingan") ||
+            data.html_content?.includes("Clinical") ||
+            data.html_content?.includes("clinical") ||
+            data.html_content?.includes("klinis") ||
+            data.html_content?.includes("Klinis"))
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === sanitizedSlug,
           );
           if (defaultPage) {
+            // Auto update Supabase row with the cleaned Meta-compliant content
+            supabase
+              .from("landing_pages")
+              .update({
+                html_content: defaultPage.html_content,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", data.id)
+              .then(() => {});
             return {
               ...(data as LandingPage),
               html_content: defaultPage.html_content,
