@@ -71,13 +71,13 @@ const TESTS: Record<
         max: 14,
         level: "Tingkat Keparahan Luka Batin: Sedang",
         verdict:
-          "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
+          "Pikiran bawah sadar Anda mulai menyimpan pemicu emosi (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
       },
       {
         max: 24,
         level: "Tingkat Keparahan Luka Batin: Sangat Tinggi",
         verdict:
-          "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan.",
+          "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena beban emosional yang perlu dibantu dilepaskan.",
       },
     ],
   },
@@ -245,7 +245,7 @@ const TESTS: Record<
         max: 24,
         level: "Status Hubungan: Ada Kesadaran Bertobat & Keinginan Kembali Utuh",
         verdict:
-          "Suami menyadari kekhilafannya dan ada ikhtiar nyata untuk membereskan pernikahan siri tersebut demi mengutamakan rumah tangga sah Anda. Anda butuh pendampingan untuk memulihkan trauma batin yang sudah terlanjur pecah.",
+          "Suami menyadari kekhilafannya dan ada ikhtiar nyata untuk membereskan pernikahan siri tersebut demi mengutamakan rumah tangga sah Anda. Anda butuh pendampingan untuk memulihkan luka batin yang sudah terlanjur pecah.",
       },
     ],
   },
@@ -281,13 +281,13 @@ const TESTS: Record<
         max: 14,
         level: "Level Dampak: Terjadi Ketegangan & Membutuhkan Perhatian",
         verdict:
-          "Konflik dan trauma perselingkuhan mulai merembes ke suasana rumah dan mempengaruhi ketenangan emosi anak-anak. Anak bisa merasakan ketegangan orang tua meskipun tidak diucapkan. Penting untuk memulihkan emosi Anda agar anak mendapatkan figur orang tua yang stabil.",
+          "Konflik dan luka perselingkuhan mulai merembes ke suasana rumah dan mempengaruhi ketenangan emosi anak-anak. Anak bisa merasakan ketegangan orang tua meskipun tidak diucapkan. Penting untuk memulihkan emosi Anda agar anak mendapatkan figur orang tua yang stabil.",
       },
       {
         max: 24,
         level: "Level Dampak: Sangat Tinggi (Anak & Suasana Rumah Terancam)",
         verdict:
-          "Ketegangan dan emosi terpendam sudah sangat membebani suasana rumah dan mengganggu kenyamanan psikologis anak. Memulihkan trauma batin Anda dari akar pikiran bawah sadar adalah langkah mendesak demi memulihkan kedamaian rumah dan masa depan emosional anak-anak.",
+          "Ketegangan dan emosi terpendam sudah sangat membebani suasana rumah dan mengganggu kenyamanan psikologis anak. Memulihkan luka batin Anda dari akar pikiran bawah sadar adalah langkah mendesak demi memulihkan kedamaian rumah dan masa depan emosional anak-anak.",
       },
     ],
   },
@@ -296,7 +296,7 @@ const TESTS: Record<
 const QUALIFICATION_QUESTIONS = [
   {
     question:
-      "Seberapa besar trauma perselingkuhan ini mengganggu kesehatan, ketenangan rumah tangga, atau fokus karir/bisnis Anda saat ini?",
+      "Seberapa besar beban emosi akibat perselingkuhan ini mengganggu kesehatan, ketenangan rumah tangga, atau fokus karir/bisnis Anda saat ini?",
     options: [
       { label: "A. Sedikit mengganggu, masih bisa ditahan sendiri", value: 0 },
       { label: "B. Lumayan mengganggu fokus kerja & suasana rumah", value: 1 },
@@ -613,7 +613,7 @@ export function DiagnosticDialog({
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
                   Hasil refleksi diri Anda siap dikirimkan. Anda juga berhak menerima E-Book
-                  &amp; Panduan Pemulihan Trauma Mandiri secara gratis langsung di WhatsApp Anda.
+                  &amp; Panduan Pemulihan Batin Mandiri secara gratis langsung di WhatsApp Anda.
                 </p>
               </div>
             ) : (

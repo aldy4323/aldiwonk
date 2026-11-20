@@ -5,6 +5,7 @@ import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
 import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "./default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "./default-pendampingan-3hari-sukses";
+import { DEFAULT_PRIVACY_PAGE, DEFAULT_TERMS_PAGE } from "./default-legal-pages";
 
 export interface LandingPage {
   id: string;
@@ -41,6 +42,18 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
   },
   DEFAULT_MEMBERSHIP_PLANS_PAGE,
   DEFAULT_MEMBERSHIP_LANDING_PAGE,
+  DEFAULT_PRIVACY_PAGE,
+  {
+    ...DEFAULT_PRIVACY_PAGE,
+    id: "kebijakan-privasi-alias",
+    slug: "kebijakan-privasi",
+  },
+  DEFAULT_TERMS_PAGE,
+  {
+    ...DEFAULT_TERMS_PAGE,
+    id: "syarat-ketentuan-alias",
+    slug: "syarat-ketentuan",
+  },
   {
     id: "demo-webinar-luka-batin",
     title: "Webinar Eksklusif: Sembuh Dari Luka Batin Perselingkuhan",
@@ -149,7 +162,7 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
 
   <!-- Footer -->
   <footer class="border-t border-white/10 py-8 px-6 text-center text-xs text-slate-500">
-    <p>© 2026 Aldi Wonk Aksan (CHt, CI, C.LC) · Pemulihan Trauma & Hipnoterapi Klinis</p>
+    <p>© 2026 Aldi Wonk Aksan (CHt, CI, C.LC) · Mindset & Emotional Recovery Coach</p>
   </footer>
 
   <script>
@@ -580,7 +593,7 @@ export function generateLandingPageFromPrompt(promptText: string): {
         <div class="bg-slate-900/90 border border-white/10 p-6 rounded-xl">
           <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold mb-4">2</div>
           <h3 class="font-serif-title font-semibold text-lg text-white mb-2">Target Langsung Bawah Sadar</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">Menggunakan Hipnoterapi Klinis untuk melepaskan muatan emosional negatif di tempat luka itu tersimpan.</p>
+          <p class="text-slate-400 text-sm leading-relaxed">Menggunakan Hipnoterapi Terapan untuk melepaskan muatan emosional negatif di tempat luka itu tersimpan.</p>
         </div>
         <div class="bg-slate-900/90 border border-white/10 p-6 rounded-xl">
           <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold mb-4">3</div>

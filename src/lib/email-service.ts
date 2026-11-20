@@ -63,7 +63,7 @@ export function renderBrandedEmailHtml({
         ALDI WONK AKSAN
       </h1>
       <p style="margin: 6px 0 0 0; color: #d4af37; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">
-        Pemulihan Trauma Perselingkuhan & Hipnoterapi Klinis
+        Pendampingan Pemulihan Batin & Hipnoterapi Terapan
       </p>
     </div>
 
@@ -78,7 +78,7 @@ export function renderBrandedEmailHtml({
         <div>
           <strong style="color: #0b1329; font-size: 15px; display: block;">Aldi Wonk Aksan (CHt, CI, C.LC)</strong>
           <span style="color: #64748b; font-size: 12px; display: block; margin-top: 2px;">
-            Spesialis Pemulihan Trauma & Hipnoterapi Klinis Terapan
+            Mindset & Emotional Recovery Coach · Hipnoterapi Terapan
           </span>
           <span style="color: #d4af37; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 4px;">
             Ruang Aman Executive · 100% Rahasia

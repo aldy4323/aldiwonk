@@ -86,7 +86,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
               Aldi Wonk Aksan
             </span>
             <span className="font-mono text-[7.5px] xs:text-[8.5px] sm:text-[9px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase opacity-90 truncate">
-              Trauma Recovery Specialist
+              Mindset & Emotional Coach
             </span>
           </div>
         </a>

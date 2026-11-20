@@ -219,8 +219,8 @@ function Index() {
             {/* [Sub-headline] */}
             <p className="mt-5 sm:mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg">
               Program pemulihan privat & terpadu yang memadukan{" "}
-              <strong>Sains Pikiran Bawah Sadar</strong> (Hipnoterapi Klinis Terapan) dengan{" "}
-              <strong>Executive Trauma Coaching</strong> — dirancang khusus untuk memutus bayangan
+              <strong>Sains Pikiran Bawah Sadar</strong> (Hipnoterapi Terapan) dengan{" "}
+              <strong>Executive Emotional Coaching</strong> — dirancang khusus untuk memutus bayangan
               pengkhianatan, mengembalikan ketenangan tidur, serta memulihkan kedaulatan batin &
               reputasi Anda.
             </p>
@@ -260,7 +260,7 @@ function Index() {
             {/* [Trust Bar] */}
             <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ivory/15 pt-8 sm:grid-cols-4">
               {[
-                ["Trauma Specialist", "Pemulihan trauma & luka batin"],
+                ["Emotional Coach", "Pemulihan luka batin & ketenangan"],
                 ["CHt · CI", "Hypnotherapist & Instructor"],
                 ["C.LC", "Certified Life Coach"],
                 ["1.000+ Jam", "Sesi pendampingan"],
@@ -291,7 +291,7 @@ function Index() {
                 />
                 <img
                   src={heroCandleDesktopImage}
-                  alt="Aldi Wonk Aksan — Founder Teman Move On & Clinical Hypnotherapist"
+                  alt="Aldi Wonk Aksan — Founder Teman Move On & Certified Hypnotherapist"
                   width={702}
                   height={1024}
                   fetchPriority="high"
@@ -302,7 +302,7 @@ function Index() {
               </picture>
             </div>
             <p className="mt-6 border-l-2 border-gold pl-4 font-display text-lg leading-snug text-ivory/85 italic">
-              “Anda tidak sedang berlebihan. Anda sedang mengalami trauma — dan trauma bisa
+              “Anda tidak sedang berlebihan. Beban luka batin Anda nyata — dan ketenangan itu bisa
               dipulihkan.”
             </p>
             <p className="mt-2 pl-4 text-xs text-ivory/50">
@@ -366,15 +366,15 @@ function Index() {
               <p className="mt-4 leading-relaxed">
                 Nasihat “yang sabar ya”, “ikhlaskan saja”, atau “nanti juga sembuh sendiri” bekerja
                 pada level <strong>pikiran sadar</strong> — hanya sekitar 12% dari kapasitas mental
-                Anda. Sementara trauma pengkhianatan tersimpan di{" "}
+                Anda. Sementara luka pengkhianatan tersimpan di{" "}
                 <strong>pikiran bawah sadar</strong>: tempat memori emosional, refleks waspada, dan
                 respons tubuh dibentuk.
               </p>
               <p className="mt-4 leading-relaxed">
                 Itulah sebabnya Anda bisa <em>tahu</em> harus melepaskan, tapi tetap <em>merasa</em>{" "}
                 panik. Bukan karena Anda lemah atau kurang beriman — tetapi karena perintah logika
-                tidak pernah sampai ke ruang tempat luka itu disimpan. Waktu tidak menyembuhkan
-                trauma; waktu hanya memindahkannya ke tempat yang lebih dalam.
+                tidak pernah sampai ke ruang tempat luka itu disimpan. Waktu tidak begitu saja menghapus
+                luka batin; waktu hanya memindahkannya ke tempat yang lebih dalam.
               </p>
               <p className="mt-4 font-display text-xl">
                 Yang Anda butuhkan bukan lebih banyak kesabaran. Yang Anda butuhkan adalah{" "}
@@ -387,7 +387,7 @@ function Index() {
             {/* [Loss Aversion Callout Block] */}
             <div className="mt-6 rounded-sm border border-destructive/30 bg-destructive/5 p-6 text-sm">
               <p className="font-mono text-xs tracking-[0.2em] font-semibold text-destructive uppercase flex items-center gap-2">
-                <span>⚠️</span> Dampak Psikologis Jika Trauma Dibiarkan Mengendap
+                <span>⚠️</span> Dampak Jika Beban Emosi Dibiarkan Berlarut-larut
               </p>
               <ul className="mt-3 space-y-2 text-muted-foreground leading-relaxed">
                 <li className="flex items-start gap-2">
@@ -624,7 +624,7 @@ function Index() {
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
                   <img
                     src={practitionerImage}
-                    alt="Aldi Wonk Aksan — Praktisi Pemulihan Trauma & Hipnoterapis Klinis"
+                    alt="Aldi Wonk Aksan — Praktisi Pemulihan Batin & Certified Hypnotherapist"
                     width={777}
                     height={1024}
                     loading="lazy"
@@ -637,7 +637,7 @@ function Index() {
                       {content.praktisi.name}
                     </p>
                     <p className="text-xs text-white/80 font-mono mt-0.5">
-                      Praktisi Pemulihan Trauma & Hipnoterapis Klinis
+                      Praktisi Pemulihan Batin & Certified Hypnotherapist
                     </p>
                   </div>
                 </div>
@@ -799,14 +799,26 @@ function Index() {
             </div>
           </div>
 
-          <footer className="mt-20 flex flex-col gap-3 border-t border-ivory/15 pt-8 text-xs text-ivory/50 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Trauma Recovery
-              Specialist · Teman Move On
+          <footer className="mt-20 border-t border-ivory/15 pt-8 text-xs text-ivory/50 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Mindset & Emotional Recovery Coach · Teman Move On
+              </p>
+              <div className="flex items-center gap-4 text-ivory/60">
+                <a href="/privacy" className="hover:text-gold transition-colors underline underline-offset-2">
+                  Kebijakan Privasi
+                </a>
+                <span>·</span>
+                <a href="/terms" className="hover:text-gold transition-colors underline underline-offset-2">
+                  Syarat & Ketentuan
+                </a>
+              </div>
+            </div>
+            <p className="text-ivory/40 leading-relaxed text-[11px]">
+              Penafian: Layanan ini merupakan program edukasi, pendampingan batin, dan bimbingan mindset pribadi (coaching & self-development non-medis), serta bukan pengganti diagnosis, pengobatan medis, terapi psikiatri, atau penanganan darurat profesional.
             </p>
-            <p>
-              Layanan ini bersifat pendampingan non-medis dan bukan pengganti penanganan psikiatri
-              darurat.
+            <p className="text-ivory/30 leading-relaxed text-[10.5px]">
+              Situs ini bukan bagian dari situs Facebook atau Meta Inc. Selain itu, situs ini TIDAK di-endorse oleh Meta dengan cara apa pun. FACEBOOK adalah merek dagang dari META Platforms, Inc.
             </p>
           </footer>
         </div>

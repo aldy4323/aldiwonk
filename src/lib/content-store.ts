@@ -165,13 +165,13 @@ export const DEFAULT_ASSESSMENTS: AssessmentItem[] = [
         max: 14,
         level: "Tingkat Keparahan Luka Batin: Sedang",
         verdict:
-          "Pikiran bawah sadar Anda mulai menyimpan trauma pemicu (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
+          "Pikiran bawah sadar Anda mulai menyimpan pemicu emosi (trigger). Wajar sekali jika Anda sering capek dan emosi naik-turun. Ini waktu terbaik untuk melepaskan beban emosi tersebut.",
       },
       {
         max: 24,
         level: "Tingkat Keparahan Luka Batin: Sangat Tinggi",
         verdict:
-          "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena trauma yang perlu dibantu dilepaskan.",
+          "Tubuh dan pikiran Anda sudah sangat lelah menanggung beban ini sendirian. Rasa nyesek & kecurigaan terus-menerus ini bukan karena Anda lemah, tapi karena beban luka batin yang perlu dibantu dilepaskan.",
       },
     ],
   },
@@ -368,7 +368,7 @@ export const DEFAULT_ASSESSMENTS: AssessmentItem[] = [
         max: 24,
         level: "Status Hubungan: Ada Kesadaran Bertobat & Keinginan Kembali Utuh",
         verdict:
-          "Suami menyadari kekhilafannya dan ada ikhtiar nyata untuk membereskan pernikahan siri tersebut demi mengutamakan rumah tangga sah Anda. Anda butuh pendampingan untuk memulihkan trauma batin yang sudah terlanjur pecah.",
+          "Suami menyadari kekhilafannya dan ada ikhtiar nyata untuk membereskan pernikahan siri tersebut demi mengutamakan rumah tangga sah Anda. Anda butuh pendampingan untuk memulihkan luka batin yang sudah terlanjur pecah.",
       },
     ],
   },
@@ -411,13 +411,13 @@ export const DEFAULT_ASSESSMENTS: AssessmentItem[] = [
         max: 14,
         level: "Level Dampak: Terjadi Ketegangan & Membutuhkan Perhatian",
         verdict:
-          "Konflik dan trauma perselingkuhan mulai merembes ke suasana rumah dan mempengaruhi ketenangan emosi anak-anak. Anak bisa merasakan ketegangan orang tua meskipun tidak diucapkan. Penting untuk memulihkan emosi Anda agar anak mendapatkan figur orang tua yang stabil.",
+          "Konflik dan luka perselingkuhan mulai merembes ke suasana rumah dan mempengaruhi ketenangan emosi anak-anak. Anak bisa merasakan ketegangan orang tua meskipun tidak diucapkan. Penting untuk memulihkan emosi Anda agar anak mendapatkan figur orang tua yang stabil.",
       },
       {
         max: 24,
         level: "Level Dampak: Sangat Tinggi (Anak & Suasana Rumah Terancam)",
         verdict:
-          "Ketegangan dan emosi terpendam sudah sangat membebani suasana rumah dan mengganggu kenyamanan psikologis anak. Memulihkan trauma batin Anda dari akar pikiran bawah sadar adalah langkah mendesak demi memulihkan kedamaian rumah dan masa depan emosional anak-anak.",
+          "Ketegangan dan emosi terpendam sudah sangat membebani suasana rumah dan mengganggu kenyamanan psikologis anak. Memulihkan luka batin Anda dari akar pikiran bawah sadar adalah langkah mendesak demi memulihkan kedamaian rumah dan masa depan emosional anak-anak.",
       },
     ],
   },
@@ -440,14 +440,14 @@ export const DEFAULT_CONTENT: SiteContent = {
         n: "Stage 01",
         t: "Emotional Release",
         s: "Level Bawah Sadar",
-        d: "Pelepasan residu amarah, panik, dan bayangan traumatis melalui Hipnoterapi Klinis Terintegrasi. Kita menurunkan intensitas memori emosional sehingga tubuh Anda berhenti bereaksi berlebihan terhadap pemicu harian.",
+        d: "Pelepasan residu amarah, kegelisahan, dan bayangan masa lalu melalui Hipnoterapi Terintegrasi. Kita meredakan intensitas emosi sehingga pikiran dan tubuh Anda kembali tenang terhadap pemicu harian.",
         o: ["Tidur kembali nyenyak", "Reaksi panik menurun drastis", "Bayangan intrusif melemah"],
       },
       {
         n: "Stage 02",
         t: "Mindset Reframing",
         s: "Level Kognitif",
-        d: "Membongkar false guilt (\u201cjangan-jangan ini salah saya\u201d), merekonstruksi harga diri, dan menyusun healthy boundaries melalui Trauma-Informed Coaching yang terstruktur.",
+        d: "Membongkar false guilt (\u201cjangan-jangan ini salah saya\u201d), merekonstruksi harga diri, dan menyusun healthy boundaries melalui Emotional Recovery Coaching yang terstruktur.",
         o: [
           "Rasa bersalah palsu terurai",
           "Harga diri kembali berdiri",
@@ -465,21 +465,21 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   praktisi: {
     name: "Aldi Wonk Aksan",
-    credentials: "CHt · CI · C.LC — Trauma Recovery Specialist & Founder Teman Move On",
+    credentials: "CHt · CI · C.LC — Mindset & Emotional Recovery Coach · Founder Teman Move On",
     quote:
       "\u201cSaya tidak pernah bertanya \u2018kenapa kamu bertahan?\u2019. Pertanyaan itu hanya menambah luka. Saya bertanya: apa yang perlu kita lepaskan lebih dulu agar Anda bisa berpikir jernih?\u201d",
     bio1: "Selama bertahun-tahun mendampingi wanita korban perselingkuhan, saya menemukan satu pola yang berulang: mereka datang bukan karena kurang kuat, tetapi karena sudah terlalu lama kuat sendirian.",
-    bio2: "Pendekatan saya berbasis sains dan praktik klinis, bukan dogma atau ceramah moral. Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki hubungan maupun mengakhirinya.",
+    bio2: "Pendekatan saya berbasis sains pikiran bawah sadar dan pengalaman mendampingi ratusan klien, bukan dogma atau ceramah moral. Tidak ada penghakiman terhadap keputusan Anda — baik Anda memilih memperbaiki hubungan maupun mengakhirinya.",
     bio3: "Melalui ekosistem Teman Move On, saya memandu proses pemulihan privat 1-on-1 dan membangun ruang aman bagi wanita yang ingin kembali memiliki dirinya sendiri — tenang, berdaulat, dan utuh.",
     stats: [
       ["92%", "Klien Melaporkan Penurunan Reaksi Panik Fisik dalam 3 Sesi"],
-      ["1.000+", "Jam Pendampingan Pemulihan Trauma & Coaching"],
+      ["1.000+", "Jam Pendampingan Pemulihan Batin & Coaching"],
       ["100%", "Kerahasiaan Terjamin (Non-Disclosure Commitment)"],
     ],
     credList: [
       [
-        "Trauma Specialist",
-        "Spesialisasi Pemulihan Trauma — pendampingan berbasis metode bawah sadar & pemulihan luka batin akibat pengkhianatan.",
+        "Emotional Coach",
+        "Spesialisasi Pemulihan Luka Batin — pendampingan berbasis metode bawah sadar & pemulihan ketenangan akibat pengkhianatan.",
       ],
       ["CHt", "Certified Hypnotherapist — intervensi pikiran bawah sadar secara terstruktur."],
       ["CI", "Certified Instructor — pendidik praktisi hipnoterapi bersertifikasi."],
@@ -543,7 +543,7 @@ export const DEFAULT_MARKETING: MarketingConfig = {
   companionWhatsappNumber: DEFAULT_COMPANION_WHATSAPP_NUMBER,
   aiWhatsappNumber: DEFAULT_AI_WHATSAPP_NUMBER,
   waConsultTemplate:
-    "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
+    "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan luka batin perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.",
   waFollowupTemplate:
     'Halo Kak {nama}, saya Coach Aldi Wonk Aksan.\n\nSaya melihat Anda baru saja menyelesaikan test diagnostik {test} dengan hasil "{hasil}".\n\nSaya ingin menyapa dan menawarkan ruang aman jika Kakak ingin mendiskusikan langkah pemulihan terbaik. Kapan ada waktu luang untuk ngobrol santai? Terima kasih.',
   emailProvider: "self-hosted",
@@ -556,7 +556,7 @@ export const DEFAULT_MARKETING: MarketingConfig = {
   smtpPass: "",
   senderEmail: "halo@aldiwonkaksan.com",
   senderName: "Aldi Wonk Aksan (CHt, CI)",
-  ebookDownloadUrl: "https://aldiwonkaksan.com/panduan-trauma-aldiwonk.pdf",
+  ebookDownloadUrl: "https://aldiwonkaksan.com/panduan-pemulihan-aldiwonk.pdf",
   waGroupInviteUrl: "https://chat.whatsapp.com/KyxmQ1s0CEY7JyCbZpKLUo",
 };
 

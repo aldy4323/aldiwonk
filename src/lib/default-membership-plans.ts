@@ -997,8 +997,8 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
     <!-- FOOTER -->
     <footer>
-      <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Trauma Recovery Specialist & Clinical Hypnotherapist</p>
-      <p>Pusat Pemulihan Trauma Pengkhianatan & Hubungan Khusus Wanita</p>
+      <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset & Emotional Recovery Coach</p>
+      <p>Pusat Pendampingan Batin & Pemulihan Hati Khusus Wanita</p>
       <p style="margin-top: 10px; opacity: 0.6;">© 2026 Aldi Wonk Aksan. Seluruh hak cipta dilindungi undang-undang.</p>
     </footer>
 

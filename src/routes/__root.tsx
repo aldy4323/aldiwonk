@@ -83,20 +83,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
+      { title: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
       {
         name: "description",
         content:
-          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
       },
       { name: "author", content: "Aldi Wonk Aksan" },
       { property: "og:site_name", content: "Aldi Wonk Aksan" },
       { property: "og:locale", content: "id_ID" },
-      { property: "og:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
+      { property: "og:title", content: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
       {
         property: "og:description",
         content:
-          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://aldiwonkaksan.com/logo.png" },
@@ -104,11 +104,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:height", content: "512" },
       { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Aldi Wonk Aksan — Trauma Recovery Specialist" },
+      { name: "twitter:title", content: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
       {
         name: "twitter:description",
         content:
-          "Layanan Pemulihan Trauma & Hipnoterapi Klinis bersama Mas Aldi Wonk Aksan (CHt, CI · Trauma Specialist).",
+          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
       },
       { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
@@ -153,7 +153,7 @@ function RootShell({ children }: { children: ReactNode }) {
       {
         "@type": "WebSite",
         "@id": "https://aldiwonkaksan.com/#website",
-        name: "Aldi Wonk Aksan — Trauma Recovery Specialist",
+        name: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach",
         url: "https://aldiwonkaksan.com",
         publisher: { "@id": "https://aldiwonkaksan.com/#organization" },
         inLanguage: "id",
@@ -161,12 +161,12 @@ function RootShell({ children }: { children: ReactNode }) {
       {
         "@type": "ProfessionalService",
         "@id": "https://aldiwonkaksan.com/#organization",
-        name: "Aldi Wonk Aksan — Trauma Recovery & Clinical Hypnotherapy",
+        name: "Aldi Wonk Aksan — Emotional Recovery & Certified Hypnotherapy",
         url: "https://aldiwonkaksan.com",
         logo: "https://aldiwonkaksan.com/logo.png",
         image: "https://aldiwonkaksan.com/logo.png",
         description:
-          "Layanan pendampingan batin, pemulihan hubungan & hipnoterapi privat untuk eksekutif & high-profile clients.",
+          "Layanan pendampingan batin, pemulihan emosi & hipnoterapi privat untuk eksekutif & high-profile clients.",
         priceRange: "$$$",
         address: {
           "@type": "PostalAddress",

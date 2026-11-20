@@ -2473,7 +2473,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
           <div class="usp-icon">🔍</div>
           <div class="usp-text">
             <strong>Penggalian Akar Luka Terpandu</strong>
-            <p>Diprogram khusus dengan metodologi Clinical Hypnotherapy & NLP untuk menuntun Bunda melepaskan muatan emosi secara lembut lapis demi lapis.</p>
+            <p>Diprogram khusus dengan metodologi Hypnotherapy & NLP terapan untuk menuntun Bunda melepaskan muatan emosi secara lembut lapis demi lapis.</p>
           </div>
         </div>
         <div class="usp-item">
@@ -3046,7 +3046,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
       <p><strong>Coach Aldi Wonk Aksan</strong>, Certified Hypnotherapist · Teman Move On</p>
       <p style="margin-top: 6px; font-size: 11.5px; opacity: 0.65;">© 2026 Ruang Pendampingan Mandiri. Seluruh hak cipta dilindungi undang-undang.</p>
       <p class="footer-disclaimer">
-        <strong>Penafian Edukasi & Batasan Layanan:</strong> Ruang Pendampingan Mandiri adalah sarana edukasi, bimbingan mindset, dan pendampingan refleksi batin mandiri bersama Coach Aldi Wonk Aksan. Layanan ini <u>bukan pengganti pengobatan medis, diagnosis dokter/psikolog, terapi klinis, konseling psikiatri, atau penanganan gawat darurat mental</u>. Program ini bertujuan mendampingi Bunda menata pikiran secara positif dan menemukan ketenangan emosi secara mandiri.
+        <strong>Penafian Edukasi & Batasan Layanan:</strong> Ruang Pendampingan Mandiri adalah sarana edukasi, bimbingan mindset, dan pendampingan refleksi batin mandiri bersama Coach Aldi Wonk Aksan. Layanan ini <u>bukan pengganti pengobatan medis, diagnosis dokter/psikolog, konseling psikiatri profesional, atau penanganan gawat darurat mental</u>. Program ini bertujuan mendampingi Bunda menata pikiran secara positif dan menemukan ketenangan emosi secara mandiri.
       </p>
     </footer>
 
