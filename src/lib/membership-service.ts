@@ -720,7 +720,9 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
                 membership_start_at: startAt,
                 membership_end_at: endAt,
                 package_days: 3,
+                entitlement_type: "trial_companion",
                 notes: trialRecord.notes,
+                is_test_data: false,
               })
               .catch(() => {});
           }
@@ -761,6 +763,25 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
             };
             dbMemberships.unshift(trialRecord);
             existingPhones.add(cleanNorm);
+
+            // Persist to memberships table asynchronously if Supabase is available
+            supabase
+              .from("memberships")
+              .insert({
+                customer_id: trialCustId,
+                name: trialRecord.name,
+                phone_number: norm,
+                old_phone_numbers: [],
+                status: trialRecord.status,
+                is_blocked: false,
+                membership_start_at: startAt,
+                membership_end_at: endAt,
+                package_days: 3,
+                entitlement_type: "trial_companion",
+                notes: trialRecord.notes,
+                is_test_data: false,
+              })
+              .catch(() => {});
           }
         }
       }
@@ -834,9 +855,13 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
 export function resolveEntitlementType(m: {
   entitlement_type?: string | null;
   notes?: string | null;
+  package_days?: number | null;
 }): EntitlementType {
   const rawType = (m.entitlement_type || "").trim().toLowerCase();
   if (rawType === "trial_companion" || rawType === "trial_3hari" || rawType === "trial") {
+    return "trial_companion";
+  }
+  if (m.package_days === 3) {
     return "trial_companion";
   }
   if (rawType === "lms_only" || rawType === "lms" || rawType === "mandiri") {

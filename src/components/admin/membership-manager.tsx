@@ -38,6 +38,7 @@ import {
   FileText,
   AlertTriangle,
   Zap,
+  Gift,
   ExternalLink,
   Copy,
   Check,
@@ -429,6 +430,10 @@ export function MembershipManager() {
   const activeCount = memberships.filter((m) => m.status === "active").length;
   const expiredCount = memberships.filter((m) => m.status === "expired").length;
   const blockedCount = memberships.filter((m) => m.is_blocked).length;
+  const trialCount = memberships.filter((m) => {
+    const ent = m.entitlement_type || resolveEntitlementType(m);
+    return ent === "trial_companion";
+  }).length;
 
   return (
     <div className="space-y-8">
@@ -528,8 +533,8 @@ export function MembershipManager() {
         </div>
       </details>
 
-      {/* 2. Compact 2x2 Metrics Grid on Mobile, 4x1 on Desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      {/* 2. Compact Metrics Grid (Desktop 5x1, Mobile responsive) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <Card className="p-3 sm:p-4 border-border/70 hover:border-border transition-all">
           <div className="flex items-center justify-between text-muted-foreground mb-1">
             <span className="text-[11px] sm:text-xs font-medium truncate">Total Pelanggan</span>
@@ -539,6 +544,17 @@ export function MembershipManager() {
             {memberships.length}
           </div>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Terdaftar di sistem</p>
+        </Card>
+
+        <Card className="p-3 sm:p-4 border-purple-500/30 bg-purple-500/5 hover:border-purple-500/50 transition-all">
+          <div className="flex items-center justify-between text-purple-400 mb-1">
+            <span className="text-[11px] sm:text-xs font-medium truncate">Trial 3 Hari</span>
+            <Gift className="size-3.5 sm:size-4 text-purple-400 shrink-0" />
+          </div>
+          <div className="text-xl sm:text-2xl font-bold font-display tracking-tight text-purple-400">
+            {trialCount}
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Pendaftar bot gratis</p>
         </Card>
 
         <Card className="p-3 sm:p-4 border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50 transition-all">
@@ -563,7 +579,7 @@ export function MembershipManager() {
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">Masa aktif habis</p>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-destructive/30 bg-destructive/5 hover:border-destructive/50 transition-all">
+        <Card className="p-3 sm:p-4 border-destructive/30 bg-destructive/5 hover:border-destructive/50 transition-all col-span-2 sm:col-span-1">
           <div className="flex items-center justify-between text-destructive mb-1">
             <span className="text-[11px] sm:text-xs font-medium truncate">Akses Diblokir</span>
             <Ban className="size-3.5 sm:size-4 text-destructive shrink-0" />
@@ -629,6 +645,11 @@ export function MembershipManager() {
             >
               {memberships.length}
             </span>
+            {trialCount > 0 && (
+              <span className="text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.2 rounded-full font-semibold">
+                🎁 {trialCount} Trial
+              </span>
+            )}
           </button>
 
           <button

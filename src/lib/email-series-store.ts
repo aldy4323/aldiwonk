@@ -46,7 +46,7 @@ export const DEFAULT_EMAIL_SERIES: EmailSeriesStep[] = [
     delayDays: 0,
     title: "Email #1: Sambutan Instan & Akses E-Book / Grup (Hari 0)",
     subject: "Akses E-Book Panduan Pemulihan & Undangan Ruang Edukasi — Coach Aldi Wonk",
-    bodyContent: `Halo Kak {nama},\n\nTerima kasih telah mengambil langkah pertama untuk memulihkan ketenangan batin Anda.\n\nSesuai janji saya, silakan akses materi yang telah saya siapkan untuk Anda di bawah ini:\n\n📖 E-Book Panduan: {link_ebook}\n👥 Undangan Grup Edukasi: {link_grup}\n\nLuka batin akibat pengkhianatan bukanlah kelemahan, melainkan respons alami tubuh dan pikiran bawah sadar yang berusaha melindungi diri Anda. Di ruang ini, privasi dan martabat Anda sepenuhnya terjaga.\n\nSemoga panduan ini menjadi lentera awal dalam perjalanan pemulihan kedaulatan diri Kak {nama}.\n\nHangat,\nAldi Wonk Aksan (CHt, CI)\nMindset & Emotional Recovery Coach`,Target:
+    bodyContent: `Halo Kak {nama},\n\nTerima kasih telah mengambil langkah pertama untuk memulihkan ketenangan batin Anda.\n\nSesuai janji saya, silakan akses materi yang telah saya siapkan untuk Anda di bawah ini:\n\n📖 E-Book Panduan: {link_ebook}\n👥 Undangan Grup Edukasi: {link_grup}\n\nLuka batin akibat pengkhianatan bukanlah kelemahan, melainkan respons alami tubuh dan pikiran bawah sadar yang berusaha melindungi diri Anda. Di ruang ini, privasi dan martabat Anda sepenuhnya terjaga.\n\nSemoga panduan ini menjadi lentera awal dalam perjalanan pemulihan kedaulatan diri Kak {nama}.\n\nHangat,\nAldi Wonk Aksan (CHt, CI)\nMindset & Emotional Recovery Coach`,
     isActive: true,
     ctaText: "Akses E-Book Panduan Sekarang",
     ctaUrl: "{link_ebook}",
