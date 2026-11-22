@@ -82,8 +82,8 @@ export function DeferredTrackingPixels({
         }
       }
 
-      // 3. Meta (Facebook) Pixel (Hanya aktif di domain produksi www.aldiwonkaksan.com)
-      if (metaId && typeof window !== "undefined" && window.location.hostname === "www.aldiwonkaksan.com") {
+      // 3. Meta (Facebook) Pixel (Aktif di domain aldiwonkaksan.com / www.aldiwonkaksan.com)
+      if (metaId && typeof window !== "undefined" && window.location.hostname.includes("aldiwonkaksan.com")) {
         try {
           const w = window as any;
           const d = document;
