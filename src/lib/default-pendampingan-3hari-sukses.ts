@@ -30,6 +30,8 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');
+    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
+    if (tc) { fbq('option', 'testEventCode', tc); }
     fbq('track', 'PageView');
     fbq('track', 'CompleteRegistration', { content_name: 'pendampingan_3_hari', status: true });
     fbq('track', 'Lead', { content_name: 'pendampingan_3_hari_sukses' });

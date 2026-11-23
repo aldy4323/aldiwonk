@@ -29,12 +29,16 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
   function trackLead(name) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+      var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
+      if (tc) { window.fbq('option', 'testEventCode', tc); }
       window.fbq('track', 'Lead', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });
     }
   }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');
+    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
+    if (tc) { fbq('option', 'testEventCode', tc); }
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });
 
