@@ -22,8 +22,10 @@ export interface LeadEventData {
 export function trackLeadEvent(_data?: LeadEventData) {
   if (typeof window === "undefined") return;
 
-  // Domain restriction: Pixel active in production aldiwonkaksan.com
-  const isProductionDomain = window.location.hostname.includes("aldiwonkaksan.com");
+  // Domain restriction: Pixel active in production (any live domain except localhost)
+  const isProductionDomain =
+    !window.location.hostname.includes("localhost") &&
+    !window.location.hostname.includes("127.0.0.1");
   if (!isProductionDomain) return;
 
   // 1. Track Meta Pixel Lead Event (Netral tanpa mengirim skor, level, atau data kesehatan mental)

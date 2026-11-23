@@ -26,7 +26,7 @@ export const Route = createFileRoute("/$slug")({
         ],
       };
     }
-    const canonicalUrl = `https://aldiwonkaksan.com/${loaderData?.slug ?? ""}`;
+    const canonicalUrl = `/${loaderData?.slug ?? ""}`;
     const displayTitle = page.title.includes("Aldi Wonk Aksan")
       ? page.title
       : `${page.title} — Aldi Wonk Aksan`;

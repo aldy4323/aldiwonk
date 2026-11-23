@@ -37,7 +37,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   window.fbq.queue = [];
 
   function trackCheckout(planName, val) {
-    if (typeof window !== 'undefined' && window.fbq && location.hostname.includes('aldiwonkaksan.com')) {
+    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
       window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' });
     }
   }
@@ -50,7 +50,7 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
     return baseUrl + glue + search.substring(1);
   }
 
-  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
+  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', { content_name: 'paket_7_hari', value: 97000, currency: 'IDR' });

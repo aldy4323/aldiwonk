@@ -13,9 +13,9 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Meta Pixel (Aktif di domain aldiwonkaksan.com / www.aldiwonkaksan.com) -->
+  <!-- Meta Pixel (Aktif di domain produksi apa pun kecuali localhost) -->
   <script>
-  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
+  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
     n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
@@ -26,7 +26,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     fbq('track','ViewContent',{content_name:'paket_membership',value:99000,currency:'IDR'});
   }
   function trackCheckout(planName, val) {
-    if (typeof window !== 'undefined' && window.fbq && location.hostname.includes('aldiwonkaksan.com')) {
+    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
       window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' });
     }
   }

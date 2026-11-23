@@ -28,12 +28,12 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   window.fbq.queue = [];
 
   function trackLead(name) {
-    if (typeof window !== 'undefined' && window.fbq && location.hostname.includes('aldiwonkaksan.com')) {
+    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
       window.fbq('track', 'Lead', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });
     }
   }
 
-  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
+  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });

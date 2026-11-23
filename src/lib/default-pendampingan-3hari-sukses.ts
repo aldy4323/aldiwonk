@@ -28,7 +28,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
   window.fbq.version = '2.0';
   window.fbq.queue = [];
 
-  if (typeof window !== 'undefined' && location.hostname.includes('aldiwonkaksan.com')) {
+  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');
     fbq('track', 'PageView');
     fbq('track', 'CompleteRegistration', { content_name: 'pendampingan_3_hari', status: true });
