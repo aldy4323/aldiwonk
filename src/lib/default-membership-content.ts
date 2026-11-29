@@ -28,13 +28,13 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
 
   <!-- Meta Pixel (Deferred Execution for 100% Mobile PageSpeed) -->
   <script>
-  window.fbq = window.fbq || function() {
-    (window.fbq.q = window.fbq.q || []).push(arguments);
-  };
-  window.fbq.push = window.fbq;
-  window.fbq.loaded = true;
-  window.fbq.version = '2.0';
-  window.fbq.queue = [];
+  if (!window.fbq) {
+    var n = window.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+  }
 
   function trackCheckout(planName, val) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {

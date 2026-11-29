@@ -20,13 +20,13 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
 
   <!-- Meta Pixel Deferred Execution -->
   <script>
-  window.fbq = window.fbq || function() {
-    (window.fbq.q = window.fbq.q || []).push(arguments);
-  };
-  window.fbq.push = window.fbq;
-  window.fbq.loaded = true;
-  window.fbq.version = '2.0';
-  window.fbq.queue = [];
+  if (!window.fbq) {
+    var n = window.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+  }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
     fbq('init', '933226294972662');

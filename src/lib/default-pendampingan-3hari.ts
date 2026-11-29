@@ -20,13 +20,13 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
   <!-- Meta Pixel -->
   <script>
-  window.fbq = window.fbq || function() {
-    (window.fbq.q = window.fbq.q || []).push(arguments);
-  };
-  window.fbq.push = window.fbq;
-  window.fbq.loaded = true;
-  window.fbq.version = '2.0';
-  window.fbq.queue = [];
+  if (!window.fbq) {
+    var n = window.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+  }
 
   function trackLead(name) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
@@ -956,7 +956,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
           </div>
 
           <div class="direct-wa-wrap">
-            <a href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi,%20saya%20ingin%20mengikuti%20Program%20Pendampingan%20Batin%203%20Hari%20Gratis." class="direct-wa-link" target="_blank" rel="noopener">
+            <a href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi,%20saya%20ingin%20mengikuti%20Program%20Pendampingan%20Batin%203%20Hari%20Gratis." class="direct-wa-link" target="_blank" rel="noopener" onclick="if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) { window.fbq('track', 'Contact'); }">
               💬 Atau langsung chat WA tanpa isi formulir →
             </a>
           </div>
