@@ -336,7 +336,7 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
         } else if (
           (sanitizedSlug === "pendampingan-3hari" || sanitizedSlug === "trial-3hari") &&
           (!data.html_content?.includes("sukses-pendampingan") ||
-            !data.html_content?.includes("calm-sanctuary-v2") ||
+            !data.html_content?.includes("calm-sanctuary-v4") ||
             data.html_content?.includes("Clinical") ||
             data.html_content?.includes("clinical") ||
             data.html_content?.includes("klinis") ||

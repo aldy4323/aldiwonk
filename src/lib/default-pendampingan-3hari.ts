@@ -1,7 +1,7 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
-<!-- calm-sanctuary-v2 -->
+<!-- calm-sanctuary-v4 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -800,8 +800,40 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
     /* RESPONSIVE */
     @media (max-width: 768px) {
+      .top-strip {
+        padding: 7px 12px;
+        font-size: 11.5px;
+      }
+      .top-strip-extra {
+        display: none;
+      }
+      .header {
+        padding: 14px 0 6px;
+      }
+      .hero-section {
+        padding: 14px 0 38px;
+      }
+      .eyebrow-pill {
+        margin-bottom: 14px;
+        font-size: 12px;
+      }
       .hero-title {
-        font-size: 26px;
+        font-size: 25px;
+        line-height: 1.28;
+        margin-bottom: 12px;
+      }
+      .hero-desc {
+        font-size: 14.5px;
+        margin-bottom: 18px;
+        line-height: 1.6;
+      }
+      .hero-trust-row {
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+      .trust-chip {
+        font-size: 12px;
+        padding: 6px 11px;
       }
       .sec-title {
         font-size: 23px;
@@ -814,7 +846,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         text-align: center;
       }
       .form-hero-card {
-        padding: 26px 20px;
+        padding: 24px 18px;
       }
       .mobile-sticky-cta {
         display: block;
@@ -831,7 +863,7 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         <span class="calm-dot"></span>
         Ruang Aman &amp; Privat 1-on-1
       </span>
-      <span>Pendampingan Batin 3 Hari Gratis · Terjaga Kerahasiaannya</span>
+      <span class="top-strip-extra">Pendampingan Batin 3 Hari Gratis · Terjaga Kerahasiaannya</span>
     </div>
   </div>
 
@@ -847,15 +879,15 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <section class="hero-section">
     <div class="container">
       <div class="eyebrow-pill">
-        <span>🌿 Ruang Tenang Batin &amp; Teman Siaga 24 Jam</span>
+        <span>🌿 Teman Siaga 24 Jam · Gratis 3 Hari</span>
       </div>
 
       <h1 class="hero-title">
-        Dada Sesak &amp; Pikiran Tak Bisa Tenang? Ikuti <span>Pendampingan Batin 3 Hari</span> Langsung di WhatsApp.
+        Dada Sesak &amp; Pikiran Kalut? <span>Kami Temani 3 Hari di WhatsApp.</span>
       </h1>
 
       <p class="hero-desc">
-        Bebas curhat kapan pun rasa sesak atau overthinking datang (termasuk jam 2 pagi). Didampingi Teman Siaga 24 Jam &amp; panduan audio relaksasi dari Coach Aldi Wonk Aksan. <strong>100% Gratis &amp; Rahasia (NDA Protected).</strong>
+        Curhat kapan saja tanpa dihakimi (termasuk jam 2 pagi), ditemani audio penenang dari Coach Aldi. <strong>100% Gratis &amp; Privat.</strong>
       </p>
 
       <div class="hero-trust-row">
@@ -876,39 +908,39 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       <!-- FORM CARD -->
       <div id="form-container" class="form-hero-card">
         <span class="form-badge-free">Akses 100% Gratis</span>
-        <h2 class="form-title">Amankan Pendampingan 3 Hari Bunda</h2>
-        <p class="form-sub">Isi data di bawah ini untuk menghubungkan nomor WhatsApp Bunda ke ruang Teman Siaga &amp; menerima panduan batin Hari ke-1.</p>
+        <h2 class="form-title">Amankan Pendampingan 3 Hari</h2>
+        <p class="form-sub">Isi data singkat ini agar Teman Siaga terhubung ke WhatsApp Bunda.</p>
 
         <form id="optin-form" action="/sukses-pendampingan" method="GET" onsubmit="return handleFormSubmit(event)">
           <div class="form-group">
-            <label class="form-label" for="name">Nama Panggilan Bunda</label>
+            <label class="form-label" for="name">Nama Panggilan</label>
             <input type="text" id="name" name="name" required placeholder="Contoh: Bunda R / Sarah" class="form-control">
           </div>
 
           <div class="form-group">
             <label class="form-label" for="phone">Nomor WhatsApp Aktif</label>
             <input type="tel" id="phone" name="phone" required placeholder="Contoh: 081234567890" class="form-control">
-            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">*Akses chat pendampingan akan langsung dibuka ke nomor ini.</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">*Akses chat langsung dikirim ke nomor ini.</div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Kondisi yang Paling Terasa Berat Saat Ini:</label>
+            <label class="form-label">Yang paling terasa berat saat ini:</label>
             <div class="radio-pill-group">
               <label class="radio-card">
                 <input type="radio" name="issue" value="overthinking" checked>
-                <span>Overthinking parah &amp; susah memejamkan mata</span>
+                <span>Overthinking parah &amp; susah tidur</span>
               </label>
               <label class="radio-card">
                 <input type="radio" name="issue" value="sesak_luka">
-                <span>Dada sesak mendadak teringat bayangan luka/pengkhianatan</span>
+                <span>Dada sesak teringat luka/pengkhianatan</span>
               </label>
               <label class="radio-card">
                 <input type="radio" name="issue" value="marah_kecewa">
-                <span>Rasa marah, kecewa, dan menangis tiba-tiba</span>
+                <span>Sering marah, kecewa, atau menangis tiba-tiba</span>
               </label>
               <label class="radio-card">
                 <input type="radio" name="issue" value="bingung">
-                <span>Bingung harus mengambil keputusan apa ke depan</span>
+                <span>Bingung harus ambil langkah apa ke depan</span>
               </label>
             </div>
           </div>
@@ -920,12 +952,12 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
           <div class="privacy-notice">
             <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-            Data &amp; nomor Bunda dirahasiakan ketat. Tidak ada grup terbuka, murni chat privat.
+            100% rahasia &amp; chat privat. Tanpa grup terbuka.
           </div>
 
           <div class="direct-wa-wrap">
             <a href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi,%20saya%20ingin%20mengikuti%20Program%20Pendampingan%20Batin%203%20Hari%20Gratis." class="direct-wa-link" target="_blank" rel="noopener">
-              💬 Atau langsung chat WhatsApp tanpa isi formulir →
+              💬 Atau langsung chat WA tanpa isi formulir →
             </a>
           </div>
         </form>
@@ -938,10 +970,10 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <section class="section-simulator">
     <div class="container">
       <div class="sec-badge">
-        <span class="eyebrow-pill">Simulasi Nyata di WhatsApp</span>
+        <span class="eyebrow-pill">Simulasi di WhatsApp</span>
       </div>
-      <h2 class="sec-title">Ketika Jam 02:15 Pagi Dada Terasa Sesak...</h2>
-      <p class="sec-sub">Bunda tidak perlu lagi menahan tangis sendirian. Teman Siaga 24 Jam siap mendengarkan tanpa menghakimi dan menuntun napas Bunda kembali teratur.</p>
+      <h2 class="sec-title">Saat Jam 02:15 Pagi Dada Terasa Sesak...</h2>
+      <p class="sec-sub">Tak perlu menahan tangis sendirian. Teman Siaga 24 Jam siap mendengarkan dan menuntun napas Bunda kembali tenang.</p>
 
       <div class="wa-mock-container">
         <div class="wa-mock-header">
@@ -987,45 +1019,45 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <section class="section-roadmap">
     <div class="container">
       <div class="sec-badge">
-        <span class="eyebrow-pill" style="background: var(--bg-card);">Kurikulum Pendampingan</span>
+        <span class="eyebrow-pill" style="background: var(--bg-card);">Alur 3 Hari</span>
       </div>
-      <h2 class="sec-title">Apa yang Terjadi Selama 3 Hari ke Depan?</h2>
-      <p class="sec-sub">Pendampingan dirancang bertahap dengan ritme yang lembut untuk membantu menenangkan hati dan meredakan putaran overthinking yang melelahkan.</p>
+      <h2 class="sec-title">Apa yang Bunda Rasakan Selama 3 Hari?</h2>
+      <p class="sec-sub">Bertahap, lembut, dan fokus menenangkan hati serta meredakan overthinking.</p>
 
       <div class="roadmap-grid">
         <!-- HARI 1 -->
         <div class="roadmap-card">
           <span class="day-pill">Hari ke-1</span>
-          <h3 class="roadmap-title">Pelepasan Sesak &amp; Ketenangan Emosi</h3>
-          <p class="roadmap-desc">Fokus melepaskan ketegangan pikiran dan mengeluarkan uneg-uneg yang mengganjal di dada.</p>
+          <h3 class="roadmap-title">Redakan Sesak &amp; Emosi</h3>
+          <p class="roadmap-desc">Lepaskan beban pikiran dan uneg-uneg yang mengganjal di dada.</p>
           <ul class="roadmap-list">
-            <li><span class="check">✓</span> Akses curhat bebas tanpa sensor &amp; tanpa takut dihakimi</li>
-            <li><span class="check">✓</span> Audio relaksasi instan untuk melegakan napas dan menenangkan detak dada</li>
-            <li><span class="check">✓</span> Evaluasi tingkat muatan beban emosi bawah sadar</li>
+            <li><span class="check">✓</span> Curhat bebas tanpa takut dihakimi</li>
+            <li><span class="check">✓</span> Audio relaksasi untuk melegakan napas</li>
+            <li><span class="check">✓</span> Pemetaan beban emosi bawah sadar</li>
           </ul>
         </div>
 
         <!-- HARI 2 -->
         <div class="roadmap-card">
           <span class="day-pill">Hari ke-2</span>
-          <h3 class="roadmap-title">Memutus Rantai Overthinking Malam</h3>
-          <p class="roadmap-desc">Menghentikan pertanyaan berputar <em>"Kenapa dia tega?"</em> atau <em>"Kurang apa saya?"</em> yang menguras energi batin.</p>
+          <h3 class="roadmap-title">Putus Overthinking Malam</h3>
+          <p class="roadmap-desc">Hentikan pikiran berputar <em>"kenapa dia tega?"</em> yang menguras tenaga.</p>
           <ul class="roadmap-list">
-            <li><span class="check">✓</span> Teknik reframing pikiran bawah sadar</li>
-            <li><span class="check">✓</span> Menghilangkan <em>false-guilt</em> (rasa bersalah palsu)</li>
-            <li><span class="check">✓</span> Panduan tidur lelap tanpa dihantui bayangan masa lalu</li>
+            <li><span class="check">✓</span> Reframing pikiran bawah sadar</li>
+            <li><span class="check">✓</span> Lepas rasa bersalah palsu (<em>false-guilt</em>)</li>
+            <li><span class="check">✓</span> Panduan tidur nyenyak tanpa bayangan luka</li>
           </ul>
         </div>
 
         <!-- HARI 3 -->
         <div class="roadmap-card">
           <span class="day-pill">Hari ke-3</span>
-          <h3 class="roadmap-title">Mengembalikan Kedaulatan &amp; Ketenangan</h3>
-          <p class="roadmap-desc">Menata ulang kendali batin agar Bunda tidak mudah goyah atau dipicu oleh kata-kata dan situasi orang lain.</p>
+          <h3 class="roadmap-title">Pulihkan Kendali Diri</h3>
+          <p class="roadmap-desc">Tata ulang ketenangan agar hati tak mudah goyah oleh situasi sekitar.</p>
           <ul class="roadmap-list">
-            <li><span class="check">✓</span> Membangun benteng batas emosional (<em>healthy boundary</em>)</li>
-            <li><span class="check">✓</span> Kejernihan logika untuk menentukan langkah ke depan</li>
-            <li><span class="check">✓</span> Ringkasan perkembangan batin Bunda bersama Coach</li>
+            <li><span class="check">✓</span> Bangun batas emosional yang sehat</li>
+            <li><span class="check">✓</span> Pikiran lebih jernih menentukan langkah</li>
+            <li><span class="check">✓</span> Rangkuman perkembangan bersama Coach</li>
           </ul>
         </div>
       </div>
@@ -1038,16 +1070,16 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       <div class="why-free-box">
         <h3>
           <svg width="24" height="24" fill="none" stroke="#3d6b59" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          Mengapa Program Pendampingan 3 Hari Ini Gratis?
+          Kenapa Pendampingan Ini Gratis?
         </h3>
         <p>
-          Kami paham betul: <strong>saat hati sedang kalut dan lelah, Bunda butuh teman pendampingan tanpa beban keraguan finansial.</strong>
+          Saat hati sedang lelah, <strong>Bunda butuh tempat bersandar tanpa terbebani biaya di awal.</strong>
         </p>
         <p>
-          Banyak orang yang sudah kelelahan mencoba berbagai cara namun tidak berhasil, sehingga takut kembali kecewa. Program 3 hari ini kami sediakan 100% gratis agar Bunda bisa langsung merasakan sendiri bagaimana rasanya memiliki ruang aman dan penopang batin sebelum memutuskan komitmen pemulihan jangka panjang.
+          Program 3 hari ini kami buka gratis agar Bunda bisa merasakan langsung nyamannya punya ruang aman—sebelum memutuskan melangkah lebih jauh.
         </p>
         <p class="why-free-note">
-          🌿 Tidak ada kartu kredit. Tidak ada tagihan otomatis. Murni ruang aman untuk ketenangan Bunda.
+          🌿 Tanpa kartu kredit. Tanpa tagihan otomatis. Murni untuk ketenangan Bunda.
         </p>
       </div>
     </div>
@@ -1060,9 +1092,9 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         <img src="/logo.png" alt="Coach Aldi Wonk Aksan" class="practitioner-img">
         <div class="practitioner-info">
           <h3>Aldi Wonk Aksan</h3>
-          <div class="credentials">CHt, CI, C.LC — Certified Hypnotherapist &amp; Emotional Recovery Coach</div>
+          <div class="credentials">CHt, CI, C.LC — Hypnotherapist &amp; Emotional Recovery Coach</div>
           <p>
-            Berpengalaman mendampingi ratusan istri dan individu yang menghadapi luka pengkhianatan, overthinking berkepanjangan, serta beban emosi mendalam. Menggunakan pendekatan pemrograman pikiran bawah sadar dan pemulihan ketenangan batin alami tanpa penghakiman moral atau nasihat klise.
+            Mendampingi ratusan istri dan individu pulih dari luka pengkhianatan serta overthinking berkepanjangan. Pendekatan lembut berbasis pikiran bawah sadar—tanpa penghakiman atau nasihat klise.
           </p>
         </div>
       </div>
@@ -1075,26 +1107,26 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       <div class="sec-badge">
         <span class="eyebrow-pill" style="background: var(--bg-card);">Kisah Pemulihan</span>
       </div>
-      <h2 class="sec-title">Mereka yang Sudah Menemukan Ketenangan</h2>
+      <h2 class="sec-title">Mereka yang Sudah Lebih Tenang</h2>
       
       <div class="testi-grid">
         <div class="testi-card">
           <div class="testi-stars">★★★★★</div>
-          <p class="testi-text">"Biasanya jam 1 pagi saya menangis di kamar mandi sambil tahan suara biar anak gak bangun. Baru di hari kedua pendampingan, dada saya enteng banget dan bisa tidur pulas."</p>
+          <p class="testi-text">"Biasanya jam 1 pagi saya nangis di kamar mandi tahan suara biar anak gak bangun. Hari kedua pendampingan, dada langsung enteng dan bisa tidur pulas."</p>
           <div class="testi-author">Bunda D.</div>
           <div class="testi-city">Surabaya · Ibu 2 Anak</div>
         </div>
 
         <div class="testi-card">
           <div class="testi-stars">★★★★★</div>
-          <p class="testi-text">"Saya skeptis awalnya karena gratis, tapi pas curhat jam 2 pagi di WA langsung dibalas dan dipandu latihan napas. Rasanya seperti ada yang benar-benar peduli tanpa nge-judge."</p>
+          <p class="testi-text">"Awalnya ragu karena gratis, tapi pas curhat jam 2 pagi langsung dibalas dan dipandu latihan napas. Rasanya ada yang peduli tanpa nge-judge."</p>
           <div class="testi-author">Bunda R.</div>
           <div class="testi-city">Jakarta Selatan · Wiraswasta</div>
         </div>
 
         <div class="testi-card">
           <div class="testi-stars">★★★★★</div>
-          <p class="testi-text">"Pikiran saya yang biasanya mutar mikirin kejadian buruk akhirnya bisa berhenti. Coach Aldi bener-bener tahu cara menuntun pikiran yang kalut kembali tenang dan damai."</p>
+          <p class="testi-text">"Pikiran yang biasanya mutar mikirin kejadian buruk akhirnya berhenti. Coach Aldi tahu cara menuntun pikiran kalut jadi tenang lagi."</p>
           <div class="testi-author">Bunda N.</div>
           <div class="testi-city">Bandung · Karyawati</div>
         </div>
@@ -1106,26 +1138,26 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   <section class="section-faq">
     <div class="container">
       <div class="sec-badge">
-        <span class="eyebrow-pill">Pertanyaan Umum</span>
+        <span class="eyebrow-pill">Tanya Jawab</span>
       </div>
-      <h2 class="sec-title">Pertanyaan yang Sering Diajukan</h2>
+      <h2 class="sec-title">Yang Sering Ditanyakan</h2>
 
       <div class="faq-list">
         <div class="faq-item">
           <div class="faq-q">Apakah benar-benar 100% gratis?</div>
-          <div class="faq-a">Ya, benar-benar gratis tanpa dipungut biaya apa pun selama 3 hari pendampingan. Tidak ada biaya pendaftaran maupun perpanjangan otomatis.</div>
+          <div class="faq-a">Ya, 100% gratis selama 3 hari tanpa biaya pendaftaran atau perpanjangan otomatis.</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">Apakah cerita dan identitas saya aman?</div>
-          <div class="faq-a">Sangat aman. Komunikasi berlangsung secara privat 1-on-1 di WhatsApp, dilindungi oleh kode etik kerahasiaan profesi (NDA). Kami tidak akan mempublikasikan cerita Bunda.</div>
+          <div class="faq-a">Sangat aman. Chat berlangsung privat 1-on-1 di WhatsApp dan dijaga kerahasiaannya (NDA).</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q">Bagaimana jika saya overthinking tengah malam?</div>
-          <div class="faq-a">Teman Siaga WhatsApp aktif 24 jam nonstop. Bunda bisa mengirim pesan jam berapa pun dan sistem akan langsung merespons dengan panduan penenang.</div>
+          <div class="faq-q">Bagaimana jika overthinking datang tengah malam?</div>
+          <div class="faq-a">Teman Siaga aktif 24 jam. Bunda bisa chat jam berapa pun dan langsung mendapat panduan penenang.</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q">Apakah saya harus mendownload aplikasi baru?</div>
-          <div class="faq-a">Tidak perlu. Seluruh sesi pendampingan berlangsung langsung di WhatsApp yang sudah terpasang di handphone Bunda.</div>
+          <div class="faq-q">Apakah perlu install aplikasi baru?</div>
+          <div class="faq-a">Tidak perlu. Semua berlangsung langsung di WhatsApp Bunda.</div>
         </div>
       </div>
     </div>
