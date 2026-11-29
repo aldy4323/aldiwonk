@@ -158,6 +158,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
         } else if (
           (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
           (!data.html_content?.includes("sukses-pendampingan") ||
+            !data.html_content?.includes("calm-sanctuary-v2") ||
             data.html_content?.includes("Clinical") ||
             data.html_content?.includes("clinical") ||
             data.html_content?.includes("klinis") ||

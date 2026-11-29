@@ -203,6 +203,7 @@ function DynamicLandingPageRoute() {
     (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
     (!processedHtml ||
       !processedHtml.includes("sukses-pendampingan") ||
+      !processedHtml.includes("calm-sanctuary-v2") ||
       processedHtml.includes("Clinical") ||
       processedHtml.includes("clinical") ||
       processedHtml.includes("klinis") ||
