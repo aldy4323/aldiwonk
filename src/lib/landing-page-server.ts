@@ -156,6 +156,16 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           );
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
+          slug === "membership" &&
+          (!data.html_content?.includes("35.000") ||
+            !data.html_content?.includes("99.000") ||
+            !data.html_content?.includes("calm-membership-v1"))
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === "membership",
+          );
+          htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
+        } else if (
           (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
           (!data.html_content?.includes("sukses-pendampingan") ||
             !data.html_content?.includes("calm-sanctuary-v4") ||

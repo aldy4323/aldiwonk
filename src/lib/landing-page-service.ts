@@ -318,7 +318,9 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
           };
         } else if (
           sanitizedSlug === "membership" &&
-          (!data.html_content?.includes("35.000") || !data.html_content?.includes("99.000"))
+          (!data.html_content?.includes("35.000") ||
+            !data.html_content?.includes("99.000") ||
+            !data.html_content?.includes("calm-membership-v1"))
         ) {
           // Auto update Supabase row with the latest membership plans content
           supabase

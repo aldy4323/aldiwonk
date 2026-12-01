@@ -1,6 +1,7 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
+<!-- calm-membership-v1 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -11,7 +12,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Meta Pixel (Aktif di domain produksi apa pun kecuali localhost) -->
   <script>
@@ -40,52 +41,60 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     }
 
     :root {
-      --navy-950: #060a19;
-      --navy-900: #0a1128;
-      --navy-800: #0f1938;
-      --navy-card: #0e1836;
-      --navy-card-hover: #142147;
-      --navy-border: rgba(212, 175, 55, 0.22);
-      --navy-border-subtle: rgba(255, 255, 255, 0.08);
-      
-      --gold-500: #d4af37;
-      --gold-400: #e6c86e;
-      --gold-light: #f7e8b8;
-      --gold-glow: rgba(212, 175, 55, 0.22);
-      
-      --ivory: #faf8f2;
-      --ivory-muted: #cbcfdc;
-      --ivory-dim: #8e95b0;
-      
-      --rose: #f43f5e;
-      --emerald: #10b981;
-      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --bg-linen: #f7f5f0;
+      --bg-oat: #efeae1;
+      --bg-card: #ffffff;
+      --bg-card-soft: #faf9f6;
+
+      --border-soft: rgba(45, 68, 57, 0.11);
+      --border-sage: rgba(61, 107, 89, 0.25);
+
+      --sage-700: #2f5546;
+      --sage-600: #3d6b59;
+      --sage-500: #558471;
+      --sage-100: #e9f1ec;
+      --sage-50: #f3f8f5;
+
+      --sand-warm: #a8764e;
+      --sand-bg: #f6efe8;
+      --sand-border: rgba(168, 118, 78, 0.25);
+
+      --text-primary: #1f2d27;
+      --text-secondary: #4e5f57;
+      --text-muted: #74837c;
+
+      --shadow-soft: 0 12px 36px rgba(31, 45, 39, 0.06);
+      --shadow-card: 0 6px 24px rgba(31, 45, 39, 0.04);
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      background-color: var(--navy-950);
-      color: var(--ivory);
-      line-height: 1.6;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-linen);
+      color: var(--text-primary);
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-      background-image: 
-        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.04) 0%, transparent 50%),
-        radial-gradient(circle at 50% 80%, rgba(212, 175, 55, 0.04) 0%, transparent 60%);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(85, 132, 113, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 24%, rgba(181, 132, 93, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(85, 132, 113, 0.06) 0%, transparent 55%);
       padding-bottom: 60px;
     }
 
     .container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 0 20px;
     }
 
     /* TOP NAVBAR */
     .nav-bar {
-      border-bottom: 1px solid var(--navy-border-subtle);
-      background: rgba(6, 10, 25, 0.85);
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(247, 245, 240, 0.92);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -96,106 +105,101 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 0;
+      padding: 13px 0;
+      gap: 12px;
     }
 
     .nav-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       text-decoration: none;
-      color: #fff;
+      color: var(--text-primary);
     }
 
     .nav-logo {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 50%;
       object-fit: cover;
-      border: 1.5px solid var(--gold-500);
+      border: 1.5px solid var(--border-sage);
     }
 
     .nav-title {
-      font-family: "Cinzel", Georgia, serif;
+      font-family: "Lora", Georgia, serif;
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #fff;
+      color: var(--sage-700);
     }
 
     .nav-sub {
-      font-size: 11px;
-      color: var(--gold-light);
+      font-size: 11.5px;
+      color: var(--text-muted);
       display: block;
-      letter-spacing: 0.04em;
     }
 
     .nav-action {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--ivory-muted);
+      color: var(--sage-700);
       text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--navy-border-subtle);
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-sage);
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .nav-action:hover {
-      background: rgba(212, 175, 55, 0.12);
-      border-color: var(--gold-500);
-      color: var(--gold-light);
+      background: var(--sage-100);
     }
 
     /* HERO SECTION */
     .hero {
       text-align: center;
-      padding: 56px 0 36px;
+      padding: 36px 0 28px;
     }
 
     .kicker-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.1);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      padding: 6px 16px;
-      border-radius: 30px;
-      margin-bottom: 20px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sage-700);
+      background: var(--sage-100);
+      border: 1px solid var(--border-sage);
+      padding: 5px 15px;
+      border-radius: 999px;
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(26px, 4.5vw, 40px);
-      line-height: 1.28;
-      color: #fff;
-      margin-bottom: 16px;
-      max-width: 820px;
+      font-family: "Lora", Georgia, serif;
+      font-size: clamp(25px, 4.2vw, 36px);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      max-width: 760px;
       margin-left: auto;
       margin-right: auto;
     }
 
     h1 span {
-      background: linear-gradient(135deg, #fff4d6 0%, #d4af37 60%, #b89124 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: inline;
+      color: var(--sage-600);
+      font-style: italic;
     }
 
     .hero-lead {
-      font-size: 16px;
-      color: var(--ivory-muted);
-      max-width: 680px;
-      margin: 0 auto 28px;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 22px;
       line-height: 1.65;
     }
 
@@ -204,67 +208,73 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 10px;
       font-size: 12.5px;
-      color: var(--ivory-dim);
+      color: var(--text-secondary);
     }
 
     .trust-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      padding: 6px 13px;
+      border-radius: 999px;
     }
 
     .trust-item strong {
-      color: var(--ivory);
+      color: var(--text-primary);
       font-weight: 600;
     }
 
     .trust-icon {
-      color: #5cf095;
+      color: var(--sage-600);
+      font-weight: 700;
     }
 
     /* PRICING GRID */
     .pricing-section {
-      margin: 20px 0 60px;
+      margin: 18px 0 56px;
     }
 
     .pricing-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      gap: 22px;
       align-items: stretch;
     }
 
     /* CARD DESIGN */
     .plan-card {
-      background: var(--navy-card);
-      border: 1px solid var(--navy-border-subtle);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
       border-radius: 22px;
-      padding: 32px 26px 28px;
+      padding: 30px 24px 26px;
       display: flex;
       flex-direction: column;
       position: relative;
+      box-shadow: var(--shadow-card);
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
     .plan-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(212, 175, 55, 0.4);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      transform: translateY(-3px);
+      border-color: var(--border-sage);
+      box-shadow: var(--shadow-soft);
     }
 
     /* HIGHLIGHTED CARD (30 HARI - BEST VALUE) */
     .plan-card.featured {
-      background: linear-gradient(180deg, #131f47 0%, #0d1633 100%);
-      border: 2px solid var(--gold-500);
-      box-shadow: 0 20px 50px rgba(212, 175, 55, 0.16), 0 10px 30px rgba(0, 0, 0, 0.6);
-      transform: translateY(-6px);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8f5 100%);
+      border: 2px solid var(--sage-600);
+      box-shadow: 0 16px 40px rgba(61, 107, 89, 0.12);
+      transform: translateY(-4px);
     }
 
     .plan-card.featured:hover {
-      transform: translateY(-9px);
-      box-shadow: 0 24px 60px rgba(212, 175, 55, 0.25), 0 12px 36px rgba(0, 0, 0, 0.7);
+      transform: translateY(-7px);
+      box-shadow: 0 20px 46px rgba(61, 107, 89, 0.16);
     }
 
     .card-badge-wrap {
@@ -276,69 +286,66 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     }
 
     .badge-popular {
-      background: linear-gradient(135deg, #fff2d1 0%, #d4af37 100%);
-      color: #060a19;
+      background: var(--sage-600);
+      color: #ffffff;
       font-size: 11px;
-      font-weight: 800;
-      padding: 5px 14px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+      font-weight: 700;
+      padding: 5px 15px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 12px rgba(61, 107, 89, 0.25);
     }
 
     .badge-saver {
-      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-      color: #fff;
+      background: var(--sand-bg);
+      color: var(--sand-warm);
+      border: 1px solid var(--sand-border);
       font-size: 11px;
-      font-weight: 800;
-      padding: 5px 14px;
-      border-radius: 20px;
-      text-transform: uppercase;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
       letter-spacing: 0.04em;
-      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
     }
 
     .plan-header {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .plan-category {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--gold-400);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
+      color: var(--sage-600);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
     }
 
     .plan-title {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 21px;
-      font-weight: 700;
-      color: #fff;
+      font-family: "Lora", Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
       margin-bottom: 6px;
     }
 
     .plan-summary {
-      font-size: 13px;
-      color: var(--ivory-dim);
-      line-height: 1.5;
-      min-height: 40px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      min-height: 42px;
     }
 
     /* PRICE BOX */
     .price-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--navy-border-subtle);
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-soft);
       border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 22px;
+      padding: 15px 16px;
+      margin-bottom: 20px;
     }
 
     .plan-card.featured .price-box {
-      background: rgba(212, 175, 55, 0.08);
-      border-color: rgba(212, 175, 55, 0.3);
+      background: var(--sage-50);
+      border-color: var(--border-sage);
     }
 
     .price-main {
@@ -348,22 +355,22 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     }
 
     .price-currency {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--gold-light);
+      color: var(--sage-700);
     }
 
     .price-amount {
-      font-size: 34px;
+      font-size: 33px;
       font-weight: 800;
-      color: #fff;
+      color: var(--text-primary);
       line-height: 1;
       letter-spacing: -0.02em;
     }
 
     .price-period {
       font-size: 13px;
-      color: var(--ivory-dim);
+      color: var(--text-muted);
       font-weight: 500;
       margin-left: 4px;
     }
@@ -372,19 +379,19 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.08);
-      font-size: 11.5px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 12px;
     }
 
     .daily-tag {
-      color: #5cf095;
-      font-weight: 700;
+      color: var(--sage-700);
+      font-weight: 600;
     }
 
     .contrast-tag {
-      color: var(--gold-light);
+      color: var(--sand-warm);
       font-weight: 600;
     }
 
@@ -393,37 +400,37 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 28px;
+      gap: 11px;
+      margin-bottom: 24px;
       flex-grow: 1;
     }
 
     .feature-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 9px;
       font-size: 13px;
-      color: var(--ivory-muted);
-      line-height: 1.48;
+      color: var(--text-secondary);
+      line-height: 1.5;
     }
 
     .check-icon {
-      color: #5cf095;
-      font-weight: 800;
+      color: var(--sage-600);
+      font-weight: 700;
       font-size: 14px;
       flex-shrink: 0;
       margin-top: 1px;
     }
 
     .feature-item strong {
-      color: #fff;
+      color: var(--text-primary);
     }
 
     .feature-highlight {
-      background: rgba(212, 175, 55, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      border-radius: 8px;
-      padding: 6px 8px;
+      background: var(--sage-50);
+      border: 1px solid var(--border-sage);
+      border-radius: 10px;
+      padding: 7px 10px;
       margin: -2px -4px;
     }
 
@@ -434,68 +441,68 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
       text-align: center;
       text-decoration: none;
       padding: 14px 20px;
-      border-radius: 30px;
+      border-radius: 12px;
       font-size: 14.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      font-weight: 600;
       transition: all 0.2s ease;
       cursor: pointer;
     }
 
     .btn-plan.secondary {
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      border: 1.5px solid var(--navy-border);
+      background: var(--sage-50);
+      color: var(--sage-700);
+      border: 1.5px solid var(--border-sage);
     }
 
     .btn-plan.secondary:hover {
-      background: rgba(212, 175, 55, 0.15);
-      border-color: var(--gold-500);
-      color: var(--gold-light);
-      transform: translateY(-2px);
+      background: var(--sage-100);
+      border-color: var(--sage-600);
+      transform: translateY(-1px);
     }
 
     .btn-plan.primary {
-      background: linear-gradient(135deg, #f7e8b8 0%, #d4af37 100%);
-      color: #060a19;
+      background: var(--sage-600);
+      color: #ffffff;
       border: none;
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+      box-shadow: 0 6px 18px rgba(61, 107, 89, 0.24);
     }
 
     .btn-plan.primary:hover {
-      background: linear-gradient(135deg, #fff2cb 0%, #deb844 100%);
-      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.5);
-      transform: translateY(-2px);
+      background: var(--sage-700);
+      box-shadow: 0 8px 22px rgba(47, 85, 70, 0.3);
+      transform: translateY(-1px);
     }
 
     .plan-guarantee-note {
-      font-size: 11px;
-      color: var(--ivory-dim);
+      font-size: 11.5px;
+      color: var(--text-muted);
       text-align: center;
-      margin-top: 12px;
+      margin-top: 11px;
     }
 
     /* COMPARISON TABLE */
     .comparison-section {
-      background: var(--navy-card);
-      border: 1px solid var(--navy-border-subtle);
-      border-radius: 20px;
-      padding: 36px 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 34px 28px;
       margin-bottom: 50px;
+      box-shadow: var(--shadow-card);
     }
 
     .section-title {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 22px;
-      color: #fff;
+      font-family: "Lora", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
       text-align: center;
       margin-bottom: 8px;
     }
 
     .section-desc {
       text-align: center;
-      font-size: 13.5px;
-      color: var(--ivory-dim);
+      font-size: 14px;
+      color: var(--text-secondary);
       margin-bottom: 26px;
     }
 
@@ -507,17 +514,17 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
     .comparison-table th,
     .comparison-table td {
-      padding: 14px 16px;
+      padding: 13px 14px;
       text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .comparison-table th {
       font-weight: 700;
-      color: var(--gold-light);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      background: var(--bg-card-soft);
     }
 
     .comparison-table th.center,
@@ -526,107 +533,113 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     }
 
     .comparison-table td:first-child {
-      color: var(--ivory);
+      color: var(--text-primary);
       font-weight: 500;
     }
 
+    .comparison-table td {
+      color: var(--text-secondary);
+    }
+
     .comparison-table tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--sage-50);
     }
 
     .table-badge-yes {
-      color: #5cf095;
-      font-weight: bold;
-      font-size: 16px;
+      color: var(--sage-600);
+      font-weight: 700;
+      font-size: 15px;
     }
 
     .table-badge-no {
-      color: rgba(255, 255, 255, 0.2);
-      font-weight: bold;
+      color: #c2cbc6;
+      font-weight: 600;
     }
 
     /* FAQ ACCORDION */
     .faq-section {
-      max-width: 820px;
+      max-width: 780px;
       margin: 0 auto 50px;
     }
 
     .faq-card {
-      background: var(--navy-card);
-      border: 1px solid var(--navy-border-subtle);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
       border-radius: 14px;
-      padding: 20px 22px;
-      margin-bottom: 14px;
+      padding: 18px 22px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(31, 45, 39, 0.025);
     }
 
     .faq-q {
       font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
     }
 
     .faq-a {
       font-size: 13.5px;
-      color: var(--ivory-muted);
+      color: var(--text-secondary);
       line-height: 1.6;
     }
 
     /* DIRECT CONTACT HELP BOX */
     .help-box {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(15, 25, 56, 0.8) 100%);
-      border: 1px solid var(--navy-border);
-      border-radius: 20px;
-      padding: 30px;
+      background: var(--bg-oat);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 32px 26px;
       text-align: center;
-      max-width: 720px;
+      max-width: 700px;
       margin: 0 auto;
     }
 
     .help-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
+      font-family: "Lora", Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
       margin-bottom: 8px;
     }
 
     .help-desc {
-      font-size: 13.5px;
-      color: var(--ivory-muted);
+      font-size: 14px;
+      color: var(--text-secondary);
       margin-bottom: 20px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .btn-wa {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #25d366;
-      color: #060a19;
-      font-weight: 700;
+      background: var(--sage-600);
+      color: #ffffff;
+      font-weight: 600;
       font-size: 14px;
-      padding: 12px 24px;
-      border-radius: 30px;
+      padding: 13px 24px;
+      border-radius: 12px;
       text-decoration: none;
       transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(61, 107, 89, 0.2);
     }
 
     .btn-wa:hover {
-      background: #20ba5a;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35);
+      background: var(--sage-700);
+      transform: translateY(-1px);
     }
 
     /* FOOTER */
     footer {
       text-align: center;
-      font-size: 12px;
-      color: var(--ivory-dim);
-      padding-top: 40px;
-      border-top: 1px solid var(--navy-border-subtle);
-      margin-top: 60px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding-top: 34px;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 56px;
     }
 
     footer p {
@@ -635,9 +648,12 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
     /* RESPONSIVE */
     @media (max-width: 900px) {
+      .hero {
+        padding: 24px 0 20px;
+      }
       .pricing-grid {
         grid-template-columns: 1fr;
-        max-width: 480px;
+        max-width: 460px;
         margin-left: auto;
         margin-right: auto;
       }
@@ -645,14 +661,17 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         transform: none;
       }
       .plan-card.featured:hover {
-        transform: translateY(-4px);
+        transform: translateY(-3px);
       }
       .comparison-section {
         overflow-x: auto;
         padding: 24px 16px;
       }
       .comparison-table {
-        min-width: 580px;
+        min-width: 560px;
+      }
+      .nav-sub {
+        display: none;
       }
     }
   </style>
@@ -667,11 +686,11 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <img src="/logo.png" alt="Aldi Wonk Aksan" class="nav-logo">
           <div>
             <div class="nav-title">Aldi Wonk Aksan</div>
-            <span class="nav-sub">Trauma Recovery Specialist</span>
+            <span class="nav-sub">Emotional Recovery Coach</span>
           </div>
         </a>
         <a href="/belajar" class="nav-action">
-          <span>Masuk Ruang Belajar LMS →</span>
+          <span>Ruang Belajar LMS →</span>
         </a>
       </div>
     </div>
@@ -682,28 +701,27 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     <!-- HERO HEADER -->
     <section class="hero">
       <div class="kicker-badge">
-        <span>✨</span>
-        <span>Rencana Layanan & Perpanjangan Pendampingan</span>
+        <span>🌿 Perpanjangan Pendampingan</span>
       </div>
       <h1>
-        Lanjutkan Perjalanan Menuju <span>Ketenangan Batin yang Seutuhnya</span>
+        Jangan Biarkan Hati Kembali Kalut. <span>Lanjutkan Pendampingan Bunda.</span>
       </h1>
       <p class="hero-lead">
-        Pilih rencana durasi pendampingan yang tepat untuk mengunci kestabilan emosi Anda. Masa aktif akan langsung ditambahkan secara akumulatif ke akun Anda.
+        Pilih durasi yang paling nyaman. Sisa hari aktif sebelumnya otomatis terakumulasi tanpa hangus.
       </p>
 
       <div class="trust-ribbon">
         <div class="trust-item">
           <span class="trust-icon">✓</span>
-          <span>Perpanjangan <strong>Akumulatif</strong> (Sisa hari tidak hangus)</span>
+          <span>Sisa hari <strong>tidak hangus</strong></span>
         </div>
         <div class="trust-item">
           <span class="trust-icon">✓</span>
-          <span>Akses <strong>Instan 24 Jam</strong> ke WhatsApp</span>
+          <span>Aktif <strong>24 jam</strong> di WhatsApp</span>
         </div>
         <div class="trust-item">
           <span class="trust-icon">✓</span>
-          <span>Privasi <strong>100% Aman & Netral</strong> di Mutasi</span>
+          <span>Nama <strong>netral</strong> di mutasi bank</span>
         </div>
       </div>
     </section>
@@ -715,9 +733,9 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         <!-- PLAN 1: 7 HARI -->
         <div class="plan-card">
           <div class="plan-header">
-            <div class="plan-category">Fase Darurat & Penstabilan</div>
+            <div class="plan-category">Penstabilan Awal</div>
             <h2 class="plan-title">Paket 7 Hari</h2>
-            <p class="plan-summary">Pertolongan intensif untuk meredakan sesak di dada dan menghentikan overthinking.</p>
+            <p class="plan-summary">Redakan sesak di dada dan hentikan overthinking selama seminggu penuh.</p>
           </div>
 
           <div class="price-box">
@@ -727,31 +745,31 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
               <span class="price-period">/ 7 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 5.000 per hari</span>
-              <span style="color: var(--ivory-dim);">1x bayar</span>
+              <span class="daily-tag">Sekitar Rp 5.000/hari</span>
+              <span style="color: var(--text-muted);">1x bayar</span>
             </div>
           </div>
 
           <ul class="feature-list">
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Asisten AI aktif 24 jam di WhatsApp</strong> selama 7 Hari Penuh</span>
+              <span><strong>Teman Siaga AI 24 jam di WhatsApp</strong> (7 hari penuh)</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Akses Video <strong>"Teknik 30 Menit Melepaskan Luka Batin"</strong></span>
+              <span>Video <strong>"Teknik 30 Menit Melepaskan Luka Batin"</strong></span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Audio Pemrograman Pikiran <strong>"Penenang Jam 2 Pagi"</strong></span>
+              <span>Audio <strong>"Penenang Jam 2 Pagi"</strong></span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Pendampingan Mengurai Akar Luka Batin Tahap 1</span>
+              <span>Panduan mengurai akar luka batin tahap 1</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Akses privat tanpa batasan jam curhat</span>
+              <span>Curhat privat tanpa batasan jam</span>
             </li>
           </ul>
 
@@ -764,13 +782,13 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         <!-- PLAN 2: 14 HARI -->
         <div class="plan-card">
           <div class="card-badge-wrap">
-            <span class="badge-saver">FAVORIT</span>
+            <span class="badge-saver">Terfavorit</span>
           </div>
 
           <div class="plan-header">
-            <div class="plan-category">Fase Penguatan Mental</div>
+            <div class="plan-category">Penguatan Batin</div>
             <h2 class="plan-title">Paket 14 Hari</h2>
-            <p class="plan-summary">Dua minggu pendampingan untuk mengunci ketenangan agar emosi tidak mudah drop kembali.</p>
+            <p class="plan-summary">Dua minggu menjaga ketenangan agar emosi tidak mudah goyah lagi.</p>
           </div>
 
           <div class="price-box">
@@ -780,7 +798,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
               <span class="price-period">/ 14 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 4.200 per hari</span>
+              <span class="daily-tag">Sekitar Rp 4.200/hari</span>
               <span class="contrast-tag">Cuma +Rp 24rb dari 7 Hari</span>
             </div>
           </div>
@@ -788,42 +806,42 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <ul class="feature-list">
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Semua fasilitas di Paket 7 Hari</strong></span>
+              <span><strong>Semua fasilitas Paket 7 Hari</strong></span>
             </li>
             <li class="feature-item feature-highlight">
               <span class="check-icon">✓</span>
-              <span><strong>Asisten AI aktif 24 jam di WhatsApp (14 Hari Penuh)</strong></span>
+              <span><strong>Teman Siaga AI 24 jam di WhatsApp (14 hari penuh)</strong></span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Pendampingan Mengurai Siklus Trauma Mendalam</span>
+              <span>Mengurai siklus luka &amp; overthinking mendalam</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Panduan Menetapkan Batasan Diri yang Tegas</span>
+              <span>Panduan menetapkan batas emosional yang sehat</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Durasi 2x lipat lebih tenang tanpa khawatir masa aktif habis</span>
+              <span>Durasi 2x lipat lebih tenang tanpa putus di tengah jalan</span>
             </li>
           </ul>
 
           <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 14 Hari →
           </a>
-          <div class="plan-guarantee-note">✨ Opsi ideal untuk konsistensi pemulihan</div>
+          <div class="plan-guarantee-note">🌿 Ideal untuk menjaga konsistensi tenang</div>
         </div>
 
         <!-- PLAN 3: 30 HARI (FEATURED - BEST VALUE) -->
         <div class="plan-card featured">
           <div class="card-badge-wrap">
-            <span class="badge-popular">BEST VALUE</span>
+            <span class="badge-popular">Paling Hemat</span>
           </div>
 
           <div class="plan-header">
-            <div class="plan-category">Pendampingan Lebih Panjang</div>
+            <div class="plan-category">Pendampingan Penuh</div>
             <h2 class="plan-title">Paket 30 Hari</h2>
-            <p class="plan-summary">Satu bulan penuh didampingi intensif untuk mencabut luka trauma hingga ke akarnya.</p>
+            <p class="plan-summary">Satu bulan penuh didampingi agar hati pulih lebih dalam dan stabil.</p>
           </div>
 
           <div class="price-box">
@@ -833,42 +851,42 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
               <span class="price-period">/ 30 Hari</span>
             </div>
             <div class="price-rate-strip">
-              <span class="daily-tag">⚡ Sekitar Rp 3.300 per hari</span>
-              <span class="contrast-tag">Selisih Cuma Rp 40rb dari 14 Hari</span>
+              <span class="daily-tag">Sekitar Rp 3.300/hari</span>
+              <span class="contrast-tag">Selisih Rp 40rb dari 14 Hari</span>
             </div>
           </div>
 
           <ul class="feature-list">
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Semua fasilitas di Paket 14 Hari</strong></span>
+              <span><strong>Semua fasilitas Paket 14 Hari</strong></span>
             </li>
             <li class="feature-item feature-highlight">
               <span class="check-icon">✓</span>
-              <span><strong>Asisten AI aktif 24 jam di WhatsApp (30 Hari / 1 Bulan)</strong></span>
+              <span><strong>Teman Siaga AI 24 jam di WhatsApp (1 bulan penuh)</strong></span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Pendampingan Mengurai Akar Luka Batin Lebih Panjang</span>
+              <span>Penguraian akar luka batin lebih menyeluruh</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Jalur Pesan Prioritas</strong> untuk respon asisten AI dan pengecekan tim pendamping</span>
+              <span><strong>Jalur Pesan Prioritas</strong> untuk respon asisten &amp; tim pendamping</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Bonus: <strong>Buku Saku Sikap & Panduan Kejujuran Pasangan</strong></span>
+              <span>Bonus: <strong>Buku Saku Sikap &amp; Kejujuran Pasangan</strong></span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Paling hemat untuk pendampingan lebih panjang</span>
+              <span>Biaya harian paling ringan</span>
             </li>
           </ul>
 
           <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" target="_blank" rel="noopener noreferrer">
-            Pilih Paket 30 Hari (Best Value) →
+            Pilih Paket 30 Hari →
           </a>
-          <div class="plan-guarantee-note">🛡️ Investasi terbaik untuk pendampingan lebih panjang</div>
+          <div class="plan-guarantee-note">🛡️ Pilihan paling nyaman untuk jangka panjang</div>
         </div>
 
       </div>
@@ -876,42 +894,42 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
     <!-- DETAILED COMPARISON TABLE -->
     <section class="comparison-section">
-      <h3 class="section-title">Perbandingan Fitur Layanan</h3>
-      <p class="section-desc">Pahami perbedaan setiap rencana layanan untuk menentukan durasi yang paling tepat bagi Anda.</p>
+      <h3 class="section-title">Perbandingan Paket</h3>
+      <p class="section-desc">Lihat perbedaan singkat tiap durasi agar Bunda mudah memilih.</p>
 
       <table class="comparison-table">
         <thead>
           <tr>
             <th>Fasilitas Layanan</th>
-            <th class="center">Paket 7 Hari</th>
-            <th class="center">Paket 14 Hari</th>
-            <th class="center" style="color: var(--gold-400);">Paket 30 Hari</th>
+            <th class="center">7 Hari</th>
+            <th class="center">14 Hari</th>
+            <th class="center" style="color: var(--sage-700);">30 Hari</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Durasi Asisten AI Aktif 24 Jam di WhatsApp</td>
+            <td>Teman Siaga AI 24 Jam di WhatsApp</td>
             <td class="center">7 Hari</td>
             <td class="center">14 Hari</td>
-            <td class="center"><strong>30 Hari (1 Bulan)</strong></td>
+            <td class="center"><strong>30 Hari</strong></td>
           </tr>
           <tr>
-            <td>Akses LMS Video Teknik 30 Menit Melepas Luka Batin</td>
-            <td class="center"><span class="table-badge-yes">✓</span></td>
-            <td class="center"><span class="table-badge-yes">✓</span></td>
-            <td class="center"><span class="table-badge-yes">✓</span></td>
-          </tr>
-          <tr>
-            <td>Audio Pemrograman Pikiran Penenang Tidur Jam 2 Pagi</td>
+            <td>Video Teknik 30 Menit Melepas Luka Batin</td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Penguraian Akar Luka Batin Terpandu di Chat</td>
+            <td>Audio Penenang Tidur Jam 2 Pagi</td>
+            <td class="center"><span class="table-badge-yes">✓</span></td>
+            <td class="center"><span class="table-badge-yes">✓</span></td>
+            <td class="center"><span class="table-badge-yes">✓</span></td>
+          </tr>
+          <tr>
+            <td>Penguraian Akar Luka Terpandu</td>
             <td class="center">Tahap 1</td>
             <td class="center">Mendalam</td>
-            <td class="center"><strong>Lebih Panjang & Menyeluruh</strong></td>
+            <td class="center"><strong>Menyeluruh</strong></td>
           </tr>
           <tr>
             <td>Buku Saku Sikap Menghadapi Pasangan</td>
@@ -920,39 +938,39 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Panduan Membaca Kejujuran Sikap Suami</td>
+            <td>Panduan Membaca Kejujuran Pasangan</td>
             <td class="center"><span class="table-badge-no">—</span></td>
             <td class="center"><span class="table-badge-no">—</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Prioritas Respon Japri Nomor Khusus</td>
+            <td>Prioritas Respon</td>
             <td class="center">Standar</td>
             <td class="center">Cepat</td>
-            <td class="center"><strong style="color: var(--gold-400);">Prioritas Utama</strong></td>
+            <td class="center"><strong style="color: var(--sage-700);">Prioritas Utama</strong></td>
           </tr>
           <tr>
-            <td>Investasi</td>
+            <td>Biaya</td>
             <td class="center">Rp 35.000</td>
             <td class="center">Rp 59.000</td>
-            <td class="center"><strong style="color: #fff; font-size: 15px;">Rp 99.000</strong></td>
+            <td class="center"><strong style="color: var(--text-primary); font-size: 15px;">Rp 99.000</strong></td>
           </tr>
           <tr>
-            <td>Biaya Harian Setara</td>
-            <td class="center">Sekitar Rp 5.000/hari</td>
-            <td class="center">Sekitar Rp 4.200/hari</td>
-            <td class="center"><strong style="color: #5cf095;">Sekitar Rp 3.300/hari</strong></td>
+            <td>Setara Harian</td>
+            <td class="center">Rp 5.000/hari</td>
+            <td class="center">Rp 4.200/hari</td>
+            <td class="center"><strong style="color: var(--sage-700);">Rp 3.300/hari</strong></td>
           </tr>
           <tr>
             <td></td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" style="padding: 8px 14px; font-size: 12px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
             </td>
           </tr>
         </tbody>
@@ -961,45 +979,45 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
     <!-- FAQ KHUSUS PERPANJANGAN -->
     <section class="faq-section">
-      <h3 class="section-title">Pertanyaan Seputar Perpanjangan</h3>
-      <p class="section-desc">Informasi penting mengenai sistem perpanjangan dan aktivasi paket.</p>
+      <h3 class="section-title">Yang Sering Ditanyakan</h3>
+      <p class="section-desc">Hal penting seputar perpanjangan dan privasi akun Bunda.</p>
 
       <div class="faq-card">
-        <div class="faq-q"><span>❓</span> Jika saya perpanjang sekarang sementara masa aktif masih tersisa, apakah sisa hari saya hangus?</div>
-        <div class="faq-a">Tidak. Sistem kami menghitung masa aktif secara akumulatif. Durasi paket baru akan otomatis ditambahkan ke tanggal kedaluwarsa Anda saat ini. Tidak ada satu hari pun yang terbuang.</div>
+        <div class="faq-q">Apakah sisa hari aktif sebelumnya hangus jika perpanjang sekarang?</div>
+        <div class="faq-a">Tidak. Masa aktif baru langsung ditambahkan ke sisa hari yang ada (akumulatif), jadi tidak ada hari yang terbuang.</div>
       </div>
 
       <div class="faq-card">
-        <div class="faq-q"><span>❓</span> Apakah riwayat chat dan nomor WhatsApp saya sebelumnya tetap tersimpan?</div>
-        <div class="faq-a">Ya. Selama Anda memasukkan nomor WhatsApp yang sama pada saat pembayaran di Mayar, riwayat dan akses bot konsultasi Anda akan langsung tersambung kembali secara otomatis.</div>
+        <div class="faq-q">Apakah riwayat chat WhatsApp saya tetap tersimpan?</div>
+        <div class="faq-a">Ya. Cukup gunakan nomor WhatsApp yang sama saat pembayaran, riwayat dan akses pendampingan langsung tersambung otomatis.</div>
       </div>
 
       <div class="faq-card">
-        <div class="faq-q"><span>❓</span> Kapan masa perpanjangan mulai aktif setelah saya membayar?</div>
-        <div class="faq-a">Detik itu juga. Webhook Mayar kami terhubung secara real-time ke sistem, sehingga akun Anda langsung aktif seketika setelah pembayaran terverifikasi tanpa perlu konfirmasi manual.</div>
+        <div class="faq-q">Kapan paket aktif setelah pembayaran?</div>
+        <div class="faq-a">Langsung aktif seketika setelah pembayaran terverifikasi, tanpa perlu konfirmasi manual.</div>
       </div>
 
       <div class="faq-card">
-        <div class="faq-q"><span>❓</span> Apakah transaksi ini akan muncul dengan nama netral di mutasi rekening bank?</div>
-        <div class="faq-a">Ya, 100% privat dan aman. Mutasi rekening atau e-wallet hanya menampilkan nama gerbang pembayaran Mayar resmi secara netral tanpa menyebutkan nama masalah pribadi atau luka perselingkuhan.</div>
+        <div class="faq-q">Apakah mutasi rekening/e-wallet aman dan netral?</div>
+        <div class="faq-a">Ya, 100% netral. Mutasi hanya menampilkan nama gerbang pembayaran Mayar tanpa menyebut masalah pribadi Bunda.</div>
       </div>
     </section>
 
     <!-- DIRECT CONTACT HELP -->
     <section class="help-box">
-      <h3 class="help-title">Masih Ragu Menentukan Paket yang Tepat?</h3>
-      <p class="help-desc">Jika Anda membutuhkan rekomendasi khusus mengenai durasi yang paling tepat untuk kondisi Anda saat ini, silakan konsultasikan langsung dengan Coach Aldi via WhatsApp.</p>
+      <h3 class="help-title">Masih Bingung Pilih Durasi yang Pas?</h3>
+      <p class="help-desc">Ceritakan sedikit kondisi Bunda sekarang, biar kami bantu pilihkan durasi yang paling nyaman.</p>
       <a href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20ingin%20tanya%20mengenai%20pilihan%20paket%20perpanjangan%20pendampingan." class="btn-wa" target="_blank" rel="noopener noreferrer">
         <span>💬</span>
-        <span>Konsultasi Singkat via WhatsApp</span>
+        <span>Tanya Singkat via WhatsApp</span>
       </a>
     </section>
 
     <!-- FOOTER -->
     <footer>
-      <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset & Emotional Recovery Coach</p>
-      <p>Pusat Pendampingan Batin & Pemulihan Hati Khusus Wanita</p>
-      <p style="margin-top: 10px; opacity: 0.6;">© 2026 Aldi Wonk Aksan. Seluruh hak cipta dilindungi undang-undang.</p>
+      <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset &amp; Emotional Recovery Coach</p>
+      <p>Ruang Pendampingan Batin &amp; Pemulihan Hati</p>
+      <p style="margin-top: 10px; opacity: 0.7;">© 2026 Aldi Wonk Aksan. Seluruh hak cipta dilindungi.</p>
     </footer>
 
   </main>
