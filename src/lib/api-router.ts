@@ -339,7 +339,13 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               : "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
             : entitlementType === "lms_only"
               ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
-              : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
+              : entitlementType === "trial_companion"
+                ? "Masa aktif Trial Pendampingan Batin 3 Hari telah berakhir (expired)."
+                : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
+          closing_message:
+            entitlementType === "trial_companion" && status === "expired"
+              ? `Terima kasih sudah membersamai perjalanan pemulihan selama 3 hari ini, Bunda ${customer.name || ""}. Masa Trial Pendampingan Batin 3 Hari telah berakhir.\n\nJika Bunda ingin melanjutkan pendampingan 24 jam dan akses penuh ruang belajar, Bunda dapat memperpanjang di https://aldiwonkaksan.com/membership.`
+              : null,
           is_blocked: customer.is_blocked,
           blocked_reason: customer.blocked_reason || null,
           membership_start_at_wib: formatInWIB(customer.membership_start_at),
@@ -424,6 +430,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           action: l.action,
           wa_status: l.wa_status,
           customer_name: customer?.name || null,
+          entitlement_type: customer ? resolveEntitlementType(customer) : null,
           package_days: customer?.package_days || 7,
           package_info: customer?.notes || `Paket ${customer?.package_days || 7} hari`,
           group_invite_url:
@@ -845,15 +852,17 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         }
       }
 
-      // 1b. Automatically create 3-day trial membership with 'trial_companion' entitlement
-      if (sourceSlug.includes("pendampingan-3hari") || sourceSlug.includes("trial-3hari")) {
+      // 1b. Automatically create 3-day trial membership with 'trial_companion' entitlement + Hermes sync queue
+      if (
+        (sourceSlug.includes("pendampingan-3hari") || sourceSlug.includes("trial-3hari")) &&
+        phone &&
+        phone !== "-"
+      ) {
         try {
-          await createManualMembership({
+          await registerTrialMember({
             name,
             phone_number: phone,
-            package_days: 3,
-            entitlement_type: "trial_companion",
-            notes: `[Entitlement: trial_companion] Pendaftaran Otomatis Landing Page Trial 3 Hari (${sourceTitle})`,
+            issue: `Pendaftaran Otomatis Landing Page Trial 3 Hari (${sourceTitle})`,
           });
         } catch (memErr: any) {
           console.warn("[Optin Trial Membership creation notice]:", memErr?.message);

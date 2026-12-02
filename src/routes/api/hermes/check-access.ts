@@ -141,7 +141,13 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
           : "Akses bot konsultasi premium diizinkan (Paket Special Bonus)."
         : entitlementType === "lms_only"
           ? "Akses bot konsultasi ditolak. Pelanggan terdaftar paket Program Pemulihan Mandiri (LMS Only tanpa pendampingan chat)."
-          : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
+          : entitlementType === "trial_companion"
+            ? "Masa aktif Trial Pendampingan Batin 3 Hari telah berakhir (expired)."
+            : "Akses bot konsultasi ditolak (Membership tidak aktif atau kedaluwarsa).",
+      closing_message:
+        entitlementType === "trial_companion" && status === "expired"
+          ? `Terima kasih sudah membersamai perjalanan pemulihan selama 3 hari ini, Bunda ${customer.name || ""}. Masa Trial Pendampingan Batin 3 Hari telah berakhir.\n\nJika Bunda ingin melanjutkan pendampingan 24 jam dan akses penuh ruang belajar, Bunda dapat memperpanjang di https://aldiwonkaksan.com/membership.`
+          : null,
       is_blocked: customer.is_blocked,
       blocked_reason: customer.blocked_reason || null,
       membership_start_at_wib: formatInWIB(customer.membership_start_at),

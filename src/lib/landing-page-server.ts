@@ -128,6 +128,25 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
     });
   }
 
+  const isSuksesPendampingan =
+    slug === "sukses-pendampingan" ||
+    slug === "sukses-pendamping" ||
+    slug === "pendampingan-3hari-sukses";
+
+  // Auto-activate trial membership server-side on visit if phone query parameter is present (even on cache hit)
+  if (isSuksesPendampingan) {
+    const regPhone = url.searchParams.get("phone");
+    const regName = url.searchParams.get("name") || "Bunda";
+    const regIssue = url.searchParams.get("issue") || undefined;
+    if (regPhone) {
+      await registerTrialMember({
+        name: regName,
+        phone_number: regPhone,
+        issue: regIssue,
+      }).catch((e) => console.warn("[LandingPageServer] registerTrialMember error:", e));
+    }
+  }
+
   const now = Date.now();
   const cached = memoryCache.get(slug);
   if (cached && now - cached.timestamp < CACHE_TTL_MS) {
@@ -202,25 +221,6 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   }
 
   // Replace dynamic WhatsApp numbers if active number is configured
-  const isSuksesPendampingan =
-    slug === "sukses-pendampingan" ||
-    slug === "sukses-pendamping" ||
-    slug === "pendampingan-3hari-sukses";
-
-  // Auto-activate trial membership server-side on visit if phone query parameter is present
-  if (isSuksesPendampingan) {
-    const regPhone = url.searchParams.get("phone");
-    const regName = url.searchParams.get("name") || "Bunda";
-    const regIssue = url.searchParams.get("issue") || undefined;
-    if (regPhone) {
-      registerTrialMember({
-        name: regName,
-        phone_number: regPhone,
-        issue: regIssue,
-      }).catch((e) => console.warn("[LandingPageServer] registerTrialMember error:", e));
-    }
-  }
-
   const rawActiveWa = await getLatestWhatsappNumberAsync();
   const activeWaNumber = isSuksesPendampingan ? "6285338351744" : rawActiveWa;
   const activeWaDisplay = formatPhoneForDisplay(activeWaNumber);

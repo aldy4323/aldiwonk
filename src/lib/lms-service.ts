@@ -383,7 +383,7 @@ export async function getMemberDetails(rawPhone: string): Promise<MemberInfo | n
 
       const { data: membership, error: memberErr } = await supabase
         .from("memberships")
-        .select("name, phone_number, status, membership_end_at, package_days, is_blocked, notes")
+        .select("name, phone_number, status, membership_end_at, package_days, is_blocked, entitlement_type, notes")
         .in("phone_number", phoneVariants)
         .order("membership_end_at", { ascending: false })
         .limit(1)

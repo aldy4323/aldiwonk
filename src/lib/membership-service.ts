@@ -704,11 +704,8 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
               created_at: startAt,
               updated_at: startAt,
             };
-            dbMemberships.unshift(trialRecord);
-            existingPhones.add(cleanNorm);
-
-            // Persist to memberships table asynchronously if Supabase is available
-            supabase
+            // Persist to memberships table synchronously so serverless/Workers never drop it
+            const { data: insertedTrial } = await supabase
               .from("memberships")
               .insert({
                 customer_id: trialCustId,
@@ -724,7 +721,14 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
                 notes: trialRecord.notes,
                 is_test_data: false,
               })
-              .catch(() => {});
+              .select("id")
+              .single();
+
+            if (insertedTrial?.id) {
+              trialRecord.id = insertedTrial.id;
+            }
+            dbMemberships.unshift(trialRecord);
+            existingPhones.add(cleanNorm);
           }
         }
       }
@@ -761,11 +765,8 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
               created_at: startAt,
               updated_at: startAt,
             };
-            dbMemberships.unshift(trialRecord);
-            existingPhones.add(cleanNorm);
-
-            // Persist to memberships table asynchronously if Supabase is available
-            supabase
+            // Persist to memberships table synchronously so serverless/Workers never drop it
+            const { data: insertedTrial } = await supabase
               .from("memberships")
               .insert({
                 customer_id: trialCustId,
@@ -781,7 +782,14 @@ export async function fetchMemberships(): Promise<MembershipRecord[]> {
                 notes: trialRecord.notes,
                 is_test_data: false,
               })
-              .catch(() => {});
+              .select("id")
+              .single();
+
+            if (insertedTrial?.id) {
+              trialRecord.id = insertedTrial.id;
+            }
+            dbMemberships.unshift(trialRecord);
+            existingPhones.add(cleanNorm);
           }
         }
       }
@@ -1377,12 +1385,36 @@ export async function registerTrialMember(payload: {
     console.warn("[registerTrialMember] saveDiagnosticSubmission notice:", diagErr);
   }
 
-  const allMemberships = await fetchMemberships();
-  const existing = allMemberships.find(
-    (m) =>
-      m.phone_number === normalizedPhone ||
-      (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone)),
-  );
+  // Query real memberships table directly first so synthetic auto-heal records never mask missing DB rows
+  let existing: MembershipRecord | undefined;
+  if (supabase) {
+    const phoneVariants = [
+      normalizedPhone,
+      normalizedPhone.startsWith("62") ? "0" + normalizedPhone.slice(2) : normalizedPhone,
+      "+" + normalizedPhone,
+    ];
+    const { data: directRows } = await supabase
+      .from("memberships")
+      .select("*")
+      .in("phone_number", phoneVariants)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (directRows && directRows.length > 0) {
+      existing = directRows[0] as MembershipRecord;
+    }
+  }
+
+  if (!existing) {
+    const allMemberships = await fetchMemberships();
+    existing = allMemberships.find(
+      (m) =>
+        !m.id.startsWith("mem-trial-") &&
+        !m.id.startsWith("mem-lead-") &&
+        (m.phone_number === normalizedPhone ||
+          (Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone))),
+    );
+  }
 
   let finalCustomer: MembershipRecord;
 
@@ -1394,6 +1426,7 @@ export async function registerTrialMember(payload: {
 
     const updatePayload: any = {
       name: effectiveName !== "Bunda" ? effectiveName : existing.name || effectiveName,
+      phone_number: normalizedPhone,
       status: "active",
       is_blocked: false,
       package_days: 3,
@@ -1420,13 +1453,19 @@ export async function registerTrialMember(payload: {
       // Handle entitlement_type column/constraint issue
       if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || error.message?.includes("entitlement_type"))) {
         delete updatePayload.entitlement_type;
-        await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
+        const retryEnt = await supabase.from("memberships").update(updatePayload).eq("id", existing.id);
+        error = retryEnt.error;
+      }
+
+      if (error) {
+        console.error("[registerTrialMember] Supabase update error:", error);
       }
     }
 
     finalCustomer = {
       ...existing,
       name: updatePayload.name,
+      phone_number: normalizedPhone,
       status: "active",
       is_blocked: false,
       package_days: 3,
@@ -1496,10 +1535,53 @@ export async function registerTrialMember(payload: {
 
       if (!error && data) {
         newRecord.id = data.id;
+      } else if (error) {
+        console.error("[registerTrialMember] Supabase insert error:", error);
       }
     }
 
     finalCustomer = newRecord;
+  }
+
+  // Queue into /api/hermes/sync as action=grant_access (pending) idempotently
+  try {
+    let hasPendingGrant = false;
+    if (supabase) {
+      const { data: existingLogs } = await supabase
+        .from("hermes_sync_logs")
+        .select("id")
+        .eq("phone_number", normalizedPhone)
+        .eq("action", "grant_access")
+        .eq("wa_status", "pending")
+        .limit(1);
+      if (existingLogs && existingLogs.length > 0) {
+        hasPendingGrant = true;
+      }
+    } else {
+      const localLogs = getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
+      hasPendingGrant = localLogs.some(
+        (l) =>
+          l.phone_number === normalizedPhone &&
+          l.action === "grant_access" &&
+          l.wa_status === "pending",
+      );
+    }
+
+    if (!hasPendingGrant) {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const validMembershipId = uuidRegex.test(finalCustomer.id) ? finalCustomer.id : null;
+      await addHermesLog({
+        membership_id: validMembershipId,
+        customer_id: finalCustomer.customer_id,
+        phone_number: normalizedPhone,
+        action: "grant_access",
+        wa_status: "pending",
+        group_action: "Undangan grup & akses Trial 3 Hari diberikan (3 Hari)",
+        skipAutoTrigger: true,
+      });
+    }
+  } catch (hermesErr) {
+    console.warn("[registerTrialMember] hermes queue notice:", hermesErr);
   }
 
   // Update in local cache / memory
@@ -2460,6 +2542,7 @@ export async function addHermesLog(payload: {
   wa_status: HermesWaStatus;
   group_action?: string;
   last_error?: string;
+  skipAutoTrigger?: boolean;
 }): Promise<HermesSyncLog> {
   const newLog: HermesSyncLog = {
     id: "hermes-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
@@ -2476,17 +2559,27 @@ export async function addHermesLog(payload: {
   };
 
   if (supabase) {
-    await supabase.from("hermes_sync_logs").insert({
-      membership_id: payload.membership_id,
-      customer_id: payload.customer_id,
-      phone_number: payload.phone_number,
-      action: payload.action,
-      wa_status: payload.wa_status,
-      attempts: 1,
-      group_action: payload.group_action || null,
-      last_error: payload.last_error || null,
-      last_attempt_at: new Date().toISOString(),
-    });
+    const { data, error } = await supabase
+      .from("hermes_sync_logs")
+      .insert({
+        membership_id: payload.membership_id,
+        customer_id: payload.customer_id,
+        phone_number: payload.phone_number,
+        action: payload.action,
+        wa_status: payload.wa_status,
+        attempts: 1,
+        group_action: payload.group_action || null,
+        last_error: payload.last_error || null,
+        last_attempt_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+
+    if (!error && data?.id) {
+      newLog.id = data.id;
+    } else if (error) {
+      console.error("[addHermesLog] Supabase insert error:", error);
+    }
   }
 
   const logs = getLocalItem<HermesSyncLog[]>(LOCAL_STORAGE_HERMES_KEY, []);
@@ -2494,10 +2587,12 @@ export async function addHermesLog(payload: {
   setLocalItem(LOCAL_STORAGE_HERMES_KEY, logs);
 
   // Active trigger: Automatically push WhatsApp bot action upon adding user/granting access
-  try {
-    await triggerHermesBot(newLog);
-  } catch (err) {
-    console.error("[addHermesLog] Active trigger failed:", err);
+  if (!payload.skipAutoTrigger) {
+    try {
+      await triggerHermesBot(newLog);
+    } catch (err) {
+      console.error("[addHermesLog] Active trigger failed:", err);
+    }
   }
 
   return newLog;
