@@ -17,6 +17,7 @@ import {
   markTrialReminderSent,
   markTrialInboundReceived,
   registerTrialMember,
+  extendAccessByPhone,
   type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
@@ -490,6 +491,41 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         }),
         { status: 200, headers: jsonHeaders },
       );
+    }
+
+    // 3a. ENDPOINT: /api/hermes/extend-access (Perpanjang masa aktif dari tanggal berakhir lama)
+    if (pathname === "/api/hermes/extend-access") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "METHOD_NOT_ALLOWED",
+            message: "Gunakan POST dengan body JSON { phone, add_days, reason }.",
+          }),
+          { status: 405, headers: { ...jsonHeaders, allow: "POST, OPTIONS" } },
+        );
+      }
+
+      const body: any = await request.json().catch(() => ({}));
+
+      const auth = validateHermesAuth(request, body?.secret);
+      if (!auth.isValid || auth.response) {
+        return auth.response!;
+      }
+
+      const result = await extendAccessByPhone({
+        phone: body?.phone ?? body?.phone_number,
+        add_days: body?.add_days,
+        reason: body?.reason,
+        source: "hermes_api",
+      });
+
+      if (!result.success) {
+        const { http_status, ...errorBody } = result;
+        return new Response(JSON.stringify(errorBody), { status: http_status, headers: jsonHeaders });
+      }
+
+      return new Response(JSON.stringify(result), { status: 200, headers: jsonHeaders });
     }
 
     // 3b. ENDPOINT: /api/hermes/trigger (Memicu WhatsApp bot secara aktif)

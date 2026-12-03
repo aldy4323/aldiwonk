@@ -1721,6 +1721,269 @@ export async function extendMembership(
 }
 
 /**
+ * Hermes: Extend access by phone number (POST /api/hermes/extend-access)
+ *
+ * Rules:
+ * - Only trial_companion / premium_companion members, status active or expired (blocked is refused).
+ * - New end date = OLD end date + add_days (never counted from today), so remaining days are kept.
+ *   Note: an expired member stays expired if old_end + add_days is still in the past.
+ * - package_days and entitlement_type are left untouched.
+ * - Every successful extension is written to admin_audit_logs (action_type HERMES_EXTEND_ACCESS).
+ */
+export const MAX_EXTEND_ACCESS_DAYS = 365;
+
+export type ExtendAccessErrorCode =
+  | "MISSING_PHONE"
+  | "INVALID_ADD_DAYS"
+  | "PHONE_NOT_FOUND"
+  | "PHONE_REPLACED"
+  | "ENTITLEMENT_NOT_ELIGIBLE"
+  | "MEMBERSHIP_BLOCKED"
+  | "CONCURRENT_UPDATE"
+  | "DATABASE_ERROR";
+
+export type ExtendAccessResult =
+  | {
+      success: true;
+      found: true;
+      customer_id: string;
+      name: string;
+      phone_number: string;
+      entitlement_type: EntitlementType;
+      add_days: number;
+      reason: string;
+      previous_status: MembershipStatus;
+      previous_end_at_wib: string;
+      previous_end_at_iso: string;
+      status: MembershipStatus;
+      has_access: boolean;
+      access_restored: boolean;
+      membership_end_at_wib: string;
+      membership_end_at_iso: string;
+      extended_at: string;
+      audit_logged: boolean;
+      message: string;
+    }
+  | {
+      success: false;
+      http_status: number;
+      error: ExtendAccessErrorCode;
+      message: string;
+      [key: string]: unknown;
+    };
+
+export async function extendAccessByPhone(input: {
+  phone?: unknown;
+  add_days?: unknown;
+  reason?: unknown;
+  source?: string;
+}): Promise<ExtendAccessResult> {
+  const rawPhone = typeof input.phone === "string" || typeof input.phone === "number" ? String(input.phone) : "";
+  const normalizedPhone = normalizePhoneNumber(rawPhone);
+  if (!normalizedPhone) {
+    return {
+      success: false,
+      http_status: 400,
+      error: "MISSING_PHONE",
+      message: "Parameter 'phone' wajib diisi (contoh: 628xxxxxxxxxx).",
+    };
+  }
+
+  const addDays =
+    typeof input.add_days === "number"
+      ? input.add_days
+      : typeof input.add_days === "string" && input.add_days.trim() !== ""
+        ? Number(input.add_days)
+        : NaN;
+  if (!Number.isInteger(addDays) || addDays < 1 || addDays > MAX_EXTEND_ACCESS_DAYS) {
+    return {
+      success: false,
+      http_status: 400,
+      error: "INVALID_ADD_DAYS",
+      message: `'add_days' harus bilangan bulat 1 sampai ${MAX_EXTEND_ACCESS_DAYS}. Diterima: ${JSON.stringify(input.add_days ?? null)}.`,
+    };
+  }
+
+  const reason =
+    typeof input.reason === "string" && input.reason.trim()
+      ? input.reason.trim().slice(0, 500)
+      : "(tanpa alasan)";
+  const source = input.source || "hermes_api";
+
+  const memberships = await fetchMemberships();
+  const target = memberships.find((m) => m.phone_number === normalizedPhone);
+
+  if (!target) {
+    const replacedBy = memberships.find(
+      (m) => Array.isArray(m.old_phone_numbers) && m.old_phone_numbers.includes(normalizedPhone),
+    );
+    if (replacedBy) {
+      return {
+        success: false,
+        http_status: 409,
+        error: "PHONE_REPLACED",
+        found: true,
+        phone_number: normalizedPhone,
+        current_active_phone: replacedBy.phone_number,
+        message: `Nomor ${normalizedPhone} sudah diganti dengan ${replacedBy.phone_number}. Perpanjang lewat nomor aktif.`,
+      };
+    }
+    return {
+      success: false,
+      http_status: 404,
+      error: "PHONE_NOT_FOUND",
+      found: false,
+      phone_number: normalizedPhone,
+      message: `Nomor ${normalizedPhone} tidak terdaftar dalam database membership.`,
+    };
+  }
+
+  const entitlementType = resolveEntitlementType(target);
+  if (entitlementType !== "trial_companion" && entitlementType !== "premium_companion") {
+    return {
+      success: false,
+      http_status: 422,
+      error: "ENTITLEMENT_NOT_ELIGIBLE",
+      found: true,
+      phone_number: normalizedPhone,
+      entitlement_type: entitlementType,
+      message: `Membership '${entitlementType}' tidak bisa diperpanjang lewat endpoint ini (hanya trial_companion / premium_companion).`,
+    };
+  }
+
+  const previousStatus = calculateEffectiveStatus(target.membership_end_at, target.is_blocked);
+  if (previousStatus === "blocked") {
+    return {
+      success: false,
+      http_status: 409,
+      error: "MEMBERSHIP_BLOCKED",
+      found: true,
+      phone_number: normalizedPhone,
+      blocked_reason: target.blocked_reason || null,
+      message: "Membership sedang diblokir. Buka blokir dulu di panel admin sebelum memperpanjang.",
+    };
+  }
+
+  const prevEndAt = target.membership_end_at;
+  const prevEndMs = new Date(prevEndAt).getTime();
+  if (!Number.isFinite(prevEndMs)) {
+    return {
+      success: false,
+      http_status: 500,
+      error: "DATABASE_ERROR",
+      message: `membership_end_at tersimpan tidak valid: ${JSON.stringify(prevEndAt)}.`,
+    };
+  }
+  const newEndAt = new Date(prevEndMs + addDays * 24 * 60 * 60 * 1000).toISOString();
+  const newStatus = calculateEffectiveStatus(newEndAt, false);
+  const extendedAt = new Date().toISOString();
+
+  if (supabase) {
+    // Guard on the old end date so two concurrent calls can't both apply on the same base.
+    const { data, error } = await supabase
+      .from("memberships")
+      .update({ membership_end_at: newEndAt, status: newStatus, updated_at: extendedAt })
+      .eq("id", target.id)
+      .eq("membership_end_at", prevEndAt)
+      .select("id");
+
+    if (error) {
+      return {
+        success: false,
+        http_status: 500,
+        error: "DATABASE_ERROR",
+        message: `Gagal memperbarui membership: ${error.message}`,
+      };
+    }
+    if (!data || data.length === 0) {
+      return {
+        success: false,
+        http_status: 409,
+        error: "CONCURRENT_UPDATE",
+        message:
+          "Tidak ada baris yang diperbarui (tanggal berakhir berubah di tengah proses, atau data belum tersimpan di database). Cek ulang lewat check-access lalu coba lagi.",
+      };
+    }
+  } else {
+    const localList = getLocalItem<MembershipRecord[]>(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      INITIAL_SEED_MEMBERSHIPS,
+    );
+    setLocalItem(
+      LOCAL_STORAGE_MEMBERSHIPS_KEY,
+      localList.map((m) =>
+        m.id === target.id
+          ? { ...m, membership_end_at: newEndAt, status: newStatus, updated_at: extendedAt }
+          : m,
+      ),
+    );
+  }
+
+  const auditDetails = {
+    phone_number: normalizedPhone,
+    add_days: addDays,
+    reason,
+    source,
+    entitlement_type: entitlementType,
+    prev_end_at: prevEndAt,
+    new_end_at: newEndAt,
+    prev_status: previousStatus,
+    new_status: newStatus,
+    extended_at: extendedAt,
+  };
+
+  let auditLogged = true;
+  if (supabase) {
+    // anon role has INSERT (not SELECT) on admin_audit_logs, so no .select() here.
+    const { error: auditError } = await supabase.from("admin_audit_logs").insert({
+      admin_email: source,
+      action_type: "HERMES_EXTEND_ACCESS",
+      target_customer_id: target.customer_id,
+      details: auditDetails,
+    });
+    if (auditError) {
+      auditLogged = false;
+      console.error("[extendAccessByPhone] audit log insert failed:", auditError.message, auditDetails);
+    }
+  }
+  const localAudit = getLocalItem<AdminAuditLog[]>(LOCAL_STORAGE_AUDIT_KEY, []);
+  localAudit.unshift({
+    id: "audit-" + Date.now(),
+    admin_email: source,
+    action_type: "HERMES_EXTEND_ACCESS",
+    target_customer_id: target.customer_id,
+    details: auditDetails,
+    created_at: extendedAt,
+  });
+  setLocalItem(LOCAL_STORAGE_AUDIT_KEY, localAudit);
+
+  const hasAccess = newStatus === "active";
+  return {
+    success: true,
+    found: true,
+    customer_id: target.customer_id,
+    name: target.name,
+    phone_number: target.phone_number,
+    entitlement_type: entitlementType,
+    add_days: addDays,
+    reason,
+    previous_status: previousStatus,
+    previous_end_at_wib: formatInWIB(prevEndAt),
+    previous_end_at_iso: prevEndAt,
+    status: newStatus,
+    has_access: hasAccess,
+    access_restored: previousStatus === "expired" && hasAccess,
+    membership_end_at_wib: formatInWIB(newEndAt),
+    membership_end_at_iso: newEndAt,
+    extended_at: extendedAt,
+    audit_logged: auditLogged,
+    message: hasAccess
+      ? `Masa aktif ${target.name} diperpanjang ${addDays} hari, sampai ${formatInWIB(newEndAt)}.`
+      : `Tanggal berakhir ${target.name} digeser ${addDays} hari ke ${formatInWIB(newEndAt)}, tetapi masih di masa lalu: status tetap expired.`,
+  };
+}
+
+/**
  * Update WhatsApp Number while maintaining history
  * Rule: Revokes access for old number in Hermes, updates to new number.
  */
