@@ -7,7 +7,7 @@ export const MAYAR_LINK_VIP_349 =
   "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-vip-terapi-rilis-luka-quantum";
 
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v9 -->
+<!-- calm-private-1on1-v10 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -42,6 +42,16 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
         content_name: label || 'konsultasi_privat_1on1',
         value: val || 349000,
         currency: 'IDR'
+      });
+    }
+  }
+
+  function trackWaContact() {
+    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+      var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
+      if (tc) { window.fbq('option', 'testEventCode', tc); }
+      window.fbq('track', 'Contact', {
+        content_name: 'tanya_wa_konsultasi_privat'
       });
     }
   }
@@ -1181,6 +1191,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20ingin%20tanya%20jadwal%20Konsultasi%20Privat%201-on-1."
             target="_blank"
             rel="noopener noreferrer"
+            onclick="trackWaContact()"
             class="btn-soft"
           >
             <span>💬 Tanya Singkat Dulu via WhatsApp</span>
