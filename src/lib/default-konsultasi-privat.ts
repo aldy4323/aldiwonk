@@ -1,11 +1,13 @@
 import type { LandingPage } from "./landing-page-service";
 
-// Paste link Payment Link Mayar Coach Aldi di sini (https://aldi-wonk-aksan.myr.id/pl/...)
-export const MAYAR_LINK_REGULER_298 = "";
-export const MAYAR_LINK_VIP_349 = "";
+// Payment Link Mayar Coach Aldi (Published + Redirect URL ke /sukses-konsultasi)
+export const MAYAR_LINK_REGULER_298 =
+  "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-bedah-masalah-langkah-jelas";
+export const MAYAR_LINK_VIP_349 =
+  "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-vip-terapi-rilis-luka-quantum";
 
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v8 -->
+<!-- calm-private-1on1-v9 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
