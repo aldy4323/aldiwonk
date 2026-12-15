@@ -185,6 +185,16 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           );
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
+          (slug === "konsultasi-privat" ||
+            slug === "private-konsultasi" ||
+            slug === "konsultasi-1on1") &&
+          !data.html_content?.includes("calm-private-1on1-v7")
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === slug,
+          );
+          htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
+        } else if (
           (slug === "pendampingan-3hari" || slug === "trial-3hari") &&
           (!data.html_content?.includes("sukses-pendampingan") ||
             !data.html_content?.includes("calm-sanctuary-v4") ||

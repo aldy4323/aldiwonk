@@ -5,6 +5,7 @@ import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
 import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "./default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "./default-pendampingan-3hari-sukses";
+import { DEFAULT_KONSULTASI_PRIVAT_PAGE } from "./default-konsultasi-privat";
 import { DEFAULT_PRIVACY_PAGE, DEFAULT_TERMS_PAGE } from "./default-legal-pages";
 
 export interface LandingPage {
@@ -23,6 +24,17 @@ const LOCAL_STORAGE_KEY = "aldiwonk_landing_pages_v2";
 
 // Sample initial default landing pages so the user has examples immediately
 export const DEFAULT_LANDING_PAGES: LandingPage[] = [
+  DEFAULT_KONSULTASI_PRIVAT_PAGE,
+  {
+    ...DEFAULT_KONSULTASI_PRIVAT_PAGE,
+    id: "private-konsultasi-alias",
+    slug: "private-konsultasi",
+  },
+  {
+    ...DEFAULT_KONSULTASI_PRIVAT_PAGE,
+    id: "konsultasi-1on1-alias",
+    slug: "konsultasi-1on1",
+  },
   DEFAULT_PENDAMPINGAN_3HARI_PAGE,
   {
     ...DEFAULT_PENDAMPINGAN_3HARI_PAGE,
