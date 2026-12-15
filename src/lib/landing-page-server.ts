@@ -188,7 +188,15 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           (slug === "konsultasi-privat" ||
             slug === "private-konsultasi" ||
             slug === "konsultasi-1on1") &&
-          !data.html_content?.includes("calm-private-1on1-v7")
+          !data.html_content?.includes("calm-private-1on1-v8")
+        ) {
+          const defaultPage = DEFAULT_LANDING_PAGES.find(
+            (p) => p.slug.toLowerCase() === slug,
+          );
+          htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
+        } else if (
+          (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
+          !data.html_content?.includes("calm-private-1on1-sukses-v1")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,

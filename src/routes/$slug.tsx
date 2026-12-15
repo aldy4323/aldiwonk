@@ -8,6 +8,7 @@ import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "@/lib/default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "@/lib/default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "@/lib/default-pendampingan-3hari-sukses";
 import { DEFAULT_KONSULTASI_PRIVAT_PAGE } from "@/lib/default-konsultasi-privat";
+import { DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE } from "@/lib/default-konsultasi-privat-sukses";
 import { registerTrialMember } from "@/lib/membership-service";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 
@@ -200,14 +201,26 @@ function DynamicLandingPageRoute() {
     }
   }
 
-  // Fallback guard: konsultasi-privat 1-on-1
+  // Fallback guard: konsultasi-privat 1-on-1 & sukses-konsultasi
   if (
     (slug === "konsultasi-privat" ||
       slug === "private-konsultasi" ||
       slug === "konsultasi-1on1") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-v7"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-v8"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_PAGE.html_content;
+    if (effectiveWaNumber) {
+      processedHtml = processedHtml
+        .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)
+        .replace(/0838-4448-1172|0838-2438-1172|0851-8304-1984/g, activeWaDisplay);
+    }
+  }
+
+  if (
+    (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v1"))
+  ) {
+    processedHtml = DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE.html_content;
     if (effectiveWaNumber) {
       processedHtml = processedHtml
         .replace(/wa\.me\/[0-9]+/g, `wa.me/${effectiveWaNumber}`)

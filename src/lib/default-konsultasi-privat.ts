@@ -1,7 +1,11 @@
 import type { LandingPage } from "./landing-page-service";
 
+// Paste link Payment Link Mayar Coach Aldi di sini (https://aldi-wonk-aksan.myr.id/pl/...)
+export const MAYAR_LINK_REGULER_298 = "";
+export const MAYAR_LINK_VIP_349 = "";
+
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v7 -->
+<!-- calm-private-1on1-v8 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -28,11 +32,15 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
   }
 
-  function trackPrivateLead(label, val) {
+  function trackCheckoutStart(label, val) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
       var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
       if (tc) { window.fbq('option', 'testEventCode', tc); }
-      window.fbq('track', 'Lead', { content_name: label || 'konsultasi_privat_1on1', value: val || 349000, currency: 'IDR' });
+      window.fbq('track', 'InitiateCheckout', {
+        content_name: label || 'konsultasi_privat_1on1',
+        value: val || 349000,
+        currency: 'IDR'
+      });
     }
   }
 
@@ -1046,7 +1054,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
         <div style="text-align: center; max-width: 620px; margin: 0 auto 22px;">
           <span class="section-tag">Investasi Sesi Privat</span>
           <h2 class="section-title">Pilih Paket yang Paling Bunda Butuhkan</h2>
-          <p class="section-subtitle" style="margin-bottom: 0;">Transparan sejak awal. Bayar baru setelah jadwal cocok di WhatsApp.</p>
+          <p class="section-subtitle" style="margin-bottom: 0;">Transparan sejak awal. Pembayaran aman via Mayar (QRIS, VA Bank, E-Wallet).</p>
         </div>
 
         <div class="pricing-grid">
@@ -1110,7 +1118,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
           </div>
         </div>
 
-        <p class="price-note">🔒 Mutasi transfer aman &amp; netral · Tidak menyebut masalah pribadi Bunda.</p>
+        <p class="price-note">🔒 Mutasi transfer Mayar aman &amp; netral · Tidak menyebut masalah pribadi Bunda.</p>
       </div>
     </section>
 
@@ -1119,8 +1127,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
       <div class="container">
         <div class="booking-box">
           <div class="booking-header">
-            <h2 class="section-title" style="margin-bottom: 6px;">Cek Jadwal Kosong via WhatsApp</h2>
-            <p class="section-subtitle" style="margin-bottom: 0;">Isi singkat di bawah ini, lalu Bunda langsung terhubung ke WA Coach Aldi.</p>
+            <h2 class="section-title" style="margin-bottom: 6px;">Amankan Slot &amp; Lanjut ke Pembayaran</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Isi data singkat untuk jadwal, lalu Bunda langsung diarahkan ke pembayaran aman Mayar.</p>
           </div>
 
           <form id="private-booking-form" onsubmit="return handlePrivateBooking(event)">
@@ -1161,17 +1169,16 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             </div>
 
             <button type="submit" id="booking-submit-btn" class="btn-primary">
-              <span>Cek Jadwal &amp; Lanjut ke WhatsApp →</span>
+              <span>Amankan Slot &amp; Bayar via Mayar →</span>
             </button>
           </form>
 
-          <div class="divider-or">atau</div>
+          <div class="divider-or">masih ingin tanya dulu?</div>
 
           <a
             href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20ingin%20tanya%20jadwal%20Konsultasi%20Privat%201-on-1."
             target="_blank"
             rel="noopener noreferrer"
-            onclick="trackPrivateLead('konsultasi_privat_direct_wa', 349000)"
             class="btn-soft"
           >
             <span>💬 Tanya Singkat Dulu via WhatsApp</span>
@@ -1209,11 +1216,11 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
           <details class="faq-item">
             <summary>
-              <span>Kapan pembayaran dilakukan &amp; apakah mutasi transfer aman?</span>
+              <span>Bagaimana cara pembayaran &amp; apakah mutasi transfer aman?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-answer">
-              Pembayaran baru dilakukan setelah jadwal kosong cocok di WhatsApp. Mutasi transfer netral dan tidak mencantumkan masalah pribadi Bunda.
+              Pembayaran aman lewat Mayar (QRIS, Virtual Account Bank, dan E-Wallet). Mutasi hanya menampilkan gerbang pembayaran Mayar — 100% netral tanpa menyebut masalah pribadi Bunda. Setelah bayar, Bunda langsung diarahkan ke WA Coach Aldi untuk mengunci jam sesi.
             </div>
           </details>
         </div>
@@ -1289,15 +1296,29 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<span>Menghubungkan ke WhatsApp...</span>';
+        btn.innerHTML = '<span>Mengarahkan ke Pembayaran Aman...</span>';
       }
 
-      var leadVal = selectedPkg.indexOf('298.000') !== -1 ? 298000 : 349000;
-      trackPrivateLead('konsultasi_privat_form', leadVal);
+      var isReguler = selectedPkg.indexOf('298.000') !== -1;
+      var leadVal = isReguler ? 298000 : 349000;
+      trackCheckoutStart(selectedPkg, leadVal);
 
       var cleanPhone = phone.replace(/[^0-9]/g, '');
       if (cleanPhone.indexOf('0') === 0) cleanPhone = '62' + cleanPhone.substring(1);
 
+      // Simpan ke localStorage agar halaman /sukses-konsultasi otomatis baca nama, paket & nominal Purchase
+      try {
+        localStorage.setItem('aldiwonk_last_private_booking', JSON.stringify({
+          name: name,
+          phone: cleanPhone,
+          pkg: selectedPkg,
+          val: leadVal,
+          time: preferredTime,
+          ts: Date.now()
+        }));
+      } catch (_lsErr) {}
+
+      // Simpan lead ke CRM (jika batal bayar, tetap bisa di-follow up via WA)
       try {
         fetch('https://gighhtxqtieuzyxdinnv.supabase.co/rest/v1/diagnostic_submissions', {
           method: 'POST',
@@ -1315,29 +1336,38 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             score: 1,
             max_score: 1,
             level_title: selectedPkg,
-            verdict: 'Booking Konsultasi Privat 1-on-1',
-            notes: '[Konsultasi Privat 1-on-1] Paket: ' + selectedPkg + ' | Waktu: ' + preferredTime,
+            verdict: 'Checkout Mayar — Konsultasi Privat 1-on-1',
+            notes: '[Checkout Mayar] Paket: ' + selectedPkg + ' | Waktu: ' + preferredTime,
             status: 'new'
           })
         }).catch(function () {});
       } catch (_e) {}
 
-      var waMessage =
-        'Halo Coach Aldi, saya ingin cek jadwal Konsultasi Privat 1-on-1.\\n\\n' +
-        'Nama/Inisial: ' + name + '\\n' +
-        'Pilihan Paket: ' + selectedPkg + '\\n' +
-        'Waktu yang nyaman: ' + preferredTime + '\\n\\n' +
-        'Mohon info jadwal yang tersedia ya Coach. Terima kasih.';
+      var mayarReguler = '${MAYAR_LINK_REGULER_298}';
+      var mayarVip = '${MAYAR_LINK_VIP_349}';
+      var targetMayar = isReguler ? mayarReguler : mayarVip;
 
-      var waUrl = 'https://wa.me/6287858087062?text=' + encodeURIComponent(waMessage);
+      var targetUrl = '';
+      if (targetMayar && targetMayar.indexOf('http') === 0) {
+        var sep = targetMayar.indexOf('?') === -1 ? '?' : '&';
+        targetUrl = targetMayar + sep + 'name=' + encodeURIComponent(name) + '&mobile=' + encodeURIComponent(cleanPhone);
+      } else {
+        var waMessage =
+          'Halo Coach Aldi, saya ingin mendaftar & menyelesaikan pembayaran Konsultasi Privat 1-on-1.\\n\\n' +
+          'Nama/Inisial: ' + name + '\\n' +
+          'Pilihan Paket: ' + selectedPkg + '\\n' +
+          'Waktu yang nyaman: ' + preferredTime + '\\n\\n' +
+          'Mohon kirimkan link pembayaran Mayar & jadwal kosongnya ya Coach. Terima kasih.';
+        targetUrl = 'https://wa.me/6287858087062?text=' + encodeURIComponent(waMessage);
+      }
 
       try {
         if (window.top && window.top !== window) {
-          window.top.location.href = waUrl;
+          window.top.location.href = targetUrl;
           return false;
         }
       } catch (_err) {}
-      window.location.href = waUrl;
+      window.location.href = targetUrl;
       return false;
     }
   </script>

@@ -6,6 +6,7 @@ import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "./default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "./default-pendampingan-3hari-sukses";
 import { DEFAULT_KONSULTASI_PRIVAT_PAGE } from "./default-konsultasi-privat";
+import { DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE } from "./default-konsultasi-privat-sukses";
 import { DEFAULT_PRIVACY_PAGE, DEFAULT_TERMS_PAGE } from "./default-legal-pages";
 
 export interface LandingPage {
@@ -34,6 +35,12 @@ export const DEFAULT_LANDING_PAGES: LandingPage[] = [
     ...DEFAULT_KONSULTASI_PRIVAT_PAGE,
     id: "konsultasi-1on1-alias",
     slug: "konsultasi-1on1",
+  },
+  DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE,
+  {
+    ...DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE,
+    id: "konsultasi-privat-sukses-alias",
+    slug: "konsultasi-privat-sukses",
   },
   DEFAULT_PENDAMPINGAN_3HARI_PAGE,
   {
