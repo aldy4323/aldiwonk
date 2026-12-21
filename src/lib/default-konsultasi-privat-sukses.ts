@@ -4,14 +4,14 @@ import { buildKonsultasiPurchaseTrackerJs } from "./konsultasi-purchase-tracker"
 const KONSULTASI_PURCHASE_TRACKER_STANDALONE_JS = buildKonsultasiPurchaseTrackerJs("standalone");
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v7 -->
+<!-- calm-private-1on1-sukses-v8 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembayaran Berhasil — Konfirmasi Jadwal Konsultasi Privat 1-on-1</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="page-version" content="calm-private-1on1-sukses-v7">
+  <meta name="page-version" content="calm-private-1on1-sukses-v8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,9 +62,12 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     } catch (_e) {}
 
     try {
-      var sp = new URLSearchParams(getPageLocation().search);
+      // The tracker strips name/mobile from the address bar; the original query is kept in memory.
+      var captured = window.__kpUrlParams;
+      try { if (captured === undefined && window.parent && window.parent !== window) captured = window.parent.__kpUrlParams; } catch (_eC) {}
+      var sp = new URLSearchParams(captured !== undefined ? captured : getPageLocation().search);
       if (sp.get('name')) data.name = sp.get('name');
-      if (sp.get('phone')) data.phone = sp.get('phone');
+      if (sp.get('phone') || sp.get('mobile')) data.phone = sp.get('phone') || sp.get('mobile');
       if (sp.get('pkg')) data.pkg = sp.get('pkg');
       if (sp.get('val')) data.val = Number(sp.get('val')) || data.val;
       if (sp.get('amount')) data.val = Number(sp.get('amount')) || data.val;

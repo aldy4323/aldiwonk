@@ -85,6 +85,8 @@ export async function handleMetaCapiRoute(
   const testEventCode = String(body["test_event_code"] || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
   const fbp = String(body["fbp"] || "");
   const fbc = String(body["fbc"] || "");
+  // Advanced Matching: SHA-256 of the normalized phone, hashed in the browser. Never logged.
+  const phHash = String(body["ph"] || "").toLowerCase();
 
   if (!/^kp_[A-Za-z0-9_-]{1,100}$/.test(eventId)) {
     return json({ ok: false, error: "INVALID_EVENT_ID" }, 400, headers);
@@ -94,7 +96,13 @@ export async function handleMetaCapiRoute(
   }
   const value = KONSULTASI_PRICES[paket];
 
-  const logBase = { pixel_id: KONSULTASI_PIXEL_ID, event_id: eventId, value, test_event_code: testEventCode || null };
+  const logBase = {
+    pixel_id: KONSULTASI_PIXEL_ID,
+    event_id: eventId,
+    value,
+    test_event_code: testEventCode || null,
+    advanced_matching_ph: /^[a-f0-9]{64}$/.test(phHash),
+  };
 
   const token = env("META_CAPI_ACCESS_TOKEN");
   if (!token) {
@@ -117,6 +125,8 @@ export async function handleMetaCapiRoute(
   if (ip) userData["client_ip_address"] = ip;
   if (/^fb\.\d\.\d+\.[A-Za-z0-9._-]+$/.test(fbp)) userData["fbp"] = fbp;
   if (/^fb\.\d\.\d+\.[A-Za-z0-9._-]+$/.test(fbc)) userData["fbc"] = fbc;
+  const userDataForMeta: Record<string, string | string[]> = { ...userData };
+  if (/^[a-f0-9]{64}$/.test(phHash)) userDataForMeta["ph"] = [phHash];
 
   const payload: Record<string, unknown> = {
     data: [
@@ -126,7 +136,7 @@ export async function handleMetaCapiRoute(
         event_id: eventId,
         action_source: "website",
         event_source_url: `https://${requestHost}/sukses-konsultasi`,
-        user_data: userData,
+        user_data: userDataForMeta,
         custom_data: { value, currency: "IDR", content_type: "product" },
       },
     ],

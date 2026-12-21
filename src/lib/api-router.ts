@@ -1115,9 +1115,14 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       }
 
       const body = await request.json().catch(() => ({}));
-      const path = (body?.path || "/").trim();
+      // Never store query strings: redirects (e.g. Mayar -> /sukses-konsultasi?name=..&mobile=..)
+      // can carry buyer names / phone numbers in the URL.
+      const stripQuery = (value: string) => value.split(/[?#]/)[0] || value;
+      const path = stripQuery((body?.path || "/").trim()) || "/";
       const page_title = (body?.page_title || body?.title || path).trim();
-      const referrer = (body?.referrer || request.headers.get("referer") || "Direct / Bookmark").trim();
+      const referrer = stripQuery(
+        (body?.referrer || request.headers.get("referer") || "Direct / Bookmark").trim(),
+      );
       const user_agent = (body?.user_agent || request.headers.get("user-agent") || "").trim();
       const device_type = body?.device_type || "desktop";
       const session_id = (body?.session_id || "s_" + Math.random().toString(36).substring(2, 11)).trim();

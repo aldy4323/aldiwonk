@@ -42,7 +42,50 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     } catch (_e) {}
   }
 
+  // Buyer PII guard: Mayar redirects with ?paket=..&name=..&mobile=... Remove everything except
+  // paket / test_event_code from the address bar before the pixel, Meta's gateway or analytics read
+  // the URL. The original query is kept in memory only (window.__kpUrlParams) for this page.
+  var KEEP_PARAMS = { paket: 1, test_event_code: 1 };
+  function stripPiiFromUrl() {
+    try {
+      if (MODE === 'standalone' && w.self !== w.top) return;
+      var current = w.location.search || '';
+      if (w.__kpUrlParams === undefined) w.__kpUrlParams = current;
+      var clean = new URLSearchParams();
+      new URLSearchParams(current).forEach(function (v, k) { if (KEEP_PARAMS[k]) clean.append(k, v); });
+      var cleanSearch = clean.toString() ? '?' + clean.toString() : '';
+      if (cleanSearch !== current && w.history && w.history.replaceState) {
+        w.history.replaceState(w.history.state, '', w.location.pathname + cleanSearch + (w.location.hash || ''));
+      }
+    } catch (_eStrip) {}
+  }
+  stripPiiFromUrl();
+
+  // SHA-256 of the buyer's phone (digits only, 62 country code) for CAPI Advanced Matching.
+  // Only the hash leaves the browser; raw number and name are never sent.
+  function hashedPhone() {
+    try {
+      var q = new URLSearchParams(w.__kpUrlParams || '');
+      var raw = q.get('mobile') || q.get('phone') || '';
+      if (!raw) {
+        var bk = JSON.parse(localStorage.getItem('aldiwonk_last_private_booking') || 'null');
+        raw = (bk && bk.phone) || '';
+      }
+      var digits = String(raw).replace(/[^0-9]/g, '');
+      if (digits.indexOf('0') === 0) digits = '62' + digits.slice(1);
+      else if (digits.indexOf('8') === 0) digits = '62' + digits;
+      if (digits.indexOf('62') !== 0 || digits.length < 10 || digits.length > 15) return Promise.resolve('');
+      if (!w.crypto || !w.crypto.subtle || !w.TextEncoder) return Promise.resolve('');
+      return w.crypto.subtle.digest('SHA-256', new TextEncoder().encode(digits)).then(function (buf) {
+        var bytes = new Uint8Array(buf); var hex = '';
+        for (var b = 0; b < bytes.length; b++) hex += ('0' + bytes[b].toString(16)).slice(-2);
+        return hex;
+      }).catch(function () { return ''; });
+    } catch (_eH) { return Promise.resolve(''); }
+  }
+
   function run() {
+  stripPiiFromUrl();
   if (MODE === 'standalone') {
     var inIframe = false;
     try { inIframe = w.self !== w.top; } catch (_eF) { inIframe = true; }
@@ -53,7 +96,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   if (w.__aldiwonkKpPurchase) return;
   w.__aldiwonkKpPurchase = true;
 
-  var sp = new URLSearchParams(w.location.search || '');
+  var sp = new URLSearchParams(w.__kpUrlParams || w.location.search || '');
   var tc = (sp.get('test_event_code') || sp.get('testEventCode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
 
   var booking = null;
@@ -164,11 +207,14 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     if (tc) body.test_event_code = tc;
     if (fbp) body.fbp = fbp;
     if (fbc) body.fbc = fbc;
-    fetch('/api/capi/purchase', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      keepalive: true
+    hashedPhone().then(function (ph) {
+      if (ph) body.ph = ph;
+      return fetch('/api/capi/purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        keepalive: true
+      });
     }).then(function (r) {
       return r.json().then(function (j) { log('CAPI Purchase HTTP ' + r.status, j); });
     }).catch(function (e) { log('CAPI Purchase request failed', String(e)); });
