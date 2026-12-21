@@ -151,7 +151,8 @@ function DynamicLandingPageRoute() {
       val = 349000;
     }
 
-    const firedKey = `aldiwonk_private_purchase_fired_${val}`;
+    const txId = sp.get("transaction_id") || sp.get("order_id") || sp.get("id") || "";
+    const firedKey = `aldiwonk_private_purchase_fired_${txId || val}`;
     let alreadyFired = false;
     try {
       alreadyFired = sessionStorage.getItem(firedKey) === "1";
@@ -177,7 +178,6 @@ function DynamicLandingPageRoute() {
       document.head.appendChild(s);
     }
 
-    const txId = sp.get("transaction_id") || sp.get("order_id") || sp.get("id") || "";
     const eventID = txId
       ? `kp_${txId}`
       : `kp_${val}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -190,7 +190,7 @@ function DynamicLandingPageRoute() {
     };
     const eventOptions: Record<string, string> = { eventID };
     if (tc) {
-      eventOptions.test_event_code = tc;
+      eventOptions["test_event_code"] = tc;
     }
 
     w.fbq("init", "933226294972662");
@@ -309,7 +309,7 @@ function DynamicLandingPageRoute() {
 
   if (
     (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v4"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v5"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE.html_content;
     if (effectiveWaNumber) {
