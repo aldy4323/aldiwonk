@@ -1,7 +1,7 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v3 -->
+<!-- calm-private-1on1-sukses-v4 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -13,16 +13,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Meta Pixel Purchase Event (Aktif di produksi, anti-duplikat saat refresh) -->
+  <!-- Helper lokasi & data booking (Meta Pixel Purchase dikirim dari parent route agar URL event tercatat /sukses-konsultasi & eventID unik) -->
   <script>
-  if (!window.fbq) {
-    var n = window.fbq = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!window._fbq) window._fbq = n;
-    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-  }
-
   function getPageLocation() {
     var search = '';
     var host = '';
@@ -84,45 +76,6 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     } catch (_e2) {}
 
     return data;
-  }
-
-  var pageLoc = typeof window !== 'undefined' ? getPageLocation() : { search: '', host: 'localhost' };
-  var isLocalHost = pageLoc.host.includes('localhost') || pageLoc.host.includes('127.0.0.1');
-
-  if (typeof window !== 'undefined' && !isLocalHost) {
-    var bookingInfo = getSavedBooking();
-    fbq('init', '933226294972662');
-    var tc = (new URLSearchParams(pageLoc.search)).get('test_event_code');
-    if (tc) { fbq('option', 'testEventCode', tc); }
-    if (tc) {
-      fbq('track', 'PageView', {}, { test_event_code: tc });
-    } else {
-      fbq('track', 'PageView');
-    }
-
-    var firedKey = 'aldiwonk_private_purchase_fired_' + bookingInfo.val;
-    var alreadyFired = false;
-    try { alreadyFired = sessionStorage.getItem(firedKey) === '1'; } catch (_e) {}
-
-    if (!alreadyFired || tc) {
-      var purchasePayload = {
-        content_name: bookingInfo.pkg,
-        content_type: 'product',
-        value: bookingInfo.val,
-        currency: 'IDR'
-      };
-      if (tc) {
-        fbq('track', 'Purchase', purchasePayload, { test_event_code: tc });
-      } else {
-        fbq('track', 'Purchase', purchasePayload);
-        try { sessionStorage.setItem(firedKey, '1'); } catch (_e) {}
-      }
-    }
-
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(s);
   }
   </script>
 

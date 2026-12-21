@@ -112,6 +112,97 @@ function DynamicLandingPageRoute() {
     }
   }, [slug]);
 
+  // Fire Meta Pixel Purchase directly from the parent route on /sukses-konsultasi
+  // so event_source_url records /sukses-konsultasi (not about:srcdoc / homepage) and each event has a unique eventID
+  useEffect(() => {
+    const isKonsultasiSukses =
+      slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses";
+    if (!isKonsultasiSukses || typeof window === "undefined") return;
+
+    const host = window.location.hostname || "";
+    if (host.includes("localhost") || host.includes("127.0.0.1")) return;
+
+    const sp = new URLSearchParams(window.location.search);
+    const tc = sp.get("test_event_code") || sp.get("testEventCode") || "";
+
+    let pkg = "Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)";
+    let val = 349000;
+    try {
+      const raw = localStorage.getItem("aldiwonk_last_private_booking");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.pkg) pkg = parsed.pkg;
+          if (Number(parsed.val)) val = Number(parsed.val);
+        }
+      }
+    } catch (_e) {}
+
+    if (sp.get("pkg")) pkg = sp.get("pkg") || pkg;
+    if (sp.get("val")) val = Number(sp.get("val")) || val;
+    if (sp.get("amount")) val = Number(sp.get("amount")) || val;
+
+    const paketParam = (sp.get("paket") || "").trim().toLowerCase();
+    if (paketParam === "298" || paketParam === "reguler") {
+      pkg = "Sesi Privat Bedah & Kejelasan (Rp 298.000)";
+      val = 298000;
+    } else if (paketParam === "349" || paketParam === "vip") {
+      pkg = "Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)";
+      val = 349000;
+    }
+
+    const firedKey = `aldiwonk_private_purchase_fired_${val}`;
+    let alreadyFired = false;
+    try {
+      alreadyFired = sessionStorage.getItem(firedKey) === "1";
+    } catch (_e) {}
+    if (alreadyFired && !tc) return;
+
+    const w = window as any;
+    if (!w.fbq) {
+      const fbqFn: any = function () {
+        fbqFn.callMethod
+          ? fbqFn.callMethod.apply(fbqFn, arguments)
+          : fbqFn.queue.push(arguments);
+      };
+      w.fbq = fbqFn;
+      if (!w._fbq) w._fbq = fbqFn;
+      fbqFn.push = fbqFn;
+      fbqFn.loaded = true;
+      fbqFn.version = "2.0";
+      fbqFn.queue = [];
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(s);
+    }
+
+    const txId = sp.get("transaction_id") || sp.get("order_id") || sp.get("id") || "";
+    const eventID = txId
+      ? `kp_${txId}`
+      : `kp_${val}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const purchasePayload = {
+      content_name: pkg,
+      content_type: "product",
+      value: val,
+      currency: "IDR",
+    };
+    const eventOptions: Record<string, string> = { eventID };
+    if (tc) {
+      eventOptions.test_event_code = tc;
+    }
+
+    w.fbq("init", "933226294972662");
+    w.fbq("track", "Purchase", purchasePayload, eventOptions);
+
+    if (!tc) {
+      try {
+        sessionStorage.setItem(firedKey, "1");
+      } catch (_e) {}
+    }
+  }, [slug]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0b1329] text-white font-sans">
@@ -218,7 +309,7 @@ function DynamicLandingPageRoute() {
 
   if (
     (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v3"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v4"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE.html_content;
     if (effectiveWaNumber) {

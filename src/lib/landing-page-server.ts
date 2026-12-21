@@ -196,7 +196,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
           (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-          !data.html_content?.includes("calm-private-1on1-sukses-v3")
+          !data.html_content?.includes("calm-private-1on1-sukses-v4")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,
