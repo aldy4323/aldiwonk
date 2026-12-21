@@ -206,7 +206,7 @@ function DynamicLandingPageRoute() {
     (slug === "konsultasi-privat" ||
       slug === "private-konsultasi" ||
       slug === "konsultasi-1on1") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-v10"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-v11"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_PAGE.html_content;
     if (effectiveWaNumber) {
@@ -218,7 +218,7 @@ function DynamicLandingPageRoute() {
 
   if (
     (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v1"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v2"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE.html_content;
     if (effectiveWaNumber) {

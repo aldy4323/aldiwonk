@@ -1,7 +1,7 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v1 -->
+<!-- calm-private-1on1-sukses-v2 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -204,7 +204,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
       </div>
     </div>
 
-    <a id="wa-confirm-btn" href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20sudah%20menyelesaikan%20pembayaran%20Konsultasi%20Privat%201-on-1%20di%20Mayar.%20Mohon%20atur%20jadwal%20sesinya%20ya%20Coach." class="btn-wa">
+    <a id="wa-confirm-btn" href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20sudah%20menyelesaikan%20pembayaran%20Konsultasi%20Privat%201-on-1%20di%20Mayar.%20Mohon%20atur%20jadwal%20sesinya%20ya%20Coach.%0A%0A(Info%20darurat%3A%20119%20ext%208)" class="btn-wa">
       <span>💬 Konfirmasi Jadwal Sesi via WhatsApp →</span>
     </a>
 
@@ -229,7 +229,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
           (info.name ? 'Nama/Inisial: ' + info.name + '\\n' : '') +
           'Paket: ' + info.pkg + '\\n' +
           'Preferensi Waktu: ' + info.time + '\\n\\n' +
-          'Mohon info pilihan jam sesi yang tersedia ya Coach. Terima kasih.';
+          'Mohon info pilihan jam sesi yang tersedia ya Coach. Terima kasih.\\n\\n' +
+          'Info layanan darurat: 119 ext 8';
         var baseHref = waBtn.getAttribute('href') || 'https://wa.me/6287858087062';
         var baseWa = baseHref.split('?')[0];
         waBtn.setAttribute('href', baseWa + '?text=' + encodeURIComponent(msg));

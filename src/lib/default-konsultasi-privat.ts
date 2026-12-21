@@ -7,7 +7,7 @@ export const MAYAR_LINK_VIP_349 =
   "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-vip-terapi-rilis-luka-quantum";
 
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v10 -->
+<!-- calm-private-1on1-v11 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -1034,7 +1034,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             <h3 class="coach-name">Aldi Wonk Aksan</h3>
             <div class="coach-cred">CHt, CI, C.LC · Mindset &amp; Emotional Recovery Coach</div>
             <p class="coach-bio">
-              Berpengalaman mendampingi ratusan ibu &amp; istri pulih dari luka perselingkuhan dengan bahasa yang lembut, netral, dan fokus pada hasil nyata.
+              Ribuan klien sudah saya bantu pulih dari luka perselingkuhan dengan bahasa yang lembut, netral, dan fokus pada hasil nyata.
             </p>
             <div class="coach-quote">
               "Bunda berhak kembali tenang dan tidur nyenyak — apa pun keputusan rumah tangga yang nanti Bunda pilih."
@@ -1244,6 +1244,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
   <footer>
     <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset &amp; Emotional Recovery Coach</p>
+    <p style="margin-top: 8px;">Bila dalam kondisi darurat atau merasa tidak aman, silakan hubungi <strong>Hotline Kesehatan Jiwa: <a href="tel:119" style="color: inherit; text-decoration: underline;">119 ext 8</a></strong>.</p>
     <p style="margin-top: 6px; opacity: 0.75;">© 2026 Aldi Wonk Aksan. Privasi 100% Terjaga.</p>
   </footer>
 
