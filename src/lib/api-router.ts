@@ -180,7 +180,8 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
           status: "active",
           membership_end_at: trialResult.customer.membership_end_at,
           membership_end_at_wib: formatInWIB(trialResult.customer.membership_end_at),
-          redirect_url: `/sukses-pendampingan?name=${encodeURIComponent(trialResult.customer.name)}&phone=${encodeURIComponent(trialResult.customer.phone_number)}&issue=${encodeURIComponent(issue)}`,
+          // No personal data in URLs (they end up in request logs, analytics and Meta).
+          redirect_url: "/sukses-pendampingan",
           message: trialResult.message,
         }),
         { status: 200, headers: jsonHeaders },

@@ -241,15 +241,27 @@ interface LoginProps {
   onSuccess: (info: MemberInfo, session: ReturnType<typeof getLmsSession>) => void;
 }
 
+// Phone prefill without keeping it in the URL: old links (?phone= / ?wa=) are stripped from the
+// address bar by the URL guard (__root.tsx) and kept in memory as window.__originalSearch; the
+// pendampingan success page hands the number over via sessionStorage instead.
+function readPrefillPhone(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const original = (window as unknown as { __originalSearch?: string }).__originalSearch;
+    const p = new URLSearchParams(original ?? window.location.search);
+    const fromUrl = (p.get("phone") || p.get("wa") || "").trim();
+    if (fromUrl) return fromUrl;
+    const fromSession = (sessionStorage.getItem("aldiwonk_lms_phone") || "").trim();
+    if (fromSession) sessionStorage.removeItem("aldiwonk_lms_phone");
+    return fromSession;
+  } catch {
+    return "";
+  }
+}
+
 function LmsLogin({ onSuccess }: LoginProps) {
   // Phone login form fields (with optional pre-fill from ?phone= or ?wa=)
-  const [loginPhone, setLoginPhone] = useState(() => {
-    if (typeof window !== "undefined") {
-      const p = new URLSearchParams(window.location.search);
-      return p.get("phone") || p.get("wa") || "";
-    }
-    return "";
-  });
+  const [loginPhone, setLoginPhone] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginStep, setLoginStep] = useState<"input" | "verifying">("input");
@@ -257,8 +269,8 @@ function LmsLogin({ onSuccess }: LoginProps) {
   // Auto-login if phone is provided in URL
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const p = new URLSearchParams(window.location.search);
-      const autoPhone = (p.get("phone") || p.get("wa") || "").trim();
+      const autoPhone = readPrefillPhone();
+      if (autoPhone) setLoginPhone(autoPhone);
       if (autoPhone.length >= 9) {
         setLoginLoading(true);
         setLoginStep("verifying");

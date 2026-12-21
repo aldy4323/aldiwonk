@@ -50,7 +50,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     try {
       if (MODE === 'standalone' && w.self !== w.top) return;
       var current = w.location.search || '';
-      if (w.__kpUrlParams === undefined) w.__kpUrlParams = current;
+      if (w.__kpUrlParams === undefined) w.__kpUrlParams = w.__originalSearch !== undefined ? w.__originalSearch : current;
       var clean = new URLSearchParams();
       new URLSearchParams(current).forEach(function (v, k) { if (KEEP_PARAMS[k]) clean.append(k, v); });
       var cleanSearch = clean.toString() ? '?' + clean.toString() : '';

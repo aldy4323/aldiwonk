@@ -10,6 +10,7 @@ import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "@/lib/default-pendamping
 import { DEFAULT_KONSULTASI_PRIVAT_PAGE } from "@/lib/default-konsultasi-privat";
 import { DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE } from "@/lib/default-konsultasi-privat-sukses";
 import { buildKonsultasiPurchaseTrackerJs } from "@/lib/konsultasi-purchase-tracker";
+import { applyPiiUrlGuard } from "@/lib/pii-url-guard";
 import { registerTrialMember } from "@/lib/membership-service";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 
@@ -85,7 +86,10 @@ function DynamicLandingPageRoute() {
       slug === "pendampingan-3hari-sukses";
 
     if (isSuccessSlug && typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
+      // Old links may still carry name/phone/issue; the URL guard (__root.tsx) removed them from the
+      // address bar and kept the original query in memory only.
+      const originalSearch = (window as unknown as { __originalSearch?: string }).__originalSearch;
+      const params = new URLSearchParams(originalSearch ?? window.location.search);
       const phone = params.get("phone") || params.get("phone_number");
       const name = params.get("name") || "Bunda";
       const issue = params.get("issue") || "";
@@ -273,26 +277,10 @@ function DynamicLandingPageRoute() {
     }
   }
 
-  // Inject URL params into processedHtml for sukses-pendampingan so it renders immediately inside iframe
-  if (isSuksesPendampingan && typeof window !== "undefined" && processedHtml) {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const regName = params.get("name");
-      const regPhone = params.get("phone") || params.get("phone_number");
-
-      if (regName) {
-        processedHtml = processedHtml.replace(
-          /<strong id="display-name"[^>]*>.*?<\/strong>/gi,
-          `<strong id="display-name" style="color: #ffffff;">${regName}</strong>`,
-        );
-      }
-      if (regPhone) {
-        processedHtml = processedHtml.replace(
-          /href="\/belajar"/gi,
-          `href="/belajar?phone=${encodeURIComponent(regPhone)}"`,
-        );
-      }
-    } catch (_paramErr) {}
+  // Personal data is never injected into the HTML here (the old name injection was unescaped,
+  // i.e. XSS via ?name=). The page reads it itself from window.__originalSearch / sessionStorage.
+  if (processedHtml) {
+    processedHtml = applyPiiUrlGuard(processedHtml, { iframe: true });
   }
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically

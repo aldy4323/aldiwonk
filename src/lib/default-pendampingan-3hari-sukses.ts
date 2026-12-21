@@ -29,12 +29,11 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
   }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+    fbq('set', 'autoConfig', false, '933226294972662');
     fbq('init', '933226294972662');
-    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-    if (tc) { fbq('option', 'testEventCode', tc); }
     fbq('track', 'PageView');
-    fbq('track', 'CompleteRegistration', { content_name: 'pendampingan_3_hari', status: true });
-    fbq('track', 'Lead', { content_name: 'pendampingan_3_hari_sukses' });
+    fbq('track', 'CompleteRegistration');
+    fbq('track', 'Lead');
 
     function loadMetaScript() {
       if (document.getElementById('meta-pixel-script')) return;
@@ -466,17 +465,19 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
   </footer>
 
   <script>
-    // Extract name, phone, and issue from URL params
+    // Registrant data: from the form via sessionStorage (current flow) or, for old links, from the
+    // original query string the URL guard kept in memory. Never put back into any URL.
     (function() {
-      var params = new URLSearchParams(window.location.search);
-      if (!params.get('phone') && window.parent && window.parent !== window) {
-        try {
-          params = new URLSearchParams(window.parent.location.search);
-        } catch (_e) {}
-      }
+      var params = new URLSearchParams(window.__originalSearch !== undefined ? window.__originalSearch : '');
       var name = params.get('name') || '';
-      var phone = params.get('phone') || '';
+      var phone = params.get('phone') || params.get('phone_number') || '';
       var issue = params.get('issue') || '';
+      if (!phone) {
+        try {
+          var reg = JSON.parse(sessionStorage.getItem('aldiwonk_pendampingan_reg') || 'null');
+          if (reg) { name = reg.name || ''; phone = reg.phone || ''; issue = reg.issue || ''; }
+        } catch (_eR) {}
+      }
 
       if (name) {
         var displayEl = document.getElementById('display-name');
@@ -496,9 +497,12 @@ export const DEFAULT_PENDAMPINGAN_3HARI_SUKSES_HTML = `<!DOCTYPE html>
         btnWa.href = 'https://wa.me/6285338351744?text=' + encodeURIComponent(textMsg);
       }
 
+      // LMS login prefill without putting the phone number in the URL
       var btnLms = document.getElementById('btn-lms');
       if (btnLms && phone) {
-        btnLms.href = '/belajar?phone=' + encodeURIComponent(phone);
+        btnLms.addEventListener('click', function () {
+          try { sessionStorage.setItem('aldiwonk_lms_phone', phone); } catch (_eL) {}
+        });
       }
 
       // Ensure trial membership & CRM lead is confirmed in database

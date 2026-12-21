@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { PII_URL_GUARD_JS } from "@/lib/pii-url-guard";
 import { DeferredTrackingPixels } from "../components/site/deferred-tracking-pixels";
 import { VisitorTracker } from "../components/site/visitor-tracker";
 
@@ -194,6 +195,9 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
       <head>
+        {/* Must be the first script: strips personal data (name/phone/issue/...) from the URL
+            before the Meta pixel, Meta's CAPI gateway or analytics read location.href. */}
+        <script dangerouslySetInnerHTML={{ __html: PII_URL_GUARD_JS }} />
         <HeadContent />
         <script
           type="application/ld+json"

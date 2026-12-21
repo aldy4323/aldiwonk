@@ -30,18 +30,15 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
 
   function trackLead(name) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
-      var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-      if (tc) { window.fbq('option', 'testEventCode', tc); }
-      window.fbq('track', 'Lead', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });
+      window.fbq('track', 'Lead');
     }
   }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+    fbq('set', 'autoConfig', false, '933226294972662');
     fbq('init', '933226294972662');
-    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-    if (tc) { fbq('option', 'testEventCode', tc); }
     fbq('track', 'PageView');
-    fbq('track', 'ViewContent', { content_name: 'pendampingan_3_hari_gratis', value: 0, currency: 'IDR' });
+    fbq('track', 'ViewContent');
 
     function loadMetaScript() {
       if (document.getElementById('meta-pixel-script')) return;
@@ -1180,11 +1177,21 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
   </div>
 
   <script>
-    // Auto-forward if user lands with submitted query parameters (e.g. from fallback submission)
+    // Registrant data is handed to the success page via sessionStorage, never via the URL
+    // (URLs end up in request logs, analytics and Meta). Kept only in this browser tab.
+    function saveRegistrant(name, phone, issue) {
+      try {
+        sessionStorage.setItem('aldiwonk_pendampingan_reg', JSON.stringify({ name: name, phone: phone, issue: issue, ts: Date.now() }));
+      } catch (_eS) {}
+    }
+
+    // Auto-forward if user lands with submitted query parameters (e.g. from fallback submission).
+    // The global URL guard already removed them from the address bar; read the in-memory copy.
     (function() {
       try {
-        var params = new URLSearchParams(window.location.search);
+        var params = new URLSearchParams(window.__originalSearch !== undefined ? window.__originalSearch : window.location.search);
         if (params.get('name') && params.get('phone')) {
+          saveRegistrant(params.get('name'), params.get('phone'), params.get('issue') || '');
           window.location.replace('/sukses-pendampingan' + window.location.search);
         }
       } catch (_e) {}
@@ -1236,7 +1243,8 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
         var cleanSearch = currentSearch.charAt(0) === '?' ? currentSearch.substring(1) : currentSearch;
         extra = '&' + cleanSearch;
       }
-      var targetUrl = '/sukses-pendampingan?name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(cleanPhone) + '&issue=' + encodeURIComponent(issueLabel) + extra;
+      saveRegistrant(name, cleanPhone, issueLabel);
+      var targetUrl = '/sukses-pendampingan' + (extra ? '?' + extra.substring(1) : '');
 
       function performRedirect() {
         try {

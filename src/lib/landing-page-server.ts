@@ -1,3 +1,4 @@
+import { applyPiiUrlGuard } from "./pii-url-guard";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import {
   getActiveWhatsappNumber,
@@ -448,7 +449,7 @@ function injectAnalyticsScript(html: string, slug: string): string {
 }
 
 function createLandingPageResponse(html: string, slug: string): Response {
-  const optimizedHtml = optimizeHtmlForPerformance(html);
+  const optimizedHtml = applyPiiUrlGuard(optimizeHtmlForPerformance(html));
   const finalHtml = injectAnalyticsScript(optimizedHtml, slug);
   return new Response(finalHtml, {
     status: 200,
