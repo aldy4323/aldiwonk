@@ -33,9 +33,16 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   var PIXEL_ID = '${KONSULTASI_PIXEL_ID}';
   var PRICES = { reguler: ${KONSULTASI_PRICES.reguler}, vip: ${KONSULTASI_PRICES.vip} };
   var w = window;
+  var RUN = Math.random().toString(36).slice(2, 6);
 
-  function log(msg, data) { try { console.log('[Analytics] ' + msg, data === undefined ? '' : data); } catch (_e) {} }
+  function log(msg, data) {
+    try {
+      if (data === undefined) console.log('[Analytics] ' + msg + ' (run=' + RUN + ')');
+      else console.log('[Analytics] ' + msg + ' (run=' + RUN + ')', data);
+    } catch (_e) {}
+  }
 
+  function run() {
   if (MODE === 'standalone') {
     var inIframe = false;
     try { inIframe = w.self !== w.top; } catch (_eF) { inIframe = true; }
@@ -88,7 +95,9 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   try { sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (_eL) { sent = {}; }
   var sessionSent = false;
   try { sessionSent = sessionStorage.getItem('aldiwonk_kp_sent:' + eventID) === '1'; } catch (_eL2) {}
-  if (sent[eventID] || sessionSent) {
+  var cookieName = 'kp_sent_' + eventID;
+  var cookieSent = (document.cookie || '').indexOf(cookieName + '=1') !== -1;
+  if (sent[eventID] || sessionSent || cookieSent) {
     log('Purchase already sent for eventID=' + eventID + ', not sending again');
     return;
   }
@@ -98,6 +107,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   keep[eventID] = now;
   try { localStorage.setItem(SENT_KEY, JSON.stringify(keep)); } catch (_eL3) {}
   try { sessionStorage.setItem('aldiwonk_kp_sent:' + eventID, '1'); } catch (_eL4) {}
+  try { document.cookie = cookieName + '=1; max-age=2592000; path=/; SameSite=Lax'; } catch (_eL5) {}
 
   // 1. Browser pixel
   if (!w.fbq) {
@@ -114,6 +124,30 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   if (MODE === 'standalone') w.fbq('track', 'PageView');
   w.fbq('track', 'Purchase', { value: value, currency: 'IDR', content_type: 'product' }, { eventID: eventID });
   log('Meta Pixel Purchase eventID=' + eventID + ' value=' + value + (tc ? ' (test mode)' : ''));
+
+  // Diagnostic: confirm the Purchase request really left the browser (resource timing)
+  try {
+    var seenTr = false;
+    var po = new PerformanceObserver(function (list) {
+      var entries = list.getEntries();
+      for (var j = 0; j < entries.length; j++) {
+        var name = entries[j].name || '';
+        if (!seenTr && name.indexOf('facebook.com/tr') !== -1 && name.indexOf('ev=Purchase') !== -1 &&
+            name.indexOf('eid=' + eventID) !== -1) {
+          seenTr = true;
+          log('Purchase request sent to Meta eventID=' + eventID);
+          try { po.disconnect(); } catch (_eD) {}
+        }
+      }
+    });
+    po.observe({ type: 'resource', buffered: true });
+    setTimeout(function () {
+      if (!seenTr) {
+        log('WARNING: no Purchase request to Meta seen after 10s (blocked by browser or extension?) eventID=' + eventID);
+        try { po.disconnect(); } catch (_eD2) {}
+      }
+    }, 10000);
+  } catch (_eP) {}
 
   // 2. Server backup (CAPI) with the same eventID
   function getCookie(name) {
@@ -140,6 +174,15 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     }).catch(function (e) { log('CAPI Purchase request failed', String(e)); });
   }
   setTimeout(function () { sendCapi(0); }, 300);
+  }
+
+  // Never fire from a Chrome prerender (page fetched while the URL is typed): wait until the
+  // page is actually shown, otherwise the event can be sent for a page view that never happened.
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', run, { once: true });
+  } else {
+    run();
+  }
 })();
 `;
 }

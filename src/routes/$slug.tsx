@@ -230,7 +230,7 @@ function DynamicLandingPageRoute() {
 
   if (
     (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v6"))
+    (!processedHtml || !processedHtml.includes("calm-private-1on1-sukses-v7"))
   ) {
     processedHtml = DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE.html_content;
     if (effectiveWaNumber) {

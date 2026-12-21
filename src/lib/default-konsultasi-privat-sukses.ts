@@ -4,13 +4,14 @@ import { buildKonsultasiPurchaseTrackerJs } from "./konsultasi-purchase-tracker"
 const KONSULTASI_PURCHASE_TRACKER_STANDALONE_JS = buildKonsultasiPurchaseTrackerJs("standalone");
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v6 -->
+<!-- calm-private-1on1-sukses-v7 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembayaran Berhasil — Konfirmasi Jadwal Konsultasi Privat 1-on-1</title>
   <meta name="robots" content="noindex, nofollow">
+  <meta name="page-version" content="calm-private-1on1-sukses-v7">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
