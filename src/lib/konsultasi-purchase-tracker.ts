@@ -1,0 +1,145 @@
+// Shared Meta Purchase tracker for /sukses-konsultasi (konsultasi privat 1-on-1).
+//
+// One source of truth, used in two places:
+//  - "standalone": inlined in the success-page HTML served directly by the server
+//    (src/lib/landing-page-server.ts). Skips itself when rendered inside an iframe.
+//  - "parent": injected into the top window by the React route (src/routes/$slug.tsx)
+//    when the page is rendered as an iframe srcdoc.
+//
+// What it does:
+//  1. Browser pixel (fbevents.js) Purchase with a NEUTRAL payload: value, currency,
+//     content_type + eventID. No content_name / package names / health wording.
+//  2. eventID per transaction: kp_<Mayar transaction id> when the redirect carries one,
+//     otherwise kp_<paket>_<checkout timestamp>, otherwise a per-tab random id.
+//  3. Refresh guard: an eventID that was already sent is never sent again.
+//  4. Server backup via /api/capi/purchase with the SAME eventID so Meta can deduplicate.
+//
+// Keep this ES5 and free of backticks / "${" because it is interpolated into HTML
+// template literals.
+
+export const KONSULTASI_PIXEL_ID = "933226294972662";
+
+export const KONSULTASI_PRICES = {
+  reguler: 298000,
+  vip: 349000,
+} as const;
+
+export type KonsultasiPaket = keyof typeof KONSULTASI_PRICES;
+
+export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"): string {
+  return `
+(function () {
+  var MODE = '${mode}';
+  var PIXEL_ID = '${KONSULTASI_PIXEL_ID}';
+  var PRICES = { reguler: ${KONSULTASI_PRICES.reguler}, vip: ${KONSULTASI_PRICES.vip} };
+  var w = window;
+
+  function log(msg, data) { try { console.log('[Analytics] ' + msg, data === undefined ? '' : data); } catch (_e) {} }
+
+  if (MODE === 'standalone') {
+    var inIframe = false;
+    try { inIframe = w.self !== w.top; } catch (_eF) { inIframe = true; }
+    if (inIframe) return; // parent route handles it
+  }
+  var host = w.location.hostname || '';
+  if (host.indexOf('localhost') !== -1 || host.indexOf('127.0.0.1') !== -1) return;
+  if (w.__aldiwonkKpPurchase) return;
+  w.__aldiwonkKpPurchase = true;
+
+  var sp = new URLSearchParams(w.location.search || '');
+  var tc = (sp.get('test_event_code') || sp.get('testEventCode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+
+  var booking = null;
+  try { booking = JSON.parse(localStorage.getItem('aldiwonk_last_private_booking') || 'null'); } catch (_eB) {}
+
+  // Paket -> value (only the two whitelisted prices are ever sent)
+  var paket = (sp.get('paket') || '').trim().toLowerCase();
+  if (paket === '298') paket = 'reguler';
+  if (paket === '349') paket = 'vip';
+  if (!PRICES[paket]) {
+    paket = booking && Number(booking.val) === PRICES.reguler ? 'reguler' : 'vip';
+  }
+  var value = PRICES[paket];
+
+  // Mayar transaction id (whichever key the redirect carries)
+  var TX_KEYS = ['transaction_id', 'transactionId', 'trx_id', 'trxId', 'order_id', 'orderId',
+    'invoice_id', 'invoiceId', 'payment_id', 'paymentId', 'reference', 'ref', 'id'];
+  var txId = '';
+  for (var i = 0; i < TX_KEYS.length && !txId; i++) { txId = sp.get(TX_KEYS[i]) || ''; }
+  txId = txId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+
+  var eventID = '';
+  if (txId) {
+    eventID = 'kp_' + txId;
+  } else if (!tc && booking && booking.ts && Number(booking.val) === value) {
+    eventID = 'kp_' + paket + '_' + String(booking.ts).replace(/[^0-9]/g, '');
+  } else {
+    var eidKey = 'aldiwonk_kp_eid:' + paket + ':' + (w.location.search || '');
+    try { eventID = sessionStorage.getItem(eidKey) || ''; } catch (_eS) {}
+    if (!eventID) {
+      eventID = 'kp_' + paket + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      try { sessionStorage.setItem(eidKey, eventID); } catch (_eS2) {}
+    }
+  }
+
+  // Refresh / re-open guard: each eventID is sent at most once per browser
+  var SENT_KEY = 'aldiwonk_kp_sent_events';
+  var sent = {};
+  try { sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (_eL) { sent = {}; }
+  var sessionSent = false;
+  try { sessionSent = sessionStorage.getItem('aldiwonk_kp_sent:' + eventID) === '1'; } catch (_eL2) {}
+  if (sent[eventID] || sessionSent) {
+    log('Purchase already sent for eventID=' + eventID + ', not sending again');
+    return;
+  }
+  var now = Date.now();
+  var keep = {};
+  for (var k in sent) { if (sent.hasOwnProperty(k) && now - sent[k] < 30 * 24 * 3600 * 1000) keep[k] = sent[k]; }
+  keep[eventID] = now;
+  try { localStorage.setItem(SENT_KEY, JSON.stringify(keep)); } catch (_eL3) {}
+  try { sessionStorage.setItem('aldiwonk_kp_sent:' + eventID, '1'); } catch (_eL4) {}
+
+  // 1. Browser pixel
+  if (!w.fbq) {
+    var n = w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!w._fbq) w._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    w.fbq('set', 'autoConfig', false, PIXEL_ID);
+  }
+  w.fbq('init', PIXEL_ID);
+  if (MODE === 'standalone') w.fbq('track', 'PageView');
+  w.fbq('track', 'Purchase', { value: value, currency: 'IDR', content_type: 'product' }, { eventID: eventID });
+  log('Meta Pixel Purchase eventID=' + eventID + ' value=' + value + (tc ? ' (test mode)' : ''));
+
+  // 2. Server backup (CAPI) with the same eventID
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function sendCapi(attempt) {
+    var fbp = getCookie('_fbp');
+    if (!fbp && attempt < 6) { setTimeout(function () { sendCapi(attempt + 1); }, 500); return; }
+    var fbc = getCookie('_fbc');
+    var fbclid = sp.get('fbclid');
+    if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+    var body = { event_id: eventID, paket: paket, event_source_url: w.location.origin + w.location.pathname };
+    if (tc) body.test_event_code = tc;
+    if (fbp) body.fbp = fbp;
+    if (fbc) body.fbc = fbc;
+    fetch('/api/capi/purchase', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
+    }).then(function (r) {
+      return r.json().then(function (j) { log('CAPI Purchase HTTP ' + r.status, j); });
+    }).catch(function (e) { log('CAPI Purchase request failed', String(e)); });
+  }
+  setTimeout(function () { sendCapi(0); }, 300);
+})();
+`;
+}

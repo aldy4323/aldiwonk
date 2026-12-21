@@ -128,6 +128,21 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
     });
   }
 
+  // Purchase tracking for konsultasi privat lives on aldiwonk.web.id (Meta suppresses
+  // restricted events on aldiwonkaksan.com), so send the success page there.
+  if (
+    (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
+    url.hostname.toLowerCase().endsWith("aldiwonkaksan.com")
+  ) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: `https://www.aldiwonk.web.id${url.pathname}${url.search}`,
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+      },
+    });
+  }
+
   const isSuksesPendampingan =
     slug === "sukses-pendampingan" ||
     slug === "sukses-pendamping" ||
@@ -188,7 +203,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           (slug === "konsultasi-privat" ||
             slug === "private-konsultasi" ||
             slug === "konsultasi-1on1") &&
-          !data.html_content?.includes("calm-private-1on1-v11")
+          !data.html_content?.includes("calm-private-1on1-v12")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,
@@ -196,7 +211,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
           (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-          !data.html_content?.includes("calm-private-1on1-sukses-v5")
+          !data.html_content?.includes("calm-private-1on1-sukses-v6")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,

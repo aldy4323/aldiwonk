@@ -7,7 +7,7 @@ export const MAYAR_LINK_VIP_349 =
   "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-vip-terapi-rilis-luka-quantum";
 
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v11 -->
+<!-- calm-private-1on1-v12 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -36,32 +36,25 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
   function trackCheckoutStart(label, val) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
-      var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-      if (tc) { window.fbq('option', 'testEventCode', tc); }
       window.fbq('track', 'InitiateCheckout', {
-        content_name: label || 'konsultasi_privat_1on1',
         value: val || 349000,
-        currency: 'IDR'
+        currency: 'IDR',
+        content_type: 'product'
       });
     }
   }
 
   function trackWaContact() {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
-      var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-      if (tc) { window.fbq('option', 'testEventCode', tc); }
-      window.fbq('track', 'Contact', {
-        content_name: 'tanya_wa_konsultasi_privat'
-      });
+      window.fbq('track', 'Contact');
     }
   }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+    fbq('set', 'autoConfig', false, '933226294972662');
     fbq('init', '933226294972662');
-    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
-    if (tc) { fbq('option', 'testEventCode', tc); }
     fbq('track', 'PageView');
-    fbq('track', 'ViewContent', { content_name: 'konsultasi_privat_1on1', value: 349000, currency: 'IDR' });
+    fbq('track', 'ViewContent', { value: 349000, currency: 'IDR', content_type: 'product' });
 
     function loadMetaScript() {
       if (document.getElementById('meta-pixel-script')) return;

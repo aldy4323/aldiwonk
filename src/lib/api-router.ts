@@ -25,6 +25,7 @@ import { sendEmail, verifySmtp, triggerLeadAutoresponder } from "./email-service
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { getMarketingConfig } from "./content-store";
 import { saveEmailBroadcast, getEmailSeries, addEmailDeliveryLog } from "./email-series-store";
+import { handleMetaCapiRoute } from "./meta-capi";
 
 export async function handleApiRoute(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
@@ -47,6 +48,12 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
   }
 
   try {
+    // Meta Conversions API backup: /api/capi/purchase & /api/capi/status
+    if (pathname.startsWith("/api/capi/")) {
+      const capiResponse = await handleMetaCapiRoute(request, pathname, jsonHeaders);
+      if (capiResponse) return capiResponse;
+    }
+
     // 0. ENDPOINT: /api/membership/checkout & /api/checkout
     if (pathname === "/api/membership/checkout" || pathname === "/api/checkout") {
       if (request.method !== "POST") {

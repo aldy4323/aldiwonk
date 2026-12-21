@@ -1,7 +1,10 @@
 import type { LandingPage } from "./landing-page-service";
+import { buildKonsultasiPurchaseTrackerJs } from "./konsultasi-purchase-tracker";
+
+const KONSULTASI_PURCHASE_TRACKER_STANDALONE_JS = buildKonsultasiPurchaseTrackerJs("standalone");
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v5 -->
+<!-- calm-private-1on1-sukses-v6 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -78,67 +81,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     return data;
   }
 
-  // Meta Pixel Purchase untuk mode halaman mandiri (dilayani langsung oleh server, tanpa React).
-  // Jika halaman dirender di dalam iframe (route React $slug), parent route yang mengirim Purchase,
-  // jadi blok ini dilewati agar tidak dobel.
-  (function () {
-    if (typeof window === 'undefined') return;
-    var inIframe = false;
-    try { inIframe = window.self !== window.top; } catch (_eF) { inIframe = true; }
-    if (inIframe) return;
-
-    var host = window.location.hostname || '';
-    if (host.indexOf('localhost') !== -1 || host.indexOf('127.0.0.1') !== -1) return;
-
-    var sp = new URLSearchParams(window.location.search || '');
-    var tc = sp.get('test_event_code') || sp.get('testEventCode') || '';
-    var booking = getSavedBooking();
-    var txId = sp.get('transaction_id') || sp.get('order_id') || sp.get('id') || '';
-
-    var firedKey = 'aldiwonk_private_purchase_fired_' + (txId || booking.val);
-    var alreadyFired = false;
-    try { alreadyFired = sessionStorage.getItem(firedKey) === '1'; } catch (_eS) {}
-
-    if (!window.fbq) {
-      var n = window.fbq = function () {
-        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-      };
-      if (!window._fbq) window._fbq = n;
-      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.appendChild(s);
-    }
-
-    window.fbq('init', '933226294972662');
-    if (tc) {
-      window.fbq('track', 'PageView', {}, { test_event_code: tc });
-    } else {
-      window.fbq('track', 'PageView');
-    }
-
-    if (alreadyFired && !tc) return;
-
-    var eventID = txId
-      ? 'kp_' + txId
-      : 'kp_' + booking.val + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    var eventOptions = { eventID: eventID };
-    if (tc) eventOptions.test_event_code = tc;
-
-    window.fbq('track', 'Purchase', {
-      content_name: booking.pkg,
-      content_type: 'product',
-      value: booking.val,
-      currency: 'IDR'
-    }, eventOptions);
-
-    try { console.log('[Analytics] Meta Pixel Purchase (standalone) eventID=' + eventID + (tc ? ' test_event_code=' + tc : '')); } catch (_eL) {}
-
-    if (!tc) {
-      try { sessionStorage.setItem(firedKey, '1'); } catch (_eS2) {}
-    }
-  })();
+  // Meta Pixel Purchase + CAPI cadangan (mode mandiri; mode iframe ditangani parent route)
+  ${KONSULTASI_PURCHASE_TRACKER_STANDALONE_JS}
   </script>
 
   <style>
