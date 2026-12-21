@@ -4,7 +4,10 @@
 //                             event_id) to dataset 933226294972662, with the same event_id as the
 //                             browser pixel so Meta deduplicates. Meta's response is logged and
 //                             returned to the browser (non-2xx when Meta rejects it).
-// GET  /api/capi/status    -> checks the access token against the dataset (no token is exposed).
+// GET  /api/capi/status    -> checks that the access token is accepted by Meta (GET /me) and shows
+//                             the last Purchase Meta accepted on this server instance. A dataset CAPI
+//                             token can send events but cannot read the dataset, so reading the
+//                             dataset is deliberately not used as the check (it returns #100).
 //
 // Env (Vercel): META_CAPI_ACCESS_TOKEN (required), META_GRAPH_API_VERSION (optional, default v25.0).
 
@@ -24,6 +27,9 @@ const ALLOWED_HOSTS = [
 // Per-instance memory of event_ids already forwarded (refresh / retry spam guard).
 const recentEventIds = new Map<string, number>();
 const RECENT_TTL_MS = 60 * 60 * 1000;
+
+// Last Purchase accepted by Meta on this server instance (serverless: may be empty after a cold start).
+let lastAccepted: { event_id: string; value: number; test_event_code: string | null; events_received: unknown; at: string } | null = null;
 
 function env(name: string): string {
   return (typeof process !== "undefined" ? process.env[name] : undefined)?.trim() || "";
@@ -155,6 +161,13 @@ export async function handleMetaCapiRoute(
 
     if (res.ok && Number(meta["events_received"]) >= 1) {
       recentEventIds.set(eventId, now);
+      lastAccepted = {
+        event_id: eventId,
+        value,
+        test_event_code: testEventCode || null,
+        events_received: meta["events_received"],
+        at: new Date(now).toISOString(),
+      };
       console.log("[CAPI] Purchase accepted by Meta", JSON.stringify({ ...logBase, meta: metaSummary }));
       return json({ ok: true, ...logBase, meta: metaSummary }, 200, headers);
     }
@@ -173,28 +186,37 @@ async function capiStatus(headers: Record<string, string>): Promise<Response> {
     pixel_id: KONSULTASI_PIXEL_ID,
     graph_api: graphBase().split("/").pop(),
     token_configured: Boolean(token),
+    note:
+      "token_valid checks that Meta accepts the token (GET /me). A dataset CAPI token cannot read the " +
+      "dataset itself, so the real proof is a send: 'events_received: 1' in last_accepted_purchase or in " +
+      "the Vercel log line '[CAPI] Purchase accepted by Meta'. Events always go to pixel_id above.",
+    last_accepted_purchase: lastAccepted ?? "none on this server instance yet (resets on cold start)",
   };
   if (!token) {
     return json({ ...base, token_valid: false, error: "META_CAPI_ACCESS_TOKEN is not set" }, 200, headers);
   }
   try {
-    const res = await fetch(
-      `${graphBase()}/${KONSULTASI_PIXEL_ID}?fields=id,name&access_token=${encodeURIComponent(token)}`,
-    );
+    const res = await fetch(`${graphBase()}/me?fields=id,name&access_token=${encodeURIComponent(token)}`);
     const data = (await res.json().catch(() => ({}))) as Record<string, any>;
-    if (res.ok && data["id"] === KONSULTASI_PIXEL_ID) {
-      return json({ ...base, token_valid: true, dataset_id: data["id"], dataset_name: data["name"] }, 200, headers);
+    if (res.ok && data["id"]) {
+      return json(
+        { ...base, token_valid: true, token_owner: { id: data["id"], name: data["name"] } },
+        200,
+        headers,
+      );
     }
+    const code = data["error"]?.code;
     return json(
       {
         ...base,
-        token_valid: false,
-        error: data["error"] ? { message: data["error"].message, code: data["error"].code } : `HTTP ${res.status}`,
+        // 190 = invalid/expired token. Anything else means Meta knows the token but this check lacks access.
+        token_valid: code === 190 ? false : "unknown",
+        error: data["error"] ? { message: data["error"].message, code } : `HTTP ${res.status}`,
       },
       200,
       headers,
     );
   } catch (err) {
-    return json({ ...base, token_valid: false, error: String(err) }, 200, headers);
+    return json({ ...base, token_valid: "unknown", error: String(err) }, 200, headers);
   }
 }

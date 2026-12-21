@@ -601,8 +601,10 @@ function save<T>(key: string, data: T): void {
 }
 
 // Site Content
-export function getSiteContent(): SiteContent {
-  const raw = safeGetLocalStorage(KEYS.content);
+// useStorage=false returns exactly what the server renders (no localStorage), which hooks use for
+// their first render so hydration matches; cached values are applied right after mount.
+export function getSiteContent(useStorage = true): SiteContent {
+  const raw = useStorage ? safeGetLocalStorage(KEYS.content) : null;
   if (!raw) return DEFAULT_CONTENT;
   try {
     const parsed = JSON.parse(raw) as Partial<SiteContent>;
@@ -659,12 +661,14 @@ export function setSiteContent(data: SiteContent): void {
  * Custom React Hook to subscribe to real-time SiteContent updates
  */
 export function useSiteContent(): SiteContent {
-  const [content, setContent] = useState<SiteContent>(() => getSiteContent());
+  // First render must match SSR (no localStorage) to avoid React hydration error #418.
+  const [content, setContent] = useState<SiteContent>(() => getSiteContent(false));
 
   useEffect(() => {
     function handleUpdate() {
       setContent(getSiteContent());
     }
+    handleUpdate(); // apply cached content right after hydration
 
     // Try fetching latest from Supabase on mount
     if (isSupabaseConfigured && supabase) {
@@ -703,8 +707,8 @@ export function useSiteContent(): SiteContent {
 }
 
 // Pixel Config
-export function getPixelConfig(): PixelConfig {
-  return load(KEYS.pixels, DEFAULT_PIXELS);
+export function getPixelConfig(useStorage = true): PixelConfig {
+  return useStorage ? load(KEYS.pixels, DEFAULT_PIXELS) : DEFAULT_PIXELS;
 }
 
 export function setPixelConfig(data: PixelConfig): void {
@@ -736,12 +740,14 @@ export function setPixelConfig(data: PixelConfig): void {
  * Custom React Hook to subscribe to real-time PixelConfig updates
  */
 export function usePixelConfig(): PixelConfig {
-  const [config, setConfig] = useState<PixelConfig>(() => getPixelConfig());
+  // First render must match SSR (no localStorage) to avoid React hydration error #418.
+  const [config, setConfig] = useState<PixelConfig>(() => getPixelConfig(false));
 
   useEffect(() => {
     function handleUpdate() {
       setConfig(getPixelConfig());
     }
+    handleUpdate(); // apply cached config right after hydration
 
     // Try fetching latest from Supabase on mount
     if (isSupabaseConfigured && supabase) {
@@ -779,8 +785,8 @@ export function usePixelConfig(): PixelConfig {
 }
 
 // Marketing Config
-export function getMarketingConfig(): MarketingConfig {
-  const loaded = load(KEYS.marketing, DEFAULT_MARKETING);
+export function getMarketingConfig(useStorage = true): MarketingConfig {
+  const loaded = useStorage ? load(KEYS.marketing, DEFAULT_MARKETING) : DEFAULT_MARKETING;
   return {
     ...loaded,
     whatsappNumber: resolveMainWhatsappNumber(loaded.whatsappNumber),
@@ -850,12 +856,14 @@ export function setMarketingConfig(data: MarketingConfig): void {
  * Custom React Hook to subscribe to real-time MarketingConfig updates
  */
 export function useMarketingConfig(): MarketingConfig {
-  const [config, setConfig] = useState<MarketingConfig>(() => getMarketingConfig());
+  // First render must match SSR (no localStorage) to avoid React hydration error #418.
+  const [config, setConfig] = useState<MarketingConfig>(() => getMarketingConfig(false));
 
   useEffect(() => {
     function handleUpdate() {
       setConfig(getMarketingConfig());
     }
+    handleUpdate(); // apply cached config right after hydration
 
     // Try fetching latest from Supabase on mount
     if (isSupabaseConfigured && supabase) {
