@@ -1246,7 +1246,12 @@ export const DEFAULT_PENDAMPINGAN_3HARI_HTML = `<!DOCTYPE html>
       saveRegistrant(name, cleanPhone, issueLabel);
       var targetUrl = '/sukses-pendampingan' + (extra ? '?' + extra.substring(1) : '');
 
+      // Redirect only once: the trial POST (.finally) and the 1.5s safety timer both call this,
+      // which used to load the success page twice (duplicate Lead/CompleteRegistration + CRM rows).
+      var redirected = false;
       function performRedirect() {
+        if (redirected) return;
+        redirected = true;
         try {
           if (window.top && window.top !== window) {
             window.top.location.href = targetUrl;
