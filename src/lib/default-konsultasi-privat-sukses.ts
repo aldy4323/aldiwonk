@@ -1,7 +1,7 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v2 -->
+<!-- calm-private-1on1-sukses-v3 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -23,6 +23,32 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
   }
 
+  function getPageLocation() {
+    var search = '';
+    var host = '';
+    try {
+      search = window.location.search || '';
+      host = window.location.hostname || '';
+    } catch (_e0) {}
+    if (!search || !host) {
+      try {
+        if (window.parent && window.parent !== window) {
+          if (!search) search = window.parent.location.search || '';
+          if (!host) host = window.parent.location.hostname || '';
+        }
+      } catch (_e1) {}
+    }
+    if (!search || !host) {
+      try {
+        if (window.top && window.top !== window) {
+          if (!search) search = window.top.location.search || '';
+          if (!host) host = window.top.location.hostname || '';
+        }
+      } catch (_e2) {}
+    }
+    return { search: search, host: host };
+  }
+
   function getSavedBooking() {
     var data = { name: '', phone: '', pkg: 'Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)', val: 349000, time: 'Fleksibel' };
     try {
@@ -40,17 +66,18 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     } catch (_e) {}
 
     try {
-      var sp = new URLSearchParams(window.location.search);
+      var sp = new URLSearchParams(getPageLocation().search);
       if (sp.get('name')) data.name = sp.get('name');
       if (sp.get('phone')) data.phone = sp.get('phone');
       if (sp.get('pkg')) data.pkg = sp.get('pkg');
       if (sp.get('val')) data.val = Number(sp.get('val')) || data.val;
       if (sp.get('amount')) data.val = Number(sp.get('amount')) || data.val;
       if (sp.get('time')) data.time = sp.get('time');
-      if (sp.get('paket') === '298' || sp.get('paket') === 'reguler') {
+      var paketParam = (sp.get('paket') || '').trim().toLowerCase();
+      if (paketParam === '298' || paketParam === 'reguler') {
         data.pkg = 'Sesi Privat Bedah & Kejelasan (Rp 298.000)';
         data.val = 298000;
-      } else if (sp.get('paket') === '349' || sp.get('paket') === 'vip') {
+      } else if (paketParam === '349' || paketParam === 'vip') {
         data.pkg = 'Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)';
         data.val = 349000;
       }
@@ -59,25 +86,37 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     return data;
   }
 
-  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+  var pageLoc = typeof window !== 'undefined' ? getPageLocation() : { search: '', host: 'localhost' };
+  var isLocalHost = pageLoc.host.includes('localhost') || pageLoc.host.includes('127.0.0.1');
+
+  if (typeof window !== 'undefined' && !isLocalHost) {
     var bookingInfo = getSavedBooking();
     fbq('init', '933226294972662');
-    var tc = (new URLSearchParams(window.location.search)).get('test_event_code');
+    var tc = (new URLSearchParams(pageLoc.search)).get('test_event_code');
     if (tc) { fbq('option', 'testEventCode', tc); }
-    fbq('track', 'PageView');
+    if (tc) {
+      fbq('track', 'PageView', {}, { test_event_code: tc });
+    } else {
+      fbq('track', 'PageView');
+    }
 
     var firedKey = 'aldiwonk_private_purchase_fired_' + bookingInfo.val;
     var alreadyFired = false;
     try { alreadyFired = sessionStorage.getItem(firedKey) === '1'; } catch (_e) {}
 
-    if (!alreadyFired) {
-      fbq('track', 'Purchase', {
+    if (!alreadyFired || tc) {
+      var purchasePayload = {
         content_name: bookingInfo.pkg,
         content_type: 'product',
         value: bookingInfo.val,
         currency: 'IDR'
-      });
-      try { sessionStorage.setItem(firedKey, '1'); } catch (_e) {}
+      };
+      if (tc) {
+        fbq('track', 'Purchase', purchasePayload, { test_event_code: tc });
+      } else {
+        fbq('track', 'Purchase', purchasePayload);
+        try { sessionStorage.setItem(firedKey, '1'); } catch (_e) {}
+      }
     }
 
     var s = document.createElement('script');
