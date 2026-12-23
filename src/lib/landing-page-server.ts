@@ -103,17 +103,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
     return null;
   }
 
-  // Static files with extensions
-  if (pathname.includes(".")) {
-    return null;
-  }
-
-  const slug = pathname.replace(/^\/+|\/+$/g, "").toLowerCase().trim();
-  if (!slug) {
-    return null;
-  }
-
-  if (isHiddenPage(slug)) {
+  if (isHiddenPage(pathname)) {
     return new Response(HIDDEN_PAGE_HTML, {
       status: 404,
       headers: {
@@ -122,6 +112,16 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
         "X-Robots-Tag": "noindex, nofollow",
       },
     });
+  }
+
+  // Static files with extensions
+  if (pathname.includes(".")) {
+    return null;
+  }
+
+  const slug = pathname.replace(/^\/+|\/+$/g, "").toLowerCase().trim();
+  if (!slug) {
+    return null;
   }
 
   // Smart WhatsApp Group Instant Redirects (e.g. /join-group, /gabung-grup, /grup-wa)

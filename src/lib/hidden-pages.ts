@@ -3,8 +3,9 @@
  * To bring a page back, remove its slug here (and re-add it to public/sitemap.xml).
  * The new copy for membership-offer is on the branch staging/membership-offer-copy: merge it first,
  * otherwise the old copy comes back.
+ * membership.html was a static file: it now lives in archive/ and must move back to public/.
  */
-const HIDDEN_PAGES = ["membership-offer"];
+const HIDDEN_PAGES = ["membership-offer", "webinar-lukabatin", "membership.html"];
 
 export function isHiddenPage(slug: string): boolean {
   return HIDDEN_PAGES.includes(slug.toLowerCase().replace(/^\/+|\/+$/g, "").trim());
