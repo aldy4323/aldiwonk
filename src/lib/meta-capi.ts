@@ -13,7 +13,12 @@
 //
 // Env (Vercel): META_CAPI_ACCESS_TOKEN (required), META_GRAPH_API_VERSION (optional, default v25.0).
 
-import { KONSULTASI_PIXEL_ID, KONSULTASI_PRICES, type KonsultasiPaket } from "./konsultasi-purchase-tracker";
+import {
+  KONSULTASI_META_CODES,
+  KONSULTASI_PIXEL_ID,
+  KONSULTASI_PRICES,
+  type KonsultasiPaket,
+} from "./konsultasi-purchase-tracker";
 
 const DEFAULT_GRAPH_VERSION = "v25.0";
 
@@ -111,6 +116,10 @@ export async function handleMetaCapiRoute(
   if (eventName === "InitiateCheckout" && value === undefined) {
     return json({ ok: false, error: "INVALID_VALUE" }, 400, headers);
   }
+  // Only the known neutral codes are forwarded; anything else (e.g. a package name) is dropped.
+  const code = isPurchase
+    ? KONSULTASI_META_CODES[paket]
+    : Object.values(KONSULTASI_META_CODES).find((c) => c === body["code"]);
   const rawPath = String(body["path"] || "/");
   const path = isPurchase
     ? "/sukses-konsultasi"
@@ -162,7 +171,12 @@ export async function handleMetaCapiRoute(
         event_source_url: `https://${requestHost}${path}`,
         user_data: userDataForMeta,
         ...(value !== undefined && {
-          custom_data: { value, currency: "IDR", content_type: "product" },
+          custom_data: {
+            value,
+            currency: "IDR",
+            content_type: "product",
+            ...(code && { content_name: code }),
+          },
         }),
       },
     ],

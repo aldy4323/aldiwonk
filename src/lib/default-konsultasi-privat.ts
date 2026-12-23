@@ -7,13 +7,17 @@ export const MAYAR_LINK_VIP_349 =
   "https://aldi-wonk-aksan.myr.id/pl/konsultasi-privat-1-on-1-vip-terapi-rilis-luka-quantum";
 
 export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-v12 -->
+<!-- calm-private-1on1-v13 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Konsultasi Privat 1-on-1 Pemulihan Luka Perselingkuhan — Coach Aldi Wonk Aksan</title>
-  <meta name="description" content="Sesi konsultasi privat 1-on-1 untuk ibu yang sedang memulihkan luka batin akibat perselingkuhan. Rilis luka batin, langkah praktis hadapi suami selingkuh/toxic, dan ikhtiar batin metode Quantum.">
+  <title>Konsultasi Privat 1-on-1 bersama Coach Aldi Wonk Aksan</title>
+  <meta name="description" content="Sesi coaching online 1-on-1 untuk membahas situasi rumah tangga setelah perselingkuhan, menentukan batas, dan menyusun langkah berikutnya.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Konsultasi Privat 1-on-1 bersama Coach Aldi Wonk Aksan">
+  <meta property="og:description" content="Sesi coaching online 1-on-1 untuk membahas situasi rumah tangga setelah perselingkuhan, menentukan batas, dan menyusun langkah berikutnya.">
+  <meta property="og:image" content="https://www.aldiwonkaksan.com/logo.png">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,10 +38,16 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
   }
 
-  function trackCheckoutStart(label, val) {
-    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+  // Di preview Vercel, Meta hanya aktif bila URL memuat ?test_event_code=...
+  var metaEnabled = !/localhost|127[.]0[.]0[.]1/.test(location.hostname) &&
+    (!/[.]vercel[.]app$/.test(location.hostname) || /[?&]test_event_code=/.test(location.search));
+
+  // Ke Meta hanya kode netral (sesi_60 / sesi_90), tanpa nama paket atau isi form
+  function trackCheckoutStart(code, val) {
+    if (metaEnabled && window.fbq) {
       window.fbq('track', 'InitiateCheckout', {
-        value: val || 349000,
+        content_name: code,
+        value: val,
         currency: 'IDR',
         content_type: 'product'
       });
@@ -45,12 +55,12 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
   }
 
   function trackWaContact() {
-    if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+    if (metaEnabled && window.fbq) {
       window.fbq('track', 'Contact');
     }
   }
 
-  if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+  if (metaEnabled) {
     fbq('set', 'autoConfig', false, '933226294972662');
     fbq('init', '933226294972662');
     fbq('track', 'PageView');
@@ -883,7 +893,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
         </div>
       </a>
       <div class="topbar-right">
-        <span class="privacy-pill">🔒 100% Rahasia</span>
+        <span class="privacy-pill">🔒 Privasi Dijaga</span>
         <a href="#harga" class="btn-top">Lihat Paket</a>
       </div>
     </div>
@@ -894,15 +904,15 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
     <!-- 1. HERO -->
     <section class="hero">
       <div class="container">
-        <div class="eyebrow-badge">🌿 Ruang Aman Privat 1-on-1 · 100% Rahasia</div>
+        <div class="eyebrow-badge">Coaching Online 1-on-1</div>
 
         <h1>
-          Muak dan Jijik Melihat Suami Karena Pernah Selingkuh —<br>
-          <em>Tapi Masih Harus Satu Rumah Demi Anak?</em>
+          Bicara Langsung dengan Coach Aldi<br>
+          <em>tentang Langkah Setelah Perselingkuhan</em>
         </h1>
 
         <p class="hero-lead">
-          Bukan cuma didengarkan lalu pulang tetap bingung. Di sini Bunda dibantu <strong>rilis luka batin</strong>, dapat <strong>langkah praktis hadapi suami selingkuh/toxic (NPD)</strong>, plus <strong>ikhtiar batin metode Quantum</strong>.
+          Sesi privat untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya. Keputusan tetap di tangan Bunda.
         </p>
 
         <div class="hero-cta-wrap">
@@ -911,7 +921,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             <span aria-hidden="true">→</span>
           </a>
           <div class="hero-reassurance">
-            <span>🔒 Privasi Penuh</span>
+            <span>🔒 Boleh Pakai Inisial</span>
             <span>🎙️ Boleh Off-Cam</span>
             <span>🗓️ Mulai Rp 298rb</span>
           </div>
@@ -919,101 +929,58 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- 2. VALIDASI LUKA (4 POIN TAJAM) -->
+    <!-- 2. TOPIK -->
     <section class="section section-tinted">
       <div class="container">
-        <span class="section-tag">Apakah Ini yang Bunda Rasakan?</span>
-        <h2 class="section-title">Dari Luar Terlihat Kuat, Tapi di Dalam Sudah Terlalu Lelah</h2>
+        <span class="section-tag">Topik Sesi</span>
+        <h2 class="section-title">Yang Sering Dibahas dalam Sesi</h2>
 
         <div class="pain-list">
-          <div class="pain-item">
-            <div class="pain-dot">✓</div>
-            <p><strong>Malam susah tidur</strong> — bayangan pengkhianatan terus berputar di kepala.</p>
-          </div>
-          <div class="pain-item">
-            <div class="pain-dot">✓</div>
-            <p><strong>Siang pura-pura tersenyum depan anak</strong>, tapi sendirian air mata jatuh terus.</p>
-          </div>
-          <div class="pain-item">
-            <div class="pain-dot">✓</div>
-            <p><strong>Suami masih selingkuh, toxic, atau membalikkan fakta</strong> — sampai Bunda bingung harus bersikap bagaimana.</p>
-          </div>
-          <div class="pain-item">
-            <div class="pain-dot">✓</div>
-            <p><strong>Sudah pernah curhat/konsultasi</strong>, tapi cuma didengarkan dan dibilang <em>"sabar Bu"</em> — pulang tetap buntu.</p>
-          </div>
-        </div>
-
-        <div class="empathy-callout">
-          <strong>Bunda tidak lemah.</strong> Yang Bunda butuhkan bukan sekadar nasihat untuk "ikhlas", tapi ruang aman untuk <strong>benar-benar merilis lukanya dan tahu langkah jelasnya.</strong>
+          <div class="pain-item"><div class="pain-dot">✓</div><p>Cara membuka percakapan dengan pasangan setelah perselingkuhan.</p></div>
+          <div class="pain-item"><div class="pain-dot">✓</div><p>Menentukan batas yang jelas di rumah.</p></div>
+          <div class="pain-item"><div class="pain-dot">✓</div><p>Menjaga peran sebagai orang tua selama masa sulit.</p></div>
+          <div class="pain-item"><div class="pain-dot">✓</div><p>Menimbang pilihan tanpa terburu-buru mengambil keputusan.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- 3. BEDA SESI INI: 4 HASIL NYATA -->
+    <!-- 3. ISI SESI -->
     <section class="section section-sage">
       <div class="container-wide">
         <div style="max-width: 680px; margin: 0 auto 20px;">
-          <span class="section-tag">Kenapa Sesi Ini Berbeda</span>
-          <h2 class="section-title">Bukan Cuma Curhat — Ini 4 Hal yang Bunda Bawa Pulang</h2>
+          <span class="section-tag">Isi Sesi</span>
+          <h2 class="section-title">Apa yang Dilakukan Bersama Coach Aldi</h2>
         </div>
 
         <div class="pillars-grid">
-          <div class="pillar-card">
-            <div class="pillar-num">1</div>
-            <div>
-              <h3>Terapi Rilis Luka Batin</h3>
-              <p>Melepaskan rasa muak, jijik, marah, dan sesak dari akarnya agar dada plong dan tidur nyenyak.</p>
-            </div>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-num">2</div>
-            <div>
-              <h3>Kejelasan Tanpa Dihakimi</h3>
-              <p>Menjawab pertanyaan yang mengganjal di kepala secara netral — tidak dipaksa cerai atau bertahan.</p>
-            </div>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-num">3</div>
-            <div>
-              <h3>Langkah Praktis Hadapi Suami Toxic / NPD</h3>
-              <p>Poin sikap nyata menghadapi suami yang masih selingkuh atau manipulatif sambil menjaga mental diri &amp; anak.</p>
-            </div>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-num">4</div>
-            <div>
-              <h3>Ikhtiar Batin Metode Quantum</h3>
-              <p>Menata ketenangan hati di tengah ketidakpastian hidup untuk berserah secara berdaya &amp; menjemput pertolongan Tuhan.</p>
-            </div>
-          </div>
+          <div class="pillar-card"><div class="pillar-num">1</div><div>
+            <h3>Membahas Situasi Tanpa Dihakimi</h3>
+            <p>Bunda bercerita dengan bahasa sendiri, sejauh yang nyaman.</p>
+          </div></div>
+          <div class="pillar-card"><div class="pillar-num">2</div><div>
+            <h3>Menentukan Batas dan Langkah</h3>
+            <p>Menyusun poin sikap dan langkah yang bisa dicoba di rumah.</p>
+          </div></div>
+          <div class="pillar-card"><div class="pillar-num">3</div><div>
+            <h3>Relaksasi Terpandu</h3>
+            <p>Mengambil jeda dengan panduan Coach Aldi. Ada di Sesi Lengkap.</p>
+          </div></div>
+          <div class="pillar-card"><div class="pillar-num">4</div><div>
+            <h3>Refleksi Spiritual</h3>
+            <p>Refleksi dan doa sesuai keyakinan Bunda. Ada di Sesi Lengkap.</p>
+          </div></div>
         </div>
 
         <div class="facts-grid">
-          <div class="fact-box">
-            <div class="fact-label">Format</div>
-            <div class="fact-value">Online Privat 1-on-1</div>
-          </div>
-          <div class="fact-box">
-            <div class="fact-label">Durasi</div>
-            <div class="fact-value">60 – 90 Menit</div>
-          </div>
-          <div class="fact-box">
-            <div class="fact-label">Kenyamanan</div>
-            <div class="fact-value">Boleh Off-Cam / Voice</div>
-          </div>
-          <div class="fact-box">
-            <div class="fact-label">Privasi</div>
-            <div class="fact-value">100% Dijaga Penuh</div>
-          </div>
+          <div class="fact-box"><div class="fact-label">Format</div><div class="fact-value">Online 1-on-1</div></div>
+          <div class="fact-box"><div class="fact-label">Durasi</div><div class="fact-value">60 atau 90 Menit</div></div>
+          <div class="fact-box"><div class="fact-label">Kenyamanan</div><div class="fact-value">Boleh Tanpa Kamera</div></div>
+          <div class="fact-box"><div class="fact-label">Nama</div><div class="fact-value">Boleh Inisial</div></div>
         </div>
       </div>
     </section>
 
-    <!-- 4. PENDAMPING & CERITA KLIEN -->
+    <!-- 4. PENDAMPING -->
     <section class="section">
       <div class="container-wide">
         <span class="section-tag">Didampingi Langsung</span>
@@ -1025,31 +992,13 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
           </div>
           <div>
             <h3 class="coach-name">Aldi Wonk Aksan</h3>
-            <div class="coach-cred">CHt, CI, C.LC · Mindset &amp; Emotional Recovery Coach</div>
+            <div class="coach-cred">Mindset &amp; Relationship Coach</div>
             <p class="coach-bio">
-              Ribuan klien sudah saya bantu pulih dari luka perselingkuhan dengan bahasa yang lembut, netral, dan fokus pada hasil nyata.
+              Mendampingi Bunda membahas situasi dan pilihan secara netral, tanpa memaksa bertahan atau berpisah.
             </p>
-            <div class="coach-quote">
-              "Bunda berhak kembali tenang dan tidur nyenyak — apa pun keputusan rumah tangga yang nanti Bunda pilih."
-            </div>
           </div>
         </div>
 
-        <div class="testi-grid">
-          <div class="testi-card">
-            <p class="testi-text">
-              "Sudah bolak-balik konsultasi sebelumnya tapi cuma divalidasi, pulang tetap bingung hadapi suami yang masih selingkuh. Di sesi Coach Aldi, dada benar-benar plong dan saya dapat langkah jelas hadapi sifat manipulatifnya."
-            </p>
-            <div class="testi-author">Ibu R., 36 th — Jakarta (nama disamarkan)</div>
-          </div>
-
-          <div class="testi-card">
-            <p class="testi-text">
-              "Selain strategi hadapi suami toxic, bimbingan ikhtiar batin Quantum-nya bikin hati saya jauh lebih tenang dan pasrah menjemput pertolongan Tuhan. Malam itu pertama kalinya saya tidur pulas lagi."
-            </p>
-            <div class="testi-author">Ibu D., 41 th — Surabaya (nama disamarkan)</div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1057,20 +1006,18 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
     <section class="section section-tinted" id="harga">
       <div class="container-wide">
         <div style="text-align: center; max-width: 620px; margin: 0 auto 22px;">
-          <span class="section-tag">Investasi Sesi Privat</span>
-          <h2 class="section-title">Pilih Paket yang Paling Bunda Butuhkan</h2>
-          <p class="section-subtitle" style="margin-bottom: 0;">Transparan sejak awal. Pembayaran aman via Mayar (QRIS, VA Bank, E-Wallet).</p>
+          <span class="section-tag">Pilihan Sesi</span>
+          <h2 class="section-title">Pilih Durasi yang Sesuai</h2>
+          <p class="section-subtitle" style="margin-bottom: 0;">Sekali bayar lewat Mayar (QRIS, VA Bank, E-Wallet).</p>
         </div>
 
         <div class="pricing-grid">
-          <!-- Paket 1: 298rb -->
           <div class="price-card">
-            <span class="price-badge soft">Sesi Reguler</span>
-            <h3 class="price-title">Bedah Masalah &amp; Langkah Jelas</h3>
-            <p class="price-desc">Fokus menjawab kebingungan di kepala &amp; strategi sikap di rumah.</p>
+            <span class="price-badge soft">60 menit</span>
+            <h3 class="price-title">Sesi Reguler</h3>
+            <p class="price-desc">Untuk membahas situasi dan menyusun langkah.</p>
 
             <div class="price-amount-wrap">
-              <div class="price-strike">Normal Rp 600.000</div>
               <div class="price-main">
                 <span class="price-currency">Rp</span>
                 <span class="price-number">298.000</span>
@@ -1079,51 +1026,45 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             </div>
 
             <ul class="price-features">
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Sesi Privat 1-on-1</strong> via Zoom / WA Call (boleh off-cam)</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text">Urai kebingungan &amp; peta langkah hadapi suami selingkuh / toxic</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text">Privasi 100% aman (boleh pakai inisial)</div></li>
-              <li class="muted-item"><span class="feat-icon">✕</span><div class="feat-text">Belum termasuk Terapi Rilis Luka Batin</div></li>
-              <li class="muted-item"><span class="feat-icon">✕</span><div class="feat-text">Belum termasuk Ikhtiar Batin Metode Quantum</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Sesi 1-on-1 lewat Zoom atau WhatsApp</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Membahas situasi dan pertanyaan Bunda</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Menyusun batas dan langkah berikutnya</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Boleh tanpa kamera</div></li>
             </ul>
 
-            <button type="button" class="btn-soft" onclick="selectPackage('Sesi Privat Bedah & Kejelasan (Rp 298.000)')">
-              <span>Pilih Sesi Rp 298.000 →</span>
+            <button type="button" class="btn-soft" onclick="selectPackage('Sesi Reguler, 60 menit')">
+              <span>Pilih Sesi Reguler, Rp 298.000</span>
             </button>
           </div>
 
-          <!-- Paket 2: 349rb -->
           <div class="price-card featured">
-            <span class="price-badge best">✦ Paling Banyak Dipilih · Lengkap dengan Terapi</span>
-            <h3 class="price-title">VIP: Terapi Rilis Luka + Quantum</h3>
-            <p class="price-desc">Solusi tuntas: rilis rasa muak &amp; jijik, dapat langkah jelas, plus bimbingan Quantum.</p>
+            <span class="price-badge best">90 menit</span>
+            <h3 class="price-title">Sesi Lengkap</h3>
+            <p class="price-desc">Waktu lebih panjang, dengan relaksasi terpandu dan refleksi spiritual.</p>
 
             <div class="price-amount-wrap">
-              <div class="price-strike">Normal Rp 1.200.000</div>
               <div class="price-main">
                 <span class="price-currency">Rp</span>
                 <span class="price-number">349.000</span>
                 <span class="price-unit">/ 90 menit</span>
               </div>
-              <div class="diff-nudge">
-                ✨ Cuma tambah Rp 51.000, sudah dapat Terapi Rilis Luka + Metode Quantum!
-              </div>
             </div>
 
             <ul class="price-features">
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Sesi Privat VIP 1-on-1</strong> (90 menit penuh, boleh off-cam)</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Terapi Rilis Luka Batin</strong> — lepaskan rasa muak, jijik &amp; sesak di dada</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Langkah Praktis</strong> hadapi suami selingkuh / toxic (NPD)</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Ikhtiar Batin Metode Quantum</strong> untuk menjemput pertolongan Tuhan</div></li>
-              <li><span class="feat-icon">✓</span><div class="feat-text"><strong>Bonus:</strong> Audio Relaksasi Tidur Nyenyak + Prioritas Jadwal</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Semua yang ada di Sesi Reguler</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Relaksasi terpandu</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Refleksi dan doa sesuai keyakinan Bunda</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Bonus: audio relaksasi sebelum tidur</div></li>
+              <li><span class="feat-icon">✓</span><div class="feat-text">Prioritas jadwal</div></li>
             </ul>
 
-            <button type="button" class="btn-primary" onclick="selectPackage('Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)')">
-              <span>Ambil Paket + Terapi (Rp 349.000) →</span>
+            <button type="button" class="btn-primary" onclick="selectPackage('Sesi Lengkap, 90 menit')">
+              <span>Pilih Sesi Lengkap, Rp 349.000</span>
             </button>
           </div>
         </div>
 
-        <p class="price-note">🔒 Mutasi transfer Mayar aman &amp; netral · Tidak menyebut masalah pribadi Bunda.</p>
+        <p class="price-note">Di mutasi rekening tertulis Mayar atau kode transaksi.</p>
       </div>
     </section>
 
@@ -1132,8 +1073,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
       <div class="container">
         <div class="booking-box">
           <div class="booking-header">
-            <h2 class="section-title" style="margin-bottom: 6px;">Amankan Slot &amp; Lanjut ke Pembayaran</h2>
-            <p class="section-subtitle" style="margin-bottom: 0;">Isi data singkat untuk jadwal, lalu Bunda langsung diarahkan ke pembayaran aman Mayar.</p>
+            <h2 class="section-title" style="margin-bottom: 6px;">Pilih Jadwal &amp; Lanjut ke Pembayaran</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Isi data singkat untuk jadwal, lalu Bunda diarahkan ke halaman pembayaran Mayar.</p>
           </div>
 
           <form id="private-booking-form" onsubmit="return handlePrivateBooking(event)">
@@ -1150,8 +1091,8 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             <div class="form-group">
               <label class="form-label" for="bunda-package">Pilihan Sesi</label>
               <select id="bunda-package" name="package" class="form-select" required>
-                <option value="Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)">VIP: Terapi Rilis Luka + Quantum — Rp 349.000 (Rekomendasi)</option>
-                <option value="Sesi Privat Bedah & Kejelasan (Rp 298.000)">Reguler: Bedah Masalah &amp; Langkah Jelas — Rp 298.000</option>
+                <option value="Sesi Lengkap, 90 menit">Sesi Lengkap, 90 menit, Rp 349.000</option>
+                <option value="Sesi Reguler, 60 menit">Sesi Reguler, 60 menit, Rp 298.000</option>
               </select>
             </div>
 
@@ -1174,7 +1115,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
             </div>
 
             <button type="submit" id="booking-submit-btn" class="btn-primary">
-              <span>Amankan Slot &amp; Bayar via Mayar →</span>
+              <span>Lanjut Bayar via Mayar →</span>
             </button>
           </form>
 
@@ -1201,33 +1142,23 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
         <div class="faq-list">
           <details class="faq-item" open>
-            <summary>
-              <span>Apakah rahasia saya aman &amp; boleh tanpa kamera?</span>
-              <span class="faq-plus">+</span>
-            </summary>
-            <div class="faq-answer">
-              100% aman. Bunda boleh pakai nama inisial dan boleh pilih suara saja (voice call / off-cam) kalau lebih nyaman.
-            </div>
+            <summary><span>Apakah boleh tanpa kamera dan memakai inisial?</span><span class="faq-plus">+</span></summary>
+            <div class="faq-answer">Boleh. Data pemesanan hanya dipakai untuk jadwal dan pembayaran. Rinciannya ada di <a href="/kebijakan-privasi">Kebijakan Privasi</a>.</div>
           </details>
 
           <details class="faq-item">
-            <summary>
-              <span>Apakah saya akan disuruh cerai atau dipaksa bertahan?</span>
-              <span class="faq-plus">+</span>
-            </summary>
-            <div class="faq-answer">
-              Tidak. Sesi ini 100% netral. Kita bantu hati Bunda tenang dan jernih dulu supaya keputusan apa pun murni datang dari Bunda sendiri.
-            </div>
+            <summary><span>Apakah saya akan disuruh bertahan atau berpisah?</span><span class="faq-plus">+</span></summary>
+            <div class="faq-answer">Tidak. Sesi ini netral. Keputusan sepenuhnya milik Bunda.</div>
           </details>
 
           <details class="faq-item">
-            <summary>
-              <span>Bagaimana cara pembayaran &amp; apakah mutasi transfer aman?</span>
-              <span class="faq-plus">+</span>
-            </summary>
-            <div class="faq-answer">
-              Pembayaran aman lewat Mayar (QRIS, Virtual Account Bank, dan E-Wallet). Mutasi hanya menampilkan gerbang pembayaran Mayar — 100% netral tanpa menyebut masalah pribadi Bunda. Setelah bayar, Bunda langsung diarahkan ke WA Coach Aldi untuk mengunci jam sesi.
-            </div>
+            <summary><span>Apakah ini terapi atau layanan medis?</span><span class="faq-plus">+</span></summary>
+            <div class="faq-answer">Bukan. Ini sesi coaching. Untuk kebutuhan medis atau psikologis, silakan hubungi tenaga profesional.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>Bagaimana cara pembayarannya?</span><span class="faq-plus">+</span></summary>
+            <div class="faq-answer">Lewat Mayar: QRIS, virtual account bank, atau e-wallet. Setelah bayar, Bunda diarahkan ke WhatsApp untuk mengonfirmasi jadwal.</div>
           </details>
         </div>
       </div>
@@ -1236,16 +1167,17 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
   </main>
 
   <footer>
-    <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset &amp; Emotional Recovery Coach</p>
+    <p><strong>Aldi Wonk Aksan </strong> · Mindset &amp; Relationship Coach</p>
+    <p style="margin-top: 8px;">Layanan ini berupa coaching, bukan layanan medis, psikologis, atau psikiatri, dan tidak menggantikannya.</p>
     <p style="margin-top: 8px;">Bila dalam kondisi darurat atau merasa tidak aman, silakan hubungi <strong>Hotline Kesehatan Jiwa: <a href="tel:119" style="color: inherit; text-decoration: underline;">119 ext 8</a></strong>.</p>
-    <p style="margin-top: 6px; opacity: 0.75;">© 2026 Aldi Wonk Aksan. Privasi 100% Terjaga.</p>
+    <p style="margin-top: 6px; opacity: 0.75;">© 2026 Aldi Wonk Aksan · <a href="/kebijakan-privasi" style="color: inherit;">Kebijakan Privasi</a></p>
   </footer>
 
   <!-- Sticky Mobile CTA -->
   <div class="sticky-cta" id="sticky-cta">
     <div>
       <span class="sticky-title">Privat 1-on-1 · Mulai Rp 298rb</span>
-      <span class="sticky-sub">✦ Paket + Terapi cuma Rp 349rb</span>
+      <span class="sticky-sub">60 atau 90 menit, online</span>
     </div>
     <a href="#booking" class="sticky-btn">Cek Jadwal →</a>
   </div>
@@ -1296,19 +1228,19 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
       var name = nameInput ? nameInput.value.trim() : '';
       var phone = phoneInput ? phoneInput.value.trim() : '';
-      var selectedPkg = pkgInput ? pkgInput.value : 'Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)';
+      var selectedPkg = pkgInput ? pkgInput.value : 'Sesi Lengkap, 90 menit';
       var preferredTime = timeChecked ? timeChecked.value : 'Fleksibel';
 
       if (!name || !phone) return false;
 
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<span>Mengarahkan ke Pembayaran Aman...</span>';
+        btn.innerHTML = '<span>Mengarahkan ke Pembayaran...</span>';
       }
 
-      var isReguler = selectedPkg.indexOf('298.000') !== -1;
+      var isReguler = selectedPkg === 'Sesi Reguler, 60 menit';
       var leadVal = isReguler ? 298000 : 349000;
-      trackCheckoutStart(selectedPkg, leadVal);
+      trackCheckoutStart(isReguler ? 'sesi_60' : 'sesi_90', leadVal);
 
       var cleanPhone = phone.replace(/[^0-9]/g, '');
       if (cleanPhone.indexOf('0') === 0) cleanPhone = '62' + cleanPhone.substring(1);
@@ -1385,12 +1317,11 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
 
 export const DEFAULT_KONSULTASI_PRIVAT_PAGE: LandingPage = {
   id: "konsultasi-privat-1on1",
-  title: "Konsultasi Privat 1-on-1 Pemulihan Luka Perselingkuhan — Coach Aldi Wonk Aksan",
+  title: "Konsultasi Privat 1-on-1 bersama Coach Aldi Wonk Aksan",
   slug: "konsultasi-privat",
-  prompt:
-    "Landing page ringkas, soft, dan on-point untuk Konsultasi Privat 1-on-1 pemulihan luka batin akibat perselingkuhan.",
+  prompt: "Landing page Konsultasi Privat 1-on-1 (coaching)",
   meta_description:
-    "Sesi konsultasi privat 1-on-1 untuk ibu yang sedang memulihkan luka batin akibat perselingkuhan. Rilis luka batin, langkah praktis hadapi suami selingkuh/toxic, dan ikhtiar batin metode Quantum.",
+    "Sesi coaching online 1-on-1 untuk membahas situasi rumah tangga setelah perselingkuhan, menentukan batas, dan menyusun langkah berikutnya.",
   is_published: true,
   created_at: "2026-12-15T00:00:00.000Z",
   updated_at: new Date().toISOString(),

@@ -217,7 +217,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           (slug === "konsultasi-privat" ||
             slug === "private-konsultasi" ||
             slug === "konsultasi-1on1") &&
-          !data.html_content?.includes("calm-private-1on1-v12")
+          !data.html_content?.includes("calm-private-1on1-v13")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,
@@ -225,7 +225,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           htmlContent = defaultPage ? defaultPage.html_content : data.html_content;
         } else if (
           (slug === "sukses-konsultasi" || slug === "konsultasi-privat-sukses") &&
-          !data.html_content?.includes("calm-private-1on1-sukses-v8")
+          !data.html_content?.includes("calm-private-1on1-sukses-v9")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === slug,

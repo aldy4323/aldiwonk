@@ -4,14 +4,14 @@ import { buildKonsultasiPurchaseTrackerJs } from "./konsultasi-purchase-tracker"
 const KONSULTASI_PURCHASE_TRACKER_STANDALONE_JS = buildKonsultasiPurchaseTrackerJs("standalone");
 
 export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
-<!-- calm-private-1on1-sukses-v8 -->
+<!-- calm-private-1on1-sukses-v9 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembayaran Berhasil — Konfirmasi Jadwal Konsultasi Privat 1-on-1</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="page-version" content="calm-private-1on1-sukses-v8">
+  <meta name="page-version" content="calm-private-1on1-sukses-v9">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
   }
 
   function getSavedBooking() {
-    var data = { name: '', phone: '', pkg: 'Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)', val: 349000, time: 'Fleksibel' };
+    var data = { name: '', phone: '', pkg: 'Sesi Lengkap, 90 menit', val: 349000, time: 'Fleksibel' };
     try {
       var raw = localStorage.getItem('aldiwonk_last_private_booking');
       if (raw) {
@@ -74,10 +74,10 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
       if (sp.get('time')) data.time = sp.get('time');
       var paketParam = (sp.get('paket') || '').trim().toLowerCase();
       if (paketParam === '298' || paketParam === 'reguler') {
-        data.pkg = 'Sesi Privat Bedah & Kejelasan (Rp 298.000)';
+        data.pkg = 'Sesi Reguler, 60 menit';
         data.val = 298000;
       } else if (paketParam === '349' || paketParam === 'vip') {
-        data.pkg = 'Sesi Privat VIP Terapi Rilis Luka + Quantum (Rp 349.000)';
+        data.pkg = 'Sesi Lengkap, 90 menit';
         data.val = 349000;
       }
     } catch (_e2) {}
@@ -188,13 +188,13 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
     <div class="check-circle" aria-hidden="true">✓</div>
     <h1>Pembayaran Berhasil, Bunda <span id="bunda-name-display"></span></h1>
     <p class="lead">
-      Terima kasih sudah mengambil langkah berani untuk memulihkan hati Bunda. Langkah terakhir: klik tombol di bawah untuk <strong>konfirmasi jadwal sesi 1-on-1</strong> bersama Coach Aldi.
+      Terima kasih, pembayaran Bunda sudah kami terima. Langkah terakhir: klik tombol di bawah untuk <strong>konfirmasi jadwal sesi 1-on-1</strong> bersama Coach Aldi.
     </p>
 
     <div class="summary">
       <div class="summary-row">
         <span class="summary-label">Paket Dipilih</span>
-        <span class="summary-val" id="pkg-display">Sesi Privat VIP + Terapi</span>
+        <span class="summary-val" id="pkg-display">Sesi Lengkap, 90 menit</span>
       </div>
       <div class="summary-row">
         <span class="summary-label">Preferensi Waktu</span>
@@ -202,7 +202,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
       </div>
       <div class="summary-row">
         <span class="summary-label">Status Privasi</span>
-        <span class="summary-val">🔒 100% Rahasia</span>
+        <span class="summary-val">🔒 Privasi dijaga</span>
       </div>
     </div>
 
@@ -210,7 +210,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_SUKSES_HTML = `<!DOCTYPE html>
       <span>💬 Konfirmasi Jadwal Sesi via WhatsApp →</span>
     </a>
 
-    <p class="note">Simpan bukti transfer Mayar jika diperlukan. Coach Aldi siap mendampingi Bunda dengan tenang.</p>
+    <p class="note">Simpan bukti transfer Mayar jika diperlukan. Sampai bertemu di sesi.</p>
   </main>
 
   <script>

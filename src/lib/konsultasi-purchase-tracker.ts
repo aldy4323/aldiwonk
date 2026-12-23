@@ -8,7 +8,7 @@
 //
 // What it does:
 //  1. Browser pixel (fbevents.js) Purchase with a NEUTRAL payload: value, currency,
-//     content_type + eventID. No content_name / package names / health wording.
+//     content_type, neutral code (sesi_60 / sesi_90) + eventID. No package names / health wording.
 //  2. eventID per transaction: kp_<Mayar transaction id> when the redirect carries one,
 //     otherwise kp_<paket>_<checkout timestamp>, otherwise a per-tab random id.
 //  3. Refresh guard: an eventID that was already sent is never sent again.
@@ -26,12 +26,19 @@ export const KONSULTASI_PRICES = {
 
 export type KonsultasiPaket = keyof typeof KONSULTASI_PRICES;
 
+/** Neutral codes, the only product label ever sent to Meta. */
+export const KONSULTASI_META_CODES: Record<KonsultasiPaket, string> = {
+  reguler: "sesi_60",
+  vip: "sesi_90",
+};
+
 export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"): string {
   return `
 (function () {
   var MODE = '${mode}';
   var PIXEL_ID = '${KONSULTASI_PIXEL_ID}';
   var PRICES = { reguler: ${KONSULTASI_PRICES.reguler}, vip: ${KONSULTASI_PRICES.vip} };
+  var CODES = { reguler: '${KONSULTASI_META_CODES.reguler}', vip: '${KONSULTASI_META_CODES.vip}' };
   var w = window;
   var RUN = Math.random().toString(36).slice(2, 6);
 
@@ -99,6 +106,9 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   var sp = new URLSearchParams(w.__kpUrlParams || w.location.search || '');
   var tc = (sp.get('test_event_code') || sp.get('testEventCode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
 
+  // Vercel previews only talk to Meta in test mode
+  if (/[.]vercel[.]app$/.test(host) && !tc) return;
+
   var booking = null;
   try { booking = JSON.parse(localStorage.getItem('aldiwonk_last_private_booking') || 'null'); } catch (_eB) {}
 
@@ -165,7 +175,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   }
   w.fbq('init', PIXEL_ID);
   if (MODE === 'standalone') w.fbq('track', 'PageView');
-  w.fbq('track', 'Purchase', { value: value, currency: 'IDR', content_type: 'product' }, { eventID: eventID });
+  w.fbq('track', 'Purchase', { content_name: CODES[paket], value: value, currency: 'IDR', content_type: 'product' }, { eventID: eventID });
   log('Meta Pixel Purchase eventID=' + eventID + ' value=' + value + (tc ? ' (test mode)' : ''));
 
   // Diagnostic: confirm the Purchase request really left the browser (resource timing)

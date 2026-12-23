@@ -52,6 +52,7 @@ export const META_EVENT_TRACKER_JS = `(function () {
       var sp = new URLSearchParams(loc.search || '');
       var body = { event_name: name, event_id: eventID, path: loc.pathname };
       if (params && params.value) body.value = params.value;
+      if (params && params.content_name) body.code = params.content_name;
       var tc = sp.get('test_event_code') || sp.get('testEventCode');
       if (tc) body.test_event_code = tc;
       var fbp = cookie('_fbp');
