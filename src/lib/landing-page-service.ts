@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from "./supabase";
 import { getActiveWhatsappNumber } from "./site";
 import { LandingPagePayloadSchema } from "./validation";
 import { DEFAULT_MEMBERSHIP_LANDING_PAGE } from "./default-membership-content";
+import { isHiddenPage } from "./hidden-pages";
 import { DEFAULT_MEMBERSHIP_PLANS_PAGE } from "./default-membership-plans";
 import { DEFAULT_PENDAMPINGAN_3HARI_PAGE } from "./default-pendampingan-3hari";
 import { DEFAULT_PENDAMPINGAN_3HARI_SUKSES_PAGE } from "./default-pendampingan-3hari-sukses";
@@ -303,6 +304,8 @@ export async function fetchLandingPages(): Promise<LandingPage[]> {
 }
 
 export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage | null> {
+  if (isHiddenPage(slug)) return null;
+
   const sanitizedSlug = slug
     .toLowerCase()
     .trim()

@@ -1,5 +1,6 @@
 import { applyPiiUrlGuard } from "./pii-url-guard";
 import { applyMetaEventTracker } from "./meta-event-tracker";
+import { HIDDEN_PAGE_HTML, isHiddenPage } from "./hidden-pages";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import {
   getActiveWhatsappNumber,
@@ -110,6 +111,17 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   const slug = pathname.replace(/^\/+|\/+$/g, "").toLowerCase().trim();
   if (!slug) {
     return null;
+  }
+
+  if (isHiddenPage(slug)) {
+    return new Response(HIDDEN_PAGE_HTML, {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
   }
 
   // Smart WhatsApp Group Instant Redirects (e.g. /join-group, /gabung-grup, /grup-wa)
