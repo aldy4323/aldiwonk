@@ -1143,7 +1143,7 @@ export const DEFAULT_KONSULTASI_PRIVAT_HTML = `<!DOCTYPE html>
         <div class="faq-list">
           <details class="faq-item" open>
             <summary><span>Apakah boleh tanpa kamera dan memakai inisial?</span><span class="faq-plus">+</span></summary>
-            <div class="faq-answer">Boleh. Data pemesanan hanya dipakai untuk jadwal dan pembayaran. Rinciannya ada di <a href="/kebijakan-privasi">Kebijakan Privasi</a>.</div>
+            <div class="faq-answer">Boleh. Nomor WhatsApp tetap diperlukan untuk mengatur jadwal. Lihat juga <a href="/kebijakan-privasi">Kebijakan Privasi</a> kami.</div>
           </details>
 
           <details class="faq-item">
