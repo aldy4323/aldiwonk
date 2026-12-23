@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { PII_URL_GUARD_JS } from "@/lib/pii-url-guard";
+import { META_EVENT_TRACKER_JS } from "@/lib/meta-event-tracker";
 import { DeferredTrackingPixels } from "../components/site/deferred-tracking-pixels";
 import { VisitorTracker } from "../components/site/visitor-tracker";
 
@@ -198,6 +199,8 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* Must be the first script: strips personal data (name/phone/issue/...) from the URL
             before the Meta pixel, Meta's CAPI gateway or analytics read location.href. */}
         <script dangerouslySetInnerHTML={{ __html: PII_URL_GUARD_JS }} />
+        {/* window.__metaTrack: Lead via pixel + CAPI with one shared event ID */}
+        <script dangerouslySetInnerHTML={{ __html: META_EVENT_TRACKER_JS }} />
         <HeadContent />
         <script
           type="application/ld+json"

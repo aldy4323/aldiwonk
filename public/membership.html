@@ -25,7 +25,22 @@
   }
   function trackCheckout(planName, val) {
     if (typeof window !== 'undefined' && window.fbq && location.hostname === 'www.aldiwonkaksan.com') {
-      window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' });
+      // Same ID for the pixel (eventID) and the Conversions API (event_id) so Meta deduplicates
+      var eventID = 'ic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
+      window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' }, { eventID: eventID });
+      var body = { event_name: 'InitiateCheckout', event_id: eventID, path: location.pathname, value: val };
+      var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]*)/);
+      var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]*)/);
+      var tc = new URLSearchParams(location.search).get('test_event_code');
+      if (fbp) body.fbp = fbp[1];
+      if (fbc) body.fbc = fbc[1];
+      if (tc) body.test_event_code = tc;
+      fetch('/api/capi/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        keepalive: true
+      }).catch(function () {});
     }
   }
   </script>

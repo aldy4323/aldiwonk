@@ -1,4 +1,5 @@
 import { applyPiiUrlGuard } from "./pii-url-guard";
+import { applyMetaEventTracker } from "./meta-event-tracker";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import {
   getActiveWhatsappNumber,
@@ -449,7 +450,7 @@ function injectAnalyticsScript(html: string, slug: string): string {
 }
 
 function createLandingPageResponse(html: string, slug: string): Response {
-  const optimizedHtml = applyPiiUrlGuard(optimizeHtmlForPerformance(html));
+  const optimizedHtml = applyPiiUrlGuard(applyMetaEventTracker(optimizeHtmlForPerformance(html)));
   const finalHtml = injectAnalyticsScript(optimizedHtml, slug);
   return new Response(finalHtml, {
     status: 200,

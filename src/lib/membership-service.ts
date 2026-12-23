@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { saveDiagnosticSubmission } from "./lead-service";
+import { KONSULTASI_PRICES } from "./konsultasi-purchase-tracker";
 
 export type PackageDays = 3 | 7 | 10 | 14 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
@@ -3783,15 +3784,25 @@ export async function processMayarWebhook(
     email: rawEmail,
   });
 
-  // 8. Send Meta Conversions API (CAPI) Purchase Event per B3
+  // 8. Send Meta Conversions API (CAPI) Purchase Event per B3.
+  // Not for konsultasi privat: /sukses-konsultasi already sends that Purchase (pixel + CAPI, shared
+  // kp_... ID). The Mayar redirect carries no transaction ID, so an event sent from here could not
+  // be given the same ID and Meta would count the sale twice.
+  const isKonsultasiPrivat =
+    /konsultasi[\s-]+privat/i.test(`${productName} ${productId} ${data?.linkSlug || ""} ${data?.linkUrl || ""}`) ||
+    (Object.values(KONSULTASI_PRICES) as number[]).includes(amount);
   try {
-    await sendMetaConversionsPurchaseEvent({
-      transactionId: String(transactionId),
-      amount: amount || (packageDays === 7 ? 97000 : 149000),
-      email: rawEmail,
-      phone: normalizedPhone,
-      productName: productName || "paket_7_hari",
-    });
+    if (isKonsultasiPrivat) {
+      console.log(`[Meta CAPI] Webhook Purchase skipped for ${transactionId}: tracked on /sukses-konsultasi`);
+    } else {
+      await sendMetaConversionsPurchaseEvent({
+        transactionId: String(transactionId),
+        amount: amount || (packageDays === 7 ? 97000 : 149000),
+        email: rawEmail,
+        phone: normalizedPhone,
+        productName: productName || "paket_7_hari",
+      });
+    }
   } catch (capiErr) {
     console.warn("[Mayar Webhook] Meta CAPI Purchase error:", capiErr);
   }

@@ -4,6 +4,8 @@ declare global {
   interface Window {
     fbq?: (...args: any[]) => void;
     gtag?: (...args: any[]) => void;
+    /** Pixel + CAPI with one shared event ID (meta-event-tracker.ts, inlined in __root.tsx). */
+    __metaTrack?: (name: "InitiateCheckout" | "Lead", params?: Record<string, unknown>) => void;
   }
 }
 
@@ -37,7 +39,7 @@ export function trackLeadEvent(_data?: LeadEventData) {
         window.fbq("option", "testEventCode", urlTestCode);
       }
 
-      window.fbq("track", "Lead");
+      window.__metaTrack?.("Lead");
       console.log("[Analytics] Meta Pixel 'Lead' event tracked successfully (clean, no health data).");
     } catch (err) {
       console.warn("[Analytics] Meta Pixel tracking error:", err);

@@ -48,7 +48,7 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
   }
 
   try {
-    // Meta Conversions API backup: /api/capi/purchase & /api/capi/status
+    // Meta Conversions API backup: /api/capi/purchase, /api/capi/event & /api/capi/status
     if (pathname.startsWith("/api/capi/")) {
       const capiResponse = await handleMetaCapiRoute(request, pathname, jsonHeaders);
       if (capiResponse) return capiResponse;

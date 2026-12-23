@@ -11,6 +11,7 @@ import { DEFAULT_KONSULTASI_PRIVAT_PAGE } from "@/lib/default-konsultasi-privat"
 import { DEFAULT_KONSULTASI_PRIVAT_SUKSES_PAGE } from "@/lib/default-konsultasi-privat-sukses";
 import { buildKonsultasiPurchaseTrackerJs } from "@/lib/konsultasi-purchase-tracker";
 import { applyPiiUrlGuard } from "@/lib/pii-url-guard";
+import { applyMetaEventTracker } from "@/lib/meta-event-tracker";
 import { registerTrialMember } from "@/lib/membership-service";
 import { saveDiagnosticSubmission } from "@/lib/lead-service";
 
@@ -280,7 +281,7 @@ function DynamicLandingPageRoute() {
   // Personal data is never injected into the HTML here (the old name injection was unescaped,
   // i.e. XSS via ?name=). The page reads it itself from window.__originalSearch / sessionStorage.
   if (processedHtml) {
-    processedHtml = applyPiiUrlGuard(processedHtml, { iframe: true });
+    processedHtml = applyPiiUrlGuard(applyMetaEventTracker(processedHtml), { iframe: true });
   }
 
   // Render HTML content safely in isolated iframe so Preview and Publish match 100% identically
