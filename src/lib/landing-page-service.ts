@@ -319,18 +319,9 @@ export async function fetchLandingPageBySlug(slug: string): Promise<LandingPage 
       if (!error && data) {
         if (
           sanitizedSlug === "membership-offer" &&
-          (!data.html_content?.includes("social-proof-toast") ||
-            !data.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi"))
+          !data.html_content?.includes("calm-membership-offer-v2")
         ) {
-          // Auto update Supabase row with the latest content
-          supabase
-            .from("landing_pages")
-            .update({
-              html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", data.id)
-            .then(() => {});
+          // Not written back to Supabase: staging shares the production database.
           return {
             ...(data as LandingPage),
             html_content: DEFAULT_MEMBERSHIP_LANDING_PAGE.html_content,

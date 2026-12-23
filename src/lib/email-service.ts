@@ -333,3 +333,35 @@ export async function triggerLeadAutoresponder({
     config,
   });
 }
+
+/**
+ * Email the admin about a crisis message. Reports honestly whether it was sent.
+ * Needs SMTP_HOST, SMTP_USER and SMTP_PASS; goes to ADMIN_ALERT_EMAIL, or SMTP_USER if unset.
+ * The message itself is left out of the email because it is sensitive.
+ */
+export async function notifyAdminOfCrisis(client: {
+  name: string;
+  phone: string;
+}): Promise<{ notified: boolean; reason?: string }> {
+  const smtpUser = (process.env["SMTP_USER"] || "").trim();
+  const to = (process.env["ADMIN_ALERT_EMAIL"] || smtpUser).trim();
+  // sendEmail reports success in its "simulation" mode, so check the configuration first.
+  if (!process.env["SMTP_HOST"] || !smtpUser || !to) {
+    console.error("[CRISIS] Admin NOT notified: SMTP_HOST / SMTP_USER / ADMIN_ALERT_EMAIL not set");
+    return { notified: false, reason: "EMAIL_NOT_CONFIGURED" };
+  }
+
+  const clean = (s: string) => s.replace(/[<>{}\r\n]/g, "").slice(0, 80);
+  const phone = client.phone.replace(/[^0-9+]/g, "");
+  const result = await sendEmail({
+    to,
+    toName: "Admin",
+    subject: "[DARURAT] Pesan krisis dari klien, segera tinjau",
+    bodyContent: `Asisten AI menerima pesan yang mengarah ke situasi bahaya.\n\nKlien: ${clean(client.name)}\nWhatsApp: ${phone || "-"}\n\nSegera buka percakapannya di WhatsApp dan hubungi klien.`,
+  });
+  if (!result.success) {
+    console.error("[CRISIS] Admin NOT notified:", result.error);
+    return { notified: false, reason: "EMAIL_FAILED" };
+  }
+  return { notified: true };
+}

@@ -21,7 +21,13 @@ import {
   type EntitlementType,
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
-import { sendEmail, verifySmtp, triggerLeadAutoresponder } from "./email-service";
+import {
+  sendEmail,
+  verifySmtp,
+  triggerLeadAutoresponder,
+  notifyAdminOfCrisis,
+} from "./email-service";
+import { CRISIS_EMERGENCY_MESSAGE, CRISIS_KEYWORDS, detectCrisis } from "./crisis-protocol";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { getMarketingConfig } from "./content-store";
 import { saveEmailBroadcast, getEmailSeries, addEmailDeliveryLog } from "./email-series-store";
@@ -379,20 +385,8 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
               ? `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Teman Siaga AI 24 Jam dari Coach Aldi Wonk Aksan untuk Program Pendampingan Batin 3 Hari (Gratis).\n\nSaya di sini untuk menemani Bunda menstabilkan emosi, mengurai overthinking, dan meredakan rasa sesak di dada. Sesi ini 100% rahasia & aman. Silakan sapa saya kapan saja Bunda butuh bercerita.`
               : `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
           crisis_protocol: {
-            keywords: [
-              "bunuh diri",
-              "menyakiti diri",
-              "mati aja",
-              "mati saja",
-              "gak mau hidup",
-              "tidak mau hidup",
-              "akhiri hidup",
-              "krisis",
-              "darurat",
-              "dipukul",
-              "kekerasan fisik",
-            ],
-            emergency_message: `🚨 Bunda, keselamatan Bunda adalah yang paling utama.\n\nBila Bunda memiliki pikiran untuk menyakiti diri, merasa tidak aman di rumah, atau mengalami situasi darurat, segera hubungi layanan bantuan darurat berikut:\n\n📞 Hotline Kesehatan Jiwa: 119 ext 8 (Bisa langsung ditelepon dari HP)\n📞 Sahabat Perempuan dan Anak (SAPA): 129\n📞 Layanan Darurat Terdekat: 112\n\nBunda tidak sendirian. Tolong utamakan keselamatan diri Bunda sekarang dan hubungi bantuan di atas.`,
+            keywords: CRISIS_KEYWORDS,
+            emergency_message: CRISIS_EMERGENCY_MESSAGE,
             coach_wa_alert_phone: "6287858087062",
             coach_wa_alert_message: `🚨 [ALERT PROTOKOL KRISIS] Terdeteksi pesan darurat dari klien ${customer.name} (${customer.phone_number}). Segera tinjau percakapan di WhatsApp.`,
           },
@@ -759,8 +753,25 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         received_at,
       });
 
-      return new Response(JSON.stringify(inboundRes), {
-        status: inboundRes.success ? 200 : 404,
+      // Danger signs: tell the bot to stop its normal flow, send this message, and alert the admin.
+      let crisis = null;
+      if (detectCrisis(message)) {
+        const alert = await notifyAdminOfCrisis({ name: body?.name || "Klien WhatsApp", phone });
+        await logAdminAction("CRISIS_PROTOCOL_ALERT", customer_id || phone || membership_id, {
+          phone_number: phone,
+          source: "inbound",
+          admin_notified: alert.notified,
+        });
+        crisis = {
+          detected: true,
+          stop_normal_flow: true,
+          reply_message: CRISIS_EMERGENCY_MESSAGE,
+          admin_notified: alert.notified,
+        };
+      }
+
+      return new Response(JSON.stringify({ ...inboundRes, crisis }), {
+        status: inboundRes.success || crisis ? 200 : 404,
         headers: jsonHeaders,
       });
     }
@@ -812,23 +823,34 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
       const clientName = body.name || "Klien WhatsApp";
       const messageSnippet = body.message || body.snippet || "Kata krisis terdeteksi";
 
+      // Always logged, but only an authenticated bot may trigger the admin email (spam guard).
+      const isAuthenticated = validateHermesAuth(request, body?.secret).isValid;
+      const alert = isAuthenticated
+        ? await notifyAdminOfCrisis({ name: clientName, phone: clientPhone })
+        : { notified: false, reason: "UNAUTHORIZED_HERMES_SECRET" };
+
       await logAdminAction("CRISIS_PROTOCOL_ALERT", clientPhone, {
         client_name: clientName,
         phone_number: clientPhone,
         message_snippet: messageSnippet,
         urgency: "CRITICAL",
         emergency_action_taken: "Pesan Merah & Nomor Hotline 119 ext 8 dikirim ke klien",
-        coach_alert_dispatched_to: "6287858087062",
+        admin_notified: alert.notified,
+        admin_notify_error: alert.reason || null,
         timestamp: new Date().toISOString(),
       });
 
-      console.warn(`[CRISIS PROTOCOL ACTIVATED] Klien ${clientName} (${clientPhone}): ${messageSnippet}`);
+      console.warn(`[CRISIS PROTOCOL ACTIVATED] admin_notified=${alert.notified}`);
 
       return new Response(
         JSON.stringify({
           success: true,
-          alert: "CRISIS_LOGGED_AND_DISPATCHED",
-          coach_wa_notified: true,
+          alert: alert.notified ? "CRISIS_LOGGED_AND_ADMIN_NOTIFIED" : "CRISIS_LOGGED_ONLY",
+          admin_notified: alert.notified,
+          admin_notify_error: alert.reason || null,
+          coach_wa_notified: false,
+          stop_normal_flow: true,
+          reply_message: CRISIS_EMERGENCY_MESSAGE,
           emergency_hotline: "119 ext 8",
         }),
         { status: 200, headers: jsonHeaders },

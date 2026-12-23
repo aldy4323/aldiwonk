@@ -10,6 +10,7 @@ import {
   resolveEntitlementType,
   type EntitlementType,
 } from "@/lib/membership-service";
+import { CRISIS_EMERGENCY_MESSAGE, CRISIS_KEYWORDS } from "@/lib/crisis-protocol";
 
 export const checkHermesAccessFn = createServerFn({ method: "POST" })
   .validator(
@@ -172,20 +173,8 @@ export const checkHermesAccessFn = createServerFn({ method: "POST" })
           ? `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Teman Siaga AI 24 Jam dari Coach Aldi Wonk Aksan untuk Program Pendampingan Batin 3 Hari (Gratis).\n\nSaya di sini untuk menemani Bunda menstabilkan emosi, mengurai overthinking, dan meredakan rasa sesak di dada. Sesi ini 100% rahasia & aman. Silakan sapa saya kapan saja Bunda butuh bercerita.`
           : `Halo Bunda ${customer.name || ""}, perkenalkan saya adalah Asisten AI di WhatsApp dari Coach Aldi Wonk Aksan. Saya di sini untuk menemani Bunda pelan-pelan menggali akar luka batin, kapan pun Bunda siap.\n\n⚠️ Yang perlu Bunda tahu: Ini asisten AI, bukan manusia, bukan psikolog, dan tidak mendiagnosis. Aktif 24 jam. Tim kami mengecek percakapan sekali sehari. Bila ada tanda bahaya, asisten memberi nomor layanan darurat.\n\nJika Bunda butuh bercerita, silakan sapa saya kapan saja ya, Bunda.`,
       crisis_protocol: {
-        keywords: [
-          "bunuh diri",
-          "menyakiti diri",
-          "mati aja",
-          "mati saja",
-          "gak mau hidup",
-          "tidak mau hidup",
-          "akhiri hidup",
-          "krisis",
-          "darurat",
-          "dipukul",
-          "kekerasan fisik",
-        ],
-        emergency_message: `🚨 Bunda, keselamatan Bunda adalah yang paling utama.\n\nBila Bunda memiliki pikiran untuk menyakiti diri, merasa tidak aman di rumah, atau mengalami situasi darurat, segera hubungi layanan bantuan darurat berikut:\n\n📞 Hotline Kesehatan Jiwa: 119 ext 8 (Bisa langsung ditelepon dari HP)\n📞 Sahabat Perempuan dan Anak (SAPA): 129\n📞 Layanan Darurat Terdekat: 112\n\nBunda tidak sendirian. Tolong utamakan keselamatan diri Bunda sekarang dan hubungi bantuan di atas.`,
+        keywords: CRISIS_KEYWORDS,
+        emergency_message: CRISIS_EMERGENCY_MESSAGE,
         coach_wa_alert_phone: "6287858087062",
         coach_wa_alert_message: `🚨 [ALERT PROTOKOL KRISIS] Terdeteksi pesan darurat dari klien ${customer.name} (${customer.phone_number}). Segera tinjau percakapan di WhatsApp.`,
       },

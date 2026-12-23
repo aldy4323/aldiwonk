@@ -184,8 +184,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
       if (!error && data && data.is_published) {
         if (
           slug === "membership-offer" &&
-          (!data.html_content?.includes("Audio Relaksasi Redakan Marah & Emosi") ||
-            data.html_content?.includes("Ruang Terapi Mandiri"))
+          !data.html_content?.includes("calm-membership-offer-v2")
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === "membership-offer",

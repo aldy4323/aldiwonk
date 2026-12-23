@@ -62,6 +62,7 @@ import {
   deleteCustomer,
   fetchMembershipTransactions,
   fetchMayarMappings,
+  isRuangPendampinganMandiri,
   saveMayarMapping,
   deleteMayarMapping,
   fetchHermesLogs,
@@ -308,7 +309,7 @@ export function MembershipManager() {
     if (!map.entitlement_type) {
       const combined = `${map.product_id} ${map.product_name}`.toLowerCase();
       if (
-        combined.includes("mandiri") ||
+        (combined.includes("mandiri") && !isRuangPendampinganMandiri(combined)) ||
         combined.includes("56000") ||
         combined.includes("lms_only") ||
         combined.includes("[entitlement: lms_only]")
@@ -1147,10 +1148,10 @@ ALTER TABLE public.membership_transactions ADD COLUMN IF NOT EXISTS entitlement_
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {mappings.map((map) => {
+              const productText = `${map.product_id} ${map.product_name}`;
               const isMandiri =
                 map.entitlement_type === "lms_only" ||
-                map.product_name.toLowerCase().includes("mandiri") ||
-                map.product_id.toLowerCase().includes("mandiri");
+                (/mandiri/i.test(productText) && !isRuangPendampinganMandiri(productText));
               return (
                 <Card key={map.id} className="p-4 space-y-3 border-gold/20 hover:border-gold/40 transition-all flex flex-col justify-between">
                   <div className="space-y-3 min-w-0">
