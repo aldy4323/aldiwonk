@@ -171,7 +171,7 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Syarat & Ketentuan Layanan — Coach Aldi Wonk Aksan</title>
-  <meta name="description" content="Syarat dan ketentuan penggunaan situs web dan layanan edukasi batin Coach Aldi Wonk Aksan.">
+  <meta name="description" content="Syarat dan ketentuan penggunaan situs web dan layanan coaching Coach Aldi Wonk Aksan.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -269,7 +269,7 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
     </div>
 
     <h1>Syarat & Ketentuan Layanan (Terms of Service)</h1>
-    <div class="last-updated">Terakhir diperbarui: 20 November 2026</div>
+    <div class="last-updated">Terakhir diperbarui: 24 Desember 2026</div>
 
     <h2>1. Penerimaan Ketentuan</h2>
     <p>
@@ -278,7 +278,7 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
 
     <h2>2. Sifat Layanan (Edukasi & Coaching Mandiri)</h2>
     <p>
-      Layanan yang diselenggarakan oleh Coach Aldi Wonk Aksan (CHt, CI, C.LC) merupakan program pendampingan refleksi batin, bimbingan mindset, dan edukasi pengembangan emosional (*life coaching & mindset counseling*).
+      Layanan yang diselenggarakan oleh Coach Aldi Wonk Aksan berupa coaching, latihan refleksi, dan edukasi seputar hubungan dan rumah tangga.
     </p>
 
     <h2>3. Penafian Medis & Psikiatris (Penting)</h2>
@@ -286,14 +286,14 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
       Layanan ini <strong>BUKAN merupakan praktik kedokteran, psikoterapi medis resmi, psikiatri, atau penanganan gawat darurat kesehatan mental</strong>. Jika Anda sedang mengalami krisis kejiwaan mendesak atau memiliki kecenderungan melukai diri, mohon segera hubungi dokter spesialis kedokteran jiwa (psikiater), rumah sakit terdekat, atau layanan krisis resmi Kementerian Kesehatan RI (119).
     </p>
 
-    <h2>4. Kerahasiaan & Non-Disclosure (NDA)</h2>
+    <h2>4. Privasi</h2>
     <p>
-      Kami menjunjung tinggi kerahasiaan identitas dan cerita yang Anda bagikan di sesi privat atau formulir. Kami berkomitmen tidak menyebarkan, mempublikasikan nama asli, atau membagikan detail kondisi Anda kepada siapa pun tanpa izin tertulis dari Anda.
+      Kami tidak mempublikasikan nama atau cerita Anda tanpa izin tertulis. Cara kami mengumpulkan dan memproses data dijelaskan di <a href="/kebijakan-privasi" style="color:#34d399">Kebijakan Privasi</a>.
     </p>
 
     <h2>5. Tanggung Jawab & Hasil</h2>
     <p>
-      Tingkat kemajuan dan ketenangan batin adalah proses personal yang bergantung pada kesiapan mental, latihan mandiri, dan komitmen masing-masing individu. Materi bimbingan disajikan dengan niat tulus untuk membantu, namun tidak ada jaminan hasil absolut yang dijanjikan.
+      Pengalaman setiap orang berbeda dan kami tidak menjanjikan hasil tertentu. Keputusan yang diambil setelah sesi sepenuhnya milik Anda.
     </p>
 
     <h2>6. Penafian Merek Dagang Meta / Facebook</h2>
@@ -311,7 +311,7 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
     </div>
 
     <footer>
-      <p>© 2026 Coach Aldi Wonk Aksan. Ruang Pendampingan Batin & Pemulihan Hati.</p>
+      <p>© 2026 Coach Aldi Wonk Aksan. Mindset & Relationship Coach.</p>
     </footer>
   </div>
 </body>
@@ -334,7 +334,7 @@ export const DEFAULT_TERMS_PAGE: LandingPage = {
   title: "Syarat & Ketentuan Layanan — Coach Aldi Wonk Aksan",
   slug: "terms",
   prompt: "Syarat dan Ketentuan penggunaan layanan Coach Aldi Wonk Aksan",
-  meta_description: "Syarat dan ketentuan penggunaan situs web dan layanan edukasi batin Coach Aldi Wonk Aksan.",
+  meta_description: "Syarat dan ketentuan penggunaan situs web dan layanan coaching Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-11-20T00:00:00.000Z",
   updated_at: new Date().toISOString(),

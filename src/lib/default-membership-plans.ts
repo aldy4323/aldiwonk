@@ -1015,7 +1015,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     <!-- FOOTER -->
     <footer>
       <p><strong>Aldi Wonk Aksan</strong> · Mindset &amp; Relationship Coach</p>
-      <p><a href="/kebijakan-privasi">Kebijakan Privasi</a> · <a href="/terms">Syarat &amp; Ketentuan</a></p>
+      <p><a href="/kebijakan-privasi" style="color:inherit">Kebijakan Privasi</a> · <a href="/terms" style="color:inherit">Syarat &amp; Ketentuan</a></p>
       <p style="margin-top: 10px; opacity: 0.7;">© 2026 Aldi Wonk Aksan. Seluruh hak cipta dilindungi.</p>
     </footer>
 

@@ -85,7 +85,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
               Aldi Wonk Aksan
             </span>
             <span className="font-mono text-[7.5px] xs:text-[8.5px] sm:text-[9px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase opacity-90 truncate">
-              Mindset & Emotional Coach
+              Mindset & Relationship Coach
             </span>
           </div>
         </a>
@@ -110,7 +110,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             onClick={() => onOpenDiagnostic?.("luka-batin")}
             className="bg-gold text-navy font-semibold hover:bg-gold-soft shadow-sm"
           >
-            <Sparkles aria-hidden="true" className="size-3.5 mr-1" /> Test Gratis
+            <Sparkles aria-hidden="true" className="size-3.5 mr-1" /> Refleksi Gratis
           </Button>
 
           <Button
@@ -150,7 +150,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
             onClick={() => onOpenDiagnostic?.("luka-batin")}
             className="bg-gold text-navy text-[11px] xs:text-xs font-semibold px-2.5 xs:px-3 py-1 sm:py-1.5 hover:bg-gold-soft h-8 sm:h-9 min-h-[32px] whitespace-nowrap"
           >
-            Test Gratis
+            Refleksi Gratis
           </Button>
 
           <button
