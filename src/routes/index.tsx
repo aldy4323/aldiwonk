@@ -11,10 +11,8 @@ import {
   ShieldCheck,
   Lock,
   MessageCircle,
-  MoonStar,
-  Smartphone,
-  HeartCrack,
-  BatteryLow,
+  Users,
+  Compass,
   ArrowRight,
   Check,
 } from "lucide-react";
@@ -33,21 +31,21 @@ import { useSiteContent, getActiveTemplate, useMarketingConfig } from "@/lib/con
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan (CHt, CI)" },
+      { title: "Aldi Wonk Aksan | Coaching untuk Perempuan Setelah Perselingkuhan" },
       {
         name: "description",
         content:
-          "Pendampingan luka batin & hipnoterapi eksklusif pemulihan hati bersama Aldi Wonk Aksan (CHt, CI). Privasi 100% terjamin (NDA Protected).",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { name: "robots", content: "index, follow, max-snippet:-1, max-image-preview:large" },
       {
         property: "og:title",
-        content: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan",
+        content: "Aldi Wonk Aksan | Coaching untuk Perempuan Setelah Perselingkuhan",
       },
       {
         property: "og:description",
         content:
-          "Program pemulihan rahasia & privat untuk memutus bayangan pengkhianatan, memulihkan kedaulatan batin, dan memulihkan ketenangan hidup Anda.",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aldiwonkaksan.com/" },
@@ -58,12 +56,12 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:title",
-        content: "Bangkit Dari Luka Batin Akibat Perselingkuhan — Aldi Wonk Aksan",
+        content: "Aldi Wonk Aksan | Coaching untuk Perempuan Setelah Perselingkuhan",
       },
       {
         name: "twitter:description",
         content:
-          "Program pemulihan rahasia & privat untuk memutus bayangan pengkhianatan dan memulihkan ketenangan hidup Anda.",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
@@ -117,7 +115,7 @@ function Index() {
   const handleOpenDiagnostic = (testId?: TestId) => {
     const activeList = content.diagnostik.assessments?.filter((a) => a.active !== false) || [];
     if (activeList.length === 0) {
-      toast.info("Tidak ada assessment diagnostik yang aktif saat ini.");
+      toast.info("Latihan refleksi belum tersedia saat ini.");
       return;
     }
     if (testId) {
@@ -204,25 +202,17 @@ function Index() {
       <section id="hero" className="relative overflow-hidden bg-navy text-ivory scroll-mt-20">
         <div className="mx-auto grid max-w-6xl gap-10 sm:gap-14 px-4 sm:px-6 py-12 sm:py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            {/* [Pre-headline] */}
-            <p className="inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-sm border border-gold/40 px-2.5 sm:px-3 py-1.5 font-mono text-[9px] sm:text-[11px] tracking-[0.1em] sm:tracking-[0.2em] text-gold uppercase leading-normal sm:leading-relaxed break-words">
-              <Lock aria-hidden="true" className="size-3.5 shrink-0" />{" "}
-              <span>RUANG AMAN EXECUTIVE · PRIVASI 100% TERJAGA (NDA PROTECTED)</span>
+            <p className="inline-flex max-w-full items-center rounded-sm border border-gold/40 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-gold uppercase">
+              Coaching Online 1-on-1
             </p>
 
-            {/* [Headline H1] */}
             <h1 className="mt-6 sm:mt-8 text-3xl leading-[1.12] sm:leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-6xl text-balance">
-              Bangkit Dari Luka Batin{" "}
-              <span className="block text-gold">Akibat Perselingkuhan</span>
+              Menata Langkah <span className="block text-gold">Setelah Perselingkuhan</span>
             </h1>
 
-            {/* [Sub-headline] */}
             <p className="mt-5 sm:mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg">
-              Program pemulihan privat & terpadu yang memadukan{" "}
-              <strong>Sains Pikiran Bawah Sadar</strong> (Hipnoterapi Terapan) dengan{" "}
-              <strong>Executive Emotional Coaching</strong> — dirancang khusus untuk memutus bayangan
-              pengkhianatan, mengembalikan ketenangan tidur, serta memulihkan kedaulatan batin &
-              reputasi Anda.
+              Sesi coaching bersama Aldi Wonk Aksan untuk membahas situasi rumah tangga, menentukan
+              batas, dan menimbang pilihan. Keputusan tetap di tangan Anda.
             </p>
 
             {/* [Tombol CTA] */}
@@ -232,7 +222,7 @@ function Index() {
                 onClick={scrollToDiagnostik}
                 className="h-11 sm:h-12 bg-gold px-5 sm:px-7 text-sm sm:text-base text-navy hover:bg-gold-soft justify-center"
               >
-                Akses Test Diagnostik Mandiri — Gratis{" "}
+                Mulai Latihan Refleksi Gratis{" "}
                 <ArrowRight aria-hidden="true" className="size-4 ml-1" />
               </Button>
               <Button
@@ -252,31 +242,7 @@ function Index() {
                 </a>
               </Button>
             </div>
-            <p className="mt-3 text-xs text-ivory/60 flex items-center gap-2">
-              <span className="inline-block size-1.5 rounded-full bg-gold animate-pulse" />
-              <span>Gratis · Butuh ± 2 menit · 100% Rahasia · Tanpa Komitmen</span>
-            </p>
-
-            {/* [Trust Bar] */}
-            <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ivory/15 pt-8 sm:grid-cols-4">
-              {[
-                ["Emotional Coach", "Pemulihan luka batin & ketenangan"],
-                ["CHt · CI", "Hypnotherapist & Instructor"],
-                ["C.LC", "Certified Life Coach"],
-                ["1.000+ Jam", "Sesi pendampingan"],
-              ].map(([a, b]) => (
-                <div key={a}>
-                  <p className="font-display text-lg text-gold">{a}</p>
-                  <p className="text-xs text-ivory/60">{b}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-6 flex items-center gap-2 text-xs text-ivory/55">
-              <ShieldCheck aria-hidden="true" className="size-4 text-gold shrink-0" />
-              <span>
-                Terikat komitmen kerahasiaan (non-disclosure). Cerita Anda berhenti di ruang sesi.
-              </span>
-            </p>
+            <p className="mt-3 text-xs text-ivory/60">Gratis · sekitar 2 menit · tanpa komitmen</p>
           </div>
 
           <div className="lg:col-span-5">
@@ -291,7 +257,7 @@ function Index() {
                 />
                 <img
                   src={heroCandleDesktopImage}
-                  alt="Aldi Wonk Aksan — Founder Teman Move On & Certified Hypnotherapist"
+                  alt="Aldi Wonk Aksan, Founder Teman Move On"
                   width={702}
                   height={1024}
                   fetchPriority="high"
@@ -302,8 +268,7 @@ function Index() {
               </picture>
             </div>
             <p className="mt-6 border-l-2 border-gold pl-4 font-display text-lg leading-snug text-ivory/85 italic">
-              “Anda tidak sedang berlebihan. Beban luka batin Anda nyata — dan ketenangan itu bisa
-              dipulihkan.”
+              “Tidak harus memutuskan semuanya hari ini. Mulai dari satu hal yang paling penting.”
             </p>
             <p className="mt-2 pl-4 text-xs text-ivory/50">
               — Aldi Wonk Aksan, Founder Teman Move On
@@ -312,109 +277,49 @@ function Index() {
         </div>
       </section>
 
-      {/* ============ 2. EMPATHY & AGITATION ============ */}
+      {/* ============ 2. TOPIK ============ */}
       <section
         id="cermin"
         className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
       >
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Eyebrow>02 — Cermin Kebenaran</Eyebrow>
+            <Eyebrow>Topik Sesi</Eyebrow>
             <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
-              Dari luar Anda terlihat kuat. Di dalam, pikiran Anda tidak pernah benar-benar
-              beristirahat.
+              Yang sering dibahas bersama klien
             </h2>
             <div className="rule-line mt-8 w-24" />
           </div>
 
-          <div className="lg:col-span-8">
-            {/* [Card Grid] */}
-            <div className="grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2">
-              {[
-                {
-                  icon: MoonStar,
-                  t: "Overthinking Larut Malam",
-                  d: "Jam 1 pagi, semua orang tidur, tapi kepala Anda memutar ulang percakapan, tanggal, dan detail yang tidak pernah Anda minta untuk diingat.",
-                },
-                {
-                  icon: HeartCrack,
-                  t: "Dada Sesak Tanpa Aba-aba",
-                  d: "Satu nada dering, satu notifikasi, satu nama yang lewat di layar — dan tubuh Anda langsung bereaksi sebelum pikiran sempat menjelaskan.",
-                },
-                {
-                  icon: Smartphone,
-                  t: "Dorongan Memeriksa Gadget",
-                  d: "Anda sudah berjanji berhenti. Tapi tangan Anda tetap bergerak membuka riwayat chat, lokasi, dan media sosial. Setiap kali, harga diri Anda ikut terkikis.",
-                },
-                {
-                  icon: BatteryLow,
-                  t: "Kelelahan Mental Kronis",
-                  d: "Anda masih bekerja, masih mengurus anak, masih tersenyum. Tapi rasanya seperti menjalani hidup dengan baterai yang tidak pernah penuh.",
-                },
-              ].map(({ icon: Icon, t, d }) => (
-                <div key={t} className="bg-card p-7">
-                  <Icon aria-hidden="true" className="size-5 text-accent" />
-                  <h3 className="mt-4 font-display text-xl">{t}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* [Reframe Block] */}
-            <div className="mt-10 border-l-2 border-accent bg-secondary p-8">
-              <Eyebrow>Mengapa “coba ikhlas” tidak pernah cukup</Eyebrow>
-              <p className="mt-4 leading-relaxed">
-                Nasihat “yang sabar ya”, “ikhlaskan saja”, atau “nanti juga sembuh sendiri” bekerja
-                pada level <strong>pikiran sadar</strong> — hanya sekitar 12% dari kapasitas mental
-                Anda. Sementara luka pengkhianatan tersimpan di{" "}
-                <strong>pikiran bawah sadar</strong>: tempat memori emosional, refleks waspada, dan
-                respons tubuh dibentuk.
-              </p>
-              <p className="mt-4 leading-relaxed">
-                Itulah sebabnya Anda bisa <em>tahu</em> harus melepaskan, tapi tetap <em>merasa</em>{" "}
-                panik. Bukan karena Anda lemah atau kurang beriman — tetapi karena perintah logika
-                tidak pernah sampai ke ruang tempat luka itu disimpan. Waktu tidak begitu saja menghapus
-                luka batin; waktu hanya memindahkannya ke tempat yang lebih dalam.
-              </p>
-              <p className="mt-4 font-display text-xl">
-                Yang Anda butuhkan bukan lebih banyak kesabaran. Yang Anda butuhkan adalah{" "}
-                <span className="text-accent-foreground underline decoration-accent decoration-2 underline-offset-4">
-                  proses pelepasan yang tepat sasaran.
-                </span>
-              </p>
-            </div>
-
-            {/* [Loss Aversion Callout Block] */}
-            <div className="mt-6 rounded-sm border border-destructive/30 bg-destructive/5 p-6 text-sm">
-              <p className="font-mono text-xs tracking-[0.2em] font-semibold text-destructive uppercase flex items-center gap-2">
-                <span>⚠️</span> Dampak Jika Beban Emosi Dibiarkan Berlarut-larut
-              </p>
-              <ul className="mt-3 space-y-2 text-muted-foreground leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <span className="text-destructive font-bold">•</span>
-                  <span>
-                    <strong>Kelelahan Fisik & Imunitas Drop:</strong> Pikiran bawah sadar bertahan
-                    di fase <em>flight-or-fight</em> kronis, memicu migrain, gangguan pencernaan,
-                    dan insomnia parah.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-destructive font-bold">•</span>
-                  <span>
-                    <strong>Pengikisan Harga Diri:</strong> Semakin lama dibiarkan, keyakinan palsu{" "}
-                    <em>“saya kurang menarik / saya yang bersalah”</em> semakin tertanam kuat secara
-                    otomatis.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-destructive font-bold">•</span>
-                  <span>
-                    <strong>Suasana Rumah Tegang & Efek ke Anak:</strong> Tanpa disadari, emosi yang
-                    tertahan dapat terpancar dalam interaksi harian dan diserap oleh anak-anak.
-                  </span>
-                </li>
-              </ul>
-            </div>
+          <div className="grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:col-span-8">
+            {[
+              {
+                icon: MessageCircle,
+                t: "Membuka Percakapan",
+                d: "Menyiapkan kalimat dan waktu yang tepat untuk berbicara dengan pasangan.",
+              },
+              {
+                icon: ShieldCheck,
+                t: "Menentukan Batas",
+                d: "Memperjelas hal yang bisa dan tidak bisa diterima di rumah.",
+              },
+              {
+                icon: Users,
+                t: "Menjalankan Peran Orang Tua",
+                d: "Membicarakan kebutuhan anak selama masa sulit dalam keluarga.",
+              },
+              {
+                icon: Compass,
+                t: "Menimbang Pilihan",
+                d: "Melihat setiap pilihan dengan runtut, tanpa terburu-buru memutuskan.",
+              },
+            ].map(({ icon: Icon, t, d }) => (
+              <div key={t} className="bg-card p-7">
+                <Icon aria-hidden="true" className="size-5 text-accent" />
+                <h3 className="mt-4 font-display text-xl">{t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -424,7 +329,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28">
           <div className="max-w-3xl">
             <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
-              03 — Diagnostik Mandiri
+              Latihan Refleksi
             </p>
             <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
               {content.diagnostik.sectionTitle}
@@ -449,10 +354,10 @@ function Index() {
               return (
                 <div className="mt-8 rounded-xl border border-ivory/15 bg-navy-soft/60 p-8 text-center text-ivory/70">
                   <p className="font-display text-lg font-semibold text-gold">
-                    Assessment Diagnostik Sedang Non-Aktif
+                    Latihan Refleksi Belum Tersedia
                   </p>
                   <p className="mt-2 text-xs text-ivory/50">
-                    Saat ini seluruh tes diagnostik sedang dinonaktifkan dari Admin Panel.
+                    Silakan kembali lagi nanti.
                   </p>
                 </div>
               );
@@ -487,7 +392,7 @@ function Index() {
                         ) : (
                           <div className="inline-flex items-center gap-1.5 rounded-full border border-ivory/10 bg-ivory/5 px-3 py-1 text-[11px] font-medium tracking-wide text-ivory/50">
                             <span className="inline-block size-1.5 rounded-full bg-gold/60" />{" "}
-                            DIAGNOSTIK MANDIRI
+                            LATIHAN REFLEKSI
                           </div>
                         )}
                       </div>
@@ -507,7 +412,7 @@ function Index() {
                       {t.points && t.points.length > 0 && (
                         <div className="mt-6 pt-5 border-t border-ivory/10">
                           <p className="mb-3 font-mono text-[11px] font-semibold tracking-wider text-gold/80 uppercase">
-                            Indikator Diagnostik:
+                            Yang akan dipikirkan:
                           </p>
                           <ul className="space-y-2.5">
                             {t.points.map((p, idx) => (
@@ -537,7 +442,7 @@ function Index() {
                             : "bg-gold text-navy hover:bg-gold-soft"
                         }`}
                       >
-                        <span>Mulai Test Sekarang</span>
+                        <span>Mulai Refleksi</span>
                         <ArrowRight
                           aria-hidden="true"
                           className="size-4 group-hover:translate-x-1 transition-transform duration-200"
@@ -554,10 +459,12 @@ function Index() {
           <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-ivory/55">
             <Lock className="mt-0.5 size-3.5 shrink-0 text-gold" />
             <span>
-              Privasi Anda prioritas: Anda cukup mengisi <strong>inisial nama</strong> dan{" "}
-              <strong>nomor WhatsApp aktif</strong> untuk menerima pembahasan hasil analisis. Tidak
-              ada data yang dipublikasikan, dijual, atau dibagikan kepada pihak lain — termasuk
-              kepada pasangan Anda.
+              Hasil langsung tampil tanpa mengisi data. Jawaban baru disimpan jika Anda memilih lanjut
+              ke WhatsApp, dan tidak dikirim ke Meta. Baca{" "}
+              <a href="/kebijakan-privasi" className="underline underline-offset-2">
+                Kebijakan Privasi
+              </a>
+              .
             </span>
           </p>
         </div>
@@ -569,7 +476,7 @@ function Index() {
         className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
       >
         <div className="max-w-2xl">
-          <Eyebrow>04 — Metodologi</Eyebrow>
+          <Eyebrow>Cara Kerja</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
             {content.metodologi.sectionTitle}
           </h2>
@@ -606,7 +513,7 @@ function Index() {
             {/* Left Column: Photo & Credentials */}
             <div className="lg:col-span-5 space-y-8">
               <div>
-                <Eyebrow>05 — Praktisi</Eyebrow>
+                <Eyebrow>Tentang Coach</Eyebrow>
                 <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
                   {content.praktisi.name}
                 </h2>
@@ -624,7 +531,7 @@ function Index() {
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
                   <img
                     src={practitionerImage}
-                    alt="Aldi Wonk Aksan — Praktisi Pemulihan Batin & Certified Hypnotherapist"
+                    alt="Aldi Wonk Aksan, Mindset & Relationship Coach"
                     width={777}
                     height={1024}
                     loading="lazy"
@@ -637,7 +544,7 @@ function Index() {
                       {content.praktisi.name}
                     </p>
                     <p className="text-xs text-white/80 font-mono mt-0.5">
-                      Praktisi Pemulihan Batin & Certified Hypnotherapist
+                      Mindset & Relationship Coach
                     </p>
                   </div>
                 </div>
@@ -669,28 +576,31 @@ function Index() {
                 <p className="text-muted-foreground">{content.praktisi.bio3}</p>
               </div>
 
-              <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
-                {content.praktisi.stats.map(([a, b]) => (
-                  <div key={a} className="bg-card p-6">
-                    <p className="font-display text-2xl font-bold text-accent-foreground">{a}</p>
-                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{b}</p>
-                  </div>
-                ))}
-              </div>
+              {content.praktisi.stats.length > 0 && (
+                <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
+                  {content.praktisi.stats.map(([a, b]) => (
+                    <div key={a} className="bg-card p-6">
+                      <p className="font-display text-2xl font-bold text-accent-foreground">{a}</p>
+                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{b}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
       {/* ============ 6. CASE STUDIES ============ */}
+      {content.studiKasus.length > 0 && (
       <section
         id="studi-kasus"
         className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20 md:py-28 scroll-mt-20"
       >
         <div className="max-w-2xl">
-          <Eyebrow>06 — Studi Kasus Anonim</Eyebrow>
+          <Eyebrow>Cerita Klien</Eyebrow>
           <h2 className="mt-5 text-3xl leading-tight font-semibold tracking-tight md:text-4xl text-balance">
-            Transformasi nyata, identitas tetap terlindungi.
+            Pengalaman klien, dengan nama disamarkan
           </h2>
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
             Seluruh nama disamarkan menjadi inisial dan dipublikasikan hanya atas persetujuan
@@ -706,8 +616,8 @@ function Index() {
               <div className="mt-7 space-y-6">
                 {[
                   ["Sebelum", c.before],
-                  ["Titik Balik — Metode 3 Tahap", c.turn],
-                  ["Hasil Saat Ini", c.after],
+                  ["Yang Dibahas", c.turn],
+                  ["Sekarang", c.after],
                 ].map(([k, v], i) => (
                   <div key={k} className="border-l-2 pl-5" style={{ borderColor: undefined }}>
                     <p
@@ -723,6 +633,7 @@ function Index() {
           ))}
         </div>
       </section>
+      )}
 
       {/* ============ 7. FINAL CONVERSION ============ */}
       <section id="faq" className="bg-navy text-ivory scroll-mt-20">
@@ -730,16 +641,14 @@ function Index() {
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="font-mono text-xs tracking-[0.28em] text-gold uppercase">
-                07 — Langkah Anda Berikutnya
+                Langkah Berikutnya
               </p>
               <h2 className="mt-6 text-3xl leading-[1.12] font-semibold tracking-tight md:text-5xl text-balance">
-                Anda sudah cukup lama bertahan sendirian.
-                <span className="block text-gold">Sekarang giliran Anda dipulihkan.</span>
+                Mulai dari satu percakapan.
               </h2>
               <p className="mt-6 max-w-lg leading-relaxed text-ivory/75">
-                Satu percakapan awal bisa mengubah arah tahun Anda. Tidak ada penghakiman, tidak ada
-                paksaan untuk melanjutkan program — hanya ruang aman untuk memahami apa yang
-                sebenarnya sedang terjadi pada diri Anda.
+                Tanyakan dulu jadwal, durasi, atau cara sesi berlangsung. Tidak ada kewajiban untuk
+                melanjutkan.
               </p>
 
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -754,7 +663,7 @@ function Index() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <MessageCircle aria-hidden="true" /> Chat Privat via WhatsApp
+                    <MessageCircle aria-hidden="true" /> Tanya lewat WhatsApp
                   </a>
                 </Button>
                 <Button
@@ -763,18 +672,20 @@ function Index() {
                   onClick={scrollToDiagnostik}
                   className="h-12 border-ivory/30 bg-transparent px-7 text-base text-ivory hover:bg-ivory/10 hover:text-ivory"
                 >
-                  Mulai dari Test Gratis
+                  Mulai Latihan Refleksi
                 </Button>
               </div>
 
               <div className="mt-9 border border-gold/30 p-5">
                 <p className="flex items-center gap-2 font-display text-lg text-gold">
-                  <ShieldCheck aria-hidden="true" className="size-5" /> Non-Disclosure Guarantee
+                  <ShieldCheck aria-hidden="true" className="size-5" /> Privasi
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ivory/70">
-                  Seluruh isi percakapan, identitas, dan rekam sesi Anda bersifat rahasia dan
-                  terikat kode etik praktisi. Tidak akan pernah dipublikasikan atau dibagikan kepada
-                  siapa pun — termasuk kepada pihak keluarga maupun pasangan Anda.
+                  Isi sesi tidak kami publikasikan. Cara kami memakai data dijelaskan di{" "}
+                  <a href="/kebijakan-privasi" className="underline underline-offset-2">
+                    Kebijakan Privasi
+                  </a>
+                  .
                 </p>
               </div>
             </div>
@@ -802,7 +713,7 @@ function Index() {
           <footer className="mt-20 border-t border-ivory/15 pt-8 text-xs text-ivory/50 space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p>
-                © {new Date().getFullYear()} Aldi Wonk Aksan (CHt, CI, C.LC) · Mindset & Emotional Recovery Coach · Teman Move On
+                © {new Date().getFullYear()} Aldi Wonk Aksan · Mindset & Relationship Coach · Teman Move On
               </p>
               <div className="flex items-center gap-4 text-ivory/60">
                 <a href="/privacy" className="hover:text-gold transition-colors underline underline-offset-2">
@@ -815,7 +726,7 @@ function Index() {
               </div>
             </div>
             <p className="text-ivory/40 leading-relaxed text-[11px]">
-              Penafian: Layanan ini merupakan program edukasi, pendampingan batin, dan bimbingan mindset pribadi (coaching & self-development non-medis), serta bukan pengganti diagnosis, pengobatan medis, terapi psikiatri, atau penanganan darurat profesional.
+              Layanan ini berupa edukasi dan coaching, bukan layanan medis, psikologis, atau psikiatri, dan tidak menggantikannya. Jika Anda merasa tidak aman, hubungi 112, SAPA 129, atau 119 ext 8.
             </p>
             <p className="text-ivory/30 leading-relaxed text-[10.5px]">
               Situs ini bukan bagian dari situs Facebook atau Meta Inc. Selain itu, situs ini TIDAK di-endorse oleh Meta dengan cara apa pun. FACEBOOK adalah merek dagang dari META Platforms, Inc.

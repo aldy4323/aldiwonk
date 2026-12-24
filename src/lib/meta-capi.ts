@@ -22,6 +22,15 @@ import {
 
 const DEFAULT_GRAPH_VERSION = "v25.0";
 
+/** The only product codes that may reach Meta (never product names). */
+const META_CODES: string[] = [
+  ...Object.values(KONSULTASI_META_CODES),
+  "membership_01",
+  "membership_02",
+  "membership_03",
+  "membership_04",
+];
+
 const ALLOWED_HOSTS = [
   "aldiwonk.web.id",
   "www.aldiwonk.web.id",
@@ -119,7 +128,7 @@ export async function handleMetaCapiRoute(
   // Only the known neutral codes are forwarded; anything else (e.g. a package name) is dropped.
   const code = isPurchase
     ? KONSULTASI_META_CODES[paket]
-    : Object.values(KONSULTASI_META_CODES).find((c) => c === body["code"]);
+    : META_CODES.find((c) => c === body["code"]);
   const rawPath = String(body["path"] || "/");
   const path = isPurchase
     ? "/sukses-konsultasi"

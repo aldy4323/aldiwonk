@@ -208,7 +208,7 @@ function DynamicLandingPageRoute() {
     (!processedHtml ||
       !processedHtml.includes("35.000") ||
       !processedHtml.includes("99.000") ||
-      !processedHtml.includes("calm-membership-v1"))
+      !processedHtml.includes("calm-membership-v2"))
   ) {
     processedHtml = DEFAULT_MEMBERSHIP_PLANS_PAGE.html_content;
     if (effectiveWaNumber) {

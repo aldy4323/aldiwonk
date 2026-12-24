@@ -39,10 +39,9 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
   }, []);
 
   const navItems = [
-    { label: "Diagnostik", id: "diagnostik" },
-    { label: "Metodologi", id: "metode" },
-    { label: "Praktisi", id: "praktisi" },
-    { label: "Studi Kasus", id: "studi-kasus" },
+    { label: "Refleksi", id: "diagnostik" },
+    { label: "Cara Kerja", id: "metode" },
+    { label: "Tentang", id: "praktisi" },
     { label: "FAQ", id: "faq" },
   ];
 
@@ -206,8 +205,7 @@ export function Navbar({ onOpenDiagnostic }: NavbarProps) {
 
               <div className="flex items-center justify-between pt-2">
                 <span className="flex items-center gap-1.5 text-xs text-ivory/60">
-                  <ShieldCheck aria-hidden="true" className="size-3.5 text-gold" /> 100% Privasi
-                  Terjaga
+                  <ShieldCheck aria-hidden="true" className="size-3.5 text-gold" /> <a href="/kebijakan-privasi">Kebijakan Privasi</a>
                 </span>
                 <Link
                   to="/admin"

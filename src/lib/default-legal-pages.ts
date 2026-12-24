@@ -5,8 +5,8 @@ export const DEFAULT_PRIVACY_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kebijakan Privasi — Coach Aldi Wonk Aksan</title>
-  <meta name="description" content="Kebijakan Privasi perlindungan data pribadi dan komitmen kerahasiaan layanan Coach Aldi Wonk Aksan.">
+  <title>Kebijakan Privasi | Aldi Wonk Aksan</title>
+  <meta name="description" content="Data yang dikumpulkan di situs Aldi Wonk Aksan, tujuan pemakaiannya, dan pihak yang memprosesnya.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -110,67 +110,56 @@ export const DEFAULT_PRIVACY_HTML = `<!DOCTYPE html>
       <a href="/" class="back-link">← Kembali ke Beranda</a>
     </div>
 
-    <h1>Kebijakan Privasi (Privacy Policy)</h1>
-    <div class="last-updated">Terakhir diperbarui: 20 November 2026</div>
+    <h1>Kebijakan Privasi</h1>
+    <div class="last-updated">Terakhir diperbarui: 24 Desember 2026</div>
 
-    <div class="box-highlight">
-      <p style="margin: 0; color: #f7e8b8; font-weight: 600;">
-        🔒 Komitmen Kerahasiaan 100%: Kami menghormati penuh privasi Anda. Seluruh data, curhat, dan informasi kontak Anda terlindungi oleh komitmen kerahasiaan ketat (Non-Disclosure). Kami tidak pernah memperjualbelikan atau membagikan data Anda kepada pihak luar.
-      </p>
-    </div>
+    <p>Halaman ini menjelaskan data apa yang kami kumpulkan di aldiwonkaksan.com dan aldiwonk.web.id, untuk apa dipakai, dan siapa yang ikut memprosesnya.</p>
 
-    <h2>1. Informasi yang Kami Kumpulkan</h2>
-    <p>Kami hanya mengumpulkan data yang Anda berikan secara sukarela ketika menggunakan fitur asesmen mandiri atau mendaftar pendampingan batin:</p>
+    <h2>1. Data yang kami kumpulkan</h2>
     <ul>
-      <li><strong>Nama Panggilan atau Inisial:</strong> Digunakan untuk menyapa Anda dalam komunikasi bimbingan. Anda berhak menggunakan inisial atau nama samaran.</li>
-      <li><strong>Nomor WhatsApp:</strong> Digunakan untuk menghubungkan Anda dengan sistem pendampingan Teman Siaga, pengiriman materi bimbingan harian, dan konfirmasi jadwal konsultasi.</li>
-      <li><strong>Hasil Refleksi/Asesmen Mandiri:</strong> Kategori beban emosi yang Anda pilih untuk mempersonalisasi materi bimbingan yang tepat sasaran.</li>
+      <li><strong>Latihan refleksi:</strong> nama panggilan atau inisial, pilihan jawaban, dan catatan hasilnya. Data ini disimpan saat Anda memilih lanjut ke WhatsApp.</li>
+      <li><strong>Pendaftaran dan pembelian:</strong> nama, nomor WhatsApp, email bila diisi, paket yang dipilih, status pembayaran, dan masa aktif. Pada formulir tertentu, juga hal yang Anda tulis sendiri di kolom keterangan.</li>
+      <li><strong>Pesan WhatsApp:</strong> isi pesan yang Anda kirim ke nomor kami atau ke asisten AI.</li>
+      <li><strong>Data kunjungan:</strong> halaman yang dibuka, asal kunjungan, jenis perangkat dan browser, serta ID kunjungan acak yang disimpan di browser Anda.</li>
     </ul>
 
-    <h2>2. Penggunaan Informasi</h2>
-    <p>Informasi yang terkumpul digunakan semata-mata untuk:</p>
+    <h2>2. Untuk apa data dipakai</h2>
     <ul>
-      <li>Menyalurkan materi panduan batin, relaksasi audio, dan bimbingan yang Anda daftarkan.</li>
-      <li>Menghubungkan layanan pendampingan WhatsApp 1-on-1 secara privat.</li>
-      <li>Meningkatkan kualitas materi edukasi dan kenyamanan interaksi pengguna.</li>
+      <li>Menjalankan layanan yang Anda pilih, termasuk mengatur jadwal, akses, dan pembayaran.</li>
+      <li>Membalas pesan dan mengirim informasi atau tindak lanjut lewat WhatsApp atau email.</li>
+      <li>Memahami pemakaian situs dan mengukur kinerja iklan.</li>
     </ul>
 
-    <h2>3. Perlindungan & Keamanan Data</h2>
-    <p>
-      Kami menerapkan standar keamanan enkripsi digital untuk melindungi data Anda. Komunikasi berlangsung secara privat langsung antara Anda dan Coach/Sistem Pendampingan. Tidak ada grup percakapan terbuka tempat nomor Anda terlihat oleh pengguna lain.
-    </p>
+    <h2>3. Asisten AI</h2>
+    <p>Sebagian pesan WhatsApp dibalas oleh asisten AI, bukan manusia. Isi pesan diproses oleh sistem kami dan penyedia layanan AI yang kami gunakan. Tim kami dapat membacanya bila diperlukan untuk menjalankan layanan. Mohon tidak mengirim nomor identitas, kata sandi, atau data keuangan.</p>
 
-    <h2>4. Hak Anda Atas Data Pribadi</h2>
-    <p>
-      Anda berhak setiap saat meminta penghapusan nomor atau riwayat data Anda dari basis data kami. Anda cukup membalas pesan WhatsApp kami dengan mengetik <em>"STOP"</em> atau menghubungi tim kami di <strong>halo@aldiwonkaksan.com</strong>.
-    </p>
+    <h2>4. Pihak yang ikut memproses data</h2>
+    <ul>
+      <li><strong>Supabase dan Vercel</strong> untuk penyimpanan data dan server situs.</li>
+      <li><strong>Mayar</strong> untuk pembayaran. Data kartu atau rekening diproses oleh Mayar, bukan oleh kami.</li>
+      <li><strong>WhatsApp</strong> untuk komunikasi, serta <strong>penyedia layanan AI</strong> dan <strong>layanan pengiriman email</strong>.</li>
+      <li><strong>Meta</strong> (Facebook dan Instagram) untuk mengukur iklan, dijelaskan di bagian 5.</li>
+    </ul>
+    <p>Kami tidak menjual data Anda. Server penyedia di atas bisa berada di luar Indonesia.</p>
 
-    <h2>5. Kuki (Cookies) & Alat Analisis</h2>
-    <p>
-      Situs web ini menggunakan kuki standar industri dan tag analisis performa (seperti Meta Pixel dan Google Analytics) untuk memahami statistik pengunjung agregat tanpa mengidentifikasi identitas pribadi Anda. Anda dapat mengatur browser Anda untuk menolak kuki sewaktu-waktu.
-    </p>
+    <h2>5. Pengukuran iklan dan cookie</h2>
+    <p>Situs ini memakai Meta Pixel dan Conversions API, dan dapat memakai Google Analytics. Yang dapat dikirim ke Meta adalah jenis tindakan (misalnya membuka halaman, mendaftar, atau membayar), alamat halaman, nilai transaksi, kode paket, alamat IP, informasi browser, dan ID cookie. Setelah pembelian, nomor telepon dapat ikut dikirim dalam bentuk kode acak (hash) untuk mencocokkan iklan.</p>
+    <p>Jawaban latihan refleksi, isi pesan, dan cerita Anda tidak kami kirim ke Meta. Anda dapat menolak cookie lewat pengaturan browser dan mengatur preferensi iklan di akun Meta Anda.</p>
 
-    <h2>6. Penafian Kebijakan Pihak Ketiga (Meta Platforms / Facebook)</h2>
-    <p>
-      Situs web ini dapat diakses melalui tautan iklan di platform Meta (Facebook & Instagram). Kami menegaskan bahwa situs web ini dimiliki dan dikelola secara independen oleh Coach Aldi Wonk Aksan, serta <strong>bukan merupakan bagian resmi dari Meta Platforms, Inc. atau Facebook</strong>. Facebook® adalah merek dagang terdaftar dari Meta Platforms, Inc.
-    </p>
+    <h2>6. Penyimpanan dan keamanan</h2>
+    <p>Data disimpan selama diperlukan untuk menjalankan layanan atau sampai Anda meminta dihapus, kecuali catatan transaksi yang perlu kami simpan. Kami berupaya membatasi akses hanya untuk pihak yang membutuhkannya. Tidak ada sistem yang sepenuhnya bebas risiko, jadi bagikan seperlunya saja.</p>
 
-    <h2>7. Penafian Layanan Non-Medis</h2>
-    <p>
-      Seluruh program, artikel, materi bimbingan, dan pendampingan batin yang disediakan merupakan sarana edukasi, bimbingan mindset, dan pendampingan refleksi mandiri (*coaching & self-development* non-medis). Layanan ini <strong>bukan pengganti nasihat, diagnosis, pengobatan medis, terapi psikiatri, atau penanganan gawat darurat medis/psikologis profesional</strong>.
-    </p>
+    <h2>7. Hak Anda</h2>
+    <p>Anda dapat meminta salinan, perbaikan, atau penghapusan data, serta berhenti menerima pesan. Sampaikan lewat <strong>halo@aldiwonkaksan.com</strong> atau nomor WhatsApp resmi kami.</p>
 
-    <h2>8. Kontak Layanan</h2>
-    <p>
-      Jika Anda memiliki pertanyaan mengenai Kebijakan Privasi ini, silakan hubungi kami melalui surel di <strong>halo@aldiwonkaksan.com</strong> atau melalui nomor WhatsApp resmi yang tertera di situs web.
-    </p>
+    <h2>8. Batas layanan</h2>
+    <p>Layanan ini berupa coaching dan edukasi, bukan layanan medis, psikologis, atau psikiatri, dan bukan layanan darurat. Jika Anda merasa tidak aman, hubungi 112, SAPA 129, atau 119 ext 8.</p>
 
-    <div class="disclaimer-box">
-      <strong>Penafian Hukum:</strong> Dengan mengakses situs web dan mendaftar layanan ini, Anda menyatakan telah membaca, memahami, dan menyetujui prinsip-prinsip Kebijakan Privasi ini.
-    </div>
+    <h2>9. Kontak dan perubahan</h2>
+    <p>Pertanyaan tentang data dapat dikirim ke <strong>halo@aldiwonkaksan.com</strong>. Bila kebijakan ini berubah, tanggal di atas akan diperbarui. Situs ini tidak berafiliasi dengan Meta Platforms, Inc.</p>
 
     <footer>
-      <p>© 2026 Coach Aldi Wonk Aksan. Ruang Pendampingan Batin & Pemulihan Hati.</p>
+      <p>© 2026 Coach Aldi Wonk Aksan. Mindset & Relationship Coach.</p>
     </footer>
   </div>
 </body>
@@ -330,10 +319,10 @@ export const DEFAULT_TERMS_HTML = `<!DOCTYPE html>
 
 export const DEFAULT_PRIVACY_PAGE: LandingPage = {
   id: "privacy-policy-page",
-  title: "Kebijakan Privasi — Coach Aldi Wonk Aksan",
+  title: "Kebijakan Privasi | Aldi Wonk Aksan",
   slug: "privacy",
   prompt: "Kebijakan Privasi resmi layanan Coach Aldi Wonk Aksan",
-  meta_description: "Kebijakan Privasi perlindungan data pribadi dan komitmen kerahasiaan layanan Coach Aldi Wonk Aksan.",
+  meta_description: "Data yang dikumpulkan di situs Aldi Wonk Aksan, tujuan pemakaiannya, dan pihak yang memprosesnya.",
   is_published: true,
   created_at: "2026-11-20T00:00:00.000Z",
   updated_at: new Date().toISOString(),

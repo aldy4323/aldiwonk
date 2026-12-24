@@ -1,13 +1,13 @@
 import type { LandingPage } from "./landing-page-service";
 
 export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
-<!-- calm-membership-v1 -->
+<!-- calm-membership-v2 -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rencana Layanan & Membership — Aldi Wonk Aksan</title>
-  <meta name="description" content="Pilih paket durasi pendampingan pemulihan luka batin dan teman siaga 24 jam WhatsApp bersama Coach Aldi Wonk Aksan (7 Hari, 14 Hari, atau 30 Hari).">
+  <title>Pilihan Paket Pendampingan | Aldi Wonk Aksan</title>
+  <meta name="description" content="Pilihan paket pendampingan coaching 7, 14, atau 30 hari: asisten AI di WhatsApp, video latihan, audio relaksasi, dan panduan refleksi.">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,11 +24,12 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init','933226294972662');
     fbq('track','PageView');
-    fbq('track','ViewContent',{content_name:'paket_membership',value:99000,currency:'IDR'});
+    fbq('track','ViewContent',{content_name:'membership_04',value:99000,currency:'IDR'});
   }
-  function trackCheckout(planName, val) {
+  // Only neutral codes go to Meta, never product names.
+  function trackCheckout(code, val) {
     if (typeof window !== 'undefined' && window.fbq && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
-      window.fbq('track', 'InitiateCheckout', { content_name: planName, value: val, currency: 'IDR' });
+      window.fbq('track', 'InitiateCheckout', { content_name: code, value: val, currency: 'IDR' });
     }
   }
   </script>
@@ -686,11 +687,11 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <img src="/logo.png" alt="Aldi Wonk Aksan" class="nav-logo">
           <div>
             <div class="nav-title">Aldi Wonk Aksan</div>
-            <span class="nav-sub">Emotional Recovery Coach</span>
+            <span class="nav-sub">Mindset &amp; Relationship Coach</span>
           </div>
         </a>
         <a href="/belajar" class="nav-action">
-          <span>Ruang Belajar LMS →</span>
+          <span>Ruang Belajar →</span>
         </a>
       </div>
     </div>
@@ -701,13 +702,13 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     <!-- HERO HEADER -->
     <section class="hero">
       <div class="kicker-badge">
-        <span>🌿 Perpanjangan Pendampingan</span>
+        <span>Paket Pendampingan</span>
       </div>
       <h1>
-        Jangan Biarkan Hati Kembali Kalut. <span>Lanjutkan Pendampingan Bunda.</span>
+        Pilih Durasi <span>yang Sesuai Kebutuhan</span>
       </h1>
       <p class="hero-lead">
-        Pilih durasi yang paling nyaman. Sisa hari aktif sebelumnya otomatis terakumulasi tanpa hangus.
+        Isi paketnya berupa asisten AI di WhatsApp, video latihan, audio relaksasi, dan panduan refleksi. Bila memperpanjang, sisa hari sebelumnya ditambahkan ke paket baru.
       </p>
 
       <div class="trust-ribbon">
@@ -717,11 +718,11 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         </div>
         <div class="trust-item">
           <span class="trust-icon">✓</span>
-          <span>Aktif <strong>24 jam</strong> di WhatsApp</span>
+          <span>Bisa diakses <strong>24 jam</strong></span>
         </div>
         <div class="trust-item">
           <span class="trust-icon">✓</span>
-          <span>Nama <strong>netral</strong> di mutasi bank</span>
+          <span><strong>Sekali bayar</strong> per paket</span>
         </div>
       </div>
     </section>
@@ -733,9 +734,9 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         <!-- PLAN 1: 7 HARI -->
         <div class="plan-card">
           <div class="plan-header">
-            <div class="plan-category">Penstabilan Awal</div>
+            <div class="plan-category">Untuk mencoba</div>
             <h2 class="plan-title">Paket 7 Hari</h2>
-            <p class="plan-summary">Redakan sesak di dada dan hentikan overthinking selama seminggu penuh.</p>
+            <p class="plan-summary">Satu minggu untuk mengenal materi dan mulai menulis refleksi.</p>
           </div>
 
           <div class="price-box">
@@ -753,42 +754,38 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <ul class="feature-list">
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Teman Siaga AI 24 jam di WhatsApp</strong> (7 hari penuh)</span>
+              <span><strong>Asisten AI di WhatsApp</strong> selama 7 hari</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Video <strong>"Teknik 30 Menit Melepaskan Luka Batin"</strong></span>
+              <span>Video latihan refleksi 30 menit</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Audio <strong>"Penenang Jam 2 Pagi"</strong></span>
+              <span>Audio relaksasi</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Panduan mengurai akar luka batin tahap 1</span>
+              <span>Panduan refleksi dasar</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Curhat privat tanpa batasan jam</span>
+              <span>Bisa menulis pesan kapan saja</span>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('membership_01', 35000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 7 Hari →
           </a>
-          <div class="plan-guarantee-note">🔒 Garansi 7 hari uang kembali</div>
+          <div class="plan-guarantee-note">Garansi uang kembali 7 hari</div>
         </div>
 
         <!-- PLAN 2: 14 HARI -->
         <div class="plan-card">
-          <div class="card-badge-wrap">
-            <span class="badge-saver">Terfavorit</span>
-          </div>
-
           <div class="plan-header">
-            <div class="plan-category">Penguatan Batin</div>
+            <div class="plan-category">Untuk membangun kebiasaan</div>
             <h2 class="plan-title">Paket 14 Hari</h2>
-            <p class="plan-summary">Dua minggu menjaga ketenangan agar emosi tidak mudah goyah lagi.</p>
+            <p class="plan-summary">Dua minggu untuk melanjutkan latihan dan menyusun batas.</p>
           </div>
 
           <div class="price-box">
@@ -799,7 +796,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </div>
             <div class="price-rate-strip">
               <span class="daily-tag">Sekitar Rp 4.200/hari</span>
-              <span class="contrast-tag">Cuma +Rp 24rb dari 7 Hari</span>
+              <span class="contrast-tag">1x bayar</span>
             </div>
           </div>
 
@@ -810,38 +807,38 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </li>
             <li class="feature-item feature-highlight">
               <span class="check-icon">✓</span>
-              <span><strong>Teman Siaga AI 24 jam di WhatsApp (14 hari penuh)</strong></span>
+              <span><strong>Asisten AI di WhatsApp</strong> selama 14 hari</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Mengurai siklus luka &amp; overthinking mendalam</span>
+              <span>Panduan refleksi lanjutan</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Panduan menetapkan batas emosional yang sehat</span>
+              <span>Panduan menentukan batas</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Durasi 2x lipat lebih tenang tanpa putus di tengah jalan</span>
+              <span>Buku saku menyusun percakapan dengan pasangan</span>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('membership_03', 59000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 14 Hari →
           </a>
-          <div class="plan-guarantee-note">🌿 Ideal untuk menjaga konsistensi tenang</div>
+          <div class="plan-guarantee-note">Sisa hari sebelumnya tetap dihitung</div>
         </div>
 
         <!-- PLAN 3: 30 HARI (FEATURED - BEST VALUE) -->
         <div class="plan-card featured">
           <div class="card-badge-wrap">
-            <span class="badge-popular">Paling Hemat</span>
+            <span class="badge-popular">Biaya harian terendah</span>
           </div>
 
           <div class="plan-header">
-            <div class="plan-category">Pendampingan Penuh</div>
+            <div class="plan-category">Untuk ritme lebih santai</div>
             <h2 class="plan-title">Paket 30 Hari</h2>
-            <p class="plan-summary">Satu bulan penuh didampingi agar hati pulih lebih dalam dan stabil.</p>
+            <p class="plan-summary">Satu bulan untuk mengikuti materi tanpa terburu-buru.</p>
           </div>
 
           <div class="price-box">
@@ -852,7 +849,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </div>
             <div class="price-rate-strip">
               <span class="daily-tag">Sekitar Rp 3.300/hari</span>
-              <span class="contrast-tag">Selisih Rp 40rb dari 14 Hari</span>
+              <span class="contrast-tag">1x bayar</span>
             </div>
           </div>
 
@@ -863,30 +860,26 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
             </li>
             <li class="feature-item feature-highlight">
               <span class="check-icon">✓</span>
-              <span><strong>Teman Siaga AI 24 jam di WhatsApp (1 bulan penuh)</strong></span>
+              <span><strong>Asisten AI di WhatsApp</strong> selama 30 hari</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Penguraian akar luka batin lebih menyeluruh</span>
+              <span>Seluruh panduan refleksi</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span><strong>Jalur Pesan Prioritas</strong> untuk respon asisten &amp; tim pendamping</span>
+              <span>Prioritas respons dari tim</span>
             </li>
             <li class="feature-item">
               <span class="check-icon">✓</span>
-              <span>Bonus: <strong>Buku Saku Sikap &amp; Kejujuran Pasangan</strong></span>
-            </li>
-            <li class="feature-item">
-              <span class="check-icon">✓</span>
-              <span>Biaya harian paling ringan</span>
+              <span>Panduan membicarakan keterbukaan dengan pasangan</span>
             </li>
           </ul>
 
-          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" target="_blank" rel="noopener noreferrer">
+          <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('membership_04', 99000)" target="_blank" rel="noopener noreferrer">
             Pilih Paket 30 Hari →
           </a>
-          <div class="plan-guarantee-note">🛡️ Pilihan paling nyaman untuk jangka panjang</div>
+          <div class="plan-guarantee-note">Sisa hari sebelumnya tetap dihitung</div>
         </div>
 
       </div>
@@ -895,7 +888,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     <!-- DETAILED COMPARISON TABLE -->
     <section class="comparison-section">
       <h3 class="section-title">Perbandingan Paket</h3>
-      <p class="section-desc">Lihat perbedaan singkat tiap durasi agar Bunda mudah memilih.</p>
+      <p class="section-desc">Perbedaan isi tiap durasi.</p>
 
       <table class="comparison-table">
         <thead>
@@ -908,46 +901,46 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
         </thead>
         <tbody>
           <tr>
-            <td>Teman Siaga AI 24 Jam di WhatsApp</td>
+            <td>Asisten AI di WhatsApp</td>
             <td class="center">7 Hari</td>
             <td class="center">14 Hari</td>
             <td class="center"><strong>30 Hari</strong></td>
           </tr>
           <tr>
-            <td>Video Teknik 30 Menit Melepas Luka Batin</td>
+            <td>Video latihan refleksi 30 menit</td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Audio Penenang Tidur Jam 2 Pagi</td>
+            <td>Audio relaksasi</td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Penguraian Akar Luka Terpandu</td>
-            <td class="center">Tahap 1</td>
-            <td class="center">Mendalam</td>
-            <td class="center"><strong>Menyeluruh</strong></td>
+            <td>Panduan refleksi</td>
+            <td class="center">Dasar</td>
+            <td class="center">Lanjutan</td>
+            <td class="center"><strong>Lengkap</strong></td>
           </tr>
           <tr>
-            <td>Buku Saku Sikap Menghadapi Pasangan</td>
+            <td>Buku saku menyusun percakapan</td>
             <td class="center"><span class="table-badge-no">—</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Panduan Membaca Kejujuran Pasangan</td>
+            <td>Panduan membicarakan keterbukaan</td>
             <td class="center"><span class="table-badge-no">—</span></td>
             <td class="center"><span class="table-badge-no">—</span></td>
             <td class="center"><span class="table-badge-yes">✓</span></td>
           </tr>
           <tr>
-            <td>Prioritas Respon</td>
+            <td>Prioritas respons</td>
             <td class="center">Standar</td>
-            <td class="center">Cepat</td>
-            <td class="center"><strong style="color: var(--sage-700);">Prioritas Utama</strong></td>
+            <td class="center">Standar</td>
+            <td class="center"><strong style="color: var(--sage-700);">Prioritas</strong></td>
           </tr>
           <tr>
             <td>Biaya</td>
@@ -964,13 +957,13 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
           <tr>
             <td></td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_7_hari', 35000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-7-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('membership_01', 35000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 7 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('paket_14_hari', 59000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-14-hari-konsultasi-luka-batin" class="btn-plan secondary" onclick="trackCheckout('membership_03', 59000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 14 Hari</a>
             </td>
             <td class="center">
-              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('paket_30_hari', 99000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
+              <a href="https://aldi-wonk-aksan.myr.id/pl/pendampingan-30-hari-konsultasi-luka-batin" class="btn-plan primary" onclick="trackCheckout('membership_04', 99000)" style="padding: 8px 14px; font-size: 12.5px;" target="_blank" rel="noopener noreferrer">Pilih 30 Hari</a>
             </td>
           </tr>
         </tbody>
@@ -980,7 +973,7 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     <!-- FAQ KHUSUS PERPANJANGAN -->
     <section class="faq-section">
       <h3 class="section-title">Yang Sering Ditanyakan</h3>
-      <p class="section-desc">Hal penting seputar perpanjangan dan privasi akun Bunda.</p>
+      <p class="section-desc">Seputar perpanjangan, pembayaran, dan data.</p>
 
       <div class="faq-card">
         <div class="faq-q">Apakah sisa hari aktif sebelumnya hangus jika perpanjang sekarang?</div>
@@ -989,34 +982,40 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
       <div class="faq-card">
         <div class="faq-q">Apakah riwayat chat WhatsApp saya tetap tersimpan?</div>
-        <div class="faq-a">Ya. Cukup gunakan nomor WhatsApp yang sama saat pembayaran, riwayat dan akses pendampingan langsung tersambung otomatis.</div>
+        <div class="faq-a">Ya, selama Anda memakai nomor WhatsApp yang sama saat membayar.</div>
       </div>
 
       <div class="faq-card">
         <div class="faq-q">Kapan paket aktif setelah pembayaran?</div>
-        <div class="faq-a">Langsung aktif seketika setelah pembayaran terverifikasi, tanpa perlu konfirmasi manual.</div>
+        <div class="faq-a">Paket aktif otomatis setelah pembayaran terverifikasi.</div>
       </div>
 
       <div class="faq-card">
-        <div class="faq-q">Apakah mutasi rekening/e-wallet aman dan netral?</div>
-        <div class="faq-a">Ya, 100% netral. Mutasi hanya menampilkan nama gerbang pembayaran Mayar tanpa menyebut masalah pribadi Bunda.</div>
+        <div class="faq-q">Siapa yang membalas pesan saya?</div>
+        <div class="faq-a">Pesan dibalas oleh asisten AI. Pesan Anda diproses oleh sistem dan penyedia layanan AI yang kami gunakan, dan tim dapat membacanya bila diperlukan untuk menjalankan layanan.</div>
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <div class="faq-card">
+        <div class="faq-q">Batas layanan</div>
+        <div class="faq-a">Layanan ini berupa coaching dan edukasi, bukan layanan medis, psikologis, atau psikiatri, dan bukan layanan darurat. Jika Anda merasa tidak aman, hubungi 112, SAPA 129, atau 119 ext 8.</div>
       </div>
     </section>
 
     <!-- DIRECT CONTACT HELP -->
     <section class="help-box">
-      <h3 class="help-title">Masih Bingung Pilih Durasi yang Pas?</h3>
-      <p class="help-desc">Ceritakan sedikit kondisi Bunda sekarang, biar kami bantu pilihkan durasi yang paling nyaman.</p>
+      <h3 class="help-title">Masih ragu memilih?</h3>
+      <p class="help-desc">Tanyakan isi paket atau cara pembayarannya lewat WhatsApp.</p>
       <a href="https://wa.me/6287858087062?text=Halo%20Coach%20Aldi%2C%20saya%20ingin%20tanya%20mengenai%20pilihan%20paket%20perpanjangan%20pendampingan." class="btn-wa" target="_blank" rel="noopener noreferrer">
-        <span>💬</span>
-        <span>Tanya Singkat via WhatsApp</span>
+        <span>Tanya lewat WhatsApp</span>
       </a>
     </section>
 
     <!-- FOOTER -->
     <footer>
-      <p><strong>Aldi Wonk Aksan (CHt, CI, C.LC)</strong> — Mindset &amp; Emotional Recovery Coach</p>
-      <p>Ruang Pendampingan Batin &amp; Pemulihan Hati</p>
+      <p><strong>Aldi Wonk Aksan</strong> · Mindset &amp; Relationship Coach</p>
+      <p><a href="/kebijakan-privasi">Kebijakan Privasi</a> · <a href="/terms">Syarat &amp; Ketentuan</a></p>
       <p style="margin-top: 10px; opacity: 0.7;">© 2026 Aldi Wonk Aksan. Seluruh hak cipta dilindungi.</p>
     </footer>
 
@@ -1028,10 +1027,10 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
 
 export const DEFAULT_MEMBERSHIP_PLANS_PAGE: LandingPage = {
   id: "e9a667b2-65f5-46aa-b2b7-a8fa2e0d37e2",
-  title: "Rencana Layanan & Membership — Aldi Wonk Aksan",
+  title: "Pilihan Paket Pendampingan | Aldi Wonk Aksan",
   slug: "membership",
-  prompt: "Halaman planning tentang pilihan rencana layanan pendampingan pemulihan batin 7 hari, 14 hari, dan 30 hari (Membership Tiers)",
-  meta_description: "Pilih rencana durasi pendampingan pemulihan luka batin bersama Coach Aldi Wonk Aksan (Paket 7 Hari, 14 Hari, dan 30 Hari).",
+  prompt: "Pilihan paket pendampingan coaching 7, 14, dan 30 hari",
+  meta_description: "Pilihan paket pendampingan coaching 7, 14, atau 30 hari bersama Coach Aldi Wonk Aksan.",
   is_published: true,
   created_at: "2026-10-29T00:00:00.000Z",
   updated_at: new Date().toISOString(),

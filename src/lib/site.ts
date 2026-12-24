@@ -91,7 +91,7 @@ export function getActiveWaConsultTemplate(customConfig?: MarketingConfig): stri
   } catch (_e) {
     // fallback
   }
-  return "Halo Coach Aldi Wonk, saya ingin menjadwalkan Konsultasi Privat 1-on-1 terkait pemulihan trauma perselingkuhan.\n\nInisial: \nUsia: \nKondisi singkat yang saya rasakan: \nWaktu yang saya inginkan: \n\nTerima kasih.";
+  return "Halo Coach Aldi, saya ingin bertanya tentang Konsultasi Privat 1-on-1.\n\nNama/inisial: \nWaktu yang nyaman: \n\nTerima kasih.";
 }
 
 export function waLink(message: string, phone?: string, customConfig?: MarketingConfig) {

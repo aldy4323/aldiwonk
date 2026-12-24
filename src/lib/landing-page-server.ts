@@ -207,7 +207,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
           slug === "membership" &&
           (!data.html_content?.includes("35.000") ||
             !data.html_content?.includes("99.000") ||
-            !data.html_content?.includes("calm-membership-v1"))
+            !data.html_content?.includes("calm-membership-v2"))
         ) {
           const defaultPage = DEFAULT_LANDING_PAGES.find(
             (p) => p.slug.toLowerCase() === "membership",

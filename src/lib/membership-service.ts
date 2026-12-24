@@ -2367,7 +2367,7 @@ export async function fetchMayarMappings(): Promise<MayarProductMapping[]> {
         if (!m.entitlement_type) {
           const combined = `${m.product_id || ""} ${m.product_name || ""}`.toLowerCase();
           if (
-            combined.includes("mandiri") ||
+            (combined.includes("mandiri") && !isRuangPendampinganMandiri(combined)) ||
             combined.includes("56000") ||
             combined.includes("lms_only") ||
             combined.includes("[entitlement: lms_only]")
@@ -2961,6 +2961,22 @@ export const CANONICAL_MAYAR_LINKS = [
 ];
 
 /**
+ * "Ruang Pendampingan Mandiri" is the Rp97.000 package WITH the AI assistant, even though its name
+ * contains "Mandiri" (which otherwise means the Rp56.000 audio/video-only program).
+ */
+export function isRuangPendampinganMandiri(text: string): boolean {
+  return /ruang[\s-]+pendampingan[\s-]+mandiri/i.test(text);
+}
+
+/** Neutral product code for Meta. Never send product names. */
+export function metaProductCode(packageDays: number, entitlementType: EntitlementType): string {
+  if (entitlementType === "lms_only") return "membership_02";
+  if (packageDays === 14) return "membership_03";
+  if (packageDays === 30) return "membership_04";
+  return "membership_01";
+}
+
+/**
  * Resolve and strictly verify Package Days (7, 14, or 30 days) from Mayar webhook payload.
  * Guarantees that purchasing or extending via Mayar links activates the exact duration purchased.
  */
@@ -3020,15 +3036,31 @@ export function resolveMayarPackageDays(
     String(p.linkUrl || "").toLowerCase(),
   ].join(" ");
 
+  // The description is left out: the Rp56.000 program may mention this package there.
+  const isRuangPendampingan = isRuangPendampinganMandiri(
+    [
+      cleanProdName,
+      cleanProdId,
+      d.linkSlug,
+      d.link_slug,
+      d.linkUrl,
+      d.link_url,
+      d.url,
+      p.linkSlug,
+      p.linkUrl,
+    ].join(" "),
+  );
+
   // Step 1: Detect explicit Mandiri 7 Hari (Rp 56.000 / lms_only)
   const isMandiriMatch =
-    rawAmount === 56000 ||
+    !isRuangPendampingan &&
+    (rawAmount === 56000 ||
     combinedProductText.includes("program-pemulihan-mandiri") ||
     combinedProductText.includes("pemulihan-mandiri") ||
     combinedProductText.includes("pemulihan mandiri") ||
     combinedProductText.includes("lms_only") ||
     combinedProductText.includes("lms-only") ||
-    (/\bmandiri\b/i.test(combinedProductText) && !combinedProductText.includes("bonus"));
+    (/\bmandiri\b/i.test(combinedProductText) && !combinedProductText.includes("bonus")));
 
   if (isMandiriMatch) {
     const matched = mappings.find(
@@ -3047,6 +3079,7 @@ export function resolveMayarPackageDays(
 
   // Step 2: Detect explicit Special Bonus / Pendampingan 7 Hari (Rp 97.000 / Rp 35.000 / premium_companion)
   const isSpecialBonusMatch =
+    isRuangPendampingan ||
     rawAmount === 97000 ||
     rawAmount === 35000 ||
     rawAmount === 29000 ||
@@ -3244,7 +3277,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
   amount: number;
   email?: string;
   phone?: string;
-  productName?: string;
+  productCode: string;
 }): Promise<{ sent: boolean; reason?: string; event_id: string }> {
   const eventId = String(params.transactionId);
   const pixelId =
@@ -3281,7 +3314,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
         custom_data: {
           currency: "IDR",
           value: Number(params.amount) || 97000,
-          content_name: params.productName || "paket_7_hari",
+          content_name: params.productCode,
           content_type: "product",
         },
       },
@@ -3800,7 +3833,7 @@ export async function processMayarWebhook(
         amount: amount || (packageDays === 7 ? 97000 : 149000),
         email: rawEmail,
         phone: normalizedPhone,
-        productName: productName || "paket_7_hari",
+        productCode: metaProductCode(packageDays, entitlementType),
       });
     }
   } catch (capiErr) {

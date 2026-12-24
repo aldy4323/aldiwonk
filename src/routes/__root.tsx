@@ -85,20 +85,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
+      { title: "Aldi Wonk Aksan — Mindset & Relationship Coach" },
       {
         name: "description",
         content:
-          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { name: "author", content: "Aldi Wonk Aksan" },
       { property: "og:site_name", content: "Aldi Wonk Aksan" },
       { property: "og:locale", content: "id_ID" },
-      { property: "og:title", content: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
+      { property: "og:title", content: "Aldi Wonk Aksan — Mindset & Relationship Coach" },
       {
         property: "og:description",
         content:
-          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://aldiwonkaksan.com/logo.png" },
@@ -106,11 +106,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:height", content: "512" },
       { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach" },
+      { name: "twitter:title", content: "Aldi Wonk Aksan — Mindset & Relationship Coach" },
       {
         name: "twitter:description",
         content:
-          "Layanan Pendampingan Batin, Pemulihan Emosi & Hipnoterapi Terapan bersama Mas Aldi Wonk Aksan (CHt, CI, C.LC).",
+          "Coaching online dan latihan refleksi untuk membahas situasi rumah tangga, menentukan batas, dan menyusun langkah berikutnya.",
       },
       { name: "twitter:image", content: "https://aldiwonkaksan.com/logo.png" },
     ],
@@ -155,7 +155,7 @@ function RootShell({ children }: { children: ReactNode }) {
       {
         "@type": "WebSite",
         "@id": "https://aldiwonkaksan.com/#website",
-        name: "Aldi Wonk Aksan — Mindset & Emotional Recovery Coach",
+        name: "Aldi Wonk Aksan — Mindset & Relationship Coach",
         url: "https://aldiwonkaksan.com",
         publisher: { "@id": "https://aldiwonkaksan.com/#organization" },
         inLanguage: "id",
@@ -163,12 +163,12 @@ function RootShell({ children }: { children: ReactNode }) {
       {
         "@type": "ProfessionalService",
         "@id": "https://aldiwonkaksan.com/#organization",
-        name: "Aldi Wonk Aksan — Emotional Recovery & Certified Hypnotherapy",
+        name: "Aldi Wonk Aksan",
         url: "https://aldiwonkaksan.com",
         logo: "https://aldiwonkaksan.com/logo.png",
         image: "https://aldiwonkaksan.com/logo.png",
         description:
-          "Layanan pendampingan batin, pemulihan emosi & hipnoterapi privat untuk eksekutif & high-profile clients.",
+          "Coaching online dan materi refleksi seputar hubungan dan rumah tangga.",
         priceRange: "$$$",
         address: {
           "@type": "PostalAddress",
@@ -181,14 +181,13 @@ function RootShell({ children }: { children: ReactNode }) {
         "@type": "Person",
         "@id": "https://aldiwonkaksan.com/#practitioner",
         name: "Aldi Wonk Aksan",
-        honorificSuffix: "CHt, CI, C.LC",
-        jobTitle: "Mindset & Relationship Coach, Certified Hypnotherapist",
+        jobTitle: "Mindset & Relationship Coach",
         worksFor: {
           "@id": "https://aldiwonkaksan.com/#organization",
         },
         url: "https://aldiwonkaksan.com",
         description:
-          "Praktisi pendampingan batin, pemulihan hubungan & hipnoterapi tersertifikasi.",
+          "Coach untuk topik hubungan dan rumah tangga.",
       },
     ],
   };
