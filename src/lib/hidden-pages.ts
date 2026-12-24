@@ -5,7 +5,22 @@
  * otherwise the old copy comes back.
  * membership.html was a static file: it now lives in archive/ and must move back to public/.
  */
-const HIDDEN_PAGES = ["membership-offer", "webinar-lukabatin", "membership.html"];
+const HIDDEN_PAGES = [
+  "membership-offer",
+  "webinar-lukabatin",
+  "membership.html",
+  // Not advertised, old copy (hidden 2026-12-24). /membership stays: renewals link to it.
+  "komunitas-batinpulih",
+  "teman-moveon",
+  "leadmagnet-1",
+  "thank-you",
+  "pendampingan-3hari",
+  "trial-3hari",
+  "sukses-pendampingan",
+  "sukses-pendamping",
+  "pendampingan-3hari-sukses",
+  "sambutan",
+];
 
 export function isHiddenPage(slug: string): boolean {
   return HIDDEN_PAGES.includes(slug.toLowerCase().replace(/^\/+|\/+$/g, "").trim());

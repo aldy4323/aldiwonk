@@ -98,11 +98,7 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
   const url = new URL(request.url);
   const pathname = url.pathname;
 
-  // Root or reserved paths
-  if (pathname === "/" || RESERVED_PREFIXES.some((p) => pathname.startsWith(p))) {
-    return null;
-  }
-
+  // Before the reserved paths: /sambutan is a React route
   if (isHiddenPage(pathname)) {
     return new Response(HIDDEN_PAGE_HTML, {
       status: 404,
@@ -112,6 +108,11 @@ export async function handleLandingPageRoute(request: Request): Promise<Response
         "X-Robots-Tag": "noindex, nofollow",
       },
     });
+  }
+
+  // Root or reserved paths
+  if (pathname === "/" || RESERVED_PREFIXES.some((p) => pathname.startsWith(p))) {
+    return null;
   }
 
   // Static files with extensions
