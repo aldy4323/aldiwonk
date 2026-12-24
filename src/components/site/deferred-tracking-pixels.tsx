@@ -113,6 +113,8 @@ export function DeferredTrackingPixels({
               d.head.appendChild(t);
             }
           }
+          // Off: automatic events would send button texts (e.g. reflection answers) and page titles.
+          w.fbq("set", "autoConfig", false, metaId);
           w.fbq("init", metaId);
           if (activeTestCode) {
             w.fbq("track", "PageView", {}, { test_event_code: activeTestCode });

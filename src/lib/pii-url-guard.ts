@@ -9,6 +9,8 @@
 // The original query string is kept in memory only, as window.__originalSearch, so the page's own
 // scripts can still greet the visitor by name, prefill a login, etc.
 //
+// It also deletes quiz results that older versions of the site left in localStorage.
+//
 // Keep ES5, no backticks / "${" (it is inlined into HTML template strings).
 
 export const PII_QUERY_KEYS = [
@@ -33,6 +35,18 @@ export const PII_QUERY_KEYS = [
   "masalah",
   "alamat",
   "address",
+  "message",
+  "pesan",
+  "jawaban",
+  "answers",
+  "catatan",
+  "notes",
+] as const;
+
+/** Quiz results that older versions of the site stored in the visitor's browser. */
+export const LEGACY_QUIZ_STORAGE_KEYS = [
+  "aldiwonk_diagnostic_submissions_v1",
+  "aldiwonk_leads_v1",
 ] as const;
 
 export const PII_URL_GUARD_JS = `(function () {
@@ -40,6 +54,9 @@ export const PII_URL_GUARD_JS = `(function () {
     var w = window;
     if (w.__piiUrlGuard) return;
     w.__piiUrlGuard = true;
+    try {
+      ${JSON.stringify(LEGACY_QUIZ_STORAGE_KEYS)}.forEach(function (k) { w.localStorage.removeItem(k); });
+    } catch (_eP) {}
     var BLOCK = {};
     var keys = ${JSON.stringify(PII_QUERY_KEYS)};
     for (var i = 0; i < keys.length; i++) BLOCK[keys[i]] = 1;

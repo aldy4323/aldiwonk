@@ -51,6 +51,8 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
   }
 
   if (typeof window !== 'undefined' && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+    // Off: automatic events would send button texts and page titles to Meta.
+    fbq('set','autoConfig',false,'933226294972662');
     fbq('init', '933226294972662');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', { content_name: 'paket_7_hari', value: 97000, currency: 'IDR' });
@@ -2889,11 +2891,6 @@ export const DEFAULT_MEMBERSHIP_LANDING_PAGE: LandingPage = {
         </div>
 
         <div class="stack-divider"></div>
-
-        <div class="total-value-row">
-          <span>Total Nilai Keseluruhan:</span>
-          <span style="font-size: 14px; text-decoration: line-through; color: #ff859b;">Rp 1.395.000</span>
-        </div>
 
         <div class="deal-price-spotlight">
           <div class="price-kicker">Investasi Ketenangan Jiwa Bunda Hari Ini:</div>

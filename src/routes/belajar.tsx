@@ -324,9 +324,9 @@ function LmsLogin({ onSuccess }: LoginProps) {
             <span className="lms-logo-icon">🌸</span>
           </div>
           <h1 className="lms-login-title">Masuk ke Ruang Belajar</h1>
-          <p className="lms-login-subtitle">Program Pemulihan Batin 7 Hari</p>
+          <p className="lms-login-subtitle">Program Refleksi 7 Hari</p>
           <p className="lms-login-desc">
-            Selamat datang kembali, Bunda 💛 Masukkan nomor WhatsApp aktif yang terdaftar saat pembayaran untuk langsung mengakses materi pemulihan.
+            Selamat datang kembali, Bunda 💛 Masukkan nomor WhatsApp aktif yang terdaftar saat pembayaran untuk langsung mengakses materi program.
           </p>
         </div>
 
@@ -793,7 +793,7 @@ Semoga ruang ini menjadi tempat berteduh yang menenangkan bagi hati dan jiwa Bun
               {isFreeUser
                 ? "Tarik napas perlahan dan istirahatkan pikiran sejenak. Nikmati Starter Kit gratis yang disiapkan khusus untuk menemani langkah awal Bunda menemukan rasa damai."
                 : entitlement === "trial_companion"
-                  ? "Tarik napas perlahan dan lepaskan lelah di dada. Selamat menikmati akses penuh ruang belajar materi pemulihan dan Teman Siaga 24 Jam selama 3 hari gratis."
+                  ? "Tarik napas perlahan dan lepaskan lelah di dada. Selamat menikmati akses penuh ruang belajar materi program dan Teman Siaga 24 Jam selama 3 hari gratis."
                   : entitlement === "lms_only"
                     ? "Tarik napas perlahan dan lepaskan lelah di dada. Luangkan waktu santai untuk mempraktikkan pelepasan emosi dan mendengarkan audio afirmasi."
                     : "Tarik napas perlahan dan lepaskan lelah di dada. Bunda sudah berada di tempat yang aman. Mas Aldi siap mendengarkan dan menemani perjalanan batin Bunda."}
@@ -1534,7 +1534,7 @@ function LmsCourseView({
         <aside className="lms-sidebar" id="lms-playlist">
           <div className="lms-sidebar-header">
             <div>
-              <h4 className="lms-sidebar-title">🌸 Daftar Materi Pemulihan Bunda</h4>
+              <h4 className="lms-sidebar-title">🌸 Daftar Materi Program Bunda</h4>
               <p className="lms-sidebar-subtitle">Sentuh judul materi untuk mulai belajar</p>
             </div>
           </div>

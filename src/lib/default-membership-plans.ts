@@ -22,6 +22,8 @@ export const DEFAULT_MEMBERSHIP_PLANS_HTML = `<!DOCTYPE html>
     n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    // Off: automatic events would send button texts and page titles to Meta.
+    fbq('set','autoConfig',false,'933226294972662');
     fbq('init','933226294972662');
     fbq('track','PageView');
     fbq('track','ViewContent',{content_name:'membership_04',value:99000,currency:'IDR'});

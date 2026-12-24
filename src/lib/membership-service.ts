@@ -1,6 +1,11 @@
 import { supabase } from "./supabase";
 import { saveDiagnosticSubmission } from "./lead-service";
-import { KONSULTASI_PRICES } from "./konsultasi-purchase-tracker";
+import {
+  KONSULTASI_META_CODES,
+  KONSULTASI_PRICES,
+  konsultasiEventIdFromHash,
+  konsultasiEventKey,
+} from "./konsultasi-purchase-tracker";
 
 export type PackageDays = 3 | 7 | 10 | 14 | 30;
 export type MembershipStatus = "active" | "expired" | "blocked";
@@ -3051,6 +3056,23 @@ export function resolveMayarPackageDays(
     ].join(" "),
   );
 
+  // Step 0: "Paket Pendampingan 7/14/30 Hari" (names and slugs since December 2026). Decided by
+  // name/slug alone, so words in the description ("latihan mandiri") or a discount cannot change it.
+  const paketMatch = `${cleanProdName} ${cleanProdId} ${d.linkSlug || ""} ${d.link_slug || ""} ${d.linkUrl || ""} ${d.link_url || ""}`
+    .toLowerCase()
+    .match(/paket[\s-]+pendampingan[\s-]+(7|14|30)[\s-]+hari/);
+  if (paketMatch) {
+    const days = Number(paketMatch[1]) as PackageDays;
+    return {
+      packageDays: days,
+      entitlementType: "premium_companion",
+      reason: `paket_pendampingan_${days}_hari`,
+      matchedMapping: mappings.find((m) =>
+        m.product_id.toLowerCase().includes(`paket-pendampingan-${days}-hari`),
+      ),
+    };
+  }
+
   // Step 1: Detect explicit Mandiri 7 Hari (Rp 56.000 / lms_only)
   const isMandiriMatch =
     !isRuangPendampingan &&
@@ -3270,7 +3292,8 @@ async function sha256Hex(str: string): Promise<string> {
 
 /**
  * Send Meta Conversions API (CAPI) Purchase Event per B3
- * Deduplicated with browser pixel using event_id: transactionId
+ * Membership: event_id is the Mayar transaction ID (no browser Purchase exists).
+ * Konsultasi privat: event_id is shared with /sukses-konsultasi, so Meta counts the sale once.
  */
 export async function sendMetaConversionsPurchaseEvent(params: {
   transactionId: string;
@@ -3278,8 +3301,12 @@ export async function sendMetaConversionsPurchaseEvent(params: {
   email?: string;
   phone?: string;
   productCode: string;
+  eventId?: string;
+  sourceUrl?: string;
+  fbp?: unknown;
+  fbc?: unknown;
 }): Promise<{ sent: boolean; reason?: string; event_id: string }> {
-  const eventId = String(params.transactionId);
+  const eventId = params.eventId || String(params.transactionId);
   const pixelId =
     (typeof process !== "undefined" &&
       (process.env["META_PIXEL_ID"] || process.env["VITE_META_PIXEL_ID"])) ||
@@ -3291,7 +3318,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
         process.env["FB_ACCESS_TOKEN"])) ||
     "";
 
-  const userData: Record<string, string[]> = {};
+  const userData: Record<string, string | string[]> = {};
   if (params.email && params.email.trim()) {
     const hashedEmail = await sha256Hex(params.email.trim().toLowerCase());
     userData["em"] = [hashedEmail];
@@ -3301,6 +3328,9 @@ export async function sendMetaConversionsPurchaseEvent(params: {
     const hashedPhone = await sha256Hex(cleanPhone);
     userData["ph"] = [hashedPhone];
   }
+  const metaCookie = /^fb\.\d\.\d+\.[A-Za-z0-9._-]+$/;
+  if (typeof params.fbp === "string" && metaCookie.test(params.fbp)) userData["fbp"] = params.fbp;
+  if (typeof params.fbc === "string" && metaCookie.test(params.fbc)) userData["fbc"] = params.fbc;
 
   const payload = {
     data: [
@@ -3309,7 +3339,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
         event_time: Math.floor(Date.now() / 1000),
         event_id: eventId, // Critical for deduplication with browser pixel
         action_source: "website",
-        event_source_url: "https://www.aldiwonkaksan.com/membership-offer",
+        event_source_url: params.sourceUrl || "https://www.aldiwonkaksan.com/membership",
         user_data: userData,
         custom_data: {
           currency: "IDR",
@@ -3331,7 +3361,7 @@ export async function sendMetaConversionsPurchaseEvent(params: {
 
   try {
     const response = await fetch(
-      `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${accessToken}`,
+      `https://graph.facebook.com/${process.env["META_GRAPH_API_VERSION"]?.trim() || "v25.0"}/${pixelId}/events?access_token=${accessToken}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3818,15 +3848,31 @@ export async function processMayarWebhook(
   });
 
   // 8. Send Meta Conversions API (CAPI) Purchase Event per B3.
-  // Not for konsultasi privat: /sukses-konsultasi already sends that Purchase (pixel + CAPI, shared
-  // kp_... ID). The Mayar redirect carries no transaction ID, so an event sent from here could not
-  // be given the same ID and Meta would count the sale twice.
+  // Konsultasi privat is also tracked on /sukses-konsultasi (pixel + CAPI). Both sides derive the
+  // same event ID from the buyer's phone, so Meta counts the sale once even if both arrive, and
+  // still counts it when the buyer never returns to the site.
   const isKonsultasiPrivat =
     /konsultasi[\s-]+privat/i.test(`${productName} ${productId} ${data?.linkSlug || ""} ${data?.linkUrl || ""}`) ||
     (Object.values(KONSULTASI_PRICES) as number[]).includes(amount);
   try {
-    if (isKonsultasiPrivat) {
-      console.log(`[Meta CAPI] Webhook Purchase skipped for ${transactionId}: tracked on /sukses-konsultasi`);
+    if (isTestTransaction) {
+      console.log(`[Meta CAPI] Purchase not sent for test transaction ${transactionId}`);
+    } else if (isKonsultasiPrivat) {
+      const isReguler =
+        amount === KONSULTASI_PRICES.reguler ||
+        (amount !== KONSULTASI_PRICES.vip && /reguler|bedah|\b60\b/i.test(productName));
+      const paket = isReguler ? "reguler" : "vip";
+      await sendMetaConversionsPurchaseEvent({
+        transactionId: String(transactionId),
+        eventId: konsultasiEventIdFromHash(await sha256Hex(konsultasiEventKey(normalizedPhone))),
+        sourceUrl: "https://www.aldiwonk.web.id/sukses-konsultasi",
+        amount: amount || KONSULTASI_PRICES[paket],
+        email: rawEmail,
+        phone: normalizedPhone,
+        productCode: KONSULTASI_META_CODES[paket],
+        fbp: data?.pixelFbp,
+        fbc: data?.pixelFbc,
+      });
     } else {
       await sendMetaConversionsPurchaseEvent({
         transactionId: String(transactionId),
@@ -3834,6 +3880,8 @@ export async function processMayarWebhook(
         email: rawEmail,
         phone: normalizedPhone,
         productCode: metaProductCode(packageDays, entitlementType),
+        fbp: data?.pixelFbp,
+        fbc: data?.pixelFbc,
       });
     }
   } catch (capiErr) {

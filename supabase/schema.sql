@@ -80,13 +80,14 @@ FOR INSERT
 TO anon, authenticated 
 WITH CHECK (true);
 
--- 2. Authenticated Admin users have FULL ACCESS to diagnostic_submissions
+-- 2. Only the admin account reads or changes diagnostic_submissions. Sign-ups are open, so
+--    "authenticated" alone is not enough. See migrations/20261224_4_lock_quiz_data.sql.
 CREATE POLICY "Allow authenticated full access to diagnostic_submissions" 
 ON public.diagnostic_submissions 
 FOR ALL 
 TO authenticated 
-USING (true) 
-WITH CHECK (true);
+USING ((SELECT auth.jwt() ->> 'email') = 'aldyaksan@gmail.com') 
+WITH CHECK ((SELECT auth.jwt() ->> 'email') = 'aldyaksan@gmail.com');
 
 -- 3. Public (anon & authenticated) can insert & update to leads table for upsert intake
 CREATE POLICY "Allow public insert to leads" 

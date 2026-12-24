@@ -107,6 +107,8 @@ function AdminDashboard() {
 
   const [submissions, setSubmissions] = useState<DiagnosticSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Lead data is readable only with a Supabase login (RLS), not with the passcode.
+  const [needsSupabaseLogin, setNeedsSupabaseLogin] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [testFilter, setTestFilter] = useState<string>("all");
@@ -285,7 +287,9 @@ function AdminDashboard() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const data = await fetchDiagnosticSubmissions();
+      const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+      setNeedsSupabaseLogin(!session);
+      const data = session ? await fetchDiagnosticSubmissions() : [];
       setSubmissions(data);
     } catch (err) {
       console.error(err);
@@ -1074,11 +1078,12 @@ function AdminDashboard() {
                 ) : filteredSubmissions.length === 0 ? (
                   <Card className="p-12 text-center text-muted-foreground space-y-2">
                     <p className="font-display text-base font-semibold text-foreground">
-                      Belum Ada Submisi Lead
+                      {needsSupabaseLogin ? "Login Admin Supabase Diperlukan" : "Belum Ada Submisi Lead"}
                     </p>
                     <p className="text-xs max-w-md mx-auto">
-                      Setiap kali ada pengunjung yang menyelesaikan test diagnostik mandiri di
-                      landing page, data hasil test akan otomatis muncul di sini.
+                      {needsSupabaseLogin
+                        ? "Data lead hanya bisa dibaca dengan login email admin Supabase, tidak dengan passcode. Keluar, lalu masuk lewat tab Login Admin Supabase."
+                        : "Setiap kali ada pengunjung yang mengisi latihan refleksi, datanya otomatis muncul di sini."}
                     </p>
                   </Card>
                 ) : (

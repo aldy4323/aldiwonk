@@ -9,8 +9,11 @@
 // What it does:
 //  1. Browser pixel (fbevents.js) Purchase with a NEUTRAL payload: value, currency,
 //     content_type, neutral code (sesi_60 / sesi_90) + eventID. No package names / health wording.
-//  2. eventID per transaction: kp_<Mayar transaction id> when the redirect carries one,
-//     otherwise kp_<paket>_<checkout timestamp>, otherwise a per-tab random id.
+//  2. eventID derived from the buyer's phone (kp_ + hash). The Mayar webhook derives the same ID
+//     (konsultasiEventIdFromHash below) and sends the Purchase too, so a buyer who never comes back to
+//     this page is still counted, and one who does is counted once: Meta merges events with the
+//     same name + ID within 48 hours. Without a phone nothing is sent from here (the webhook
+//     covers it). With ?test_event_code= a per-tab ID is used so tests can be repeated.
 //  3. Refresh guard: an eventID that was already sent is never sent again.
 //  4. Server backup via /api/capi/purchase with the SAME eventID so Meta can deduplicate.
 //
@@ -31,6 +34,18 @@ export const KONSULTASI_META_CODES: Record<KonsultasiPaket, string> = {
   reguler: "sesi_60",
   vip: "sesi_90",
 };
+
+const EVENT_KEY_PREFIX = "kp:";
+
+/** Text hashed into the event ID. The browser script hashes the same text. */
+export function konsultasiEventKey(normalizedPhone: string): string {
+  return EVENT_KEY_PREFIX + normalizedPhone;
+}
+
+/** Event ID from the SHA-256 (hex) of konsultasiEventKey(phone). */
+export function konsultasiEventIdFromHash(hashHex: string): string {
+  return "kp_" + hashHex.slice(0, 32);
+}
 
 export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"): string {
   return `
@@ -68,9 +83,9 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   }
   stripPiiFromUrl();
 
-  // SHA-256 of the buyer's phone (digits only, 62 country code) for CAPI Advanced Matching.
-  // Only the hash leaves the browser; raw number and name are never sent.
-  function hashedPhone() {
+  // SHA-256 of prefix + the buyer's phone (digits only, 62 country code). Empty prefix: CAPI
+  // Advanced Matching. Only hashes leave the browser; raw number and name are never sent.
+  function hashedPhone(prefix) {
     try {
       var q = new URLSearchParams(w.__kpUrlParams || '');
       var raw = q.get('mobile') || q.get('phone') || '';
@@ -83,7 +98,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
       else if (digits.indexOf('8') === 0) digits = '62' + digits;
       if (digits.indexOf('62') !== 0 || digits.length < 10 || digits.length > 15) return Promise.resolve('');
       if (!w.crypto || !w.crypto.subtle || !w.TextEncoder) return Promise.resolve('');
-      return w.crypto.subtle.digest('SHA-256', new TextEncoder().encode(digits)).then(function (buf) {
+      return w.crypto.subtle.digest('SHA-256', new TextEncoder().encode(prefix + digits)).then(function (buf) {
         var bytes = new Uint8Array(buf); var hex = '';
         for (var b = 0; b < bytes.length; b++) hex += ('0' + bytes[b].toString(16)).slice(-2);
         return hex;
@@ -128,11 +143,16 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
   for (var i = 0; i < TX_KEYS.length && !txId; i++) { txId = sp.get(TX_KEYS[i]) || ''; }
   txId = txId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
 
+  if (!tc) {
+    hashedPhone('${EVENT_KEY_PREFIX}').then(function (hash) {
+      if (hash) send('kp_' + hash.slice(0, 32));
+      else log('Purchase not sent from this page: no buyer phone. The Mayar webhook sends it.');
+    });
+    return;
+  }
   var eventID = '';
   if (txId) {
     eventID = 'kp_' + txId;
-  } else if (!tc && booking && booking.ts && Number(booking.val) === value) {
-    eventID = 'kp_' + paket + '_' + String(booking.ts).replace(/[^0-9]/g, '');
   } else {
     var eidKey = 'aldiwonk_kp_eid:' + paket + ':' + (w.location.search || '');
     try { eventID = sessionStorage.getItem(eidKey) || ''; } catch (_eS) {}
@@ -141,6 +161,9 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
       try { sessionStorage.setItem(eidKey, eventID); } catch (_eS2) {}
     }
   }
+  send(eventID);
+
+  function send(eventID) {
 
   // Refresh / re-open guard: each eventID is sent at most once per browser
   var SENT_KEY = 'aldiwonk_kp_sent_events';
@@ -217,7 +240,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     if (tc) body.test_event_code = tc;
     if (fbp) body.fbp = fbp;
     if (fbc) body.fbc = fbc;
-    hashedPhone().then(function (ph) {
+    hashedPhone('').then(function (ph) {
       if (ph) body.ph = ph;
       return fetch('/api/capi/purchase', {
         method: 'POST',
@@ -230,6 +253,7 @@ export function buildKonsultasiPurchaseTrackerJs(mode: "standalone" | "parent"):
     }).catch(function (e) { log('CAPI Purchase request failed', String(e)); });
   }
   setTimeout(function () { sendCapi(0); }, 300);
+  }
   }
 
   // Never fire from a Chrome prerender (page fetched while the URL is typed): wait until the
