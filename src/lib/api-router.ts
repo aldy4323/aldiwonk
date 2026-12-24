@@ -22,7 +22,7 @@ import {
 } from "./membership-service";
 import { validateHermesAuth } from "./hermes-auth";
 import { sendEmail, verifySmtp, triggerLeadAutoresponder } from "./email-service";
-import { supabase, isSupabaseConfigured } from "./supabase";
+import { isAdminToken, supabase, isSupabaseConfigured } from "./supabase";
 import { getMarketingConfig } from "./content-store";
 import { saveEmailBroadcast, getEmailSeries, addEmailDeliveryLog } from "./email-series-store";
 import { handleMetaCapiRoute } from "./meta-capi";
@@ -932,6 +932,21 @@ export async function handleApiRoute(request: Request): Promise<Response | null>
         }),
         { status: 200, headers: jsonHeaders },
       );
+    }
+
+    // Endpoints that send email or read all leads: signed-in admin only
+    if (
+      pathname === "/api/marketing/verify-smtp" ||
+      pathname === "/api/marketing/test-email" ||
+      pathname === "/api/marketing/broadcast"
+    ) {
+      const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!(await isAdminToken(token))) {
+        return new Response(
+          JSON.stringify({ success: false, message: "Silakan login sebagai admin." }),
+          { status: 401, headers: jsonHeaders },
+        );
+      }
     }
 
     // 6. ENDPOINT: /api/marketing/verify-smtp

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -89,6 +90,14 @@ function Field({
   );
 }
 
+async function adminHeaders(): Promise<Record<string, string>> {
+  const session = (await supabase?.auth.getSession())?.data.session;
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session?.access_token || ""}`,
+  };
+}
+
 export function MarketingManager() {
   const [config, setConfig] = useState<MarketingConfig>(() => getMarketingConfig());
   const [saved, setSaved] = useState(false);
@@ -165,7 +174,7 @@ export function MarketingManager() {
     try {
       const res = await fetch("/api/marketing/verify-smtp", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await adminHeaders(),
         body: JSON.stringify({ config }),
       });
       const data = await res.json();
@@ -191,7 +200,7 @@ export function MarketingManager() {
     try {
       const res = await fetch("/api/marketing/test-email", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await adminHeaders(),
         body: JSON.stringify({ targetEmail: testEmailTarget.trim(), config }),
       });
       const data = await res.json();
@@ -266,7 +275,7 @@ export function MarketingManager() {
     try {
       const res = await fetch("/api/marketing/broadcast", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await adminHeaders(),
         body: JSON.stringify({
           subject: broadcastSubject,
           bodyContent: broadcastBody,

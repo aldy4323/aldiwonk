@@ -9,7 +9,12 @@ declare global {
   }
 }
 
-const env = (import.meta.env || {}) as Record<string, string | undefined>;
+// Keep the exact form import.meta.env.NAME: any other form makes Vite ship every VITE_* value
+// (including secrets) to the browser.
+const env: Record<string, string | undefined> = {
+  VITE_GA4_MEASUREMENT_ID: import.meta.env.VITE_GA4_MEASUREMENT_ID,
+  VITE_META_PIXEL_ID: import.meta.env.VITE_META_PIXEL_ID,
+};
 
 export const META_PIXEL_ID = env["VITE_META_PIXEL_ID"] || "";
 export const GA4_MEASUREMENT_ID = env["VITE_GA4_MEASUREMENT_ID"] || "";

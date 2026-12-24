@@ -7,14 +7,19 @@ import {
   resolveSubWhatsappNumber,
 } from "./validation";
 
-const env = (import.meta.env || {}) as Record<string, string | undefined>;
+// Keep the exact form import.meta.env.NAME: any other form makes Vite ship every VITE_* value
+// (including secrets) to the browser.
+const env: Record<string, string | undefined> = {
+  VITE_AI_WHATSAPP_NUMBER: import.meta.env.VITE_AI_WHATSAPP_NUMBER,
+  VITE_COMPANION_WHATSAPP_NUMBER: import.meta.env.VITE_COMPANION_WHATSAPP_NUMBER,
+  VITE_WHATSAPP_NUMBER: import.meta.env.VITE_WHATSAPP_NUMBER,
+};
 
 export const WHATSAPP_NUMBER = env["VITE_WHATSAPP_NUMBER"] || DEFAULT_MAIN_WHATSAPP_NUMBER;
 export const COMPANION_WHATSAPP_NUMBER =
   env["VITE_COMPANION_WHATSAPP_NUMBER"] || DEFAULT_COMPANION_WHATSAPP_NUMBER;
 export const AI_WHATSAPP_NUMBER =
   env["VITE_AI_WHATSAPP_NUMBER"] || DEFAULT_AI_WHATSAPP_NUMBER;
-export const ADMIN_PASSCODE = env["VITE_ADMIN_PASSCODE"] || "aldiwonk2026";
 
 export function formatPhoneForDisplay(phone: string): string {
   if (!phone) return "0878-5808-7062";

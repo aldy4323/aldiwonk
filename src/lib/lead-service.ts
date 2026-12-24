@@ -41,29 +41,25 @@ export interface LeadRecord {
   created_at: string;
 }
 
-const LOCAL_STORAGE_SUBMISSIONS_KEY = "aldiwonk_diagnostic_submissions_v1";
-const LOCAL_STORAGE_LEADS_KEY = "aldiwonk_leads_v1";
-
-function getLocalSubmissions(): DiagnosticSubmission[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_SUBMISSIONS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (_e) {
-    return [];
-  }
-}
-
-function saveLocalSubmissions(data: DiagnosticSubmission[]) {
+/**
+ * Client answers and contacts are never kept in the browser. Older versions cached them here,
+ * so remove what is left behind.
+ */
+export function clearLegacyClientData() {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(LOCAL_STORAGE_SUBMISSIONS_KEY, JSON.stringify(data));
-  } catch (err) {
-    console.error("Gagal menyimpan ke localStorage:", err);
+    localStorage.removeItem("aldiwonk_diagnostic_submissions_v1");
+    localStorage.removeItem("aldiwonk_leads_v1");
+  } catch (_e) {
+    // storage unavailable
   }
 }
 
-const env = (import.meta.env || {}) as Record<string, string | undefined>;
+// Keep the exact form import.meta.env.NAME: any other form makes Vite ship every VITE_* value
+// (including secrets) to the browser.
+const env: Record<string, string | undefined> = {
+  VITE_WA_WEBHOOK_URL: import.meta.env.VITE_WA_WEBHOOK_URL,
+};
 const WA_WEBHOOK_URL = env["VITE_WA_WEBHOOK_URL"] || "";
 
 async function triggerHighRiskWebhook(payload: {
@@ -145,16 +141,12 @@ export async function saveDiagnosticSubmission(payload: {
     });
   }
 
-  // 1. Always save to local store as immediate local cache
-  const currentLocal = getLocalSubmissions();
-  const updatedLocal = [newSubmission, ...currentLocal];
-  saveLocalSubmissions(updatedLocal);
-
-  // 2. Try Supabase if configured
+  // Save to Supabase
   if (isSupabaseConfigured && supabase) {
     try {
       // A. Insert diagnostic submission
-      const { data, error } = await supabase
+      // No .select(): visitors may add a row but not read the table.
+      const { error } = await supabase
         .from("diagnostic_submissions")
         .insert([
           {
@@ -170,9 +162,7 @@ export async function saveDiagnosticSubmission(payload: {
             answers_json: payload.answers_json || [],
             status: "new",
           },
-        ])
-        .select()
-        .single();
+        ]);
 
       // B. Master Leads Aggregation (Upsert to public.leads)
       if (payload.phone_number && payload.phone_number !== "-") {
@@ -192,17 +182,16 @@ export async function saveDiagnosticSubmission(payload: {
         }
       }
 
-      if (!error) {
-        return { success: true, submission: (data as DiagnosticSubmission) || newSubmission };
-      } else {
-        console.warn("Supabase insert warning, local cache preserved:", error.message);
-      }
+      if (!error) return { success: true, submission: newSubmission };
+      console.warn("Supabase insert warning:", error.message);
+      return { success: false, error: error.message };
     } catch (err) {
       console.warn("Error inserting submission to Supabase:", err);
+      return { success: false, error: String(err) };
     }
   }
 
-  return { success: true, submission: newSubmission };
+  return { success: false, error: "Supabase is not configured" };
 }
 
 export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission[]> {
@@ -213,7 +202,8 @@ export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission
         .select("*")
         .order("created_at", { ascending: false });
 
-      let list = !error && data ? (data as DiagnosticSubmission[]) : [];
+      if (error) throw error;
+      const list = (data as DiagnosticSubmission[]) || [];
 
       // Auto-heal check: if there are leads in public.leads table (e.g. trial opt-in) not yet in diagnostic_submissions
       try {
@@ -251,17 +241,14 @@ export async function fetchDiagnosticSubmissions(): Promise<DiagnosticSubmission
         console.warn("Notice checking trial leads:", _leadsErr);
       }
 
-      if (list.length > 0) {
-        // Cache to local storage for offline resilience
-        saveLocalSubmissions(list);
-        return list;
-      }
+      return list;
     } catch (err) {
-      console.warn("Gagal mengambil data dari Supabase, memuat dari penyimpanan lokal:", err);
+      console.warn("Gagal mengambil data dari Supabase:", err);
+      throw err;
     }
   }
 
-  return getLocalSubmissions();
+  return [];
 }
 
 export async function updateSubmissionStatus(
@@ -269,17 +256,6 @@ export async function updateSubmissionStatus(
   status: SubmissionStatus,
   notes?: string,
 ): Promise<boolean> {
-  // Always update local cache first
-  const current = getLocalSubmissions();
-  const item = current.find((i) => i.id === id);
-  if (item) {
-    item.status = status;
-    if (notes !== undefined) {
-      item.notes = notes;
-    }
-    saveLocalSubmissions(current);
-  }
-
   // Update Supabase if available
   if (isSupabaseConfigured && supabase) {
     try {
@@ -298,5 +274,5 @@ export async function updateSubmissionStatus(
     }
   }
 
-  return Boolean(item);
+  return false;
 }

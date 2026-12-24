@@ -49,13 +49,14 @@ import {
 import logoImg from "@/assets/logo.png";
 
 import {
+  clearLegacyClientData,
   fetchDiagnosticSubmissions,
   updateSubmissionStatus,
   type DiagnosticSubmission,
   type SubmissionStatus,
 } from "@/lib/lead-service";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { waLink, ADMIN_PASSCODE } from "@/lib/site";
+import { isAdminToken, isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { waLink } from "@/lib/site";
 import { toast } from "sonner";
 import { ContentEditor } from "@/components/admin/content-editor";
 import { PixelManager } from "@/components/admin/pixel-manager";
@@ -82,13 +83,10 @@ const AUTH_STORAGE_KEY = "aldiwonk_admin_auth_v1";
 const PAGE_SIZE = 10;
 
 function AdminDashboard() {
-  const [loginMode, setLoginMode] = useState<"supabase" | "passcode">("supabase");
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [passcode, setPasscode] = useState("");
-  const [email, setEmail] = useState("aldyaksan@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showPasscode, setShowPasscode] = useState(false);
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [activeTab, setActiveTab] = useState<
@@ -120,7 +118,7 @@ function AdminDashboard() {
     setIsAuthenticating(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: emailToUse,
         password: passwordToUse,
       });
@@ -128,16 +126,18 @@ function AdminDashboard() {
       if (error) {
         if (error.message.toLowerCase().includes("email not confirmed")) {
           setAuthError(
-            `Email ${emailToUse} telah terdaftar di Supabase! Harap konfirmasi via link email yang dikirim ke inbox/spam ${emailToUse}, atau gunakan login Kode Passcode Admin.`,
+            `Email ${emailToUse} belum dikonfirmasi. Buka tautan konfirmasi yang dikirim ke email tersebut.`,
           );
         } else {
           setAuthError(error.message);
         }
         toast.error("Gagal login Supabase: " + error.message);
+      } else if (!(await isAdminToken(data.session?.access_token || ""))) {
+        await supabase.auth.signOut();
+        setAuthError("Akun ini belum terdaftar sebagai admin.");
       } else {
-        sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
         setIsAuthenticated(true);
-        toast.success("Login Supabase Berhasil");
+        toast.success("Login berhasil");
         loadData();
       }
     } catch (err: any) {
@@ -150,20 +150,14 @@ function AdminDashboard() {
   // Check auth session on mount & auto-handle query params if redirected
   useEffect(() => {
     const initAuth = async () => {
-      // 1. Check existing session in sessionStorage
-      const storedAuth = sessionStorage.getItem(AUTH_STORAGE_KEY);
-      if (storedAuth === "true") {
-        setIsAuthenticated(true);
-        loadData();
-        return;
-      }
+      clearLegacyClientData();
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
 
-      // 2. Check active Supabase session
+      // Check active Supabase session (the database decides who is an admin)
       if (supabase) {
         try {
           const { data } = await supabase.auth.getSession();
-          if (data?.session) {
-            sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
+          if (data?.session && (await isAdminToken(data.session.access_token))) {
             setIsAuthenticated(true);
             loadData();
             return;
@@ -173,7 +167,7 @@ function AdminDashboard() {
         }
       }
 
-      // 3. Check URL query parameters (e.g. if redirected or entered via GET)
+      // Check URL query parameters (e.g. if redirected or entered via GET)
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const urlEmail = params.get("email");
@@ -251,30 +245,12 @@ function AdminDashboard() {
     toast.success(`Berhasil mengunduh ${filteredSubmissions.length} data lead ke CSV`);
   };
 
-  const handlePasscodeLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError("");
-    setIsAuthenticating(true);
-
-    if (passcode.trim() === ADMIN_PASSCODE) {
-      sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
-      setIsAuthenticated(true);
-      toast.success("Akses Praktisi Disetujui");
-      loadData();
-    } else {
-      setAuthError("Kode keamanan tidak valid. Silakan coba lagi.");
-      toast.error("Kode keamanan salah");
-    }
-    setIsAuthenticating(false);
-  };
-
   const handleSupabaseLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     await loginWithSupabase(email, password);
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
     if (supabase) {
       supabase.auth.signOut();
     }
@@ -334,7 +310,7 @@ function AdminDashboard() {
                 Ruang Praktisi Terproteksi
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-1">
-                Aldi Wonk Aksan — Pemulihan Trauma & Hipnoterapi
+                Khusus admin Aldi Wonk Aksan
               </CardDescription>
             </div>
           </CardHeader>
@@ -342,7 +318,7 @@ function AdminDashboard() {
             <div className="rounded-sm border border-gold/20 bg-secondary/50 p-3.5 text-xs text-muted-foreground flex items-center gap-2.5">
               <Lock className="size-4 text-gold shrink-0" />
               <span>
-                Akses dibatasi hanya untuk praktisi terotorisasi. Klien & data diproteksi 100%.
+                Akses dibatasi hanya untuk praktisi terotorisasi. Data klien hanya bisa dibuka setelah login.
               </span>
             </div>
 
@@ -353,38 +329,6 @@ function AdminDashboard() {
               </div>
             )}
 
-            <div className="flex border-b border-border mb-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMode("supabase");
-                  setAuthError("");
-                }}
-                className={`flex-1 py-2 text-xs font-medium border-b-2 transition-colors ${
-                  loginMode === "supabase"
-                    ? "border-gold text-gold"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Login Admin Supabase
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMode("passcode");
-                  setAuthError("");
-                }}
-                className={`flex-1 py-2 text-xs font-medium border-b-2 transition-colors ${
-                  loginMode === "passcode"
-                    ? "border-gold text-gold"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Login Kode Passcode
-              </button>
-            </div>
-
-            {loginMode === "supabase" && isSupabaseConfigured ? (
               <form
                 action="#"
                 method="POST"
@@ -393,7 +337,7 @@ function AdminDashboard() {
               >
                 <div className="space-y-1.5">
                   <label htmlFor="admin-email" className="text-xs font-medium text-foreground">
-                    Email Admin Supabase
+                    Email Admin
                   </label>
                   <Input
                     id="admin-email"
@@ -401,7 +345,7 @@ function AdminDashboard() {
                     type="email"
                     autoComplete="email"
                     spellCheck={false}
-                    placeholder="aldyaksan@gmail.com"
+                    placeholder="email admin"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -441,64 +385,7 @@ function AdminDashboard() {
                   <KeyRound aria-hidden="true" className="size-4 mr-2" />
                   {isAuthenticating ? "Memverifikasi…" : "Masuk ke Dashboard Admin"}
                 </Button>
-                <p className="text-[11px] text-center text-muted-foreground">
-                  Jika lupa password Supabase, Anda dapat beralih ke tab{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginMode("passcode");
-                      setAuthError("");
-                    }}
-                    className="text-gold underline hover:text-gold/80"
-                  >
-                    Login Kode Passcode
-                  </button>
-                </p>
               </form>
-            ) : (
-              <form
-                action="#"
-                method="POST"
-                onSubmit={handlePasscodeLogin}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <label htmlFor="admin-passcode" className="text-xs font-medium text-foreground">
-                    Kode Keamanan Admin (Passcode)
-                  </label>
-                  <div className="relative">
-                    <Input
-                      id="admin-passcode"
-                      name="passcode"
-                      type={showPasscode ? "text" : "password"}
-                      autoComplete="current-password"
-                      spellCheck={false}
-                      placeholder="Masukkan kode akses admin…"
-                      value={passcode}
-                      onChange={(e) => setPasscode(e.target.value)}
-                      className="pr-10"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasscode(!showPasscode)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 transition-colors"
-                      aria-label={showPasscode ? "Sembunyikan passcode" : "Lihat passcode"}
-                    >
-                      {showPasscode ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </button>
-                  </div>
-                </div>
-                <Button
-                  type="submit"
-                  disabled={isAuthenticating}
-                  className="w-full bg-gold text-navy hover:bg-gold-soft font-semibold"
-                >
-                  <KeyRound aria-hidden="true" className="size-4 mr-2" />
-                  {isAuthenticating ? "Memverifikasi…" : "Masuk ke Dashboard Praktisi"}
-                </Button>
-              </form>
-            )}
 
             <div className="text-center pt-2">
               <Link
